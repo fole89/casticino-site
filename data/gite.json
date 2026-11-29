@@ -1,42 +1,6 @@
 {
  "gite": [
   {
-   "id": "2145",
-   "titolo": "Teambuilding capigita - Weekend di sci - VS",
-   "link": "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=2145",
-   "dal": "2026-11-28",
-   "al": "2026-11-29",
-   "tipo": "Evento",
-   "sigla": "EVE",
-   "gruppi": [
-    "Attivi"
-   ],
-   "capigita": [
-    "Alessandro Docimo",
-    "Nicolò Poretti"
-   ],
-   "cond": "",
-   "tecn": "",
-   "descrizione": "Weekend a Zermatt.",
-   "iscrizione": true,
-   "iscrizione_dal": "2026-05-01",
-   "iscrizione_al": "2026-11-26",
-   "modalita": "",
-   "iscritti": 0,
-   "posti": 0,
-   "stato": "annullata",
-   "scheda": [
-    [
-     "Costi",
-     "CHF 200.- ostello e giornaliera inclusa"
-    ],
-    [
-     "Percorso / Dettagli",
-     "Weekend a Zermatt."
-    ]
-   ]
-  },
-  {
    "id": "2093",
    "titolo": "Colonna di soccorso - Conviviale di fine anno",
    "link": "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=2093",
@@ -250,7 +214,7 @@
    "iscrizione_dal": "2026-05-01",
    "iscrizione_al": "2026-12-11",
    "modalita": "",
-   "iscritti": 7,
+   "iscritti": 9,
    "posti": 12,
    "stato": "",
    "scheda": [
