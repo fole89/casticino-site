@@ -1,42 +1,6 @@
 {
  "gite": [
   {
-   "id": "2093",
-   "titolo": "Colonna di soccorso - Conviviale di fine anno",
-   "link": "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=2093",
-   "dal": "2026-12-01",
-   "al": "",
-   "tipo": "Soccorso",
-   "sigla": "SOC",
-   "gruppi": [
-    "Soccorso"
-   ],
-   "capigita": [
-    "Simon Vanoncini",
-    "Matteo Umiker"
-   ],
-   "cond": "",
-   "tecn": "",
-   "descrizione": "Conviviale di fine anno",
-   "iscrizione": false,
-   "iscrizione_dal": "",
-   "iscrizione_al": "",
-   "modalita": "www.soccorsoalpino-ti.ch",
-   "iscritti": 0,
-   "posti": 0,
-   "stato": "",
-   "scheda": [
-    [
-     "Percorso / Dettagli",
-     "Conviviale di fine anno"
-    ],
-    [
-     "Formalità di iscrizione",
-     "<a href=\"https://www.soccorsoalpino-ti.ch\" rel=\"noopener\">www.soccorsoalpino-ti.ch</a>"
-    ]
-   ]
-  },
-  {
    "id": "2096",
    "titolo": "Corso base di sci alpinismo (presentazione)",
    "link": "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=2096",
@@ -98,7 +62,7 @@
    "iscrizione_dal": "2026-05-01",
    "iscrizione_al": "2026-12-01",
    "modalita": "",
-   "iscritti": 4,
+   "iscritti": 5,
    "posti": 0,
    "stato": "",
    "scheda": [
@@ -167,7 +131,7 @@
    "iscrizione_dal": "2026-05-01",
    "iscrizione_al": "2026-12-08",
    "modalita": "",
-   "iscritti": 0,
+   "iscritti": 3,
    "posti": 0,
    "stato": "",
    "scheda": [
@@ -584,7 +548,7 @@
    "iscrizione_dal": "2026-11-01",
    "iscrizione_al": "",
    "modalita": "",
-   "iscritti": 7,
+   "iscritti": 8,
    "posti": 0,
    "stato": "",
    "scheda": [
@@ -3524,7 +3488,7 @@
    "iscrizione_dal": "2026-12-01",
    "iscrizione_al": "",
    "modalita": "",
-   "iscritti": 0,
+   "iscritti": 1,
    "posti": 10,
    "stato": "",
    "scheda": [
