@@ -62,7 +62,7 @@
    "iscrizione_dal": "2026-05-01",
    "iscrizione_al": "2026-12-01",
    "modalita": "",
-   "iscritti": 5,
+   "iscritti": 8,
    "posti": 0,
    "stato": "",
    "scheda": [
@@ -627,7 +627,7 @@
    "iscrizione_dal": "2026-11-01",
    "iscrizione_al": "2027-01-12",
    "modalita": "",
-   "iscritti": 0,
+   "iscritti": 3,
    "posti": 0,
    "stato": "",
    "scheda": [
@@ -1478,7 +1478,7 @@
     "Giovanni Galli"
    ],
    "cond": "",
-   "tecn": "LCIII",
+   "tecn": "LCII",
    "descrizione": "Nuova formula dei corsi di aggiornamento invernali. Gita tecnica di apprendimento sul campo con approfondimenti e ed esercizi pratici. A seconda delle condizioni che si avranno verrà scelta una zona interessante al di fuori degli itinerari conosciuti che permette di trattare alcuni aspetti dei temi seguenti: nivologia, tattica (scelta della traccia), tecnica di corda, incidente da valanga, dinamica di gruppo. Gita con dislivelli contenuti. Corso di aggiornamento diplomi CAS Centrale (1 giorno) rivolto ai capigita sezionali che hanno concluso con successo una formazione CAS o una formazione G+S invernale. Nel caso il corso non fosse al completo verranno accettati anche aiuto-capigita o interessati ad una formazione come capogita invernale (verrà chiesta la partecipazione ai costi).",
    "iscrizione": true,
    "iscrizione_dal": "2026-11-01",
@@ -1490,7 +1490,7 @@
    "scheda": [
     [
      "Esigenze",
-     "Tecn. LCIII (Livello corso III)"
+     "Tecn. LCII (Livello corso II)"
     ],
     [
      "Percorso / Dettagli",
@@ -1828,7 +1828,7 @@
    "iscrizione_dal": "2026-11-01",
    "iscrizione_al": "2027-02-09",
    "modalita": "",
-   "iscritti": 0,
+   "iscritti": 2,
    "posti": 10,
    "stato": "",
    "scheda": [
@@ -2547,7 +2547,7 @@
     "Giovanni Galli"
    ],
    "cond": "",
-   "tecn": "",
+   "tecn": "LCII",
    "descrizione": "Nuova formula dei corsi di aggiornamento invernali. Gita tecnica di apprendimento sul campo con approfondimenti e ed esercizi pratici. A seconda delle condizioni che si avranno verrà scelta una zona interessante al di fuori degli itinerari conosciuti che permette di trattare alcuni aspetti dei temi seguenti: nivologia, tattica (scelta della traccia), tecnica di corda, incidente da valanga, dinamica di gruppo. Gita con dislivelli contenuti. Corso di aggiornamento diplomi CAS Centrale (1 giorno) rivolto ai capigita sezionali che hanno concluso con successo una formazione CAS o una formazione G+S invernale. Nel caso il corso non fosse al completo verranno accettati anche aiuto-capigita o interessati ad una formazione come capogita invernale (verrà chiesta la partecipazione ai costi).",
    "iscrizione": true,
    "iscrizione_dal": "2026-11-01",
@@ -2557,6 +2557,10 @@
    "posti": 10,
    "stato": "",
    "scheda": [
+    [
+     "Esigenze",
+     "Tecn. LCII (Livello corso II)"
+    ],
     [
      "Percorso / Dettagli",
      "Nuova formula dei corsi di aggiornamento invernali.\nGita tecnica di apprendimento sul campo con approfondimenti e ed esercizi pratici.\nA seconda delle condizioni che si avranno verrà scelta una zona interessante al di fuori degli itinerari conosciuti che permette di trattare alcuni aspetti dei temi seguenti: nivologia, tattica (scelta della traccia), tecnica di corda, incidente da valanga, dinamica di gruppo.\nGita con dislivelli contenuti.\n\nCorso di aggiornamento diplomi CAS Centrale (1 giorno) rivolto ai capigita sezionali che hanno concluso con successo una formazione CAS o una formazione G+S invernale.\n\nNel caso il corso non fosse al completo verranno accettati anche aiuto-capigita o interessati ad una formazione come capogita invernale (verrà chiesta la partecipazione ai costi)."
@@ -2719,7 +2723,7 @@
    "iscrizione_dal": "2026-11-01",
    "iscrizione_al": "2027-01-31",
    "modalita": "",
-   "iscritti": 0,
+   "iscritti": 2,
    "posti": 10,
    "stato": "",
    "scheda": [
