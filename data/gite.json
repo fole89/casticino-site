@@ -47,7 +47,7 @@
    "iscrizione_dal": "2026-05-01",
    "iscrizione_al": "2026-12-08",
    "modalita": "",
-   "iscritti": 3,
+   "iscritti": 6,
    "posti": 0,
    "stato": "",
    "scheda": [
@@ -629,7 +629,7 @@
    "modalita": "",
    "iscritti": 0,
    "posti": 6,
-   "stato": "",
+   "stato": "completa",
    "scheda": [
     [
      "Data di riserva",
