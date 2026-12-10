@@ -1,32 +1,6 @@
 {
  "gite": [
   {
-   "id": "1985",
-   "titolo": "Festa conviviale della Sezione",
-   "link": "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=1985",
-   "dal": "2026-12-09",
-   "al": "",
-   "tipo": "Evento",
-   "sigla": "EVE",
-   "gruppi": [
-    "Tutti"
-   ],
-   "capigita": [
-    "Comitato CAS Ticino"
-   ],
-   "cond": "",
-   "tecn": "",
-   "descrizione": "",
-   "iscrizione": true,
-   "iscrizione_dal": "2026-11-01",
-   "iscrizione_al": "2026-12-02",
-   "modalita": "",
-   "iscritti": 27,
-   "posti": 0,
-   "stato": "",
-   "scheda": []
-  },
-  {
    "id": "2046",
    "titolo": "Strecc da Vignun 2586 m - GR",
    "link": "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=2046",
@@ -49,7 +23,7 @@
    "modalita": "",
    "iscritti": 5,
    "posti": 0,
-   "stato": "",
+   "stato": "annullata",
    "scheda": [
     [
      "Esigenze",
@@ -627,7 +601,7 @@
    "iscrizione_dal": "2026-10-01",
    "iscrizione_al": "2027-01-10",
    "modalita": "",
-   "iscritti": 0,
+   "iscritti": 6,
    "posti": 6,
    "stato": "completa",
    "scheda": [
@@ -1351,7 +1325,7 @@
    "iscrizione_dal": "2026-10-01",
    "iscrizione_al": "2027-01-27",
    "modalita": "",
-   "iscritti": 8,
+   "iscritti": 10,
    "posti": 10,
    "stato": "",
    "scheda": [
@@ -2953,7 +2927,7 @@
    "iscrizione_dal": "2026-11-01",
    "iscrizione_al": "",
    "modalita": "",
-   "iscritti": 0,
+   "iscritti": 1,
    "posti": 0,
    "stato": "",
    "scheda": [
