@@ -1,53 +1,6 @@
 {
  "gite": [
   {
-   "id": "2046",
-   "titolo": "Strecc da Vignun 2586 m - GR",
-   "link": "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=2046",
-   "dal": "2026-12-10",
-   "al": "",
-   "tipo": "Scialpinismo",
-   "sigla": "SA",
-   "gruppi": [
-    "Seniori"
-   ],
-   "capigita": [
-    "Luca Salzborn"
-   ],
-   "cond": "B",
-   "tecn": "PD",
-   "descrizione": "Da San Bernardino facile salita verso il passo e per chi se la sente si prosegue verso quota 2586 m.",
-   "iscrizione": true,
-   "iscrizione_dal": "2026-05-01",
-   "iscrizione_al": "2026-12-08",
-   "modalita": "",
-   "iscritti": 5,
-   "posti": 0,
-   "stato": "annullata",
-   "scheda": [
-    [
-     "Esigenze",
-     "Cond. B (abbastanza impegnativo)\nTecn. PD (Poco difficile)"
-    ],
-    [
-     "Tempo della gita, salita/discesa",
-     "5 h"
-    ],
-    [
-     "Carte",
-     "267S San Bernardino"
-    ],
-    [
-     "Percorso / Dettagli",
-     "Da San Bernardino facile salita verso il passo e per chi se la sente si prosegue verso quota 2586 m."
-    ],
-    [
-     "Descrizione",
-     "<a href=\"https://ssl.dropnet.ch/casticino/dropbox/touren/files/2046/Gita%2050%20Strecc%20da%20Vignun.pdf\" rel=\"noopener\">Gita 50 Strecc da Vignun</a>"
-    ]
-   ]
-  },
-  {
    "id": "2147",
    "titolo": "Corso di aggiornamento invernale per monitori",
    "link": "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=2147",
@@ -764,7 +717,7 @@
    "iscrizione_dal": "2026-11-18",
    "iscrizione_al": "2026-12-31",
    "modalita": "Gli interessati sono invitati ad iscriversi e partecipare alla serata di presentazione di mercoledì 18 novembre 2026. L'iscrizione alla prima uscita è valida per tutto il corso.",
-   "iscritti": 8,
+   "iscritti": 9,
    "posti": 18,
    "stato": "",
    "scheda": [
