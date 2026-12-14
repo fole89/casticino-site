@@ -11,6 +11,11 @@ on:
   schedule:
     - cron: "7,37 * * * *"   # ogni mezz'ora
   workflow_dispatch:          # avvio manuale da GitHub › Actions › "Run workflow"
+    inputs:
+      indirizzo:
+        description: "Indirizzo da controllare (vuoto = il sito). Per provare la segnalazione: un percorso che non esiste"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -34,8 +39,10 @@ jobs:
 
       - name: Controlla il sito pubblicato
         id: controllo
+        env:
+          INDIRIZZO: ${{ inputs.indirizzo }}
         run: |
-          if python scripts/controllo_sito.py > resoconto.txt 2>&1; then esito=ok; else esito=errore; fi
+          if python scripts/controllo_sito.py "$INDIRIZZO" > resoconto.txt 2>&1; then esito=ok; else esito=errore; fi
           cat resoconto.txt
           echo "esito=$esito" >> "$GITHUB_OUTPUT"
 

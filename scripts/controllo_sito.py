@@ -70,7 +70,8 @@ def controlla(base):
 
 
 def main():
-    base = sys.argv[1] if len(sys.argv) > 1 else sito()
+    base = (sys.argv[1].strip() if len(sys.argv) > 1 else "") or sito()
+    base = base if base.endswith("/") else base + "/"
     for n in range(1, TENTATIVI + 1):
         problemi = controlla(base)
         if not problemi:
