@@ -9,8 +9,8 @@ name: Controllo del sito
 # - quando il sito torna a posto la segnalazione si chiude da sola.
 # Le e-mail dei workflow pianificati vanno solo a chi ha toccato la riga «cron»: non spostarla senza motivo.
 on:
-  workflow_run:               # dopo ogni deploy: «pages build and deployment» è il nome del workflow interno di GitHub Pages
-    workflows: ["pages build and deployment"]
+  workflow_run:               # dopo ogni deploy: «pages-build-deployment» è il workflow interno di GitHub Pages
+    workflows: ["pages-build-deployment"]
     types: [completed]
   schedule:
     - cron: "7,37 * * * *"   # ogni mezz'ora sulla carta: in questo repo GitHub fa partire gli orari anche con molte ore di ritardo
