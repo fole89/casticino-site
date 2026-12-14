@@ -1,15 +1,19 @@
 name: Controllo del sito
 
-# Ogni mezz'ora controlla il sito pubblicato (scripts/controllo_sito.py): pagine che rispondono e file CSS/JS
+# Dopo ogni deploy di Pages e a orario controlla il sito pubblicato (scripts/controllo_sito.py): pagine che rispondono e file CSS/JS
 # non vuoti e uguali alla loro impronta ?v=. Avvisa una volta sola per guasto:
 # - al primo errore apre la segnalazione «Il sito ha un problema» (Issues) e il workflow fallisce:
-#   GitHub manda l'e-mail di errore a chi ha modificato per ultimo la riga «cron» qui sotto;
+#   GitHub manda l'e-mail di errore a chi ha modificato per ultimo la riga «cron» qui sotto (controlli a orario) o a chi
+#   ha avviato il deploy; se è stato il bot non la riceve nessuno, perciò la segnalazione menziona il proprietario del repo;
 # - finché la segnalazione resta aperta gli errori successivi non fanno fallire il workflow (niente altre e-mail);
 # - quando il sito torna a posto la segnalazione si chiude da sola.
 # Le e-mail dei workflow pianificati vanno solo a chi ha toccato la riga «cron»: non spostarla senza motivo.
 on:
+  workflow_run:               # dopo ogni deploy: «pages build and deployment» è il nome del workflow interno di GitHub Pages
+    workflows: ["pages build and deployment"]
+    types: [completed]
   schedule:
-    - cron: "7,37 * * * *"   # ogni mezz'ora
+    - cron: "7,37 * * * *"   # ogni mezz'ora sulla carta: in questo repo GitHub fa partire gli orari anche con molte ore di ritardo
   workflow_dispatch:          # avvio manuale da GitHub › Actions › "Run workflow"
     inputs:
       indirizzo:
@@ -55,7 +59,7 @@ jobs:
               exit 0
             fi
             {
-              echo "Il controllo automatico ha trovato un problema sul sito pubblicato."
+              echo "@$GITHUB_REPOSITORY_OWNER il controllo automatico ha trovato un problema sul sito pubblicato."
               echo
               echo '```'
               cat resoconto.txt
