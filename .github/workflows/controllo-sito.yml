@@ -1,0 +1,66 @@
+name: Controllo del sito
+
+# Ogni mezz'ora controlla il sito pubblicato (scripts/controllo_sito.py): pagine che rispondono e file CSS/JS
+# non vuoti e uguali alla loro impronta ?v=. Avvisa una volta sola per guasto:
+# - al primo errore apre la segnalazione «Il sito ha un problema» (Issues) e il workflow fallisce:
+#   GitHub manda l'e-mail di errore a chi ha modificato per ultimo la riga «cron» qui sotto;
+# - finché la segnalazione resta aperta gli errori successivi non fanno fallire il workflow (niente altre e-mail);
+# - quando il sito torna a posto la segnalazione si chiude da sola.
+# Le e-mail dei workflow pianificati vanno solo a chi ha toccato la riga «cron»: non spostarla senza motivo.
+on:
+  schedule:
+    - cron: "7,37 * * * *"   # ogni mezz'ora
+  workflow_dispatch:          # avvio manuale da GitHub › Actions › "Run workflow"
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: controllo-sito
+  cancel-in-progress: false
+
+env:
+  TITOLO: "Il sito ha un problema"
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  controllo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Controlla il sito pubblicato
+        id: controllo
+        run: |
+          if python scripts/controllo_sito.py > resoconto.txt 2>&1; then esito=ok; else esito=errore; fi
+          cat resoconto.txt
+          echo "esito=$esito" >> "$GITHUB_OUTPUT"
+
+      - name: Segnala il primo errore, chiudi la segnalazione quando è a posto
+        run: |
+          aperta=$(gh issue list --state open --author "app/github-actions" --search "in:title \"$TITOLO\"" --json number --jq '.[0].number // empty')
+          if [ "${{ steps.controllo.outputs.esito }}" = "errore" ]; then
+            if [ -n "$aperta" ]; then
+              echo "Problema già segnalato (#$aperta): nessun nuovo avviso."
+              exit 0
+            fi
+            {
+              echo "Il controllo automatico ha trovato un problema sul sito pubblicato."
+              echo
+              echo '```'
+              cat resoconto.txt
+              echo '```'
+              echo
+              echo "Spesso basta rilanciare il deploy: Actions › pages-build-deployment › Re-run all jobs."
+              echo "Questa segnalazione si chiude da sola quando il sito torna a posto."
+            } > corpo.md
+            gh issue create --title "$TITOLO" --body-file corpo.md
+            echo "::error::Il sito ha un problema: vedi la segnalazione appena aperta."
+            exit 1
+          fi
+          if [ -n "$aperta" ]; then
+            gh issue close "$aperta" --comment "Il sito è di nuovo a posto (controllo del $(date -u '+%d.%m.%Y %H:%M') UTC)."
+          fi
