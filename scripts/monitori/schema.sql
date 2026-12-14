@@ -1,0 +1,102 @@
+-- Database D1 dell'area monitori (worker.js).
+-- Crearlo una volta: npx wrangler d1 execute casticino-monitori --remote --file=schema.sql
+
+-- chi può entrare: l'elenco lo tiene l'amministratore in /gestione/persone
+CREATE TABLE IF NOT EXISTS monitori (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nome TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,        -- sempre minuscola
+  ruoli TEXT NOT NULL DEFAULT '',    -- separati da virgola, vedi RUOLI in worker.js; vuoto = monitore semplice
+  attivo INTEGER NOT NULL DEFAULT 1, -- 0 = accesso tolto
+  creato TEXT NOT NULL
+);
+
+-- codici spediti per e-mail: una riga anche per gli indirizzi sconosciuti, così la risposta è sempre la stessa
+CREATE TABLE IF NOT EXISTS codici (
+  id TEXT PRIMARY KEY,               -- impronta del gettone nel cookie di chi ha chiesto il codice
+  email TEXT NOT NULL,
+  impronta TEXT NOT NULL,            -- impronta di gettone + codice: il codice in chiaro non si salva
+  creato INTEGER NOT NULL,           -- millisecondi
+  scade INTEGER NOT NULL,
+  tentativi INTEGER NOT NULL DEFAULT 0,
+  usato INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS codici_email ON codici (email, creato);
+
+CREATE TABLE IF NOT EXISTS sessioni (
+  id TEXT PRIMARY KEY,               -- impronta del gettone nel cookie
+  monitore INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,
+  scade INTEGER NOT NULL
+);
+
+-- i PDF stanno nell'archivio R2, qui solo la scheda
+CREATE TABLE IF NOT EXISTS documenti (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  titolo TEXT NOT NULL,
+  categoria TEXT NOT NULL,
+  chiave TEXT NOT NULL,              -- nome del file in R2
+  dimensione INTEGER NOT NULL,       -- byte
+  aggiornato TEXT NOT NULL           -- data e ora ISO dell'ultimo caricamento
+);
+
+-- comande di materiale personale (materiale.js)
+CREATE TABLE IF NOT EXISTS comande (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  monitore INTEGER REFERENCES monitori (id) ON DELETE SET NULL,
+  nome TEXT NOT NULL,                -- copia, se la persona viene tolta dall'elenco
+  email TEXT NOT NULL,
+  giorno TEXT NOT NULL,              -- data dell'ordine al fornitore, AAAA-MM-GG
+  stato TEXT NOT NULL,               -- inviata, da_pagare, confermata, arrivata, consegnata, annullata
+  righe TEXT NOT NULL,               -- JSON: [{nome, quantita, link}]
+  note TEXT NOT NULL DEFAULT '',
+  totale INTEGER,                    -- centesimi, scritto dal responsabile quando accetta
+  pagamento TEXT NOT NULL DEFAULT '',-- come pagare
+  paga_entro TEXT,                   -- AAAA-MM-GG
+  messaggio TEXT NOT NULL DEFAULT '',-- consegna, oppure motivo dell'annullamento
+  creata TEXT NOT NULL,
+  aggiornata TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS comande_stato ON comande (stato, giorno);
+CREATE INDEX IF NOT EXISTS comande_monitore ON comande (monitore);
+
+-- domande al fondo per la formazione avanzata (rimborsi.js); importi in centesimi, date AAAA-MM-GG
+CREATE TABLE IF NOT EXISTS rimborsi (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  persona INTEGER REFERENCES monitori (id) ON DELETE SET NULL,
+  nome TEXT NOT NULL,                -- copia, se la persona viene tolta dall'elenco
+  email TEXT NOT NULL,
+  tipo TEXT NOT NULL,                -- vedi TIPI in rimborsi.js
+  corso TEXT NOT NULL,
+  ente TEXT NOT NULL,
+  dal TEXT NOT NULL,
+  al TEXT NOT NULL,
+  costo INTEGER NOT NULL,            -- quota del corso
+  iban TEXT NOT NULL,
+  conto TEXT NOT NULL,               -- intestatario e indirizzo
+  note TEXT NOT NULL DEFAULT '',
+  stato TEXT NOT NULL,               -- inviata, lista, approvata, da_versare, versata, rifiutata, ritirata
+  contributo INTEGER,                -- deciso dal comitato
+  anno INTEGER,                      -- budget su cui pesa
+  seduta TEXT,                       -- data della decisione
+  messaggio TEXT NOT NULL DEFAULT '',
+  gite INTEGER,
+  giorni INTEGER,
+  attivita TEXT NOT NULL DEFAULT '',
+  attestato TEXT,                    -- nomi dei file in R2
+  ricevuta TEXT,
+  creata TEXT NOT NULL,
+  aggiornata TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS rimborsi_stato ON rimborsi (stato, anno);
+CREATE INDEX IF NOT EXISTS rimborsi_persona ON rimborsi (persona);
+
+-- chi ha fatto cosa su comande e rimborsi: si scrive soltanto, si cancella con la riga a cui si riferisce
+CREATE TABLE IF NOT EXISTS registro (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tabella TEXT NOT NULL,             -- comande, rimborsi
+  riga INTEGER NOT NULL,
+  quando TEXT NOT NULL,              -- data e ora ISO
+  chi TEXT NOT NULL,                 -- nome della persona in quel momento
+  fatto TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS registro_riga ON registro (tabella, riga);

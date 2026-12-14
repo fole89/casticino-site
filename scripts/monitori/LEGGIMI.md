@@ -1,0 +1,97 @@
+# Area riservata dei monitori
+
+Un piccolo servizio su Cloudflare Workers (`worker.js` in questa cartella, con `materiale.js`, `rimborsi.js` e `comune.js`) con un database D1 e un archivio privato R2.
+I monitori entrano con un codice ricevuto per e-mail, senza password, trovano i documenti interni,
+ordinano il materiale personale a prezzo scontato e chiedono i contributi per la formazione. Persone e documenti
+stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubblici.
+
+## Come funziona
+
+- **Accesso**: il monitore scrive la sua e-mail e riceve un codice di 8 cifre, valido 10 minuti e per 5 tentativi. Resta
+  collegato 30 giorni su quel dispositivo. Chi non è nell’elenco vede la stessa pagina, ma non riceve nulla.
+  Ogni indirizzo può chiedere al massimo 5 codici all’ora.
+- **Gestione persone** (`/gestione/persone`, solo con il ruolo *Amministrazione*): si aggiungono una o più persone
+  incollando nome ed e-mail. Togliendo la spunta «Può entrare» l’accesso finisce subito, su tutti i dispositivi.
+  L’ultimo amministratore non si può togliere: conviene averne almeno due.
+- **Gestione documenti** (`/gestione/documenti`): solo PDF, fino a 20 MB, con titolo e categoria. Una categoria nuova si
+  crea scrivendone il nome. Sostituendo il PDF il link resta lo stesso.
+- **Comanda materiale** (`/materiale`): il monitore scrive nome, quantità e link di ogni articolo. Non c’entra con il noleggio.
+- **Gestione comande** (`/gestione/materiale`, solo con il ruolo *Comande di materiale*, che riceve anche l’e-mail di ogni
+  comanda nuova):
+  1. L’ordine al fornitore parte a fine gennaio, aprile, luglio e ottobre (`DATE` in `materiale.js`). Una comanda nuova va
+     alla prima data che dista almeno 14 giorni (`CHIUDE_GIORNI`).
+  2. **Accetta**: si scrivono totale, come pagare (si ripropone l’ultimo testo usato) e termine di pagamento.
+  3. **Pagamento ricevuto**: la comanda è confermata. Se il termine passa la comanda è segnata «Pagamento scaduto»,
+     ma si annulla a mano: un bonifico può arrivare in ritardo.
+  4. Il giorno dell’ordine, la pagina della data elenca gli articoli delle comande pagate, con i pezzi sommati.
+  5. **Il materiale è arrivato**: si avvisano tutti insieme dalla pagina della data, o uno per uno. Poi **Consegnata**.
+
+  Fino alla conferma compresa si può spostare una comanda alla data seguente o annullarla. Ogni passaggio, tranne la
+  consegna, manda un’e-mail al monitore. Le comande concluse si cancellano dopo 12 mesi (di notte).
+- **Rimborsi formazione** (`/rimborsi`): le domande al fondo per la formazione avanzata, secondo il regolamento in vigore dal
+  1.1.2027. Percentuali, budget, termine e minimi di attività sono all’inizio di `rimborsi.js`: se cambia il regolamento, si
+  aggiornano lì.
+- **Gestione rimborsi** (`/gestione/rimborsi`, solo con il ruolo *Rimborsi formazione*):
+  1. *Elenco per la seduta*: le domande da decidere, prima la lista d’attesa e poi in ordine di arrivo, senza IBAN.
+  2. Dopo la seduta si riporta la decisione: **Approvata** (contributo, data della seduta, anno del budget), **lista d’attesa**
+     o **Non accolta**. Non si può superare il budget di 7500 franchi all’anno.
+  3. Quando il corso è concluso e ci sono almeno 4 gite e 10 giorni di attività, il monitore carica l’attestato.
+  4. Si controlla e si fa il versamento, poi **Versato**. Se manca qualcosa si rimanda la domanda con un messaggio.
+
+  Nessuno può decidere o versare la propria domanda: servono almeno due persone con questo ruolo. L’IBAN non compare mai
+  nelle e-mail. Le domande concluse si cancellano dopo 24 mesi, con attestati e ricevute.
+- **Menu di gestione**: i numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
+  pagamento scaduto. Rimborsi: da decidere o da versare, esclusa la propria domanda.
+- **Registro**: in ogni comanda e domanda, «Chi ha fatto cosa» elenca i passaggi con data, ora e nome. Lo vede solo chi
+  gestisce, non si può modificare e si cancella con la comanda o la domanda.
+
+## Prova in locale
+
+Serve Node.js. I comandi `npx wrangler …` si lanciano **da questa cartella** (`scripts/monitori`).
+Crea `.dev.vars` (ignorato da git) con una sola riga, `SVILUPPO=1`: le e-mail, codice compreso, appaiono nel terminale e non partono.
+```bash
+npx wrangler d1 execute casticino-monitori --local --file=schema.sql
+npx wrangler d1 execute casticino-monitori --local --command "INSERT INTO monitori (nome, email, ruoli, creato) VALUES ('Nome Cognome', 'nome@example.ch', 'amministrazione', datetime('now'))"
+npx wrangler dev                  # http://localhost:8787
+```
+Dati e documenti di prova restano in `.wrangler/`, ignorata da git.
+
+## Attivazione (una volta sola)
+
+R2 va prima attivato nel pannello di Cloudflare (**R2 › Overview**): chiede un metodo di pagamento anche per il piano
+gratuito, che comprende 10 GB.
+```bash
+npx wrangler login
+npx wrangler d1 create casticino-monitori --location weur
+npx wrangler r2 bucket create casticino-monitori --location weur
+```
+Copia il `database_id` stampato in `wrangler.toml` (al posto di `DA-COMPILARE`), poi crea le tabelle e il primo
+amministratore, con il suo nome e il suo indirizzo (in minuscolo):
+```bash
+npx wrangler d1 execute casticino-monitori --remote --file=schema.sql
+npx wrangler d1 execute casticino-monitori --remote --command "INSERT INTO monitori (nome, email, ruoli, creato) VALUES ('Nome Cognome', 'nome@example.ch', 'amministrazione', datetime('now'))"
+npx wrangler deploy
+npx wrangler secret put BREVO_API_KEY
+```
+Poi entra e, in *Gestione persone*, dai i ruoli *Comande di materiale* e *Rimborsi formazione* a chi se ne occupa. Per l’elenco dei capigita, dalla radice:
+```bash
+python scripts/monitori/elenco.py .capigita/<export Droptour>.xlsx
+```
+Scrive `.capigita/monitori.txt` (solo nome ed e-mail dei capigita attivi e nuovi, ignorato da git), da incollare in *Aggiungi*.
+
+L’archivio R2 deve restare privato: non attivare né l’indirizzo `r2.dev` né un dominio pubblico.
+Non impostare mai `SVILUPPO` nel servizio pubblicato.
+
+Le 300 e-mail al giorno del piano gratuito di Brevo sono in comune con il noleggio, se si usa lo stesso account.
+
+## Prima di aprirla ai monitori
+
+- **Privacy**: l’area è descritta nei quattro testi (`PRIVACY` in `scripts/redesign/pagine_altre.py`, sezione `#area-monitori`):
+  vanno pubblicati prima di aprirla. Se cambiano dati, cookie o tempi di conservazione (`CONSERVA_…` in `worker.js`), vanno aggiornati.
+- **Mittente**: da un indirizzo Gmail i codici possono finire nella posta indesiderata. Con un indirizzo `@casticino.ch`
+  verificato su Brevo basta cambiare `MAIL_MITTENTE` in `wrangler.toml` e rifare `npx wrangler deploy`.
+- **Link dal sito**: per ora non ce n’è nessuno.
+
+## Dopo il cambio di dominio (casticino.ch)
+
+In `wrangler.toml` cambia `SITO` in `https://casticino.ch/`, poi `npx wrangler deploy`.

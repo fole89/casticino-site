@@ -125,7 +125,7 @@
 <p>The website is hosted by GitHub Pages (GitHub Inc., USA). Like any web server, GitHub logs the IP address, date and time, page requested and browser type of each visit, to run the service and for security. The Section does not receive this data. GitHub participates in the Swiss-U.S. Data Privacy Framework; details are in <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub’s privacy statement</a>.</p>
 
 <h2>Cookies and browser storage</h2>
-<p>The website sets no cookies and uses no analytics, advertising or profiling tools. Fonts are served by the website itself. The trip programme keeps the list of trips for 10 minutes in the browser tab’s storage (sessionStorage), so that a trip’s details open faster: it contains no personal data and is deleted when you close the tab. If you close the notice at the top of the pages, your browser only remembers which notice you closed (localStorage), so as not to show it again: this stays on your device and is not sent to anyone. To open the site faster and also without a connection (for example if you add it to your home screen), your browser keeps some of the site’s pages, images and files in its storage (service worker and cache): they stay on your device and are deleted with the site data in your browser settings.</p>
+<p>The website sets no cookies and uses no analytics, advertising or profiling tools. Only the <a href="#area-monitori">trip leaders’ area</a>, at its own address, uses two cookies needed to sign in. Fonts are served by the website itself. The trip programme keeps the list of trips for 10 minutes in the browser tab’s storage (sessionStorage), so that a trip’s details open faster: it contains no personal data and is deleted when you close the tab. If you close the notice at the top of the pages, your browser only remembers which notice you closed (localStorage), so as not to show it again: this stays on your device and is not sent to anyone. To open the site faster and also without a connection (for example if you add it to your home screen), your browser keeps some of the site’s pages, images and files in its storage (service worker and cache): they stay on your device and are deleted with the site data in your browser settings.</p>
 
 <h2>Trip programme and photos</h2>
 <p>The trip programme and the trip photos are loaded from Droptour (ssl.dropnet.ch, Switzerland), the service the Section uses to manage trips and registrations: when you open these pages, your browser connects to Droptour, which receives your IP address. Registration for trips takes place on Droptour; the data you enter there is used to organise the trip and is visible to the trip leaders.</p>
@@ -139,6 +139,17 @@
 <h2 id="noleggio">Equipment hire</h2>
 <p>The equipment hire form sends your name, e-mail, phone number, notes, dates and the equipment chosen to a small service run by the Section on Cloudflare Workers (Cloudflare Inc., USA; data stored in Europe). Only the equipment manager sees it, and uses it to confirm the request and for pick-up and return. Receipt and confirmation e-mails are sent through Brevo (France). Requests are deleted 12 months after the end of the hire. To protect the form from automated programs, Cloudflare Turnstile is loaded when you start filling it in; Cloudflare receives your IP address and some technical information about your browser, under <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare’s privacy policy</a>. Cloudflare participates in the Swiss-U.S. Data Privacy Framework.</p>
 
+<h2 id="area-monitori">Trip leaders’ area</h2>
+<p>The Section’s trip leaders and youth group leaders have a members-only area at its own address (“Area monitori”, in Italian). It runs on Cloudflare Workers (Cloudflare Inc., USA; data and files stored in Europe) and sends e-mails through Brevo (France). It loads its fonts and logo from this website. We process the following data there:</p>
+<ul>
+<li><strong>Access</strong>: name, e-mail address and any role of the people authorised, for as long as they are on the list. You sign in with a code sent by e-mail. The address you enter to request the code is deleted after about a day.</li>
+<li><strong>Cookies</strong>: only two, both needed to sign in. One links the code to your browser and lasts 10 minutes, the other keeps you signed in for 30 days or until you sign out.</li>
+<li><strong>Equipment orders</strong>: items, notes, amount, payment method and payment status. Visible to the people who manage the orders. Deleted 12 months after the order is closed.</li>
+<li><strong>Training contributions</strong>: course, dates and fee, IBAN, account holder and address, activities carried out, certificate and any receipt. Visible to the people who manage the contributions; the committee, which decides, receives only the name, course, amounts and notes, without the IBAN. Deleted 24 months after the application is closed.</li>
+<li><strong>Log</strong>: for each order and application, who carried out which step and when. Visible to the people who manage it and deleted together with it.</li>
+</ul>
+<p>The data needed for a payment also goes into the Section’s accounts, which must be kept for the period required by law.</p>
+
 <h2>People on the website</h2>
 <p>Names, photos and introductions of the members of the committee, the departments and the trip leaders are published with their consent. Photos of participants may appear in the news and trip reports. If you would like a photo of you or your name removed, write to us.</p>
 
@@ -147,7 +158,7 @@
 
 <h2>Your rights</h2>
 <p>You can ask what data we hold about you, have it corrected or deleted, and object to its use, by writing to <a href="mailto:info@casticino.ch">info@casticino.ch</a>. You can also contact the <a href="https://www.edoeb.admin.ch/en" rel="noopener">Federal Data Protection and Information Commissioner (FDPIC)</a>.</p>
-<p class="small">Last updated: October 2026</p>
+<p class="small">Last updated: December 2026</p>
 </div>
 </div>
 </section>

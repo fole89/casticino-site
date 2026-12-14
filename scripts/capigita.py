@@ -43,7 +43,7 @@ def righe(path):
                 riga[col] = stringhe[int(v.text)] if c.get("t") == "s" else v.text
         tabella.append(riga)
     intestazioni = tabella[0]
-    return [{intestazioni[k]: v.strip() for k, v in r.items() if k in intestazioni} for r in tabella[1:]]
+    return [{intestazioni[k]: (v or "").strip() for k, v in r.items() if k in intestazioni} for r in tabella[1:]]
 
 
 def main():
