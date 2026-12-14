@@ -6,7 +6,7 @@ compatibility_date = "2026-10-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "casticino-monitori"
-database_id = "DA-COMPILARE"   # lo stampa «npx wrangler d1 create casticino-monitori»
+database_id = "27e8871d-9dea-4ce2-908c-75b8c16753bb"
 
 # archivio privato dei PDF: non va reso pubblico, i file passano solo dal Worker dopo il login
 [[r2_buckets]]

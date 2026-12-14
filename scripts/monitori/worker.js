@@ -28,6 +28,11 @@ const MAX_PDF = 20 * 1024 * 1024;
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // mai in chiaro: il servizio pubblicato risponde solo in https (in locale http va bene)
+    if (url.protocol === "http:" && !["localhost", "127.0.0.1"].includes(url.hostname)) {
+      url.protocol = "https:";
+      return Response.redirect(url.href, 301);
+    }
     const c = { request, env, ctx, url, io: null };
     try {
       return protetta(await instrada(c), env);
