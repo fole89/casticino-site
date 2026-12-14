@@ -1,37 +1,6 @@
 {
  "gite": [
   {
-   "id": "2147",
-   "titolo": "Corso di aggiornamento invernale per monitori",
-   "link": "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=2147",
-   "dal": "2026-12-13",
-   "al": "",
-   "tipo": "Corso di formazione",
-   "sigla": "COR",
-   "gruppi": [
-    "Capigita"
-   ],
-   "capigita": [
-    "Geoffroy Jolly"
-   ],
-   "cond": "A",
-   "tecn": "LCI",
-   "descrizione": "",
-   "iscrizione": true,
-   "iscrizione_dal": "2026-05-01",
-   "iscrizione_al": "2026-12-11",
-   "modalita": "",
-   "iscritti": 13,
-   "posti": 12,
-   "stato": "completa",
-   "scheda": [
-    [
-     "Esigenze",
-     "Cond. A (poco impegnativo)\nTecn. LCI (Livello corso I)"
-    ]
-   ]
-  },
-  {
    "id": "2165",
    "titolo": "Corso avanzato racchette (presentazione)",
    "link": "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=2165",
@@ -158,7 +127,7 @@
    "iscrizione_dal": "2026-10-01",
    "iscrizione_al": "2026-12-06",
    "modalita": "",
-   "iscritti": 0,
+   "iscritti": 5,
    "posti": 15,
    "stato": "",
    "scheda": [
@@ -514,7 +483,7 @@
    "iscrizione_dal": "2026-11-01",
    "iscrizione_al": "2027-01-08",
    "modalita": "",
-   "iscritti": 0,
+   "iscritti": 2,
    "posti": 0,
    "stato": "",
    "scheda": [
@@ -765,9 +734,9 @@
    "iscrizione_dal": "2026-11-01",
    "iscrizione_al": "2027-01-09",
    "modalita": "",
-   "iscritti": 0,
+   "iscritti": 8,
    "posti": 8,
-   "stato": "",
+   "stato": "completa",
    "scheda": [
     [
      "Esigenze",
@@ -1054,7 +1023,7 @@
    "iscrizione_dal": "2026-10-01",
    "iscrizione_al": "2027-01-17",
    "modalita": "",
-   "iscritti": 1,
+   "iscritti": 10,
    "posti": 10,
    "stato": "",
    "scheda": [
@@ -2299,7 +2268,7 @@
    "iscrizione_dal": "2026-11-01",
    "iscrizione_al": "2027-02-20",
    "modalita": "",
-   "iscritti": 0,
+   "iscritti": 6,
    "posti": 8,
    "stato": "",
    "scheda": [
@@ -3279,8 +3248,8 @@
    "iscrizione_dal": "2026-12-01",
    "iscrizione_al": "2027-03-19",
    "modalita": "",
-   "iscritti": 0,
-   "posti": 8,
+   "iscritti": 3,
+   "posti": 6,
    "stato": "",
    "scheda": [
     [
