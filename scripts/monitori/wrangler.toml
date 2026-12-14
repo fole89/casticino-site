@@ -1,0 +1,28 @@
+# Area riservata dei monitori (worker.js). Istruzioni: LEGGIMI.md.
+name = "casticino-monitori"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "casticino-monitori"
+database_id = "27e8871d-9dea-4ce2-908c-75b8c16753bb"
+
+# archivio privato dei PDF: non va reso pubblico, i file passano solo dal Worker dopo il login
+[[r2_buckets]]
+binding = "ARCHIVIO"
+bucket_name = "casticino-monitori"
+
+# richiesta e verifica del codice: al massimo 30 al minuto per indirizzo IP
+[[ratelimits]]
+name = "LIMITE_ACCESSO"
+namespace_id = "1002"
+simple = { limit = 30, period = 60 }
+
+# pulizia notturna: via i codici e le sessioni scaduti
+[triggers]
+crons = ["40 2 * * *"]
+
+[vars]
+SITO = "https://fole89.github.io/casticino-site/"   # logo, caratteri e link «Torna al sito»; poi https://casticino.ch/
+MAIL_MITTENTE = "fole89@gmail.com"                  # provvisorio; deve essere un mittente verificato su Brevo

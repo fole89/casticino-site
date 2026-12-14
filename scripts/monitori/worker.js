@@ -1,0 +1,391 @@
+// Area riservata dei monitori: Cloudflare Worker con database D1 (persone, sessioni, schede dei documenti)
+// e archivio R2 (i PDF). Si entra con un codice spedito per e-mail, senza password. Le pagine le genera tutte
+// il Worker, senza JavaScript nel browser. Niente di quello che sta qui dentro va nel repository.
+// Comande di materiale: materiale.js; rimborsi formazione: rimborsi.js; parti comuni: comune.js.
+// Istruzioni per attivarlo: LEGGIMI.md nella stessa cartella; tabelle del database: schema.sql.
+//
+// Variabili (wrangler.toml › [vars]):
+//   SITO             indirizzo del sito pubblico (logo, caratteri, link)
+//   MAIL_MITTENTE    mittente delle e-mail (verificato su Brevo)
+// Segreti (npx wrangler secret put …):
+//   BREVO_API_KEY    chiave API di Brevo: senza, nessuno riceve il codice e nessuno entra
+// Solo in .dev.vars, per le prove:
+//   SVILUPPO=1       scrive le e-mail nel terminale invece di spedirle (vale solo su localhost)
+
+import { RUOLI, Errore, haRuolo, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, protetta } from "./comune.js";
+import { materiale, gestioneMateriale } from "./materiale.js";
+import { rimborsi, gestioneRimborsi } from "./rimborsi.js";
+
+const ORA = 3600e3;
+const CODICE_MINUTI = 10;        // validità del codice
+const CODICE_TENTATIVI = 5;      // codici sbagliati prima di doverne chiedere uno nuovo
+const CODICI_ORA = 5;            // codici all'ora per lo stesso indirizzo e-mail
+const SESSIONE_GIORNI = 30;      // poi si rientra con un nuovo codice
+const CONSERVA_COMANDE = 12;     // mesi: poi le comande concluse si cancellano
+const CONSERVA_RIMBORSI = 24;    // mesi: idem per i rimborsi, con attestati e ricevute
+const MAX_PDF = 20 * 1024 * 1024;
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    // mai in chiaro: il servizio pubblicato risponde solo in https (in locale http va bene)
+    if (url.protocol === "http:" && !["localhost", "127.0.0.1"].includes(url.hostname)) {
+      url.protocol = "https:";
+      return Response.redirect(url.href, 301);
+    }
+    const c = { request, env, ctx, url, io: null };
+    try {
+      return protetta(await instrada(c), env);
+    } catch (e) {
+      const noto = e instanceof Errore;
+      if (!noto) console.log("errore", e && e.stack || e);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|rimborsi)|materiale|rimborsi)/);
+      return protetta(pagina(c, "Qualcosa non va", html`
+        <h1>Qualcosa non va</h1>
+        <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
+        <p><a href="${indietro && c.io && noto && e.stato !== 403 ? indietro[0] : "/"}">Torna indietro</a></p>`,
+        noto ? e.stato : 500), env);
+    }
+  },
+
+  async scheduled(event, env) {
+    const adesso = Date.now();
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM codici WHERE creato < ?").bind(adesso - 24 * ORA),
+      env.DB.prepare("DELETE FROM sessioni WHERE scade < ?").bind(adesso),
+      env.DB.prepare("DELETE FROM comande WHERE stato IN ('consegnata', 'annullata') AND aggiornata < datetime('now', ?)").bind(`-${CONSERVA_COMANDE} months`),
+    ]);
+    const { results } = await env.DB.prepare(
+      "DELETE FROM rimborsi WHERE stato IN ('versata', 'rifiutata', 'ritirata') AND aggiornata < datetime('now', ?) RETURNING attestato, ricevuta"
+    ).bind(`-${CONSERVA_RIMBORSI} months`).all();
+    await env.DB.prepare(
+      "DELETE FROM registro WHERE (tabella = 'comande' AND riga NOT IN (SELECT id FROM comande)) OR (tabella = 'rimborsi' AND riga NOT IN (SELECT id FROM rimborsi))"
+    ).run();
+    const file = results.flatMap((r) => [r.attestato, r.ricevuta]).filter(Boolean);
+    if (file.length) await env.ARCHIVIO.delete(file);
+  },
+};
+
+async function instrada(c) {
+  const { request, env, url } = c, via = url.pathname, metodo = request.method;
+  if (metodo !== "GET" && metodo !== "POST") throw new Errore("Richiesta non prevista.", 405);
+  // i moduli arrivano solo da queste pagine: un altro sito non può inviarli al posto di chi è collegato
+  if (metodo === "POST" && request.headers.get("Origin") !== url.origin) throw new Errore("Richiesta non valida: ricarica la pagina e riprova.", 403);
+
+  c.io = await chiSono(c);
+
+  // senza accesso: solo le pagine del login
+  if (via === "/accedi" && metodo === "POST") return accedi(c);
+  if (via === "/codice") return c.io ? vai("/") : metodo === "POST" ? verifica(c) : paginaCodice(c);
+  if (!c.io) return metodo === "GET" && via === "/" ? paginaAccesso(c) : vai("/");
+
+  // da qui in poi c'è una persona collegata e con l'accesso attivo
+  if (c.io.ruoli) c.conti = await daElaborare(c);
+  if (via === "/" && metodo === "GET") return paginaDocumenti(c);
+  if (via === "/esci" && metodo === "POST") {
+    await env.DB.prepare("DELETE FROM sessioni WHERE id = ?").bind(c.io.sessione).run();
+    return vai("/", [biscotto("sessione", "", 0)]);
+  }
+  let m = via.match(/^\/documenti\/(\d+)$/);
+  if (m && metodo === "GET") return scarica(c, Number(m[1]));
+
+  if (via === "/materiale" || via.startsWith("/materiale/")) return materiale(c);
+  if (via === "/gestione/materiale" || via.startsWith("/gestione/materiale/")) {
+    if (!haRuolo(c.io, "materiale")) throw new Errore("Questa pagina è riservata al responsabile del materiale.", 403);
+    return gestioneMateriale(c);
+  }
+  if (via === "/rimborsi" || via.startsWith("/rimborsi/")) return rimborsi(c);
+  if (via === "/gestione/rimborsi" || via.startsWith("/gestione/rimborsi/")) {
+    if (!haRuolo(c.io, "rimborsi")) throw new Errore("Questa pagina è riservata ai responsabili dei rimborsi.", 403);
+    return gestioneRimborsi(c);
+  }
+  if (via.startsWith("/gestione/")) {
+    if (!haRuolo(c.io, "amministrazione")) throw new Errore("Questa pagina è riservata all’amministrazione.", 403);
+    if (via === "/gestione/persone") return metodo === "POST" ? aggiungiPersone(c) : paginaPersone(c);
+    if (via === "/gestione/documenti") return metodo === "POST" ? caricaDocumento(c) : paginaGestioneDocumenti(c);
+    m = via.match(/^\/gestione\/(persone|documenti)\/(\d+)$/);
+    if (m && metodo === "POST") return (m[1] === "persone" ? cambiaPersona : cambiaDocumento)(c, Number(m[2]));
+  }
+  throw new Errore("Pagina non trovata.", 404);
+}
+
+// ------------------------------------------------------------------ accesso
+
+// la persona collegata, o null. Si rilegge a ogni richiesta: chi viene tolto dall'elenco esce subito
+async function chiSono({ request, env }) {
+  const gettone = leggiBiscotto(request, "sessione");
+  if (!gettone) return null;
+  const id = await impronta(gettone);
+  const r = await env.DB.prepare(
+    `SELECT m.id, m.nome, m.email, m.ruoli FROM sessioni s JOIN monitori m ON m.id = s.monitore
+     WHERE s.id = ? AND s.scade > ? AND m.attivo = 1`
+  ).bind(id, Date.now()).first();
+  return r && { ...r, sessione: id };
+}
+
+// numeri nel menu di gestione: solo quello che aspetta un'azione di chi gestisce
+// (comande da accettare o col pagamento scaduto; domande da decidere o versare, esclusa la propria)
+function daElaborare({ env, io }) {
+  return env.DB.prepare(
+    `SELECT (SELECT COUNT(*) FROM comande WHERE stato = 'inviata' OR (stato = 'da_pagare' AND paga_entro < ?)) AS materiale,
+            (SELECT COUNT(*) FROM rimborsi WHERE stato IN ('inviata', 'da_versare') AND persona IS NOT ?) AS rimborsi`
+  ).bind(oggi(), io.id).first();
+}
+
+async function limite({ request, env }) {
+  const { success } = await env.LIMITE_ACCESSO.limit({ key: request.headers.get("CF-Connecting-IP") || "?" });
+  if (!success) throw new Errore("Troppi tentativi: riprova tra un minuto.", 429);
+}
+
+async function accedi(c) {
+  const { env, ctx } = c;
+  await limite(c);
+  const email = leggiEmail((await modulo(c)).get("email"));
+  if (!email) throw new Errore("Controlla l’indirizzo e-mail.");
+
+  const adesso = Date.now();
+  const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM codici WHERE email = ? AND creato > ?").bind(email, adesso - ORA).first();
+  if (n >= CODICI_ORA) throw new Errore("Hai già chiesto diversi codici: riprova tra un’ora.", 429);
+
+  // stessi passi e stessa risposta che l'indirizzo sia nell'elenco o no
+  const gettone = casuale();
+  const codice = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e8).padStart(8, "0");
+  await env.DB.prepare("INSERT INTO codici (id, email, impronta, creato, scade) VALUES (?, ?, ?, ?, ?)")
+    .bind(await impronta(gettone), email, await impronta(`${gettone}:${codice}`), adesso, adesso + CODICE_MINUTI * 60e3).run();
+  const persona = await env.DB.prepare("SELECT nome FROM monitori WHERE email = ? AND attivo = 1").bind(email).first();
+  if (persona) ctx.waitUntil(mandaCodice(c, email, persona.nome, codice));
+  return vai("/codice", [biscotto("accesso", gettone, CODICE_MINUTI * 60)]);
+}
+
+async function mandaCodice(c, email, nome, codice) {
+  const leggibile = `${codice.slice(0, 4)} ${codice.slice(4)}`;
+  await mail(c, email, nome, `${leggibile} è il tuo codice per l’area monitori`,
+    `Ciao ${nome},\n\nil tuo codice per entrare nell’area monitori è:\n\n${leggibile}\n\n` +
+    `Vale ${CODICE_MINUTI} minuti. Non darlo a nessuno: il CAS Ticino non te lo chiederà mai.\n` +
+    `Se non l’hai chiesto tu, ignora questa e-mail.\n\nCAS Ticino`);
+}
+
+async function verifica(c) {
+  const { request, env } = c;
+  await limite(c);
+  const codice = String((await modulo(c)).get("codice") || "").replace(/\D/g, "");
+  const gettone = leggiBiscotto(request, "accesso");
+  if (!gettone) return paginaCodice(c, "Il codice è scaduto: chiedine uno nuovo.", 400);
+  const id = await impronta(gettone), adesso = Date.now();
+  // il tentativo si conta prima del confronto, in un colpo solo: più richieste insieme non ne guadagnano altri
+  const r = await env.DB.prepare(
+    "UPDATE codici SET tentativi = tentativi + 1 WHERE id = ? AND usato = 0 AND scade > ? AND tentativi < ? RETURNING email, impronta, tentativi"
+  ).bind(id, adesso, CODICE_TENTATIVI).first();
+  if (!r) return paginaCodice(c, "Il codice non vale più: chiedine uno nuovo.", 400);
+  const giusto = uguali(r.impronta, await impronta(`${gettone}:${codice}`));
+  const persona = giusto && await env.DB.prepare("SELECT id FROM monitori WHERE email = ? AND attivo = 1").bind(r.email).first();
+  if (!persona) {
+    return paginaCodice(c, r.tentativi >= CODICE_TENTATIVI ? "Troppi codici sbagliati: chiedine uno nuovo." : "Il codice non è giusto: controllalo e riprova.", 400);
+  }
+  const usato = await env.DB.prepare("UPDATE codici SET usato = 1 WHERE id = ? AND usato = 0").bind(id).run();
+  if (!usato.meta.changes) return paginaCodice(c, "Il codice è già stato usato: chiedine uno nuovo.", 400);
+
+  const sessione = casuale();
+  await env.DB.prepare("INSERT INTO sessioni (id, monitore, scade) VALUES (?, ?, ?)")
+    .bind(await impronta(sessione), persona.id, adesso + SESSIONE_GIORNI * 24 * ORA).run();
+  return vai("/", [biscotto("sessione", sessione, SESSIONE_GIORNI * 86400), biscotto("accesso", "", 0)]);
+}
+
+function paginaAccesso(c) {
+  return pagina(c, "Accesso", html`
+    <div class="stretta">
+      <h1>Area monitori</h1>
+      <p>Scrivi l’indirizzo e-mail con cui sei iscritto come monitore: ti mandiamo un codice per entrare.</p>
+      <form method="post" action="/accedi">
+        <label>E-mail <input type="email" name="email" required autocomplete="email" maxlength="200" autofocus></label>
+        <button class="primario">Mandami il codice</button>
+      </form>
+    </div>`);
+}
+
+function paginaCodice(c, errore = "", stato = 200) {
+  return pagina(c, "Codice", html`
+    <div class="stretta">
+      <h1>Controlla la posta</h1>
+      <p>Se il tuo indirizzo è nell’elenco dei monitori, hai ricevuto un’e-mail con un codice di 8 cifre. Vale ${CODICE_MINUTI} minuti.</p>
+      ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
+      <form method="post" action="/codice">
+        <label>Codice <input class="codice" name="codice" required inputmode="numeric" autocomplete="one-time-code" maxlength="12" autofocus></label>
+        <button class="primario">Entra</button>
+      </form>
+      <p class="muted">Non è arrivato? Guarda nella posta indesiderata, oppure <a href="/">chiedi un nuovo codice</a>.</p>
+    </div>`, stato);
+}
+
+// ------------------------------------------------------------------ documenti
+
+async function elencoDocumenti(env) {
+  const { results } = await env.DB.prepare("SELECT * FROM documenti ORDER BY categoria COLLATE NOCASE, titolo COLLATE NOCASE").all();
+  return results;
+}
+
+async function paginaDocumenti(c) {
+  const gruppi = Map.groupBy(await elencoDocumenti(c.env), (d) => d.categoria);
+  return pagina(c, "Documenti", html`
+    <h1>Documenti</h1>
+    ${gruppi.size ? [...gruppi].map(([categoria, documenti]) => html`
+      <section>
+        <h2>${categoria}</h2>
+        <ul class="elenco">${documenti.map((d) => html`
+          <li><a href="/documenti/${d.id}">${d.titolo}</a> <span class="muted">PDF, ${peso(d.dimensione)} · ${giorno(d.aggiornato)}</span></li>`)}
+        </ul>
+      </section>`) : html`<p class="muted">Non c’è ancora nessun documento.</p>`}`);
+}
+
+async function scarica({ env }, id) {
+  const d = await env.DB.prepare("SELECT titolo, chiave FROM documenti WHERE id = ?").bind(id).first();
+  return invia(env, d && d.chiave, d && d.titolo);
+}
+
+async function paginaGestioneDocumenti(c) {
+  const documenti = await elencoDocumenti(c.env);
+  return pagina(c, "Gestione documenti", html`
+    <h1>Gestione documenti</h1>
+    <datalist id="categorie">${[...new Set(documenti.map((d) => d.categoria))].map((x) => html`<option value="${x}"></option>`)}</datalist>
+    <section>
+      <h2>Carica un documento</h2>
+      <form method="post" action="/gestione/documenti" enctype="multipart/form-data">
+        ${campiDocumento()}
+        <label>PDF (al massimo ${peso(MAX_PDF)}) <input type="file" name="file" accept="application/pdf,.pdf" required></label>
+        <button class="primario">Carica</button>
+      </form>
+    </section>
+    <section>
+      <h2>Documenti caricati (${documenti.length})</h2>
+      ${documenti.map((d) => html`
+      <details class="voce">
+        <summary><strong>${d.titolo}</strong> <span class="muted">${d.categoria} · ${giorno(d.aggiornato)}</span></summary>
+        <form method="post" action="/gestione/documenti/${d.id}" enctype="multipart/form-data">
+          ${campiDocumento(d)}
+          <label>Sostituisci il PDF (facoltativo) <input type="file" name="file" accept="application/pdf,.pdf"></label>
+          <button name="azione" value="salva" class="primario">Salva</button>
+        </form>
+        ${elimina(`/gestione/documenti/${d.id}`, "Eliminare il documento? Non si può annullare.")}
+      </details>`)}
+    </section>`);
+}
+
+function campiDocumento(d = {}) {
+  return html`
+    <label>Titolo <input name="titolo" required maxlength="150" value="${d.titolo || ""}"></label>
+    <label>Categoria <input name="categoria" required maxlength="60" list="categorie" value="${d.categoria || ""}" placeholder="per esempio Formazione"></label>`;
+}
+
+function datiDocumento(f) {
+  const titolo = testo(f.get("titolo"), 150), categoria = testo(f.get("categoria"), 60);
+  if (!titolo || !categoria) throw new Errore("Servono titolo e categoria.");
+  return { titolo, categoria };
+}
+
+async function caricaDocumento(c) {
+  const f = await modulo(c, MAX_PDF + 1e5), { titolo, categoria } = datiDocumento(f);
+  const file = await archivia(c.env, f.get("file"), "documenti", ["pdf"], MAX_PDF);
+  if (!file) throw new Errore("Scegli il PDF da caricare.");
+  await c.env.DB.prepare("INSERT INTO documenti (titolo, categoria, chiave, dimensione, aggiornato) VALUES (?, ?, ?, ?, ?)")
+    .bind(titolo, categoria, file.chiave, file.dimensione, new Date().toISOString()).run();
+  return vai("/gestione/documenti?ok=caricato");
+}
+
+async function cambiaDocumento(c, id) {
+  const { env } = c, f = await modulo(c, MAX_PDF + 1e5);
+  const d = await env.DB.prepare("SELECT * FROM documenti WHERE id = ?").bind(id).first();
+  if (!d) throw new Errore("Documento non trovato.", 404);
+  if (f.get("azione") === "elimina") {
+    await env.DB.prepare("DELETE FROM documenti WHERE id = ?").bind(id).run();
+    await env.ARCHIVIO.delete(d.chiave);
+    return vai("/gestione/documenti?ok=tolto");
+  }
+  const { titolo, categoria } = datiDocumento(f), file = await archivia(env, f.get("file"), "documenti", ["pdf"], MAX_PDF);
+  await env.DB.prepare("UPDATE documenti SET titolo = ?, categoria = ?, chiave = ?, dimensione = ?, aggiornato = ? WHERE id = ?")
+    .bind(titolo, categoria, file ? file.chiave : d.chiave, file ? file.dimensione : d.dimensione, file ? new Date().toISOString() : d.aggiornato, id).run();
+  if (file) await env.ARCHIVIO.delete(d.chiave);
+  return vai("/gestione/documenti?ok=modificato");
+}
+
+// ------------------------------------------------------------------ persone
+
+async function paginaPersone(c) {
+  const { results } = await c.env.DB.prepare("SELECT * FROM monitori ORDER BY attivo DESC, nome COLLATE NOCASE").all();
+  const attivi = results.filter((p) => p.attivo).length;
+  return pagina(c, "Gestione persone", html`
+    <h1>Gestione persone</h1>
+    <section>
+      <h2>Aggiungi</h2>
+      <form method="post" action="/gestione/persone">
+        <label>Una persona per riga, nome e indirizzo e-mail. Puoi incollare le colonne da Excel.
+          <textarea name="elenco" rows="5" required maxlength="50000" placeholder="Anna Esempio; anna@example.ch"></textarea></label>
+        <button class="primario">Aggiungi</button>
+      </form>
+      <p class="muted">Chi è già nell’elenco resta com’è. Non parte nessuna e-mail: avvisa tu le persone nuove.</p>
+    </section>
+    <section>
+      <h2>Con accesso: ${attivi}${results.length > attivi ? ` · senza: ${results.length - attivi}` : ""}</h2>
+      ${results.map((p) => html`
+      <details class="voce">
+        <summary><strong>${p.nome}</strong> <span class="muted">${p.email}${p.ruoli ? ` · ${nomiRuoli(p.ruoli)}` : ""}${p.attivo ? "" : " · accesso tolto"}</span></summary>
+        <form method="post" action="/gestione/persone/${p.id}">
+          <label>Nome <input name="nome" required maxlength="100" value="${p.nome}"></label>
+          <label>E-mail <input type="email" name="email" required maxlength="200" value="${p.email}"></label>
+          <label class="spunta"><input type="checkbox" name="attivo" value="1"${p.attivo ? crudo(" checked") : ""}> Può entrare nell’area monitori</label>
+          ${Object.entries(RUOLI).map(([k, nome]) => html`
+          <label class="spunta"><input type="checkbox" name="ruoli" value="${k}"${haRuolo(p, k) ? crudo(" checked") : ""}> ${nome}</label>`)}
+          <button name="azione" value="salva" class="primario">Salva</button>
+        </form>
+        ${elimina(`/gestione/persone/${p.id}`, "Eliminare la persona dall’elenco? Non si può annullare.")}
+      </details>`)}
+    </section>`);
+}
+
+const nomiRuoli = (ruoli) => ruoli.split(",").map((r) => RUOLI[r] || r).join(", ");
+
+// «Nome; email», «Nome <email>» o colonne di Excel: l'indirizzo si riconosce da solo, il resto è il nome
+async function aggiungiPersone(c) {
+  const righe = String((await modulo(c)).get("elenco") || "").split(/\r?\n/).filter((r) => r.trim());
+  if (!righe.length) throw new Errore("Scrivi almeno una persona.");
+  if (righe.length > 300) throw new Errore("Al massimo 300 persone per volta.");
+  const persone = righe.map((riga) => {
+    const trovata = riga.match(/[^\s;,<>"]+@[^\s;,<>"]+/);
+    const email = trovata && leggiEmail(trovata[0]);
+    const nome = trovata && testo(riga.replace(trovata[0], " ").replace(/[;,<>"\t]+/g, " "), 100);
+    if (!email || !nome) throw new Errore(`Non capisco questa riga, e non ho aggiunto nessuno: «${riga.trim().slice(0, 120)}». Servono nome e e-mail.`);
+    return { nome, email };
+  });
+  const adesso = new Date().toISOString();
+  const nuova = c.env.DB.prepare("INSERT INTO monitori (nome, email, creato) VALUES (?, ?, ?) ON CONFLICT (email) DO NOTHING");
+  await c.env.DB.batch(persone.map((p) => nuova.bind(p.nome, p.email, adesso)));
+  return vai("/gestione/persone?ok=aggiunte");
+}
+
+async function cambiaPersona(c, id) {
+  const { env } = c, f = await modulo(c);
+  const p = await env.DB.prepare("SELECT * FROM monitori WHERE id = ?").bind(id).first();
+  if (!p) throw new Errore("Persona non trovata.", 404);
+  const via = f.get("azione") === "elimina";
+  const attivo = !via && f.get("attivo") === "1";
+  const ruoli = via ? "" : f.getAll("ruoli").filter((r) => Object.hasOwn(RUOLI, r)).join(",");
+
+  // deve sempre restare qualcuno che può gestire l'elenco
+  if (!attivo || !haRuolo({ ruoli }, "amministrazione")) {
+    const { n } = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM monitori WHERE id <> ? AND attivo = 1 AND ',' || ruoli || ',' LIKE '%,amministrazione,%'").bind(id).first();
+    if (!n) throw new Errore("È l’unica persona con l’amministrazione: prima dai questo ruolo a qualcun altro.", 409);
+  }
+  const esci = env.DB.prepare("DELETE FROM sessioni WHERE monitore = ?").bind(id);
+  if (via) {
+    await env.DB.batch([esci, env.DB.prepare("DELETE FROM monitori WHERE id = ?").bind(id)]);
+    return vai("/gestione/persone?ok=eliminata");
+  }
+  const nome = testo(f.get("nome"), 100), email = leggiEmail(f.get("email"));
+  if (!nome || !email) throw new Errore("Servono nome e un indirizzo e-mail valido.");
+  const doppia = await env.DB.prepare("SELECT 1 FROM monitori WHERE email = ? AND id <> ?").bind(email, id).first();
+  if (doppia) throw new Errore("Questo indirizzo e-mail è già di un’altra persona.", 409);
+  const salva = env.DB.prepare("UPDATE monitori SET nome = ?, email = ?, ruoli = ?, attivo = ? WHERE id = ?").bind(nome, email, ruoli, attivo ? 1 : 0, id);
+  // accesso tolto o indirizzo cambiato: fuori da tutti i dispositivi
+  await env.DB.batch(!attivo || email !== p.email ? [salva, esci] : [salva]);
+  return vai("/gestione/persone?ok=salvata");
+}
