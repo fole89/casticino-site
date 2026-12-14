@@ -118,7 +118,7 @@ T = {
                logo_sotto="Club Alpino Svizzero", cerca="Cerca nel sito", gite="Programma gite",
                lingua="Lingua", percorso="Percorso", seguici="Seguici", sostegno="Con il sostegno di",
                sezione="Club Alpino Svizzero, Sezione Ticino", su_instagram="CAS Ticino su Instagram", su_facebook="CAS Ticino su Facebook",
-               redazione="Area redazione", adesione="Adesione", privacy="Protezione dei dati", locale="it_CH",
+               redazione="Area redazione", monitori="Area monitori", adesione="Adesione", privacy="Protezione dei dati", locale="it_CH",
                avviso="Avviso", avviso_chiudi="Chiudi l’avviso", avviso_link="Scopri di più",
                app="App sul telefono", app_installa="Installa l’app", app_ios="Su iPhone: tocca Condividi, poi «Aggiungi alla schermata Home».",
                notifiche="Notifiche", notifiche_p="Le notizie importanti dalla sezione",
@@ -130,7 +130,7 @@ T = {
                logo_sotto="Schweizer Alpen-Club", cerca="Suche (italienisch)", gite="Tourenprogramm",
                lingua="Sprache", percorso="Pfad", seguici="Folgen Sie uns", sostegno="Mit Unterstützung von",
                sezione="Schweizer Alpen-Club SAC, Sektion Ticino", su_instagram="CAS Ticino auf Instagram", su_facebook="CAS Ticino auf Facebook",
-               redazione="Redaktion", privacy="Datenschutz", locale="de_CH", adesione="Mitgliedschaft",
+               redazione="Redaktion", monitori="Für Tourenleitende", privacy="Datenschutz", locale="de_CH", adesione="Mitgliedschaft",
                avviso="Hinweis", avviso_chiudi="Hinweis schliessen", avviso_link="Mehr erfahren",
                app="App auf dem Telefon", app_installa="App installieren", app_ios="Auf dem iPhone: Teilen antippen, dann «Zum Home-Bildschirm».",
                notifiche="Mitteilungen", notifiche_p="Wichtige Neuigkeiten der Sektion (italienisch)",
@@ -142,7 +142,7 @@ T = {
                logo_sotto="Club Alpin Suisse", cerca="Recherche (en italien)", gite="Programme des courses",
                lingua="Langue", percorso="Fil d’Ariane", seguici="Suivez-nous", sostegno="Avec le soutien de",
                sezione="Club Alpin Suisse CAS, Section Ticino", su_instagram="CAS Ticino sur Instagram", su_facebook="CAS Ticino sur Facebook",
-               redazione="Rédaction", privacy="Protection des données", locale="fr_CH", adesione="Adhésion",
+               redazione="Rédaction", monitori="Espace chefs de course", privacy="Protection des données", locale="fr_CH", adesione="Adhésion",
                avviso="Avis", avviso_chiudi="Fermer l’avis", avviso_link="En savoir plus",
                app="L’app sur votre téléphone", app_installa="Installer l’app", app_ios="Sur iPhone : touchez Partager, puis « Sur l’écran d’accueil ».",
                notifiche="Notifications", notifiche_p="Les nouvelles importantes de la section (en italien)",
@@ -154,7 +154,7 @@ T = {
                logo_sotto="Swiss Alpine Club", cerca="Search (in Italian)", gite="Trip programme",
                lingua="Language", percorso="Breadcrumb", seguici="Follow us", sostegno="With the support of",
                sezione="Swiss Alpine Club SAC, Ticino Section", su_instagram="CAS Ticino on Instagram", su_facebook="CAS Ticino on Facebook",
-               redazione="Editors", privacy="Privacy", locale="en_GB", adesione="Membership",
+               redazione="Editors", monitori="Trip leaders’ area", privacy="Privacy", locale="en_GB", adesione="Membership",
                avviso="Notice", avviso_chiudi="Close the notice", avviso_link="Find out more",
                app="App on your phone", app_installa="Install the app", app_ios="On iPhone: tap Share, then «Add to Home Screen».",
                notifiche="Notifications", notifiche_p="Important news from the section (in Italian)",
@@ -362,6 +362,9 @@ def social(cls=""):
 </div>"""
 
 
+MONITORI = "https://casticino-monitori.fole89.workers.dev/"   # area riservata (scripts/monitori/), solo in italiano
+
+
 def footer():
     cols = []
     for label, _, sub in menu():
@@ -398,7 +401,7 @@ def footer():
 {cols}
 </div>
 {SPONSORS.replace("{sostegno}", t('sostegno'))}
-<div class="footer-bottom"><span>© 2026 CAS Ticino</span><span>{t('sezione')}</span><a href="{L('privacy.html')}">{t('privacy')}</a><a href="admin/">{t('redazione')}</a></div>
+<div class="footer-bottom"><span>© 2026 CAS Ticino</span><span>{t('sezione')}</span><a href="{L('privacy.html')}">{t('privacy')}</a><a href="{MONITORI}">{t('monitori')}</a><a href="admin/">{t('redazione')}</a></div>
 </div>
 </footer>
 <script src="{asset("assets/site.js")}" defer></script>

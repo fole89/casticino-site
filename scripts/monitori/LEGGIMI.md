@@ -90,7 +90,7 @@ Le 300 e-mail al giorno del piano gratuito di Brevo sono in comune con il nolegg
   vanno pubblicati prima di aprirla. Se cambiano dati, cookie o tempi di conservazione (`CONSERVA_…` in `worker.js`), vanno aggiornati.
 - **Mittente**: da un indirizzo Gmail i codici possono finire nella posta indesiderata. Con un indirizzo `@casticino.ch`
   verificato su Brevo basta cambiare `MAIL_MITTENTE` in `wrangler.toml` e rifare `npx wrangler deploy`.
-- **Link dal sito**: per ora non ce n’è nessuno.
+- **Link dal sito**: è nell’ultima riga del piè di pagina (`MONITORI` in `scripts/redesign/shared.py`). Se cambia l’indirizzo dell’area, si aggiorna lì.
 
 ## Dopo il cambio di dominio (casticino.ch)
 
