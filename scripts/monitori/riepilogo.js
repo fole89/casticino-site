@@ -59,5 +59,5 @@ export async function paginaRiepilogo(c) {
     <h1>Riepilogo annuale</h1>
     <p class="lead">Solo totali, senza nomi: restano anche quando le singole richieste vengono cancellate.</p>
     ${anni.length ? anni.map(anno) : html`<p>Ancora niente da riassumere.</p>`}
-    <p class="muted">${magazzino ? "Il materiale conta da quando viene ritirato, con gli importi indicativi; le comande quando sono consegnate. " : ""}${fondo ? "I rimborsi contano quando sono versati, nell’anno del budget." : ""}</p>`);
+    <p class="muted">${magazzino ? "Il materiale conta da quando viene ritirato, con l’importo previsto e, dopo la riconsegna, quello pagato; le comande quando sono consegnate. " : ""}${fondo ? "I rimborsi contano quando sono versati, nell’anno del budget." : ""}</p>`);
 }

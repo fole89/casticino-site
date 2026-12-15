@@ -31,6 +31,7 @@ const AZIONI = {
   rifiuta: [["attesa"], "rifiutata", "rifiutata"],
   ritira: [["confermata"], "ritirata", null],
   riconsegna: [["ritirata"], "riconsegnata", null],
+  correggi: [["riconsegnata"], "riconsegnata", null],   // solo l'importo pagato
   annulla: [["attesa", "confermata"], "annullata", "annullata"],
 };
 
@@ -456,7 +457,8 @@ export class Gestione extends WorkerEntrypoint {
   }
 
   // chi: nome di chi l'ha fatto, resta nella richiesta con la data. { errore } se non si può
-  // totale: franchi scritti da chi conferma una gita o un corso (null: resta quello calcolato)
+  // totale: franchi scritti da chi conferma una gita o un corso (null: resta quello calcolato), poi quelli pagati davvero alla
+  // riconsegna, che possono essere diversi dal preventivo (meno giorni); le gite giovani sono gratis
   async cambia(id, nome, messaggio, chi, totale = null) {
     const { env, ctx } = this;
     const r = await env.DB.prepare("SELECT * FROM richieste WHERE id = ?").bind(id).first();
@@ -471,8 +473,11 @@ export class Gestione extends WorkerEntrypoint {
     if (!da.includes(r.stato)) return giaCambiata;
     const deciso = nome === "conferma" && ["gita", "corso"].includes(r.tipo);
     if (deciso && r.tipo === "corso" && totale === null) return { errore: "Scrivi il prezzo forfettario del corso (0 se è gratis)." };
-    if (deciso && totale !== null) r.totale = totale;
-    const nota = `${r.nota_gestore ? `${r.nota_gestore}\n` : ""}${dataCh(oggi())} ${STATI[nuovo]} · ${chi}${messaggio ? `: ${messaggio}` : ""}`;
+    const saldo = ["riconsegna", "correggi"].includes(nome) && r.tipo !== "giovani", prima = r.totale;
+    if (saldo && totale === null) return { errore: "Scrivi l’importo pagato (0 se non è stato pagato niente)." };
+    if ((deciso || saldo) && totale !== null) r.totale = totale;
+    const cosa = `${nome === "correggi" ? "Importo corretto" : STATI[nuovo]}${saldo ? `, pagati Fr. ${r.totale}.–${r.totale !== prima ? ` (prima Fr. ${prima}.–)` : ""}` : ""}`;
+    const nota = `${r.nota_gestore ? `${r.nota_gestore}\n` : ""}${dataCh(oggi())} ${cosa} · ${chi}${messaggio ? `: ${messaggio}` : ""}`;
     // solo se nel frattempo non è cambiata: un doppio clic non manda due e-mail
     const { meta } = await env.DB.prepare("UPDATE richieste SET stato = ?, aggiornata = ?, nota_gestore = ?, totale = ? WHERE id = ? AND stato = ?")
       .bind(nuovo, new Date().toISOString(), nota, r.totale, id, r.stato).run();

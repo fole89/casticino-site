@@ -30,7 +30,8 @@ gestisce nell’area riservata. I dati personali stanno solo lì, mai nel reposi
   - *Da confermare* → **Conferma** o **Rifiuta**: il socio riceve un’e-mail con l’eventuale messaggio (ad esempio
     l’orario di ritiro).
   - *Confermata* → **Ritirata** quando il materiale esce, oppure **Annulla**, con un’e-mail al socio.
-  - *Ritirata* → **Riconsegnata**: da quel momento il materiale torna libero.
+  - *Ritirata* → **Riconsegnato e pagato**: si scrive l’importo pagato (è già inserito quello previsto, da correggere per esempio se
+    i giorni sono stati meno) e il materiale torna libero. L’importo si può correggere anche dopo, tra le *Concluse*. Le gite giovani sono gratis.
   - Una richiesta lasciata *Da confermare* per più di una settimana scade da sola (di notte): diventa *Scaduta*, il
     materiale torna libero e il socio riceve un’e-mail che lo invita a mandarne una nuova.
   - Le richieste rifiutate, annullate, scadute o riconsegnate si possono eliminare. Comunque il servizio le cancella da solo

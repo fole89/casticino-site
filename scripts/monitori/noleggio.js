@@ -60,12 +60,15 @@ function franchiInteri(v) {
 
 function prezzo(r) {
   if (r.tipo === "giovani") return "Gratuito: gita giovani";
+  if (r.stato === "riconsegnata") return html`Pagato: <strong>Fr.&nbsp;${r.totale}.–</strong>`;
   if (r.tipo === "corso" && r.stato === "attesa") return "Prezzo forfettario, deciso con la conferma";
   return html`${r.tipo === "corso" ? "Forfait" : r.stato === "attesa" || r.tipo === "noleggio" ? "Totale indicativo" : "Totale"}: <strong>Fr.&nbsp;${r.totale}.–</strong>`;
 }
 
+const contaGiorni = (r) => Math.round((Date.parse(r.al) - Date.parse(r.dal)) / 864e5) + 1;
+
 function periodo(r) {
-  const giorni = Math.round((Date.parse(r.al) - Date.parse(r.dal)) / 864e5) + 1;
+  const giorni = contaGiorni(r);
   return html`${r.al === r.dal ? html`<strong>${dataCh(r.dal)}</strong>` : html`Dal <strong>${dataCh(r.dal)}</strong> al <strong>${dataCh(r.al)}</strong>`} (${giorni} ${giorni === 1 ? "giorno" : "giorni"})`;
 }
 
@@ -76,6 +79,7 @@ function scheda(r, vista) {
   const bottone = (azione, nome, tipo = "primario") => html`<button name="azione" value="${azione}" class="${tipo}">${nome}</button>`;
   const invia = (contenuto) => html`<form method="post" action="/gestione/noleggio/${r.id}"><input type="hidden" name="vista" value="${vista}">${contenuto}</form>`;
   const messaggio = (etichetta, esempio = "") => html`<label>${etichetta} <textarea name="messaggio" rows="2" maxlength="2000" placeholder="${esempio}"></textarea></label>`;
+  const giorni = contaGiorni(r), pagato = (aiuto = "") => html`<label>Importo pagato in franchi <input name="totale" required inputmode="numeric" maxlength="12" value="${r.totale}">${aiuto && html`<span class="muted">${aiuto}</span>`}</label>`;
   return html`
     <article class="comanda" id="n${r.id}">
       <p class="testa"><strong>n. ${r.id} · ${r.nome}</strong> <span class="stato${classe ? ` stato--${classe}` : ""}">${stato}</span></p>
@@ -97,7 +101,9 @@ function scheda(r, vista) {
       ${r.stato === "confermata" ? html`
         ${invia(bottone("ritira", "Materiale ritirato"))}
         <details class="elimina"><summary>Annulla…</summary>${invia(html`${messaggio("Motivo (facoltativo)")}${bottone("annulla", "Annulla il noleggio e avvisa", "")}`)}</details>` : ""}
-      ${r.stato === "ritirata" ? invia(bottone("riconsegna", "Materiale riconsegnato")) : ""}
+      ${r.stato === "ritirata" ? invia(r.tipo === "giovani" ? bottone("riconsegna", "Materiale riconsegnato") : html`${
+        pagato(`Previsto: Fr. ${r.totale}.–${r.tipo !== "corso" && giorni > 1 ? ` per ${giorni} giorni` : ""}. Correggilo se il costo è diverso, per esempio per meno giorni.`)}${bottone("riconsegna", "Riconsegnato e pagato")}`) : ""}
+      ${r.stato === "riconsegnata" && r.tipo !== "giovani" ? html`<details class="elimina"><summary>Correggi l’importo…</summary>${invia(html`${pagato()}${bottone("correggi", "Salva l’importo", "")}`)}</details>` : ""}
       ${vista === "concluse" ? elimina(`/gestione/noleggio/${r.id}`, "Eliminare la richiesta? Non si può annullare, e non conterà più nel riepilogo dell’anno.", html`<input type="hidden" name="vista" value="concluse">`) : ""}
     </article>`;
 }
