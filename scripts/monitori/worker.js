@@ -332,8 +332,8 @@ async function cambiaDocumento(c, id) {
 async function paginaPersone(c) {
   const { results } = await c.env.DB.prepare("SELECT * FROM monitori ORDER BY attivo DESC, nome COLLATE NOCASE").all();
   const attivi = results.filter((p) => p.attivo).length;
-  // il super-amministratore vede bloccate le proprie spunte, che comunque non cambiano (cambiaPersona())
-  const ferme = (p) => (p.id === c.io.id && eSuper(p) ? crudo(" disabled") : "");
+  // il super-amministratore vede bloccata la propria scheda, che comunque non si può cambiare (cambiaPersona())
+  const ferma = (p) => p.id === c.io.id && eSuper(p), blocco = (p) => (ferma(p) ? crudo(" disabled") : "");
   return pagina(c, "Gestione persone", html`
     <h1>Gestione persone</h1>
     <section>
@@ -361,14 +361,14 @@ async function paginaPersone(c) {
         <summary><strong>${p.nome}</strong> <span class="muted">${p.email}${p.attivo ? "" : " · accesso tolto"}</span> <span class="ruoli">${
           p.ruoli.split(",").filter((r) => RUOLI[r]).map((r) => html`<span class="stato">${RUOLI[r]}</span>`)}</span></summary>
         <form method="post" action="/gestione/persone/${p.id}">
-          <label>Nome <input name="nome" required maxlength="100" value="${p.nome}"></label>
-          <label>E-mail <input type="email" name="email" required maxlength="200" value="${p.email}"></label>
-          <label class="spunta"><input type="checkbox" name="attivo" value="1"${p.attivo ? crudo(" checked") : ""}${ferme(p)}> Può entrare nell’area riservata</label>
+          <label>Nome <input name="nome" required maxlength="100" value="${p.nome}"${blocco(p)}></label>
+          <label>E-mail <input type="email" name="email" required maxlength="200" value="${p.email}"${blocco(p)}></label>
+          <label class="spunta"><input type="checkbox" name="attivo" value="1"${p.attivo ? crudo(" checked") : ""}${blocco(p)}> Può entrare nell’area riservata</label>
           ${Object.entries(RUOLI).map(([k, nome]) => html`
-          <label class="spunta"><input type="checkbox" name="ruoli" value="${k}"${haRuolo(p, k) ? crudo(" checked") : ""}${ferme(p)}> ${nome}</label>`)}
-          <button name="azione" value="salva" class="primario">Salva</button>
+          <label class="spunta"><input type="checkbox" name="ruoli" value="${k}"${haRuolo(p, k) ? crudo(" checked") : ""}${blocco(p)}> ${nome}</label>`)}
+          ${ferma(p) ? "" : html`<button name="azione" value="salva" class="primario">Salva</button>`}
         </form>
-        ${elimina(`/gestione/persone/${p.id}`, "Eliminare la persona dall’elenco? Non si può annullare.")}
+        ${ferma(p) ? "" : elimina(`/gestione/persone/${p.id}`, "Eliminare la persona dall’elenco? Non si può annullare.")}
       </details>`)}
     </section>`);
 }
@@ -387,11 +387,10 @@ async function cambiaPersona(c, id) {
   const p = await env.DB.prepare("SELECT * FROM monitori WHERE id = ?").bind(id).first();
   if (!p) throw new Errore("Persona non trovata.", 404);
   const via = f.get("azione") === "elimina";
-  // il super-amministratore non si tocca: solo lui può correggere il proprio nome e indirizzo, ruoli e accesso restano
-  const fisso = eSuper(p);
-  if (fisso && (via || c.io.id !== id)) throw new Errore("Questa persona non si può modificare né eliminare.", 403);
-  const attivo = fisso || (!via && f.get("attivo") === "1");
-  const ruoli = fisso ? p.ruoli : via ? "" : f.getAll("ruoli").filter((r) => Object.hasOwn(RUOLI, r)).join(",");
+  // il super-amministratore si cambia solo dal database
+  if (eSuper(p)) throw new Errore("Questa persona non si può modificare né eliminare.", 403);
+  const attivo = !via && f.get("attivo") === "1";
+  const ruoli = via ? "" : f.getAll("ruoli").filter((r) => Object.hasOwn(RUOLI, r)).join(",");
 
   // deve sempre restare qualcuno che può gestire l'elenco
   if (!attivo || !haRuolo({ ruoli }, "amministrazione")) {
