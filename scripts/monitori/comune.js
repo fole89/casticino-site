@@ -222,7 +222,6 @@ ${gestione.length ? html`<div class="gestione"><nav class="largo" aria-labelledb
 ${fatto ? html`<p class="fatto" role="status">${fatto}</p>` : ""}
 ${corpo}
 </main>
-<footer class="largo"><a href="${env.SITO}privacy.html#area-riservata">Protezione dei dati</a></footer>
 ${script ? html`<script nonce="${nonce}">${crudo(script)}</script>` : ""}
 </body>
 </html>`;
@@ -284,7 +283,6 @@ nav a[aria-current]{border-color:var(--accent)}
 .numero{display:inline-block;min-width:22px;margin-left:4px;padding:0 7px;border-radius:11px;background:var(--accent);color:#fff;font-size:13px;line-height:22px;text-align:center}
 .nascosto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 main{padding-top:40px;padding-bottom:80px}
-footer{padding-top:16px;padding-bottom:28px;font-size:15px;color:var(--muted)}
 section{margin-bottom:44px}
 form{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;justify-items:start}
 .esci{display:flex;align-items:center;gap:14px}
