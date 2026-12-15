@@ -379,14 +379,16 @@ main>p:has(+section){margin-bottom:clamp(28px,3vw,44px)}
 .ingresso>img{display:block;width:100%;height:min(680px,calc(100dvh - 200px));min-height:420px;object-fit:cover;background:var(--surface-2)}
 @media (max-width:900px){.ingresso{grid-template-columns:minmax(0,1fr)}.ingresso>img{display:none}}
 
-/* pagina iniziale */
-.schede{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin:0;padding:0;list-style:none}
+/* pagina iniziale: titolo sopra e schede basse su tutta la larghezza */
+section.piena{display:block;padding-block:clamp(24px,2.6vw,36px)}
+section.piena>h2{margin-bottom:16px}
+.schede{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin:0;padding:0;list-style:none}
 .schede li{display:grid;margin:0}
-.schede a{display:grid;grid-template-rows:auto 1fr auto;gap:10px;min-height:172px;padding:22px;background:var(--surface);text-decoration:none;transition:background-color .2s var(--ease)}
+.schede a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;gap:4px 12px;padding:16px 18px;background:var(--surface);text-decoration:none;transition:background-color .2s var(--ease)}
 .schede a:hover{background:var(--surface-2);color:var(--ink)}
-.schede strong{font-size:20px;font-weight:650;line-height:1.15;letter-spacing:-.02em}
-.schede span{font-size:15px;line-height:1.5;color:var(--ink-2)}
-.schede a::after{content:"→";font-weight:600;transition:transform .25s var(--ease)}
+.schede strong{font-size:18px;font-weight:650;line-height:1.25;letter-spacing:-.02em}
+.schede span{grid-column:1/-1;font-size:15px;line-height:1.4;color:var(--ink-2)}
+.schede a::after{content:"→";grid-area:1/2;line-height:1.3;font-weight:600;transition:transform .25s var(--ease)}
 .da-fare a{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;font-weight:600;text-decoration:none}
 .da-fare a::after{content:"→";color:var(--accent);transition:transform .25s var(--ease)}
 .da-fare .numero{margin:0 12px 0 0}

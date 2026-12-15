@@ -270,14 +270,14 @@ async function paginaIniziale(c) {
   return pagina(c, "Inizio", html`
     <h1>Ciao ${io.nome.split(" ")[0]}</h1>
     ${fare.length ? html`
-    <section><h2>Da fare</h2>
+    <section class="piena"><h2>Da fare</h2>
       <ul class="elenco da-fare">${fare.map(([via, n, [uno, molti]]) => html`<li><a href="${via}"><span><span class="numero">${n}</span>${n === 1 ? uno : molti}</span></a></li>`)}</ul>
     </section>` : gestione.some((v) => v.attesa) ? html`<p class="lead">Niente in attesa: è tutto fatto.</p>` : ""}
-    <section><h2>Per te</h2>
+    <section class="piena"><h2>Per te</h2>
       <ul class="schede">${PERSONALI.map((v) => scheda(...v))}</ul>
     </section>
     ${gestione.length ? html`
-    <section><h2>Gestione</h2>
+    <section class="piena"><h2>Gestione</h2>
       <ul class="schede">${gestione.map((v) => scheda(v.via, v.nome, v.spiega))}</ul>
     </section>` : ""}`);
 }
