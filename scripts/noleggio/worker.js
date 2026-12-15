@@ -1,6 +1,6 @@
 // Richieste di noleggio materiale (noleggio.html e de/, fr/, en/): Cloudflare Worker con database D1.
 // La pagina chiede qui la disponibilità per le date scelte e invia le richieste; il responsabile le gestisce
-// su /admin (protetto da password). I dati personali restano solo qui, mai nel repository.
+// nell'area riservata (scripts/monitori/noleggio.js), attraverso la classe Gestione. I dati personali restano solo qui, mai nel repository.
 // Istruzioni per attivarlo: LEGGIMI.md nella stessa cartella; tabella del database: schema.sql.
 //
 // Variabili (wrangler.toml › [vars]):
@@ -8,12 +8,12 @@
 //   INVENTARIO_URL   data/noleggio-inventario.json pubblicato (quantità, taglie, set, prezzi)
 //   MAIL_GESTORE     chi riceve le nuove richieste
 //   MAIL_MITTENTE    mittente delle e-mail (verificato su Brevo)
+//   GESTIONE         pagina di gestione nell'area riservata, per il link nell'e-mail al responsabile
 // Segreti (npx wrangler secret put …):
-//   ADMIN_PASSWORD   password di /admin
 //   BREVO_API_KEY    chiave API di Brevo per le e-mail (senza: niente e-mail, le richieste si salvano lo stesso)
 //   TURNSTILE_SECRET chiave segreta di Cloudflare Turnstile (protezione dai programmi automatici)
-// Limite (wrangler.toml › [[ratelimits]]):
-//   LIMITE_ADMIN     richieste a /admin per indirizzo IP al minuto (contro i tentativi di indovinare la password)
+
+import { WorkerEntrypoint } from "cloudflare:workers";
 
 const ATTIVI = ["attesa", "confermata", "ritirata"];   // stati che occupano il materiale
 const MAX_GIORNI = 30;       // durata massima di un noleggio
@@ -37,7 +37,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     try {
-      if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return await admin(request, env, ctx, url);
+      if (url.pathname === "/admin" || url.pathname === "/admin/") return Response.redirect(env.GESTIONE, 302);   // vecchio indirizzo
       if (request.method === "OPTIONS") return cors(request, env, new Response(null, { status: 204 }));
       if (url.pathname === "/disponibilita" && request.method === "GET") return cors(request, env, await disponibilita(env, url));
       if (url.pathname === "/richiesta" && request.method === "POST") return cors(request, env, await richiesta(request, env, ctx));
@@ -193,7 +193,7 @@ async function richiesta(request, env, ctx) {
 
   ctx.waitUntil(Promise.all([
     mail(env, env.MAIL_GESTORE, "Responsabile noleggio", `Noleggio: nuova richiesta n. ${r.id} di ${nome}`,
-      mailGestore(r, `${new URL(request.url).origin}/admin`), email),
+      mailGestore(r, env.GESTIONE), email),
     mail(env, email, nome, TESTI[lingua].oggetto("ricevuta"), mailSocio(r, "ricevuta", ""), env.MAIL_GESTORE),
   ]));
   return json({ ok: true, numero: r.id, totale });
@@ -331,89 +331,58 @@ function mailGestore(r, indirizzoAdmin) {
   ].join("\n");
 }
 
-// ------------------------------------------------------------------ gestione (/admin)
+// ------------------------------------------------------------------ gestione
 
-async function admin(request, env, ctx, url) {
-  // prima della password: chi supera il limite non può provarne altre, giuste o sbagliate
-  if (env.LIMITE_ADMIN) {
-    const { success } = await env.LIMITE_ADMIN.limit({ key: request.headers.get("CF-Connecting-IP") || "?" });
-    if (!success) return new Response("Troppi tentativi: riprova tra un minuto.", { status: 429, headers: { "Retry-After": "60", ...SICUREZZA } });
-  }
-  if (!(await autorizzato(request, env))) {
-    return new Response("Accesso riservato al responsabile del noleggio.", {
-      status: 401, headers: { "WWW-Authenticate": 'Basic realm="Noleggio CAS Ticino", charset="UTF-8"', ...SICUREZZA },
-    });
-  }
-  if (url.pathname === "/admin" || url.pathname === "/admin/") {
-    return new Response(PAGINA_ADMIN, { headers: { "content-type": "text/html; charset=utf-8", ...SICUREZZA } });
-  }
-  // le chiamate di /admin arrivano solo dalla pagina stessa (intestazione propria: un altro sito non può aggiungerla)
-  if (request.headers.get("X-Noleggio") !== "1") return json({ errore: "origine" }, 403);
-
-  if (url.pathname === "/admin/api/richieste" && request.method === "GET") {
-    const vista = url.searchParams.get("vista") || "attesa";
-    const filtri = { attesa: ["attesa"], corso: ["confermata", "ritirata"], concluse: ["riconsegnata", "rifiutata", "annullata", "scaduta"] };
-    const stati = filtri[vista] || Object.keys(STATI);
-    const ordine = vista === "concluse" || vista === "tutte" ? "dal DESC" : "dal ASC";
-    const { results } = await env.DB.prepare(
-      `SELECT * FROM richieste WHERE stato IN (${stati.map(() => "?").join(",")}) ORDER BY ${ordine}, id LIMIT 300`
-    ).bind(...stati).all();
-    const conti = await env.DB.prepare("SELECT stato, COUNT(*) AS n FROM richieste GROUP BY stato").all();
-    return json({
-      richieste: results.map((r) => ({ ...r, righe: JSON.parse(r.righe), pezzi: undefined, stato_nome: STATI[r.stato] })),
-      conti: Object.fromEntries(conti.results.map((c) => [c.stato, c.n])),
-    });
-  }
-
-  const m = url.pathname.match(/^\/admin\/api\/richieste\/(\d+)$/);
-  if (m && request.method === "POST") {
-    let d;
-    try { d = await request.json(); } catch { return json({ errore: "dati" }, 400); }
-    const r = await env.DB.prepare("SELECT * FROM richieste WHERE id = ?").bind(Number(m[1])).first();
-    if (!r) return json({ errore: "non trovata" }, 404);
-    const messaggio = testo(d.messaggio, 2000, true);
-
-    if (d.azione === "elimina") {
-      if (ATTIVI.includes(r.stato)) return json({ errore: "Prima annulla o chiudi la richiesta." }, 409);
-      await env.DB.prepare("DELETE FROM richieste WHERE id = ?").bind(r.id).run();
-      return json({ ok: true });
-    }
-    const azione = AZIONI[d.azione];
-    if (!azione) return json({ errore: "azione" }, 400);
-    const [da, nuovo, tipoMail] = azione;
-    if (!da.includes(r.stato)) return json({ errore: `La richiesta è «${STATI[r.stato]}».` }, 409);
-    const nota = messaggio ? `${r.nota_gestore ? r.nota_gestore + "\n" : ""}${dataCh(oggi())} ${STATI[nuovo]}: ${messaggio}` : r.nota_gestore;
-    await env.DB.prepare("UPDATE richieste SET stato = ?, aggiornata = ?, nota_gestore = ? WHERE id = ?")
-      .bind(nuovo, new Date().toISOString(), nota, r.id).run();
-    if (tipoMail) {
-      const piena = { ...r, righe: JSON.parse(r.righe) };
-      ctx.waitUntil(mail(env, r.email, r.nome, (TESTI[r.lingua] || TESTI.it).oggetto(tipoMail),
-        mailSocio(piena, tipoMail, messaggio), env.MAIL_GESTORE));
-    }
-    return json({ ok: true, stato: nuovo });
-  }
-  return json({ errore: "non trovato" }, 404);
-}
-
-async function autorizzato(request, env) {
-  const h = request.headers.get("Authorization") || "";
-  if (!env.ADMIN_PASSWORD || !h.startsWith("Basic ")) return false;
-  let chiaro;
-  try { chiaro = new TextDecoder().decode(Uint8Array.from(atob(h.slice(6)), (c) => c.charCodeAt(0))); } catch { return false; }
-  const password = chiaro.slice(chiaro.indexOf(":") + 1);
-  // confronto a tempo costante sulle impronte (stessa lunghezza)
-  const [a, b] = await Promise.all([password, env.ADMIN_PASSWORD].map((s) =>
-    crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))));
-  return crypto.subtle.timingSafeEqual(a, b);
-}
-
-const SICUREZZA = {
-  "Cache-Control": "no-store",
-  "X-Robots-Tag": "noindex",
-  "X-Frame-Options": "DENY",
-  "Referrer-Policy": "no-referrer",
-  "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'",
+// Usata solo dall'area riservata (scripts/monitori/noleggio.js), che controlla chi è collegato e il suo ruolo: è un
+// collegamento interno tra i due servizi, nessun indirizzo pubblico porta qui.
+const VISTE = {
+  attesa: [["attesa"], "dal, id"],
+  corso: [["confermata", "ritirata"], "dal, id"],
+  concluse: [["riconsegnata", "rifiutata", "annullata", "scaduta"], "dal DESC, id DESC"],
 };
+
+export class Gestione extends WorkerEntrypoint {
+  async daConfermare() {
+    return (await this.env.DB.prepare("SELECT COUNT(*) AS n FROM richieste WHERE stato = 'attesa'").first()).n;
+  }
+
+  async elenco(vista) {
+    const [stati, ordine] = VISTE[vista];
+    const [richieste, conti] = await this.env.DB.batch([
+      this.env.DB.prepare(`SELECT * FROM richieste WHERE stato IN (${stati.map(() => "?").join(",")}) ORDER BY ${ordine} LIMIT 200`).bind(...stati),
+      this.env.DB.prepare("SELECT stato, COUNT(*) AS n FROM richieste GROUP BY stato"),
+    ]);
+    return {
+      richieste: richieste.results.map(({ pezzi, ...r }) => ({ ...r, righe: JSON.parse(r.righe) })),
+      conti: Object.fromEntries(conti.results.map((c) => [c.stato, c.n])),
+    };
+  }
+
+  // chi: nome di chi l'ha fatto, resta nella richiesta con la data. { errore } se non si può
+  async cambia(id, nome, messaggio, chi) {
+    const { env, ctx } = this;
+    const r = await env.DB.prepare("SELECT * FROM richieste WHERE id = ?").bind(id).first();
+    if (!r) return { errore: "Richiesta non trovata: forse è già stata eliminata." };
+    if (nome === "elimina") {
+      if (ATTIVI.includes(r.stato)) return { errore: "Prima annulla o chiudi la richiesta." };
+      await env.DB.prepare("DELETE FROM richieste WHERE id = ?").bind(id).run();
+      return {};
+    }
+    if (!Object.hasOwn(AZIONI, nome)) return { errore: "Azione non prevista." };
+    const [da, nuovo, tipoMail] = AZIONI[nome], giaCambiata = { errore: `La richiesta n. ${id} è già cambiata: ora è «${STATI[r.stato]}».` };
+    if (!da.includes(r.stato)) return giaCambiata;
+    const nota = `${r.nota_gestore ? `${r.nota_gestore}\n` : ""}${dataCh(oggi())} ${STATI[nuovo]} · ${chi}${messaggio ? `: ${messaggio}` : ""}`;
+    // solo se nel frattempo non è cambiata: un doppio clic non manda due e-mail
+    const { meta } = await env.DB.prepare("UPDATE richieste SET stato = ?, aggiornata = ?, nota_gestore = ? WHERE id = ? AND stato = ?")
+      .bind(nuovo, new Date().toISOString(), nota, id, r.stato).run();
+    if (!meta.changes) return giaCambiata;
+    if (tipoMail) {
+      ctx.waitUntil(mail(env, r.email, r.nome, (TESTI[r.lingua] || TESTI.it).oggetto(tipoMail),
+        mailSocio({ ...r, righe: JSON.parse(r.righe) }, tipoMail, messaggio), env.MAIL_GESTORE));
+    }
+    return {};
+  }
+}
 
 // ------------------------------------------------------------------ utilità
 
@@ -472,129 +441,3 @@ function dataCh(s) {
   const [a, m, g] = s.split("-");
   return `${g}.${m}.${a}`;
 }
-
-// ------------------------------------------------------------------ pagina di gestione
-
-const PAGINA_ADMIN = `<!doctype html>
-<html lang="it">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Noleggio materiale · gestione</title>
-<style>
-:root{--bg:#fff;--surface:#F0F2F0;--ink:#121816;--muted:#5B6661;--line:rgba(18,24,22,.14);--accent:#EF1C24;--ok:#2F7A4A;color-scheme:light}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{position:sticky;top:0;z-index:1;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 16px}
-h1{margin:0 0 10px;font-size:20px;letter-spacing:-.02em}
-.viste{display:flex;flex-wrap:wrap;gap:8px}
-button{font:inherit;font-weight:600;min-height:40px;padding:0 14px;border:1.5px solid rgba(18,24,22,.32);background:transparent;color:var(--ink);cursor:pointer}
-button:hover{border-color:var(--ink)}
-button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-button.primario{background:var(--accent);border-color:var(--accent);color:#fff}
-button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
-button:disabled{opacity:.5;cursor:default}
-main{max-width:960px;margin:0 auto;padding:16px}
-.richiesta{border:1px solid var(--line);padding:16px;margin-bottom:16px;display:grid;gap:10px}
-.testa{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
-.testa strong{font-size:18px}
-.stato{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;background:var(--surface)}
-.stato.attesa{background:var(--accent);color:#fff}
-.stato.confermata,.stato.ritirata{background:var(--ok);color:#fff}
-ul{margin:0;padding-left:20px}
-.muted{color:var(--muted);font-size:14px}
-.note{white-space:pre-line;background:var(--surface);padding:8px 10px}
-textarea{width:100%;min-height:60px;font:inherit;padding:8px;border:1.5px solid rgba(18,24,22,.32)}
-.azioni{display:flex;flex-wrap:wrap;gap:8px}
-a{color:inherit}
-.vuoto{color:var(--muted);padding:24px 0}
-</style>
-</head>
-<body>
-<header>
-<h1>Noleggio materiale · richieste</h1>
-<div class="viste" role="group" aria-label="Mostra">
-<button data-vista="attesa">Da confermare</button>
-<button data-vista="corso">Confermate e fuori</button>
-<button data-vista="concluse">Concluse</button>
-<button data-vista="tutte">Tutte</button>
-</div>
-</header>
-<main id="elenco" aria-live="polite"></main>
-<script>
-(function () {
-  var vista = "attesa", elenco = document.getElementById("elenco");
-  var AZIONI = {
-    attesa: [["conferma", "Conferma", "ok"], ["rifiuta", "Rifiuta", "primario"]],
-    confermata: [["ritira", "Ritirata", "ok"], ["annulla", "Annulla", ""]],
-    ritirata: [["riconsegna", "Riconsegnata", "ok"]],
-    riconsegnata: [["elimina", "Elimina", ""]], rifiutata: [["elimina", "Elimina", ""]], annullata: [["elimina", "Elimina", ""]],
-    scaduta: [["elimina", "Elimina", ""]]
-  };
-  var MAIL = { conferma: 1, rifiuta: 1, annulla: 1 };
-  function el(tag, attr, figli) {
-    var e = document.createElement(tag);
-    for (var k in attr || {}) { if (k === "text") e.textContent = attr[k]; else e.setAttribute(k, attr[k]); }
-    (figli || []).forEach(function (f) { if (f) e.appendChild(f); });
-    return e;
-  }
-  function data(s) { var p = s.split("-"); return p[2] + "." + p[1] + "." + p[0]; }
-  function giorni(dal, al) { return Math.round((Date.parse(al) - Date.parse(dal)) / 864e5) + 1; }
-  function api(percorso, opzioni) {
-    opzioni = opzioni || {};
-    opzioni.headers = { "X-Noleggio": "1", "Content-Type": "application/json" };
-    return fetch(percorso, opzioni).then(function (r) {
-      return r.json().then(function (d) { if (!r.ok) throw new Error(d.errore || r.status); return d; });
-    });
-  }
-  function scheda(r) {
-    var g = giorni(r.dal, r.al);
-    var msg = el("textarea", { "aria-label": "Messaggio per " + r.nome, placeholder: "Messaggio per il socio (facoltativo: va nell’e-mail di conferma, rifiuto o annullamento), per esempio l’orario di ritiro" });
-    var bottoni = (AZIONI[r.stato] || []).map(function (a) {
-      var b = el("button", { type: "button", "class": a[2], text: a[1] + (MAIL[a[0]] ? " e invia e-mail" : "") });
-      b.addEventListener("click", function () {
-        if (a[0] === "elimina" && !confirm("Eliminare la richiesta n. " + r.id + "? Non si può annullare.")) return;
-        if (a[0] === "rifiuta" && !msg.value.trim() && !confirm("Rifiutare senza messaggio?")) return;
-        b.disabled = true;
-        api("/admin/api/richieste/" + r.id, { method: "POST", body: JSON.stringify({ azione: a[0], messaggio: msg.value }) })
-          .then(carica).catch(function (e) { alert(e.message); b.disabled = false; });
-      });
-      return b;
-    });
-    return el("article", { "class": "richiesta" }, [
-      el("div", { "class": "testa" }, [
-        el("strong", { text: "n. " + r.id + " · " + data(r.dal) + (r.al !== r.dal ? " – " + data(r.al) : "") + " (" + g + (g === 1 ? " giorno)" : " giorni)") }),
-        el("span", { "class": "stato " + r.stato, text: r.stato_nome })
-      ]),
-      el("ul", {}, r.righe.map(function (x) { return el("li", { text: x.quantita + " × " + x.nome + (x.taglia ? " (" + x.taglia + ")" : "") }); })),
-      el("div", { text: "Totale indicativo: Fr. " + r.totale + ".–" }),
-      el("div", {}, [
-        el("strong", { text: r.nome }), document.createTextNode(" · "),
-        el("a", { href: "mailto:" + r.email, text: r.email }), document.createTextNode(" · "),
-        el("a", { href: "tel:" + r.telefono.replace(/[^+0-9]/g, ""), text: r.telefono })
-      ]),
-      r.note ? el("div", { "class": "note", text: r.note }) : null,
-      r.nota_gestore ? el("div", { "class": "note muted", text: r.nota_gestore }) : null,
-      el("div", { "class": "muted", text: "Ricevuta il " + new Date(r.creata).toLocaleString("it-CH") + " · lingua " + r.lingua }),
-      r.stato === "attesa" || r.stato === "confermata" ? msg : null,
-      el("div", { "class": "azioni" }, bottoni)
-    ]);
-  }
-  function carica() {
-    document.querySelectorAll("[data-vista]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.vista === vista); });
-    api("/admin/api/richieste?vista=" + vista).then(function (d) {
-      var c = d.conti;
-      document.querySelector('[data-vista="attesa"]').textContent = "Da confermare (" + (c.attesa || 0) + ")";
-      document.querySelector('[data-vista="corso"]').textContent = "Confermate e fuori (" + ((c.confermata || 0) + (c.ritirata || 0)) + ")";
-      elenco.replaceChildren.apply(elenco, d.richieste.length ? d.richieste.map(scheda) : [el("p", { "class": "vuoto", text: "Nessuna richiesta." })]);
-    }).catch(function (e) { elenco.replaceChildren(el("p", { "class": "vuoto", text: "Errore: " + e.message })); });
-  }
-  document.querySelectorAll("[data-vista]").forEach(function (b) {
-    b.addEventListener("click", function () { vista = b.dataset.vista; carica(); });
-  });
-  carica();
-})();
-</script>
-</body>
-</html>`;

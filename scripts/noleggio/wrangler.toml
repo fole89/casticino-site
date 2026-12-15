@@ -8,12 +8,6 @@ binding = "DB"
 database_name = "casticino-noleggio"
 database_id = "6456db3c-47e0-48d6-936a-e4ebe2bdb863"   # lo stampa «npx wrangler d1 create casticino-noleggio»
 
-# /admin: al massimo 30 richieste al minuto per indirizzo IP (contro i tentativi di indovinare la password)
-[[ratelimits]]
-name = "LIMITE_ADMIN"
-namespace_id = "1001"
-simple = { limit = 30, period = 60 }
-
 # pulizia notturna: via le richieste finite da più di 12 mesi
 [triggers]
 crons = ["30 2 * * *"]
@@ -23,6 +17,7 @@ ALLOWED_ORIGINS = "https://fole89.github.io,https://casticino.ch"
 INVENTARIO_URL = "https://fole89.github.io/casticino-site/data/noleggio-inventario.json"
 MAIL_GESTORE = "fole89@gmail.com"    # provvisorio, finché noleggio@casticino.ch (già scritto sul sito) non è attiva
 MAIL_MITTENTE = "fole89@gmail.com"   # deve essere un mittente verificato su Brevo; poi noleggio@casticino.ch
+GESTIONE = "https://casticino-monitori.fole89.workers.dev/gestione/noleggio"   # area riservata; poi https://intranet.casticino.ch/…
 
-# Per provare in locale (npx wrangler dev): .dev.vars con ADMIN_PASSWORD, TURNSTILE_SECRET (chiave di prova) e
+# Per provare in locale (npx wrangler dev): .dev.vars con TURNSTILE_SECRET (chiave di prova) e
 # le variabili sopra con l'indirizzo locale, es. INVENTARIO_URL = "http://localhost:8000/data/noleggio-inventario.json"

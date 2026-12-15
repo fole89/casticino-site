@@ -1,7 +1,7 @@
 // Area riservata: parti usate da worker.js, materiale.js, rimborsi.js e redazione.js (ruoli, e-mail, modelli HTML, pagina, utilità).
 
 // ruoli oltre a quello di capogita semplice
-export const RUOLI = { amministrazione: "Amministrazione", materiale: "Comande di materiale", rimborsi: "Rimborsi formazione", redazione: "Redattore del sito" };
+export const RUOLI = { amministrazione: "Amministrazione", materiale: "Gestione materiale", rimborsi: "Rimborsi formazione", redazione: "Redattore del sito" };
 
 // messaggi dopo un'azione riuscita (?ok=…): testi fissi, mai presi dall'indirizzo
 const FATTO = {
@@ -11,6 +11,7 @@ const FATTO = {
   comanda: "Comanda aggiornata.",
   domanda: "Domanda inviata: ti abbiamo mandato un riassunto per e-mail.", domanda_ritirata: "Domanda ritirata.",
   conclusa: "Richiesta di versamento inviata.", rimborso: "Domanda aggiornata.",
+  noleggio: "Richiesta aggiornata.",
   pubblicata: "Pubblicato: è sul sito in uno o due minuti.", tolta_dal_sito: "Tolto: sparisce dal sito in uno o due minuti.",
 };
 
@@ -180,10 +181,10 @@ export const franchi = (c) => `Fr.\u00a0${(c / 100).toFixed(2)}`;   // spazio un
 
 // ------------------------------------------------------------------ pagina
 
-export function elimina(azione, domanda) {
+export function elimina(azione, domanda, altro = "") {
   return html`
     <details class="elimina"><summary>Elimina…</summary>
-      <form method="post" action="${azione}"><p>${domanda}</p><button name="azione" value="elimina">Sì, elimina</button></form>
+      <form method="post" action="${azione}">${altro}<p>${domanda}</p><button name="azione" value="elimina">Sì, elimina</button></form>
     </details>`;
 }
 
@@ -192,7 +193,7 @@ export function pagina({ env, url, io, conti = {} }, titolo, corpo, stato = 200,
   const nonce = script && casuale();
   const voci = [["/", "Documenti"], ["/materiale", "Comanda materiale"], ["/rimborsi", "Rimborsi formazione"]];
   const gestione = io ? [
-    ["materiale", "/gestione/materiale", "Comande", conti.materiale], ["rimborsi", "/gestione/rimborsi", "Rimborsi", conti.rimborsi],
+    ["materiale", "/gestione/materiale", "Comande", conti.materiale], ["materiale", "/gestione/noleggio", "Noleggio", conti.noleggio], ["rimborsi", "/gestione/rimborsi", "Rimborsi", conti.rimborsi],
     ["redazione", "/redazione", "Redazione"], ["amministrazione", "/gestione/documenti", "Documenti"], ["amministrazione", "/gestione/persone", "Persone"],
   ].filter(([ruolo]) => haRuolo(io, ruolo)).map(([, ...v]) => v) : [];
   const voce = ([v, nome, n]) => html`<a href="${v}"${url.pathname === v || url.pathname.startsWith(`${v}/`) ? crudo(' aria-current="page"') : ""}>${nome}${

@@ -14,6 +14,12 @@ database_id = "27e8871d-9dea-4ce2-908c-75b8c16753bb"
 binding = "ARCHIVIO"
 bucket_name = "casticino-monitori"
 
+# gestione del noleggio (noleggio.js): collegamento interno al suo servizio, che va pubblicato per primo
+[[services]]
+binding = "NOLEGGIO"
+service = "casticino-noleggio"
+entrypoint = "Gestione"
+
 # richiesta e verifica del codice: al massimo 30 al minuto per indirizzo IP
 [[ratelimits]]
 name = "LIMITE_ACCESSO"

@@ -16,7 +16,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Gestione documenti** (`/gestione/documenti`): solo PDF, fino a 20 MB, con titolo e categoria. Una categoria nuova si
   crea scrivendone il nome. Sostituendo il PDF il link resta lo stesso.
 - **Comanda materiale** (`/materiale`): il capogita scrive nome, quantità e link di ogni articolo. Non c’entra con il noleggio.
-- **Gestione comande** (`/gestione/materiale`, solo con il ruolo *Comande di materiale*, che riceve anche l’e-mail di ogni
+- **Gestione comande** (`/gestione/materiale`, solo con il ruolo *Gestione materiale*, che riceve anche l’e-mail di ogni
   comanda nuova):
   1. L’ordine al fornitore parte a fine gennaio, aprile, luglio e ottobre (`DATE` in `materiale.js`). Una comanda nuova va
      alla prima data che dista almeno 14 giorni (`CHIUDE_GIORNI`).
@@ -28,6 +28,8 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 
   Fino alla conferma compresa si può spostare una comanda alla data seguente o annullarla. Ogni passaggio, tranne la
   consegna, manda un’e-mail al capogita. Le comande concluse si cancellano dopo 12 mesi (di notte).
+- **Gestione noleggio** (`/gestione/noleggio`, stesso ruolo *Gestione materiale*): le richieste arrivate dalla pagina Noleggio del
+  sito. I dati stanno nel servizio del noleggio, come funziona è nel `LEGGIMI.md` di `scripts/noleggio`, che va pubblicato prima di questo.
 - **Rimborsi formazione** (`/rimborsi`): le domande al fondo per la formazione avanzata, secondo il regolamento in vigore dal
   1.1.2027. Percentuali, budget, termine e minimi di attività sono all’inizio di `rimborsi.js`: se cambia il regolamento, si
   aggiornano lì.
@@ -43,7 +45,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Redazione** (`/redazione`, solo con il ruolo *Redattore del sito*): news, mercatino, avvisi e testi dei
   guardiani, e le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`.
 - **Menu di gestione**: i numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
-  pagamento scaduto. Rimborsi: da decidere o da versare, esclusa la propria domanda.
+  pagamento scaduto. Noleggio: da confermare. Rimborsi: da decidere o da versare, esclusa la propria domanda.
 - **Registro**: in ogni comanda e domanda, «Chi ha fatto cosa» elenca i passaggi con data, ora e nome. Lo vede solo chi
   gestisce, non si può modificare e si cancella con la comanda o la domanda.
 
@@ -75,7 +77,7 @@ npx wrangler d1 execute casticino-monitori --remote --command "INSERT INTO monit
 npx wrangler deploy
 npx wrangler secret put BREVO_API_KEY
 ```
-Poi entra e, in *Gestione persone*, dai i ruoli *Comande di materiale* e *Rimborsi formazione* a chi se ne occupa.
+Poi entra e, in *Gestione persone*, dai i ruoli *Gestione materiale* e *Rimborsi formazione* a chi se ne occupa.
 
 ### Collegare la redazione
 

@@ -1,7 +1,7 @@
 // Area riservata: Cloudflare Worker con database D1 (persone, sessioni, schede dei documenti)
 // e archivio R2 (i PDF). Si entra con un codice spedito per e-mail, senza password. Le pagine le genera tutte
 // il Worker, senza JavaScript nel browser (tranne nei moduli della redazione). Niente di quello che sta qui dentro va nel repository.
-// Comande di materiale: materiale.js; rimborsi formazione: rimborsi.js; redazione del sito: redazione.js (con
+// Comande di materiale: materiale.js; noleggio: noleggio.js; rimborsi formazione: rimborsi.js; redazione del sito: redazione.js (con
 // redazione-browser.js, markdown.js e github.js); parti comuni: comune.js.
 // Istruzioni per attivarlo: LEGGIMI.md nella stessa cartella; tabelle del database: schema.sql.
 //
@@ -21,6 +21,7 @@ import { RUOLI, Errore, haRuolo, mail, crudo, html, modulo, vai, biscotto, leggi
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi } from "./rimborsi.js";
 import { redazione } from "./redazione.js";
+import { gestioneNoleggio, noleggiDaConfermare } from "./noleggio.js";
 
 const ORA = 3600e3;
 const CODICE_MINUTI = 10;        // validità del codice
@@ -47,7 +48,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|rimborsi)|materiale|rimborsi|redazione\/(news|mercatino|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|rimborsi)|materiale|rimborsi|redazione\/(news|mercatino|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -103,6 +104,10 @@ async function instrada(c) {
     if (!haRuolo(c.io, "materiale")) throw new Errore("Questa pagina è riservata al responsabile del materiale.", 403);
     return gestioneMateriale(c);
   }
+  if (via === "/gestione/noleggio" || via.startsWith("/gestione/noleggio/")) {
+    if (!haRuolo(c.io, "materiale")) throw new Errore("Questa pagina è riservata al responsabile del materiale.", 403);
+    return gestioneNoleggio(c);
+  }
   if (via === "/rimborsi" || via.startsWith("/rimborsi/")) return rimborsi(c);
   if (via === "/gestione/rimborsi" || via.startsWith("/gestione/rimborsi/")) {
     if (!haRuolo(c.io, "rimborsi")) throw new Errore("Questa pagina è riservata ai responsabili dei rimborsi.", 403);
@@ -137,12 +142,14 @@ async function chiSono({ request, env }) {
 }
 
 // numeri nel menu di gestione: solo quello che aspetta un'azione di chi gestisce
-// (comande da accettare o col pagamento scaduto; domande da decidere o versare, esclusa la propria)
-function daElaborare({ env, io }) {
-  return env.DB.prepare(
+// (comande da accettare o col pagamento scaduto; noleggi da confermare; domande da decidere o versare, esclusa la propria)
+async function daElaborare({ env, io }) {
+  const noleggio = haRuolo(io, "materiale") ? noleggiDaConfermare(env) : 0;
+  const conti = await env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM comande WHERE stato = 'inviata' OR (stato = 'da_pagare' AND paga_entro < ?)) AS materiale,
             (SELECT COUNT(*) FROM rimborsi WHERE stato IN ('inviata', 'da_versare') AND persona IS NOT ?) AS rimborsi`
   ).bind(oggi(), io.id).first();
+  return { ...conti, noleggio: await noleggio };
 }
 
 async function limite({ request, env }) {
