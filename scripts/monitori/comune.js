@@ -175,7 +175,7 @@ export function centesimi(v) {
   const m = testo(v, 12).replace(/['’ ]/g, "").match(/^(\d{1,6})(?:[.,](\d{1,2}))?$/);
   return m ? Number(m[1]) * 100 + Number((m[2] || "").padEnd(2, "0")) || null : null;
 }
-export const franchi = (c) => `Fr. ${(c / 100).toFixed(2)}`;
+export const franchi = (c) => `Fr.\u00a0${(c / 100).toFixed(2)}`;   // spazio unificatore: l’importo non va a capo da solo
 
 // ------------------------------------------------------------------ pagina
 
@@ -328,4 +328,7 @@ legend{padding:0 6px;font-size:15px;font-weight:700}
 .stato--confermata,.stato--arrivata{background:var(--ok);color:#fff}
 table{width:100%;margin-bottom:16px;border-collapse:collapse;font-size:16px}
 th,td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{overflow-wrap:normal}
+.scorre{overflow-x:auto}
+.scorre table{min-width:640px}
 `;

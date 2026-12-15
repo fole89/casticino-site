@@ -359,13 +359,13 @@ async function paginaComitato(c) {
     <h1>Domande da decidere</h1>
     <p>Situazione del ${dataCh(oggi())}. Prima la lista d’attesa, poi in ordine di arrivo.</p>
     ${await budget(c.env)}<br>
-    <table>
+    <div class="scorre" tabindex="0" role="region" aria-label="Domande"><table>
       <thead><tr><th>N.</th><th>Chi</th><th>Corso</th><th>Quota</th><th>Contributo</th></tr></thead>
       <tbody>${elenco.map((x) => { const p = proposto(x.tipo, x.costo); return html`
         <tr><td>${x.id}</td><td>${x.nome}<br><span class="muted">${x.stato === "lista" ? "lista d’attesa" : giorno(x.creata)}${inRitardo(x, x.creata.slice(0, 10)) ? ", dopo il termine" : ""}</span></td>
           <td>${x.corso}<br><span class="muted">${x.ente}, ${periodo(x)}<br>${TIPI[x.tipo][0]}${x.note ? html`<br>${x.note}` : ""}</span></td>
           <td>${franchi(x.costo)}</td><td>${p === null ? "da decidere" : franchi(p)}</td></tr>`; })}</tbody>
-    </table>
+    </table></div>
     <p>Totale secondo il regolamento: <strong>${franchi(elenco.reduce((s, x) => s + (proposto(x.tipo, x.costo) || 0), 0))}</strong></p>
     <p><a href="/gestione/rimborsi">Gestione rimborsi</a></p>`);
 }
