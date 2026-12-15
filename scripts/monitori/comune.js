@@ -5,6 +5,8 @@ export const RUOLI = { amministrazione: "Amministrazione", materiale: "Gestione 
 
 // messaggi dopo un'azione riuscita (?ok=…): testi fissi, mai presi dall'indirizzo
 const FATTO = {
+  inserita: "Richiesta inserita e confermata.", quantita: "Salvato: vale da subito.",
+  materiale_chiesto: "Richiesta inviata: ti scriviamo appena è confermata.", materiale_ritirato: "Richiesta ritirata.",
   aggiunta: "Persona aggiunta.", salvata: "Modifiche salvate.", eliminata: "Persona eliminata.",
   caricato: "Documento caricato.", modificato: "Documento aggiornato.", tolto: "Documento eliminato.",
   ordinata: "Comanda inviata: ti abbiamo mandato un riassunto per e-mail.", ritirata: "Comanda ritirata.",
@@ -201,22 +203,24 @@ export function elimina(azione, domanda, altro = "") {
 // sotto il logo, come sul sito (`logo_sotto` in shared.py); il logo porta al sito senza uscire dall’area
 const CLUB = { it: "Club Alpino Svizzero", de: "Schweizer Alpen-Club", fr: "Club Alpin Suisse", en: "Swiss Alpine Club" };
 
-// voci del menu: indirizzo, nome, spiegazione per la pagina iniziale; per la gestione anche ruolo, conteggio in `conti` e cosa aspetta (uno, molti)
+// voci del menu: indirizzo, nome, spiegazione per la pagina iniziale; per la gestione anche ruolo (o ruoli: ne basta uno), conteggio in `conti` e cosa aspetta (uno, molti)
 export const PERSONALI = [
   ["/documenti", "Documenti", "Manuali, moduli e regolamenti da consultare e scaricare."],
-  ["/materiale", "Comanda materiale", "Ordina materiale Petzl a prezzo scontato e segui le tue comande."],
+  ["/materiale-gite", "Materiale gite", "Chiedi corde, caschi e altro materiale della sezione per le tue gite e i tuoi corsi."],
+  ["/materiale", "Comanda materiale", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande."],
   ["/rimborsi", "Rimborsi formazione", "Chiedi un contributo per un corso e segui le tue domande."],
 ];
 const GESTIONE = [
   ["/gestione/materiale", "Comande", "Accetta le comande, conferma i pagamenti e prepara gli ordini.", "materiale", "materiale", ["Comanda di materiale da elaborare", "Comande di materiale da elaborare"]],
-  ["/gestione/noleggio", "Noleggio", "Conferma le richieste e segna ritiri e riconsegne.", "materiale", "noleggio", ["Richiesta di noleggio da confermare", "Richieste di noleggio da confermare"]],
+  ["/gestione/noleggio", "Noleggio", "Richieste dei soci e per le gite, calendario, quantità e prezzi.", "materiale", "noleggio", ["Richiesta di materiale da confermare", "Richieste di materiale da confermare"]],
   ["/gestione/rimborsi", "Rimborsi", "Budget, decisioni del comitato e versamenti.", "rimborsi", "rimborsi", ["Domanda di rimborso da elaborare", "Domande di rimborso da elaborare"]],
   ["/redazione", "Redazione", "News, avvisi e testi dei guardiani sul sito.", "redazione"],
   ["/gestione/mercatino", "Mercatino", "Approva gli annunci ricevuti e gestisci quelli sul sito.", "redazione", "mercatino", ["Annuncio del mercatino da approvare", "Annunci del mercatino da approvare"]],
   ["/gestione/documenti", "Documenti", "Carica, sostituisci o togli i documenti.", "amministrazione"],
   ["/gestione/persone", "Persone", "Chi può entrare e con quali ruoli.", "amministrazione"],
+  ["/gestione/riepilogo", "Riepilogo", "Totali per anno di noleggi, gite, comande e rimborsi.", ["materiale", "rimborsi", "amministrazione"]],
 ];
-export const vociGestione = (io, conti = {}) => GESTIONE.filter(([, , , ruolo]) => haRuolo(io, ruolo))
+export const vociGestione = (io, conti = {}) => GESTIONE.filter(([, , , ruolo]) => [ruolo].flat().some((r) => haRuolo(io, r)))
   .map(([via, nome, spiega, , conto, attesa]) => ({ via, nome, spiega, n: conto && conti[conto] || 0, attesa }));
 
 const dentro = (url, via) => url.pathname === via || url.pathname.startsWith(`${via}/`);
@@ -352,7 +356,7 @@ p{margin:0 0 16px;text-wrap:pretty}
 .tendina p{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--muted)}
 .tendina a{display:flex;align-items:center;min-height:46px;font-size:18px;font-weight:550;text-decoration:none}
 .tendina .esci{justify-content:space-between;margin-top:12px;padding-top:16px;border-top:1px solid var(--line)}
-@media (max-width:1140px){.testata .voci,.uscita,.gestione{display:none}.menu{display:block}}
+@media (max-width:1240px){.testata .voci,.uscita,.gestione{display:none}.menu{display:block}}
 @media (max-width:560px){.testata{gap:10px}.qui{padding-left:10px;font-size:14px}a.qui,.qui:has(+.torna--area){max-width:78px}.qui:has(+.torna:not(.torna--area)),.torna--area{display:none}}
 /* telefono: il pulsante del menu diventa le tre righe, con il numero nell'angolo */
 @media (max-width:480px){.menu>summary{position:relative;justify-content:center;width:48px;padding:0}.riga-menu{width:18px;height:12px;overflow:hidden;text-indent:40px;background:linear-gradient(currentColor 0 0) top/100% 1.5px no-repeat,linear-gradient(currentColor 0 0) center/100% 1.5px no-repeat,linear-gradient(currentColor 0 0) bottom/100% 1.5px no-repeat}.menu .numero{flex:none}.menu>summary .numero{position:absolute;top:-8px;right:-8px;margin:0}}
@@ -374,6 +378,41 @@ section>:last-child{margin-bottom:0}
 p:has(>.bottone){margin-bottom:24px}
 main>p:has(+section){margin-bottom:clamp(28px,3vw,44px)}
 .stretta{max-width:460px}
+/* moduli a passi e materiale da scegliere */
+main>form.a-passi{max-width:none;gap:0;justify-items:stretch}
+.campi{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;justify-items:start}
+.gruppo-materiale{min-width:0;margin:0 0 28px;padding:0;border:0}
+.gruppo-materiale legend{padding:0 0 10px;font-size:18px;letter-spacing:-.015em}
+.scelte li{padding:8px 0}
+.scelte label{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:16px;color:inherit}
+.scelte input{flex:none;width:84px;text-align:center}
+.elenco.magazzino li{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-end;gap:8px 14px;padding:12px 0}
+.elenco.magazzino li>span{flex:1 1 180px;align-self:center;font-weight:550}
+.elenco.magazzino label{flex:none;width:96px;gap:4px;font-size:13px}
+.magazzino input{width:96px;text-align:center}
+.elenco.magazzino .taglia{padding-left:20px}
+.elenco.magazzino .taglia>span{flex-basis:120px;font-weight:400}
+/* calendario */
+.mese{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.mese h2{flex:0 1 8.5em;font-size:clamp(20px,2.4vw,28px);margin:0;text-align:center}
+.mese h2::first-letter{text-transform:uppercase}
+.mese a{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border:1.5px solid var(--line-strong);font-weight:600;text-decoration:none}
+.mese a:hover{border-color:var(--ink);color:var(--ink)}
+main>.scorre.calendario{max-width:none;margin-bottom:16px}
+.scorre.calendario table{min-width:1080px;margin:0;border-collapse:separate;border-spacing:0;font-size:14px;font-variant-numeric:tabular-nums}
+.calendario td,.calendario thead th{width:29px;height:34px;padding:0;border-right:1px solid var(--line);text-align:center;vertical-align:middle}
+.calendario :is(th,td){overflow-wrap:normal}
+.calendario tr>th:first-child{position:sticky;left:0;z-index:1;width:auto;min-width:120px;padding:4px 10px 4px 0;background:var(--bg);border-right:1px solid var(--line-strong);text-align:left;font-size:14px;font-weight:550;line-height:1.25;color:var(--ink)}
+.calendario .festa{background:var(--surface)}
+.calendario thead .oggi{box-shadow:inset 0 -3px var(--ink);color:var(--ink)}
+.calendario td.usato{background:var(--surface-2);font-weight:600}
+.calendario td.pieno{background:var(--accent);color:#fff;font-weight:700}
+.errore ul{margin:6px 0 0;padding-left:20px;font-weight:400}
+.errore>p:has(+ul){margin:0}
+.totali th[scope=row]{font-size:16px;font-weight:550;color:var(--ink)}
+.totali :is(td,th):nth-child(n+2){width:1%;padding-left:20px;text-align:right;font-variant-numeric:tabular-nums}
+.totali :is(td,th){overflow-wrap:normal}
+@media (max-width:520px){.totali :is(td,th):nth-child(n+2){padding-left:10px}}
 .ingresso{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(32px,6vw,96px);align-items:center}
 .ingresso h1{font-size:clamp(38px,4.6vw,64px)}
 .ingresso>img{display:block;width:100%;height:min(680px,calc(100dvh - 200px));min-height:420px;object-fit:cover;background:var(--surface-2)}

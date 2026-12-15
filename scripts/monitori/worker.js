@@ -1,7 +1,7 @@
 // Area riservata: Cloudflare Worker con database D1 (persone, sessioni, schede dei documenti)
 // e archivio R2 (i PDF). Si entra con un codice spedito per e-mail, senza password. Le pagine le genera tutte
 // il Worker, senza JavaScript nel browser (tranne nei moduli della redazione). Niente di quello che sta qui dentro va nel repository.
-// Comande di materiale: materiale.js; noleggio: noleggio.js; rimborsi formazione: rimborsi.js; annunci mandati dal sito: annunci.js; redazione del sito: redazione.js (con
+// Comande di materiale: materiale.js; noleggio e materiale per le gite: noleggio.js; totali per anno: riepilogo.js; rimborsi formazione: rimborsi.js; annunci mandati dal sito: annunci.js; redazione del sito: redazione.js (con
 // redazione-browser.js, markdown.js e github.js); parti comuni: comune.js.
 // Istruzioni per attivarlo: LEGGIMI.md nella stessa cartella; tabelle del database: schema.sql.
 //
@@ -24,7 +24,8 @@ import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi } from "./rimborsi.js";
 import { redazione, mercatino } from "./redazione.js";
 import { riceviAnnuncio, togliAnnuncio, pulisciAnnunci } from "./annunci.js";
-import { gestioneNoleggio, noleggiDaConfermare } from "./noleggio.js";
+import { gestioneNoleggio, materialeGite, noleggiDaConfermare } from "./noleggio.js";
+import { paginaRiepilogo, conserva } from "./riepilogo.js";
 
 const ORA = 3600e3;
 const CODICE_MINUTI = 10;        // validità del codice
@@ -52,7 +53,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|rimborsi|mercatino)|documenti|materiale|rimborsi|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|rimborsi|mercatino)|documenti|materiale-gite|materiale|rimborsi|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -62,17 +63,21 @@ export default {
   },
 
   async scheduled(event, env) {
-    const adesso = Date.now();
+    const adesso = Date.now(), mesiFa = async (n) => (await env.DB.prepare("SELECT datetime('now', ?) AS d").bind(`-${n} months`).first()).d;
+    const comandePrima = await mesiFa(CONSERVA_COMANDE), rimborsiPrima = await mesiFa(CONSERVA_RIMBORSI);
+    // di quello che si cancella restano i totali dell'anno (conserva())
     await env.DB.batch([
       env.DB.prepare("DELETE FROM codici WHERE creato < ?").bind(adesso - 24 * ORA),
       env.DB.prepare("DELETE FROM sessioni WHERE scade < ?").bind(adesso),
       env.DB.prepare("DELETE FROM registro WHERE tabella = 'redazione' AND quando < datetime('now', ?)").bind(`-${CONSERVA_REDAZIONE} months`),
-      env.DB.prepare("DELETE FROM comande WHERE stato IN ('consegnata', 'annullata') AND aggiornata < datetime('now', ?)").bind(`-${CONSERVA_COMANDE} months`),
+      conserva(env, "comande", "aggiornata < ?", comandePrima),
+      env.DB.prepare("DELETE FROM comande WHERE stato IN ('consegnata', 'annullata') AND aggiornata < ?").bind(comandePrima),
     ]);
     await pulisciAnnunci(env);
-    const { results } = await env.DB.prepare(
-      "DELETE FROM rimborsi WHERE stato IN ('versata', 'rifiutata', 'ritirata') AND aggiornata < datetime('now', ?) RETURNING attestato, ricevuta"
-    ).bind(`-${CONSERVA_RIMBORSI} months`).all();
+    const [, { results }] = await env.DB.batch([
+      conserva(env, "rimborsi", "aggiornata < ?", rimborsiPrima),
+      env.DB.prepare("DELETE FROM rimborsi WHERE stato IN ('versata', 'rifiutata', 'ritirata') AND aggiornata < ? RETURNING attestato, ricevuta").bind(rimborsiPrima),
+    ]);
     await env.DB.prepare(
       "DELETE FROM registro WHERE (tabella = 'comande' AND riga NOT IN (SELECT id FROM comande)) OR (tabella = 'rimborsi' AND riga NOT IN (SELECT id FROM rimborsi))"
     ).run();
@@ -108,6 +113,7 @@ async function instrada(c) {
   let m = via.match(/^\/documenti\/(\d+)$/);
   if (m && metodo === "GET") return scarica(c, Number(m[1]));
 
+  if (via === "/materiale-gite" || via.startsWith("/materiale-gite/")) return materialeGite(c);
   if (via === "/materiale" || via.startsWith("/materiale/")) return materiale(c);
   if (via === "/gestione/materiale" || via.startsWith("/gestione/materiale/")) {
     if (!haRuolo(c.io, "materiale")) throw new Errore("Questa pagina è riservata al responsabile del materiale.", 403);
@@ -121,6 +127,10 @@ async function instrada(c) {
   if (via === "/gestione/rimborsi" || via.startsWith("/gestione/rimborsi/")) {
     if (!haRuolo(c.io, "rimborsi")) throw new Errore("Questa pagina è riservata ai responsabili dei rimborsi.", 403);
     return gestioneRimborsi(c);
+  }
+  if (via === "/gestione/riepilogo" && metodo === "GET") {
+    if (!["materiale", "rimborsi", "amministrazione"].some((r) => haRuolo(c.io, r))) throw new Errore("Questa pagina è riservata a chi gestisce.", 403);
+    return paginaRiepilogo(c);
   }
   const annunci = via === "/gestione/mercatino" || via.startsWith("/gestione/mercatino/");
   if (annunci || via === "/redazione" || via.startsWith("/redazione/")) {

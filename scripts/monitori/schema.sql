@@ -125,3 +125,12 @@ CREATE TABLE IF NOT EXISTS registro (
   fatto TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS registro_riga ON registro (tabella, riga);
+
+-- totali per anno delle pratiche già cancellate, senza nomi: li scrive la pulizia notturna (riepilogo.js)
+CREATE TABLE IF NOT EXISTS riepilogo (
+  anno INTEGER NOT NULL,
+  cosa TEXT NOT NULL,                -- comande, rimborsi
+  volte INTEGER NOT NULL,
+  totale INTEGER NOT NULL,           -- centesimi
+  PRIMARY KEY (anno, cosa)
+);

@@ -15,6 +15,37 @@ CREATE TABLE IF NOT EXISTS richieste (
   righe TEXT NOT NULL,               -- JSON: [{articolo, taglia, quantita, nome, de, en, prezzo}] come al momento della richiesta
   pezzi TEXT NOT NULL,               -- JSON: pezzi occupati {"casco": 2, "imbracatura:M": 1, "arva": 1, …} (i set sono già scomposti)
   totale INTEGER NOT NULL,           -- franchi, indicativo
-  nota_gestore TEXT                  -- messaggi del responsabile, con data
+  nota_gestore TEXT,                 -- messaggi del responsabile, con data
+  tipo TEXT NOT NULL DEFAULT 'noleggio', -- noleggio (dal sito), gita, giovani (gratis), corso (forfait)
+  attivita TEXT NOT NULL DEFAULT '', -- nome della gita o del corso
+  persona INTEGER                    -- chi l'ha chiesto dall'area riservata (id nella sua tabella monitori)
 );
 CREATE INDEX IF NOT EXISTS richieste_periodo ON richieste (stato, dal, al);
+
+-- totali per anno delle richieste già cancellate, senza nomi: li scrive la pulizia notturna (worker.js)
+CREATE TABLE IF NOT EXISTS riepilogo (
+  anno INTEGER NOT NULL,
+  tipo TEXT NOT NULL,
+  articolo TEXT NOT NULL,            -- '' = tutte le richieste di quel tipo
+  nome TEXT NOT NULL,
+  volte INTEGER NOT NULL,            -- richieste
+  pezzi INTEGER NOT NULL,            -- pezzi usciti
+  totale INTEGER NOT NULL,           -- franchi (solo con articolo = '')
+  PRIMARY KEY (anno, tipo, articolo)
+);
+
+-- pezzi a magazzino scritti nell'area riservata: valgono al posto di quelli in data/noleggio-inventario.json
+CREATE TABLE IF NOT EXISTS quantita (
+  chiave TEXT PRIMARY KEY,           -- "casco" oppure "imbracatura:M"
+  quantita INTEGER NOT NULL,
+  chi TEXT NOT NULL,                 -- chi l'ha cambiata per ultimo
+  quando TEXT NOT NULL
+);
+
+-- prezzi al giorno scritti nell'area riservata, in franchi interi: valgono al posto di quelli in data/noleggio-inventario.json
+CREATE TABLE IF NOT EXISTS prezzi (
+  articolo TEXT PRIMARY KEY,         -- "casco", "set-arva"
+  prezzo INTEGER NOT NULL,
+  chi TEXT NOT NULL,
+  quando TEXT NOT NULL
+);

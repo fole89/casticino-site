@@ -4,6 +4,7 @@
       "quantita = numero di pezzi disponibili per il noleggio (0 = l'articolo non compare nel modulo).",
       "taglie = quantità per taglia (solo imbracature e pedule); si possono togliere le taglie che non ci sono o aggiungerne (es. \"42.5\").",
       "set = articolo composto da altri: non ha una quantità sua, si noleggia se sono liberi tutti i pezzi elencati.",
+      "solo_gite = gruppo che non si noleggia e non compare sul sito: lo vedono solo i capigita nell'area riservata (prezzo 0: lo decide chi conferma).",
       "id = nome tecnico, non cambiarlo per un articolo che esiste già (le richieste lo usano); nome (de, en, fr = nome in tedesco, inglese e francese) e prezzo (franchi al giorno) si possono cambiare.",
       "Dopo una modifica: python scripts/redesign/pages.py noleggio.html de/noleggio.html fr/noleggio.html en/noleggio.html, poi commit e push."
   ],
@@ -43,6 +44,13 @@
         {"id": "occhiali", "nome": "Occhiali da sole", "de": "Sonnenbrille", "en": "Sunglasses", "fr": "Lunettes de soleil", "prezzo": 5, "quantita": 5},
         {"id": "kit-ferrata", "nome": "Kit ferrata", "de": "Klettersteigset", "en": "Via ferrata kit", "fr": "Set de via ferrata", "prezzo": 10, "quantita": 10},
         {"id": "crash-pad", "nome": "Crash pad", "de": "Crashpad", "en": "Crash pad", "fr": "Crash pad", "prezzo": 10, "quantita": 2 }
+      ]
+    },
+    {
+      "gruppo": "Solo per le gite", "solo_gite": true,
+      "articoli": [
+        {"id": "corda-50", "nome": "Corda 50 m", "prezzo": 0, "quantita": 12},
+        {"id": "corda-80", "nome": "Corda 80 m", "prezzo": 0, "quantita": 4}
       ]
     }
   ]

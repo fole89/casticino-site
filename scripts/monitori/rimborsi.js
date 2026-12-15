@@ -11,8 +11,8 @@ import {
   responsabili, passa, registro, storia, archivia, invia,
 } from "./comune.js";
 
-const BUDGET = 750000;           // centesimi all'anno, senza riporto
-const DAL_ANNO = 2027;           // entrata in vigore
+export const BUDGET = 750000;           // centesimi all'anno, senza riporto
+export const DAL_ANNO = 2027;           // entrata in vigore
 const TERMINE = "01-30";         // domande per l'anno in corso
 const MIN_GITE = 4, MIN_GIORNI = 10;
 const MAX_FILE = 10 * 1024 * 1024;

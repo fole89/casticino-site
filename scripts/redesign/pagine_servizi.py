@@ -243,7 +243,9 @@ NOLEGGIO_MAX_GIORNI = 30   # come MAX_GIORNI in scripts/noleggio/worker.js
 
 
 def inventario_noleggio():
-    return json.load(open(os.path.join(ROOT, "data", "noleggio-inventario.json"), encoding="utf-8"))["gruppi"]
+    """Gruppi che si noleggiano: quelli «solo_gite» li vedono solo i capigita nell'area riservata."""
+    gruppi = json.load(open(os.path.join(ROOT, "data", "noleggio-inventario.json"), encoding="utf-8"))["gruppi"]
+    return [g for g in gruppi if not g.get("solo_gite")]
 
 
 def nome_l(d, chiave="nome"):
@@ -259,7 +261,9 @@ def noleggio():
                 "Wählen Sie im Formular unten die Daten und das Material: Sie sehen sofort, was frei ist. Die Bestätigung Ihrer Anfrage erhalten Sie per E-Mail. Bezahlt wird bei der Rückgabe, bar oder mit TWINT.",
                 "Choose the dates and the equipment in the form below: you see straight away what is free. Your request will be confirmed by e-mail. Payment in cash or by TWINT on return.",
                 "Choisissez les dates et le matériel dans le formulaire ci-dessous : vous voyez tout de suite ce qui est libre. Votre demande sera confirmée par e-mail. Paiement en espèces ou par TWINT au retour.")),
-            (tr("Richiesta", "Anfrage", "Request", "Demande"), tr("Di preferenza una settimana prima dell’attività", "Wenn möglich eine Woche vor der Aktivität", "Preferably a week before the activity", "De préférence une semaine avant l’activité")),
+            (tr("Richiesta", "Anfrage", "Request", "Demande"), tr(
+                "Al massimo tre mesi prima, di preferenza almeno una settimana prima dell’attività", "Höchstens drei Monate im Voraus, wenn möglich mindestens eine Woche vor der Aktivität",
+                "At most three months ahead, preferably at least a week before the activity", "Au plus trois mois à l’avance, de préférence au moins une semaine avant l’activité")),
             (tr("Durata", "Dauer", "Duration", "Durée"), tr(f"Da 1 a {NOLEGGIO_MAX_GIORNI} giorni: il prezzo è per giorno di noleggio",
                                                    f"1 bis {NOLEGGIO_MAX_GIORNI} Tage: Der Preis gilt pro Miettag",
                                                    f"1 to {NOLEGGIO_MAX_GIORNI} days: the price is per day of hire",

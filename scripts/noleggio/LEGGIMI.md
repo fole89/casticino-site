@@ -7,16 +7,25 @@ gestisce nell’area riservata. I dati personali stanno solo lì, mai nel reposi
 
 ## Come funziona
 
-- **Inventario**: `data/noleggio-inventario.json`. Ci sono le quantità per articolo, le taglie (solo imbracature e pedule),
-  i set e i prezzi. Lo leggono la pagina (modulo) e il servizio, che lo scarica dal sito pubblicato
+- **Quantità e prezzi**: si cambiano nell’area riservata, *Noleggio › Quantità e prezzi* (per esempio al cambio di stagione), e valgono subito. Con 0
+  l’articolo non si può chiedere e non compare. Stanno nelle tabelle `quantita` e `prezzi` e valgono al posto di quelli del file
+  qui sotto. Le richieste già arrivate tengono il loro totale.
+- **Inventario**: `data/noleggio-inventario.json`. Ci sono gli articoli, le quantità di partenza, le taglie (solo imbracature e pedule),
+  i set e i prezzi. I gruppi con `"solo_gite": true` (le corde) li vedono solo i capigita nell’area riservata. Lo leggono la pagina (modulo) e il servizio, che lo scarica dal sito pubblicato
   (con al massimo 5 minuti di ritardo). Dopo una modifica: `python scripts/redesign/pages.py noleggio.html de/noleggio.html en/noleggio.html`,
   poi commit e push.
 - **Disponibilità**: per ogni giorno del periodo si sommano i pezzi delle richieste *da confermare*, *confermate* e
   *ritirate*. È libero il minimo su tutti i giorni. Un set (es. ARVA, sonda e pala) usa i pezzi singoli: si può
   noleggiare se tutti i suoi pezzi sono liberi, e chi noleggia il set li occupa.
-- **Richiesta**: da domani fino a un anno avanti, durata 1–30 giorni. Il socio riceve subito una ricevuta, che dice che
+- **Richiesta**: da domani fino a tre mesi avanti (`ANTICIPO_SITO`), durata 1–30 giorni. Il socio riceve subito una ricevuta, che dice che
   la richiesta vale solo con la conferma. Il responsabile riceve un’e-mail con tutti i dati: rispondendo a quell’e-mail
   si scrive direttamente al socio.
+- **Gite e corsi**: i capigita chiedono il materiale nell’area riservata (*Materiale gite*), da oggi fino a un anno avanti
+  (`ANTICIPO_AREA`). Gite giovani gratis, altre gite alle tariffe normali, corsi a prezzo forfettario scritto alla conferma. Sono
+  richieste come le altre (colonna `tipo`) e usano gli stessi pezzi.
+- **A mano**: *Inserisci una richiesta* per chi telefona o passa di persona; nasce già confermata, con e-mail solo se lo si chiede.
+- **Calendario**: pezzi occupati per articolo e giorno, ritiri e riconsegne del mese, materiale non ancora tornato (resta occupato
+  finché non si segna la riconsegna).
 - **Gestione** nell’area riservata, voce *Noleggio*, con il ruolo *Gestione materiale* (il vecchio `/admin` porta lì):
   - *Da confermare* → **Conferma** o **Rifiuta**: il socio riceve un’e-mail con l’eventuale messaggio (ad esempio
     l’orario di ritiro).
@@ -25,7 +34,7 @@ gestisce nell’area riservata. I dati personali stanno solo lì, mai nel reposi
   - Una richiesta lasciata *Da confermare* per più di una settimana scade da sola (di notte): diventa *Scaduta*, il
     materiale torna libero e il socio riceve un’e-mail che lo invita a mandarne una nuova.
   - Le richieste rifiutate, annullate, scadute o riconsegnate si possono eliminare. Comunque il servizio le cancella da solo
-    12 mesi dopo la fine del noleggio (lo dice l’informativa sulla privacy).
+    12 mesi dopo la fine del noleggio (lo dice l’informativa sulla privacy). Prima somma quelle ritirate o riconsegnate nella tabella `riepilogo`, senza nomi.
 
 ## Attivazione (una volta sola)
 

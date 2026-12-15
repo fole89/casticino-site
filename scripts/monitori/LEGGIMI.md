@@ -31,8 +31,10 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 
   Fino alla conferma compresa si può spostare una comanda alla data seguente o annullarla. Ogni passaggio, tranne la
   consegna, manda un’e-mail al capogita. Le comande concluse si cancellano dopo 12 mesi (di notte).
-- **Gestione noleggio** (`/gestione/noleggio`, stesso ruolo *Gestione materiale*): le richieste arrivate dalla pagina Noleggio del
-  sito. I dati stanno nel servizio del noleggio, come funziona è nel `LEGGIMI.md` di `scripts/noleggio`, che va pubblicato prima di questo.
+- **Materiale gite** (`/materiale-gite`): il capogita sceglie le date, vede il materiale libero (corde comprese) e manda la richiesta;
+  la può ritirare finché il materiale non è uscito.
+- **Gestione noleggio** (`/gestione/noleggio`, stesso ruolo *Gestione materiale*): le richieste dei soci dal sito e quelle dei capigita,
+  l’inserimento a mano, il calendario, le quantità a magazzino e i prezzi. I dati stanno nel servizio del noleggio, come funziona è nel `LEGGIMI.md` di `scripts/noleggio`, che va pubblicato prima di questo.
 - **Rimborsi formazione** (`/rimborsi`): le domande al fondo per la formazione avanzata, secondo il regolamento in vigore dal
   1.1.2027. Percentuali, budget, termine e minimi di attività sono all’inizio di `rimborsi.js`: se cambia il regolamento, si
   aggiornano lì.
@@ -53,6 +55,8 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   guardiani, e le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`.
 - **Menu di gestione**: i numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
   pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Rimborsi: da decidere o da versare, esclusa la propria domanda.
+- **Riepilogo** (`/gestione/riepilogo`): totali per anno, senza nomi. Chi gestisce il materiale vede noleggi, gite, corsi e comande, chi
+  gestisce i rimborsi il fondo, l’amministrazione tutto. Le pratiche eliminate a mano non contano più.
 - **Registro**: in ogni comanda e domanda, «Chi ha fatto cosa» elenca i passaggi con data, ora e nome. Lo vede solo chi
   gestisce, non si può modificare e si cancella con la comanda o la domanda.
 

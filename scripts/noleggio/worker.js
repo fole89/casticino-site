@@ -17,7 +17,8 @@ import { WorkerEntrypoint } from "cloudflare:workers";
 
 const ATTIVI = ["attesa", "confermata", "ritirata"];   // stati che occupano il materiale
 const MAX_GIORNI = 30;       // durata massima di un noleggio
-const MAX_ANTICIPO = 365;    // quanto in là si può prenotare (giorni)
+// quanto in là si può prenotare, in mesi: dal sito, e dall'area riservata (gite e corsi si organizzano prima)
+const ANTICIPO_SITO = 3, ANTICIPO_AREA = 12;
 const CONSERVA_MESI = 12;    // le richieste si cancellano 12 mesi dopo la fine del noleggio
 const SCADE_GIORNI = 7;      // una richiesta non confermata entro una settimana scade e libera il materiale
 const STATI = {
@@ -32,6 +33,9 @@ const AZIONI = {
   riconsegna: [["ritirata"], "riconsegnata", null],
   annulla: [["attesa", "confermata"], "annullata", "annullata"],
 };
+
+// per cosa serve il materiale: dal sito arrivano solo noleggi, gli altri dall'area riservata
+const TIPI = { noleggio: "Noleggio", gita: "Gita", giovani: "Gita giovani", corso: "Corso" };
 
 export default {
   async fetch(request, env, ctx) {
@@ -57,19 +61,60 @@ export default {
       const nota = `${r.nota_gestore ? r.nota_gestore + "\n" : ""}${dataCh(oggi())} Scaduta: non confermata entro ${SCADE_GIORNI} giorni`;
       await env.DB.prepare("UPDATE richieste SET stato = 'scaduta', aggiornata = ?, nota_gestore = ? WHERE id = ? AND stato = 'attesa'")
         .bind(ora.toISOString(), nota, r.id).run();
-      ctx.waitUntil(mail(env, r.email, r.nome, (TESTI[r.lingua] || TESTI.it).oggetto("scaduta"),
+      ctx.waitUntil(mail(env, r.email, r.nome, testi(r).oggetto("scaduta"),
         mailSocio({ ...r, righe: JSON.parse(r.righe) }, "scaduta", ""), env.MAIL_GESTORE));
     }
-    await env.DB.prepare("DELETE FROM richieste WHERE al < date('now', ?)").bind(`-${CONSERVA_MESI} months`).run();
+    // prima di cancellarle, restano i totali dell'anno (senza nomi), nello stesso colpo
+    const { prima } = await env.DB.prepare("SELECT date('now', ?) AS prima").bind(`-${CONSERVA_MESI} months`).first();
+    const vecchie = await env.DB.prepare(`SELECT dal, tipo, righe, totale FROM richieste WHERE al < ? AND stato IN (${USCITE})`).bind(prima).all();
+    const somma = env.DB.prepare(`INSERT INTO riepilogo (anno, tipo, articolo, nome, volte, pezzi, totale) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT (anno, tipo, articolo) DO UPDATE SET nome = excluded.nome, volte = volte + excluded.volte, pezzi = pezzi + excluded.pezzi, totale = totale + excluded.totale`);
+    await env.DB.batch([
+      ...totaliAnno(vecchie.results).map((x) => somma.bind(x.anno, x.tipo, x.articolo, x.nome, x.volte, x.pezzi, x.totale)),
+      env.DB.prepare("DELETE FROM richieste WHERE al < ?").bind(prima),
+    ]);
   },
 };
+
+// richieste uscite davvero dal magazzino: solo queste contano nei riepiloghi
+const USCITE = "'ritirata', 'riconsegnata'";
+
+// totali per anno e tipo (articolo: "") e per articolo; righe: JSON come nella tabella
+function totaliAnno(richieste) {
+  const out = new Map();
+  const piu = (anno, tipo, articolo, nome, pezzi, totale) => {
+    const k = `${anno}/${tipo}/${articolo}`, x = out.get(k) || { anno, tipo, articolo, nome, volte: 0, pezzi: 0, totale: 0 };
+    x.volte++; x.pezzi += pezzi; x.totale += totale; out.set(k, x);
+  };
+  for (const r of richieste) {
+    const anno = Number(r.dal.slice(0, 4)), perArticolo = new Map();
+    for (const x of JSON.parse(r.righe)) perArticolo.set(x.articolo, [x.nome, (perArticolo.get(x.articolo)?.[1] || 0) + x.quantita]);
+    piu(anno, r.tipo, "", TIPI[r.tipo] || r.tipo, [...perArticolo.values()].reduce((s, [, n]) => s + n, 0), r.totale);
+    for (const [id, [nome, n]] of perArticolo) piu(anno, r.tipo, id, nome, n, 0);
+  }
+  return [...out.values()];
+}
 
 // ------------------------------------------------------------------ inventario
 
 let cacheInv = null;
 
-// articoli per id: { id, nome, de, en, prezzo, gruppo, taglie: {taglia: n} | null, quantita, set: [id] | null }
+// l'inventario del sito con le quantità e i prezzi scritti nell'area riservata, che valgono di più (chi non ne ha tiene quelli del file)
 async function inventario(env) {
+  const [base, { results }, prezzi] = await Promise.all([inventarioSito(env), env.DB.prepare("SELECT chiave, quantita FROM quantita").all(), env.DB.prepare("SELECT articolo, prezzo FROM prezzi").all()]);
+  const inv = Object.fromEntries(Object.entries(base).map(([id, a]) => [id, { ...a, taglie: a.taglie && { ...a.taglie } }]));
+  for (const { chiave, quantita } of results) {
+    const [id, taglia] = chiave.split(":"), a = Object.hasOwn(inv, id) ? inv[id] : null;
+    if (!a || a.set) continue;
+    if (a.taglie) { if (taglia !== undefined && Object.hasOwn(a.taglie, taglia)) a.taglie[taglia] = quantita; }
+    else if (taglia === undefined) a.quantita = quantita;
+  }
+  for (const { articolo, prezzo } of prezzi.results) if (Object.hasOwn(inv, articolo)) inv[articolo].prezzo = prezzo;
+  return inv;
+}
+
+// articoli per id: { id, nome, de, en, prezzo, gruppo, taglie: {taglia: n} | null, quantita, set: [id] | null }
+async function inventarioSito(env) {
   if (cacheInv && Date.now() - cacheInv.quando < 5 * 60 * 1000) return cacheInv.articoli;
   // in cache solo le risposte riuscite: un errore (es. file non ancora pubblicato) non deve restare per 5 minuti
   const r = await fetch(env.INVENTARIO_URL, { cf: { cacheTtlByStatus: { "200-299": 300, "300-599": 0 } } });
@@ -78,7 +123,7 @@ async function inventario(env) {
   const articoli = {};
   for (const g of dati.gruppi || []) {
     for (const a of g.articoli || []) {
-      articoli[a.id] = { ...a, gruppo: g.gruppo, taglie: a.taglie || null, set: a.set || null, quantita: Number(a.quantita) || 0 };
+      articoli[a.id] = { ...a, gruppo: g.gruppo, solo_gite: Boolean(g.solo_gite), taglie: a.taglie || null, set: a.set || null, quantita: Number(a.quantita) || 0 };
     }
   }
   cacheInv = { quando: Date.now(), articoli };
@@ -103,11 +148,12 @@ function pezziRiga(inv, riga) {
   return { [a.taglie ? `${a.id}:${riga.taglia}` : a.id]: riga.quantita };
 }
 
-// per ogni pezzo, il massimo già occupato in un giorno del periodo
-async function occupati(env, dal, al) {
+// pezzi occupati giorno per giorno; quello che è fuori e non è ancora tornato resta occupato fino a oggi
+async function perGiorni(env, dal, al) {
   const { results } = await env.DB.prepare(
-    `SELECT dal, al, pezzi FROM richieste WHERE stato IN (${ATTIVI.map(() => "?").join(",")}) AND dal <= ? AND al >= ?`
-  ).bind(...ATTIVI, al, dal).all();
+    `SELECT dal, CASE WHEN stato = 'ritirata' THEN max(al, ?) ELSE al END AS al, pezzi FROM richieste
+     WHERE stato IN (${ATTIVI.map(() => "?").join(",")}) AND dal <= ? AND (al >= ? OR stato = 'ritirata')`
+  ).bind(oggi(), ...ATTIVI, al, dal).all();
   const giorni = elencoGiorni(dal, al);
   const perGiorno = giorni.map(() => ({}));
   for (const r of results) {
@@ -117,7 +163,12 @@ async function occupati(env, dal, al) {
       for (const [k, n] of Object.entries(pezzi)) perGiorno[i][k] = (perGiorno[i][k] || 0) + n;
     });
   }
-  const max = {};
+  return { giorni, perGiorno };
+}
+
+// per ogni pezzo, il massimo già occupato in un giorno del periodo
+async function occupati(env, dal, al) {
+  const { perGiorno } = await perGiorni(env, dal, al), max = {};
   for (const giorno of perGiorno) for (const [k, n] of Object.entries(giorno)) max[k] = Math.max(max[k] || 0, n);
   return max;
 }
@@ -140,11 +191,15 @@ async function calcolaLiberi(env, dal, al) {
 
 // ------------------------------------------------------------------ servizio pubblico
 
+// prezzi al giorno di oggi: la pagina del sito li usa al posto di quelli con cui è stata generata
+const prezziSito = (inv) => Object.fromEntries(Object.values(inv).filter((a) => !a.solo_gite).map((a) => [a.id, Number(a.prezzo) || 0]));
+
 async function disponibilita(env, url) {
   const periodo = controllaDate(url.searchParams.get("dal"), url.searchParams.get("al"));
   if (periodo.errore) return json(periodo, 400);
-  const { disp } = await calcolaLiberi(env, periodo.dal, periodo.al);
-  return json({ dal: periodo.dal, al: periodo.al, giorni: periodo.giorni, disponibili: disp });
+  const { inv, disp } = await calcolaLiberi(env, periodo.dal, periodo.al);
+  for (const k of Object.keys(disp)) if (inv[k.split(":")[0]].solo_gite) delete disp[k];
+  return json({ dal: periodo.dal, al: periodo.al, giorni: periodo.giorni, disponibili: disp, prezzi: prezziSito(inv) });
 }
 
 async function richiesta(request, env, ctx) {
@@ -161,17 +216,33 @@ async function richiesta(request, env, ctx) {
 
   if (!(await turnstile(env, d.token, request.headers.get("CF-Connecting-IP")))) return json({ errore: "verifica" }, 403);
 
+  const x = await componi(env, periodo, d.righe, false);
+  if (x.errore) return json({ errore: x.errore, articoli: x.articoli, disponibili: x.disponibili }, x.errore === "esaurito" ? 409 : 400);
+  const { righe, totale } = x;
+  const id = await inserisci(env, { ...periodo, ...x, stato: "attesa", tipo: "noleggio", attivita: "", persona: null, nome, email, telefono, note, lingua, nota: null });
+  const r = { id, tipo: "noleggio", attivita: "", dal: periodo.dal, al: periodo.al, nome, email, telefono, note, lingua, righe, totale };
+
+  ctx.waitUntil(Promise.all([
+    mail(env, env.MAIL_GESTORE, "Responsabile noleggio", `Noleggio: nuova richiesta n. ${r.id} di ${nome}`,
+      mailGestore(r, env.GESTIONE), email),
+    mail(env, email, nome, TESTI[lingua].oggetto("ricevuta"), mailSocio(r, "ricevuta", ""), env.MAIL_GESTORE),
+  ]));
+  return json({ ok: true, numero: r.id, totale });
+}
+
+// controlla gli articoli chiesti ([{articolo, taglia, quantita}]) e che siano liberi: { righe, pezzi, totale } o { errore, … }
+async function componi(env, periodo, chiesti, gite) {
   const { inv, disp, pezzi: liberiPezzi } = await calcolaLiberi(env, periodo.dal, periodo.al);
   const righe = [];
-  for (const r of Array.isArray(d.righe) ? d.righe.slice(0, 40) : []) {
-    const a = inv[r && r.articolo], q = Number(r && r.quantita);
-    if (!a || !Number.isInteger(q) || q < 1) return json({ errore: "materiale" }, 400);   // il massimo lo dà la disponibilità
+  for (const r of Array.isArray(chiesti) ? chiesti.slice(0, 60) : []) {
+    const id = r && r.articolo, a = typeof id === "string" && Object.hasOwn(inv, id) ? inv[id] : null, q = Number(r && r.quantita);
+    if (!a || (a.solo_gite && !gite) || !Number.isInteger(q) || q < 1) return { errore: "materiale" };   // il massimo lo dà la disponibilità
     const taglia = a.taglie ? String(r.taglia || "") : null;
-    if (a.taglie && !(taglia in a.taglie)) return json({ errore: "materiale" }, 400);
-    if (righe.some((x) => x.articolo === a.id && x.taglia === taglia)) return json({ errore: "materiale" }, 400);
+    if (a.taglie && !Object.hasOwn(a.taglie, taglia)) return { errore: "materiale" };
+    if (righe.some((x) => x.articolo === a.id && x.taglia === taglia)) return { errore: "materiale" };
     righe.push({ articolo: a.id, taglia, quantita: q, nome: a.nome, de: a.de, fr: a.fr, en: a.en, prezzo: Number(a.prezzo) || 0 });
   }
-  if (!righe.length) return json({ errore: "materiale" }, 400);
+  if (!righe.length) return { errore: "materiale" };
 
   // tutti i pezzi chiesti (un set usa anche i pezzi singoli) devono essere liberi
   const pezzi = {};
@@ -180,23 +251,23 @@ async function richiesta(request, env, ctx) {
     const own = pezziRiga(inv, r);
     return Object.keys(own).some((k) => pezzi[k] > (liberiPezzi[k] || [0, 0])[1]);
   }).map((r) => (r.taglia ? `${r.articolo}:${r.taglia}` : r.articolo));
-  if (esauriti.length) return json({ errore: "esaurito", articoli: esauriti, disponibili: disp }, 409);
+  if (esauriti.length) {
+    const nomi = esauriti.map((k) => { const [id, taglia] = k.split(":"); return `${inv[id].nome}${taglia ? ` ${taglia}` : ""}`; }).join(", ");
+    return { errore: "esaurito", articoli: esauriti, disponibili: disp, righe_esaurite: nomi };
+  }
 
   const totale = righe.reduce((s, r) => s + r.prezzo * r.quantita, 0) * periodo.giorni;
+  return { righe, pezzi, totale };
+}
+
+async function inserisci(env, r) {
   const ora = new Date().toISOString();
   const res = await env.DB.prepare(
-    `INSERT INTO richieste (creata, aggiornata, dal, al, stato, nome, email, telefono, note, lingua, righe, pezzi, totale)
-     VALUES (?, ?, ?, ?, 'attesa', ?, ?, ?, ?, ?, ?, ?, ?)`
-  ).bind(ora, ora, periodo.dal, periodo.al, nome, email, telefono, note, lingua,
-    JSON.stringify(righe), JSON.stringify(pezzi), totale).run();
-  const r = { id: res.meta.last_row_id, dal: periodo.dal, al: periodo.al, nome, email, telefono, note, lingua, righe, totale };
-
-  ctx.waitUntil(Promise.all([
-    mail(env, env.MAIL_GESTORE, "Responsabile noleggio", `Noleggio: nuova richiesta n. ${r.id} di ${nome}`,
-      mailGestore(r, env.GESTIONE), email),
-    mail(env, email, nome, TESTI[lingua].oggetto("ricevuta"), mailSocio(r, "ricevuta", ""), env.MAIL_GESTORE),
-  ]));
-  return json({ ok: true, numero: r.id, totale });
+    `INSERT INTO richieste (creata, aggiornata, dal, al, stato, nome, email, telefono, note, lingua, righe, pezzi, totale, nota_gestore, tipo, attivita, persona)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).bind(ora, ora, r.dal, r.al, r.stato, r.nome, r.email, r.telefono, r.note, r.lingua, JSON.stringify(r.righe), JSON.stringify(r.pezzi), r.totale,
+    r.nota, r.tipo, r.attivita, r.persona).run();
+  return res.meta.last_row_id;
 }
 
 async function turnstile(env, token, ip) {
@@ -302,18 +373,41 @@ const TESTI = {
   },
 };
 
+// le richieste dall'area riservata (gite, corsi): solo in italiano
+const GITA = {
+  oggetto: (tipo) => ({ ricevuta: "Materiale: richiesta ricevuta", confermata: "Materiale confermato",
+    rifiutata: "Materiale: richiesta non accolta", annullata: "Materiale: richiesta annullata", scaduta: "Materiale: richiesta scaduta" })[tipo],
+  apertura: {
+    ricevuta: "abbiamo ricevuto la tua richiesta di materiale. Vale solo con la conferma del responsabile: ti scriviamo appena l’ha controllata.",
+    confermata: "la tua richiesta di materiale è confermata.",
+    rifiutata: "purtroppo non possiamo accogliere la tua richiesta di materiale.",
+    annullata: "la tua richiesta di materiale è stata annullata.",
+    scaduta: "la tua richiesta di materiale non è stata confermata entro una settimana: è scaduta e il materiale non è riservato. Se ti serve ancora, inviane una nuova dall’area riservata.",
+  },
+  firma: "CAS Ticino, materiale",
+};
+const testi = (r) => r.tipo && r.tipo !== "noleggio" ? { ...TESTI.it, ...GITA } : TESTI[r.lingua] || TESTI.it;
+
+// quanto costa, per le richieste dall'area riservata
+function prezzoGita(r, tipo) {
+  if (r.tipo === "giovani") return "Per le gite dei giovani il materiale è gratuito.";
+  if (r.tipo === "corso") return tipo === "ricevuta" ? "Per i corsi vale un prezzo forfettario: te lo scriviamo con la conferma." : `Prezzo forfettario: Fr. ${r.totale}.–`;
+  return `Totale${tipo === "ricevuta" ? " indicativo" : ""}: Fr. ${r.totale}.–`;
+}
+
 function elencoRighe(r, lingua) {
   return r.righe.map((x) => `${x.quantita} × ${(lingua !== "it" && x[lingua]) || x.nome}${x.taglia ? ` (${x.taglia})` : ""}`).join("\n");
 }
 
 function mailSocio(r, tipo, messaggio) {
-  const T = TESTI[r.lingua] || TESTI.it;
+  const T = testi(r), gita = r.tipo && r.tipo !== "noleggio";
   const g = elencoGiorni(r.dal, r.al).length;
   return [
     T.saluto(r.nome), "", T.apertura[tipo], "",
     ...(messaggio ? [`${T.messaggio}:`, messaggio, ""] : []),
+    ...(r.attivita ? [`${TIPI[r.tipo]}: ${r.attivita}`] : []),
     T.periodo(dataCh(r.dal), dataCh(r.al), g), "", elencoRighe(r, r.lingua), "",
-    ...(tipo === "ricevuta" || tipo === "confermata" ? [T.totale(r.totale), T.luogo, ""] : []),
+    ...(tipo === "ricevuta" || tipo === "confermata" ? [gita ? prezzoGita(r, tipo) : T.totale(r.totale), T.luogo, ""] : []),
     T.rispondi, "", T.firma,
   ].join("\n");
 }
@@ -321,9 +415,10 @@ function mailSocio(r, tipo, messaggio) {
 function mailGestore(r, indirizzoAdmin) {
   const g = elencoGiorni(r.dal, r.al).length;
   return [
-    `Nuova richiesta di noleggio n. ${r.id}`, "",
+    `Nuova richiesta di ${r.tipo === "noleggio" ? "noleggio" : "materiale"} n. ${r.id}`, "",
+    ...(r.attivita ? [`${TIPI[r.tipo]}: ${r.attivita}`] : []),
     `Dal ${dataCh(r.dal)} al ${dataCh(r.al)} (${g} ${g === 1 ? "giorno" : "giorni"})`, "",
-    elencoRighe(r, "it"), "", `Totale indicativo: Fr. ${r.totale}.–`, "",
+    elencoRighe(r, "it"), "", r.tipo === "noleggio" ? `Totale indicativo: Fr. ${r.totale}.–` : r.tipo === "corso" ? "Corso: il forfait lo scrivi tu con la conferma." : prezzoGita(r, "ricevuta"), "",
     `${r.nome}`, r.email, r.telefono, ...(r.note ? ["", "Note:", r.note] : []), "",
     "Rispondendo a questa e-mail scrivi direttamente a chi ha fatto la richiesta.",
     `Per confermarla o rifiutarla: ${indirizzoAdmin}`,
@@ -361,7 +456,8 @@ export class Gestione extends WorkerEntrypoint {
   }
 
   // chi: nome di chi l'ha fatto, resta nella richiesta con la data. { errore } se non si può
-  async cambia(id, nome, messaggio, chi) {
+  // totale: franchi scritti da chi conferma una gita o un corso (null: resta quello calcolato)
+  async cambia(id, nome, messaggio, chi, totale = null) {
     const { env, ctx } = this;
     const r = await env.DB.prepare("SELECT * FROM richieste WHERE id = ?").bind(id).first();
     if (!r) return { errore: "Richiesta non trovata: forse è già stata eliminata." };
@@ -373,16 +469,141 @@ export class Gestione extends WorkerEntrypoint {
     if (!Object.hasOwn(AZIONI, nome)) return { errore: "Azione non prevista." };
     const [da, nuovo, tipoMail] = AZIONI[nome], giaCambiata = { errore: `La richiesta n. ${id} è già cambiata: ora è «${STATI[r.stato]}».` };
     if (!da.includes(r.stato)) return giaCambiata;
+    const deciso = nome === "conferma" && ["gita", "corso"].includes(r.tipo);
+    if (deciso && r.tipo === "corso" && totale === null) return { errore: "Scrivi il prezzo forfettario del corso (0 se è gratis)." };
+    if (deciso && totale !== null) r.totale = totale;
     const nota = `${r.nota_gestore ? `${r.nota_gestore}\n` : ""}${dataCh(oggi())} ${STATI[nuovo]} · ${chi}${messaggio ? `: ${messaggio}` : ""}`;
     // solo se nel frattempo non è cambiata: un doppio clic non manda due e-mail
-    const { meta } = await env.DB.prepare("UPDATE richieste SET stato = ?, aggiornata = ?, nota_gestore = ? WHERE id = ? AND stato = ?")
-      .bind(nuovo, new Date().toISOString(), nota, id, r.stato).run();
+    const { meta } = await env.DB.prepare("UPDATE richieste SET stato = ?, aggiornata = ?, nota_gestore = ?, totale = ? WHERE id = ? AND stato = ?")
+      .bind(nuovo, new Date().toISOString(), nota, r.totale, id, r.stato).run();
     if (!meta.changes) return giaCambiata;
     if (tipoMail) {
-      ctx.waitUntil(mail(env, r.email, r.nome, (TESTI[r.lingua] || TESTI.it).oggetto(tipoMail),
+      ctx.waitUntil(mail(env, r.email, r.nome, testi(r).oggetto(tipoMail),
         mailSocio({ ...r, righe: JSON.parse(r.righe) }, tipoMail, messaggio), env.MAIL_GESTORE));
     }
     return {};
+  }
+
+  // materiale libero per un periodo, per i moduli dell'area riservata; { errore } se le date non vanno
+  async liberi(dal, al) {
+    const periodo = controllaDate(dal, al, true);
+    if (periodo.errore) return { errore: DATE[periodo.errore] };
+    const { inv, disp } = await calcolaLiberi(this.env, dal, al), gruppi = new Map();
+    for (const a of Object.values(inv)) {
+      const voci = (a.taglie ? Object.keys(a.taglie) : [null]).map((taglia) => {
+        const chiave = taglia === null ? a.id : `${a.id}:${taglia}`, [tutti, liberi] = disp[chiave];
+        return { chiave, nome: taglia === null ? a.nome : `${a.nome}, ${taglia}`, prezzo: Number(a.prezzo) || 0, tutti, liberi };
+      }).filter((v) => v.tutti);
+      if (voci.length) gruppi.set(a.gruppo, [...(gruppi.get(a.gruppo) || []), ...voci]);
+    }
+    return { giorni: periodo.giorni, gruppi: [...gruppi] };
+  }
+
+  // richiesta dall'area riservata. d: { tipo, attivita, dal, al, nome, email, telefono, note, righe: [{chiave, quantita}], persona };
+  // se la inserisce chi gestisce anche { gestore: nome, totale, avvisa }: nasce già confermata
+  async crea(d) {
+    const { env, ctx } = this, periodo = controllaDate(d.dal, d.al, true);
+    if (periodo.errore) return { errore: DATE[periodo.errore] };
+    if (!Object.hasOwn(TIPI, d.tipo)) return { errore: "Scegli per cosa serve il materiale." };
+    const x = await componi(env, periodo, d.righe.map(({ chiave, quantita }) => { const [articolo, taglia] = chiave.split(":"); return { articolo, taglia, quantita }; }), d.tipo !== "noleggio" || Boolean(d.gestore));
+    if (x.errore === "esaurito") return { errore: `Non ci sono abbastanza pezzi liberi: ${x.righe_esaurite}. Controlla le quantità.` };
+    if (x.errore) return { errore: "Scegli almeno un articolo e controlla le quantità." };
+    const calcolato = d.tipo === "giovani" || d.tipo === "corso" ? 0 : x.totale;
+    if (d.gestore && d.tipo === "corso" && d.totale === null) return { errore: "Scrivi il prezzo forfettario del corso (0 se è gratis)." };
+    const r = {
+      dal: d.dal, al: d.al, tipo: d.tipo, attivita: d.attivita, nome: d.nome, email: d.email, telefono: d.telefono, note: d.note, lingua: "it", persona: d.persona ?? null,
+      righe: x.righe, pezzi: x.pezzi, totale: d.gestore && d.totale !== null ? d.totale : calcolato,
+      stato: d.gestore ? "confermata" : "attesa", nota: d.gestore ? `${dataCh(oggi())} Inserita e confermata · ${d.gestore}` : null,
+    };
+    r.id = await inserisci(env, r);
+    if (d.gestore) {
+      if (d.avvisa && r.email) ctx.waitUntil(mail(env, r.email, r.nome, testi(r).oggetto("confermata"), mailSocio(r, "confermata", ""), env.MAIL_GESTORE));
+    } else {
+      ctx.waitUntil(Promise.all([
+        mail(env, env.MAIL_GESTORE, "Responsabile materiale", `Materiale: nuova richiesta n. ${r.id} di ${r.nome}`, mailGestore(r, env.GESTIONE), r.email),
+        mail(env, r.email, r.nome, testi(r).oggetto("ricevuta"), mailSocio(r, "ricevuta", ""), env.MAIL_GESTORE),
+      ]));
+    }
+    return { id: r.id };
+  }
+
+  // le richieste di una persona, dalla più recente
+  async mie(persona) {
+    const { results } = await this.env.DB.prepare("SELECT * FROM richieste WHERE persona = ? ORDER BY id DESC LIMIT 50").bind(persona).all();
+    return results.map(({ pezzi, ...r }) => ({ ...r, righe: JSON.parse(r.righe) }));
+  }
+
+  // chi l'ha chiesta la ritira, finché il materiale non è uscito. Se era già confermata il responsabile riceve un'e-mail
+  async ritira(id, persona, chi) {
+    const { env, ctx } = this;
+    const r = await env.DB.prepare(
+      `UPDATE richieste SET stato = 'annullata', aggiornata = ?1, nota_gestore = COALESCE(nota_gestore || char(10), '') || ?2
+       WHERE id = ?3 AND persona = ?4 AND stato IN ('attesa', 'confermata') RETURNING *`
+    ).bind(new Date().toISOString(), `${dataCh(oggi())} Ritirata · ${chi}`, id, persona).first();
+    if (!r) return { errore: "Questa richiesta non si può più ritirare: scrivi al responsabile del materiale." };
+    ctx.waitUntil(mail(env, env.MAIL_GESTORE, "Responsabile materiale", `Materiale: richiesta n. ${id} ritirata`,
+      `${r.nome} ha ritirato la richiesta n. ${id}${r.attivita ? ` per «${r.attivita}»` : ""}, dal ${dataCh(r.dal)} al ${dataCh(r.al)}. Il materiale è di nuovo libero.`, r.email));
+    return {};
+  }
+
+  // prezzi e quantità a magazzino per gruppo, con il massimo già prenotato da oggi in poi (set esclusi: sono fatti di altri articoli)
+  async quantita() {
+    const { env } = this, inv = await inventario(env), tot = totali(inv), gruppi = new Map(), massimo = {};
+    const { results } = await env.DB.prepare(`SELECT dal, al, pezzi FROM richieste WHERE stato IN (${ATTIVI.map(() => "?").join(",")}) AND (al >= ? OR stato = 'ritirata')`).bind(...ATTIVI, oggi()).all();
+    // il massimo si raggiunge sempre nel primo giorno di una richiesta (o oggi)
+    const attive = results.map((r) => ({ dal: r.dal < oggi() ? oggi() : r.dal, al: r.al < oggi() ? oggi() : r.al, pezzi: JSON.parse(r.pezzi) }));
+    for (const g of new Set(attive.map((r) => r.dal))) {
+      const giorno = {};
+      for (const r of attive) if (r.dal <= g && r.al >= g) for (const [k, n] of Object.entries(r.pezzi)) giorno[k] = (giorno[k] || 0) + n;
+      for (const [k, n] of Object.entries(giorno)) massimo[k] = Math.max(massimo[k] || 0, n);
+    }
+    for (const a of Object.values(inv)) {
+      const chiavi = Object.keys(tot).filter((k) => k.split(":")[0] === a.id);
+      gruppi.set(a.gruppo, [...(gruppi.get(a.gruppo) || []), { id: a.id, nome: a.nome, prezzo: a.solo_gite ? null : Number(a.prezzo) || 0,
+        pezzi: chiavi.map((chiave) => ({ chiave, taglia: chiave.split(":")[1] || "", quantita: tot[chiave], prenotati: massimo[chiave] || 0 })) }]);
+    }
+    return [...gruppi];
+  }
+
+  // nuove: { chiave: pezzi }, prezzi: { articolo: franchi al giorno }; si scrive solo quello che cambia
+  async salvaQuantita(nuove, prezzi, chi) {
+    const { env } = this, inv = await inventario(env), tot = totali(inv), adesso = new Date().toISOString(), intero = (n) => Number.isInteger(n) && n >= 0 && n < 1000;
+    const cambi = [
+      ...Object.entries(nuove).filter(([k, n]) => Object.hasOwn(tot, k) && intero(n) && n !== tot[k]).map(([k, n]) => env.DB.prepare(
+        "INSERT INTO quantita (chiave, quantita, chi, quando) VALUES (?, ?, ?, ?) ON CONFLICT (chiave) DO UPDATE SET quantita = excluded.quantita, chi = excluded.chi, quando = excluded.quando").bind(k, n, chi, adesso)),
+      ...Object.entries(prezzi).filter(([id, n]) => Object.hasOwn(inv, id) && !inv[id].solo_gite && intero(n) && n !== Number(inv[id].prezzo)).map(([id, n]) => env.DB.prepare(
+        "INSERT INTO prezzi (articolo, prezzo, chi, quando) VALUES (?, ?, ?, ?) ON CONFLICT (articolo) DO UPDATE SET prezzo = excluded.prezzo, chi = excluded.chi, quando = excluded.quando").bind(id, n, chi, adesso)),
+    ];
+    if (cambi.length) await env.DB.batch(cambi);
+    return cambi.length;
+  }
+
+  // un mese (AAAA-MM): pezzi occupati per giorno e richieste attive che lo toccano
+  async calendario(mese) {
+    const { env } = this, dal = `${mese}-01`, al = piuGiorni(piuGiorni(dal, 31).slice(0, 8) + "01", -1);
+    const inv = await inventario(env), tot = totali(inv), { giorni, perGiorno } = await perGiorni(env, dal, al);
+    const { results } = await env.DB.prepare(
+      `SELECT id, dal, al, stato, nome, tipo, attivita FROM richieste
+       WHERE stato IN (${ATTIVI.map(() => "?").join(",")}) AND dal <= ? AND (al >= ? OR stato = 'ritirata') ORDER BY dal, id`).bind(...ATTIVI, al, dal).all();
+    const voci = Object.entries(tot).map(([chiave, tutti]) => {
+      const [id, taglia] = chiave.split(":");
+      return { nome: `${inv[id].nome}${taglia ? `, ${taglia}` : ""}`, tutti, usati: perGiorno.map((g) => g[chiave] || 0) };
+    }).filter((v) => v.tutti || v.usati.some(Boolean));
+    return { giorni, voci, richieste: results };
+  }
+
+  // totali per anno: quelli già archiviati più le richieste ancora presenti
+  async riepilogo() {
+    const [archivio, vive] = await this.env.DB.batch([
+      this.env.DB.prepare("SELECT * FROM riepilogo"),
+      this.env.DB.prepare(`SELECT dal, tipo, righe, totale FROM richieste WHERE stato IN (${USCITE})`),
+    ]);
+    const tutti = new Map(archivio.results.map((x) => [`${x.anno}/${x.tipo}/${x.articolo}`, x]));
+    for (const x of totaliAnno(vive.results)) {
+      const k = `${x.anno}/${x.tipo}/${x.articolo}`, y = tutti.get(k);
+      tutti.set(k, y ? { ...y, volte: y.volte + x.volte, pezzi: y.pezzi + x.pezzi, totale: y.totale + x.totale } : x);
+    }
+    return [...tutti.values()];
   }
 }
 
@@ -428,12 +649,25 @@ function elencoGiorni(dal, al) {
   return out;
 }
 
-function controllaDate(dal, al) {
+// gli errori di controllaDate(), per l'area riservata
+const DATE = {
+  date: "Indica il primo e l’ultimo giorno.", ordine: "L’ultimo giorno viene prima del primo.", passato: "Il primo giorno è già passato.",
+  lontano: "Si può prenotare al massimo un anno prima.", durata: `Al massimo ${MAX_GIORNI} giorni.`,
+};
+
+// lo stesso giorno n mesi dopo, o l'ultimo del mese se non c'è (31 gennaio → 28 febbraio)
+function piuMesi(data, n) {
+  const [a, m, g] = data.split("-").map(Number), ultimo = new Date(Date.UTC(a, m + n, 0)).getUTCDate();
+  return new Date(Date.UTC(a, m - 1 + n, Math.min(g, ultimo))).toISOString().slice(0, 10);
+}
+
+// area: dall'area riservata si può cominciare anche oggi e prenotare più in là; dal sito da domani. Conta il primo giorno
+function controllaDate(dal, al, area = false) {
   const ok = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && piuGiorni(s, 0) === s;
   if (!ok(dal) || !ok(al)) return { errore: "date" };
   if (al < dal) return { errore: "ordine" };
-  if (dal <= oggi()) return { errore: "passato" };
-  if (dal > piuGiorni(oggi(), MAX_ANTICIPO)) return { errore: "lontano" };
+  if (area ? dal < oggi() : dal <= oggi()) return { errore: "passato" };
+  if (dal > piuMesi(oggi(), area ? ANTICIPO_AREA : ANTICIPO_SITO)) return { errore: "lontano" };
   const giorni = elencoGiorni(dal, al).length;
   if (giorni > MAX_GIORNI) return { errore: "durata", max: MAX_GIORNI };
   return { dal, al, giorni };

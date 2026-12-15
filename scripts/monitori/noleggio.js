@@ -1,8 +1,9 @@
-// Area riservata: gestione del noleggio materiale, per chi ha il ruolo «materiale». Richieste, disponibilità ed e-mail ai
+// Area riservata: materiale per le gite e i corsi (capigita) e gestione di tutte le richieste, noleggi compresi, con calendario
+// quantità a magazzino e prezzi (ruolo «materiale»). Richieste, disponibilità ed e-mail ai
 // soci stanno nel servizio del noleggio (scripts/noleggio/worker.js, classe Gestione): qui solo le pagine. I due servizi
 // si parlano con un collegamento interno di Cloudflare ([[services]] in wrangler.toml), che da fuori non si raggiunge.
 
-import { Errore, html, crudo, pagina, modulo, vai, testo, dataCh, ora, elimina } from "./comune.js";
+import { Errore, html, crudo, pagina, modulo, vai, testo, leggiEmail, dataCh, dataValida, oggi, ora, elimina } from "./comune.js";
 
 const VISTE = { attesa: "Da confermare", corso: "Confermate e fuori", concluse: "Concluse" };
 const STATI = {
@@ -10,17 +11,23 @@ const STATI = {
   riconsegnata: ["Riconsegnata", ""], rifiutata: ["Rifiutata", ""], annullata: ["Annullata", ""], scaduta: ["Scaduta", ""],
 };
 
+// per cosa serve il materiale (come TIPI nel servizio del noleggio)
+const TIPI = { noleggio: "Noleggio", gita: "Gita", giovani: "Gita giovani", corso: "Corso" };
+
 // quante richieste aspettano una conferma, per il menu; se il noleggio non risponde il resto dell'area va avanti
 export const noleggiDaConfermare = (env) => env.NOLEGGIO.daConfermare().catch((e) => { console.log("noleggio", e.message); return 0; });
 
 export async function gestioneNoleggio(c) {
   const { request, url, env, io } = c, via = url.pathname.slice("/gestione/noleggio".length), post = request.method === "POST";
   if (!via && !post) return paginaNoleggio(c);
+  if (via === "/calendario" && !post) return paginaCalendario(c);
+  if (via === "/quantita") return post ? salvaQuantita(c) : paginaQuantita(c);
+  if (via === "/nuova") return post ? inserisci(c) : paginaInserisci(c);
   const m = via.match(/^\/(\d+)$/);
   if (!m || !post) throw new Errore("Pagina non trovata.", 404);
 
   const f = await modulo(c), vista = Object.hasOwn(VISTE, f.get("vista")) ? f.get("vista") : "attesa";
-  const r = await env.NOLEGGIO.cambia(Number(m[1]), testo(f.get("azione"), 20), testo(f.get("messaggio"), 2000, true), io.nome);
+  const r = await env.NOLEGGIO.cambia(Number(m[1]), testo(f.get("azione"), 20), testo(f.get("messaggio"), 2000, true), io.nome, franchiInteri(f.get("totale")));
   if (r.errore) throw new Errore(r.errore, 409);
   return vai(`/gestione/noleggio?vista=${vista}&ok=noleggio`);
 }
@@ -31,33 +38,302 @@ async function paginaNoleggio(c) {
   const quante = { attesa: conti.attesa || 0, corso: (conti.confermata || 0) + (conti.ritirata || 0) };
   return pagina(c, "Gestione noleggio", html`
     <h1>Gestione noleggio</h1>
-    <nav class="sezioni" aria-label="Richieste">${Object.entries(VISTE).map(([k, nome]) => html`
-      <a href="/gestione/noleggio?vista=${k}"${k === vista ? crudo(' aria-current="page"') : ""}>${nome}${k in quante ? ` (${quante[k]})` : ""}</a>`)}</nav>
+    ${sezioni(vista, quante)}
+    <p><a class="bottone" href="/gestione/noleggio/nuova">Inserisci una richiesta</a></p>
     ${richieste.length ? richieste.map((r) => scheda(r, vista)) : html`<p class="muted">Nessuna richiesta.</p>`}`);
 }
 
+function sezioni(vista, quante = {}) {
+  const voce = (via, nome, qui) => html`<a href="/gestione/noleggio${via}"${qui ? crudo(' aria-current="page"') : ""}>${nome}</a>`;
+  return html`<nav class="sezioni" aria-label="Noleggio">${Object.entries(VISTE).map(([k, nome]) => voce(`?vista=${k}`, `${nome}${k in quante ? ` (${quante[k]})` : ""}`, k === vista))}
+    ${voce("/calendario", "Calendario", vista === "calendario")}${voce("/quantita", "Quantità e prezzi", vista === "quantita")}</nav>`;
+}
+
+// «120», «120.–», «Fr. 120.00» → 120; null se vuoto
+function franchiInteri(v) {
+  const s = testo(v, 20).replace(/fr\.?|chf|['’\s]/gi, "");
+  if (!s) return null;
+  const m = s.match(/^(\d{1,5})(?:[.,](?:00|[-–—])?)?$/);
+  if (!m) throw new Errore("Controlla il prezzo: franchi interi, per esempio 120.");
+  return Number(m[1]);
+}
+
+function prezzo(r) {
+  if (r.tipo === "giovani") return "Gratuito: gita giovani";
+  if (r.tipo === "corso" && r.stato === "attesa") return "Prezzo forfettario, deciso con la conferma";
+  return html`${r.tipo === "corso" ? "Forfait" : r.stato === "attesa" || r.tipo === "noleggio" ? "Totale indicativo" : "Totale"}: <strong>Fr.&nbsp;${r.totale}.–</strong>`;
+}
+
+function periodo(r) {
+  const giorni = Math.round((Date.parse(r.al) - Date.parse(r.dal)) / 864e5) + 1;
+  return html`${r.al === r.dal ? html`<strong>${dataCh(r.dal)}</strong>` : html`Dal <strong>${dataCh(r.dal)}</strong> al <strong>${dataCh(r.al)}</strong>`} (${giorni} ${giorni === 1 ? "giorno" : "giorni"})`;
+}
+
+const elencoRighe = (r) => html`<ul>${r.righe.map((x) => html`<li>${x.quantita} × ${x.nome}${x.taglia ? ` (${x.taglia})` : ""}</li>`)}</ul>`;
+
 function scheda(r, vista) {
-  const [stato, classe] = STATI[r.stato], giorni = Math.round((Date.parse(r.al) - Date.parse(r.dal)) / 864e5) + 1;
+  const [stato, classe] = STATI[r.stato];
   const bottone = (azione, nome, tipo = "primario") => html`<button name="azione" value="${azione}" class="${tipo}">${nome}</button>`;
   const invia = (contenuto) => html`<form method="post" action="/gestione/noleggio/${r.id}"><input type="hidden" name="vista" value="${vista}">${contenuto}</form>`;
   const messaggio = (etichetta, esempio = "") => html`<label>${etichetta} <textarea name="messaggio" rows="2" maxlength="2000" placeholder="${esempio}"></textarea></label>`;
   return html`
-    <article class="comanda">
+    <article class="comanda" id="n${r.id}">
       <p class="testa"><strong>n. ${r.id} · ${r.nome}</strong> <span class="stato${classe ? ` stato--${classe}` : ""}">${stato}</span></p>
-      <p class="muted"><a href="mailto:${r.email}">${r.email}</a> · <a href="tel:${r.telefono.replace(/[^+0-9]/g, "")}">${r.telefono}</a></p>
-      <p>${r.al === r.dal ? html`<strong>${dataCh(r.dal)}</strong>` : html`Dal <strong>${dataCh(r.dal)}</strong> al <strong>${dataCh(r.al)}</strong>`} (${giorni} ${giorni === 1 ? "giorno" : "giorni"})</p>
-      <ul>${r.righe.map((x) => html`<li>${x.quantita} × ${x.nome}${x.taglia ? ` (${x.taglia})` : ""}</li>`)}</ul>
-      <p>Totale indicativo: <strong>Fr.&nbsp;${r.totale}.–</strong></p>
+      ${r.tipo === "noleggio" ? "" : html`<p><strong>${TIPI[r.tipo]}${r.attivita ? `: ${r.attivita}` : ""}</strong></p>`}
+      ${r.email || r.telefono ? html`<p class="muted">${r.email ? html`<a href="mailto:${r.email}">${r.email}</a>` : ""}${r.email && r.telefono ? " · " : ""}${r.telefono ? html`<a href="tel:${r.telefono.replace(/[^+0-9]/g, "")}">${r.telefono}</a>` : ""}</p>` : ""}
+      <p>${periodo(r)}</p>
+      ${r.stato === "ritirata" && r.al < oggi() ? html`<p class="errore">Doveva tornare il ${dataCh(r.al)}: finché non segni la riconsegna, il materiale resta occupato.</p>` : ""}
+      ${elencoRighe(r)}
+      <p>${prezzo(r)}</p>
       ${r.note ? html`<p class="testo muted">Osservazioni: ${r.note}</p>` : ""}
       <details class="storia"><summary>Chi ha fatto cosa</summary>
         <p class="testo">${ora(r.creata)} Inviata${r.lingua === "it" ? "" : ` (e-mail in ${{ de: "tedesco", fr: "francese", en: "inglese" }[r.lingua]})`}${r.nota_gestore ? `\n${r.nota_gestore}` : ""}</p></details>
       ${r.stato === "attesa" ? html`
-        ${invia(html`${messaggio("Messaggio per il socio (facoltativo)", "Per esempio quando si può ritirare")}${bottone("conferma", "Conferma e avvisa")}`)}
+        ${invia(html`${
+          r.tipo === "corso" ? html`<label>Prezzo forfettario in franchi (0 se è gratis) <input name="totale" required inputmode="numeric" maxlength="12"></label>`
+          : r.tipo === "gita" ? html`<label>Totale in franchi <input name="totale" required inputmode="numeric" maxlength="12" value="${r.totale}"><span class="muted">Calcolato con le tariffe del noleggio, corde escluse: non hanno una tariffa. Correggilo se serve.</span></label>` : ""}${
+          messaggio(`Messaggio per ${r.tipo === "noleggio" ? "il socio" : "il capogita"} (facoltativo)`, "Per esempio quando si può ritirare")}${bottone("conferma", "Conferma e avvisa")}`)}
         <details class="elimina"><summary>Rifiuta…</summary>${invia(html`${messaggio("Motivo (facoltativo)")}${bottone("rifiuta", "Rifiuta e avvisa", "")}`)}</details>` : ""}
       ${r.stato === "confermata" ? html`
         ${invia(bottone("ritira", "Materiale ritirato"))}
         <details class="elimina"><summary>Annulla…</summary>${invia(html`${messaggio("Motivo (facoltativo)")}${bottone("annulla", "Annulla il noleggio e avvisa", "")}`)}</details>` : ""}
       ${r.stato === "ritirata" ? invia(bottone("riconsegna", "Materiale riconsegnato")) : ""}
-      ${vista === "concluse" ? elimina(`/gestione/noleggio/${r.id}`, "Eliminare la richiesta? Non si può annullare.", html`<input type="hidden" name="vista" value="concluse">`) : ""}
+      ${vista === "concluse" ? elimina(`/gestione/noleggio/${r.id}`, "Eliminare la richiesta? Non si può annullare, e non conterà più nel riepilogo dell’anno.", html`<input type="hidden" name="vista" value="concluse">`) : ""}
     </article>`;
+}
+
+// ------------------------------------------------------------------ calendario
+
+const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+const meseTra = (mese, n) => { const [a, m] = mese.split("-").map(Number); return new Date(Date.UTC(a, m - 1 + n, 1)).toISOString().slice(0, 7); };
+const nomeMese = (mese) => `${MESI[Number(mese.slice(5)) - 1]} ${mese.slice(0, 4)}`;
+
+async function paginaCalendario(c) {
+  const scelto = c.url.searchParams.get("mese") || "", mese = /^20\d{2}-(0[1-9]|1[0-2])$/.test(scelto) ? scelto : oggi().slice(0, 7);
+  const tutti = c.url.searchParams.get("tutti") === "1", { giorni, voci, richieste } = await c.env.NOLEGGIO.calendario(mese);
+  const righe = tutti ? voci : voci.filter((v) => v.usati.some(Boolean));
+  const classe = (i) => [[0, 6].includes(new Date(`${giorni[i]}T00:00:00Z`).getUTCDay()) && "festa", giorni[i] === oggi() && "oggi"].filter(Boolean).join(" ");
+  // ritiri e riconsegne del mese, per giorno; chi è in ritardo sta in cima
+  const movimenti = richieste.flatMap((r) => [["Ritiro", r.dal, r], ["Riconsegna", r.al, r]]).filter(([, g]) => g.startsWith(mese)).sort((a, b) => a[1].localeCompare(b[1]));
+  const ritardi = richieste.filter((r) => r.stato === "ritirata" && r.al < oggi());
+  const chi = (r) => html`<a href="/gestione/noleggio?vista=${r.stato === "attesa" ? "attesa" : "corso"}#n${r.id}">n. ${r.id} · ${r.nome}</a> <span class="muted">${
+    TIPI[r.tipo]}${r.attivita ? `: ${r.attivita}` : ""}${r.stato === "attesa" ? " · da confermare" : ""}</span>`;
+  const freccia = (n, segno) => { const m = meseTra(mese, n); return html`<a href="?mese=${m}${tutti ? "&tutti=1" : ""}" aria-label="${nomeMese(m)}">${segno}</a>`; };
+  return pagina(c, "Calendario", html`
+    <h1>Calendario</h1>
+    ${sezioni("calendario")}
+    <div class="mese">${freccia(-1, "←")} <h2>${nomeMese(mese)}</h2> ${freccia(1, "→")}</div>
+    ${ritardi.length ? html`<div class="errore"><p>Non ancora tornati:</p><ul>${ritardi.map((r) => html`<li>${chi(r)}, entro il ${dataCh(r.al)}</li>`)}</ul></div>` : ""}
+    ${righe.length ? html`
+    <div class="scorre calendario" tabindex="0" role="region" aria-label="Materiale occupato giorno per giorno"><table>
+      <thead><tr><th scope="col">Articolo</th>${giorni.map((g, i) => html`<th scope="col" class="${classe(i)}">${Number(g.slice(8))}</th>`)}</tr></thead>
+      <tbody>${righe.map((v) => html`<tr><th scope="row">${v.nome} <span class="muted">${v.tutti}</span></th>${v.usati.map((n, i) => html`<td class="${classe(i)}${n ? n >= v.tutti ? " pieno" : " usato" : ""}">${n || ""}</td>`)}</tr>`)}</tbody>
+    </table></div>
+    <p class="muted">Pezzi occupati ogni giorno, comprese le richieste da confermare; accanto al nome, quanti ne abbiamo. In rosso: tutti occupati.</p>` : html`<p class="muted">In questo mese non c’è niente di prenotato.</p>`}
+    <p><a href="?mese=${mese}${tutti ? "" : "&tutti=1"}">${tutti ? "Mostra solo gli articoli occupati" : "Mostra tutti gli articoli"}</a></p>
+    <section><h2>Ritiri e riconsegne</h2>
+      ${movimenti.length ? html`<ul class="elenco">${movimenti.map(([cosa, g, r]) => html`<li><span class="lungo">${chi(r)}</span> <span>${cosa} <strong>${dataCh(g)}</strong></span></li>`)}</ul>` : html`<p class="muted">Nessuno in questo mese.</p>`}
+    </section>`);
+}
+
+// ------------------------------------------------------------------ quantità a magazzino (cambiano con la stagione) e prezzi
+
+async function paginaQuantita(c, errore = "") {
+  const gruppi = await c.env.NOLEGGIO.quantita();
+  const troppi = gruppi.flatMap(([, voci]) => voci.flatMap((a) => a.pezzi.map((p) => ({ ...p, nome: a.nome + (p.taglia ? `, ${p.taglia}` : "") })))).filter((p) => p.prenotati > p.quantita);
+  const numero = (nome, etichetta, valore, di) => html`<label>${etichetta} <input type="number" name="${nome}" required min="0" max="999" inputmode="numeric" value="${valore}" aria-label="${etichetta}: ${di}"></label>`;
+  const riga = (a, p) => html`<li><span>${a.nome}${p && p.prenotati ? html` <span class="muted">prenotati fino a ${p.prenotati}</span>` : ""}</span>
+          ${p ? numero(`q ${p.chiave}`, "Pezzi", p.quantita, a.nome) : ""}${a.prezzo === null ? "" : numero(`p ${a.id}`, "Fr. al giorno", a.prezzo, a.nome)}</li>`;
+  const taglia = (a, p) => html`<li class="taglia"><span>Taglia ${p.taglia}${p.prenotati ? html` <span class="muted">prenotati fino a ${p.prenotati}</span>` : ""}</span>${numero(`q ${p.chiave}`, "Pezzi", p.quantita, `${a.nome}, ${p.taglia}`)}</li>`;
+  return pagina(c, "Quantità e prezzi", html`
+    <h1>Quantità e prezzi</h1>
+    ${sezioni("quantita")}
+    <p class="lead">Quello che scrivi vale subito, sul sito e per le gite. Con 0 pezzi l’articolo non si può chiedere. I prezzi nuovi non cambiano le richieste già arrivate.</p>
+    ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
+    ${troppi.length ? html`<div class="errore"><p>Già prenotati più pezzi di quelli a magazzino:</p><ul>${troppi.map((p) => html`<li>${p.nome}: prenotati ${p.prenotati}, a magazzino ${p.quantita}</li>`)}</ul></div>` : ""}
+    <form method="post" action="/gestione/noleggio/quantita" class="a-passi">
+      ${gruppi.map(([gruppo, voci]) => html`
+      <section><h2>${gruppo}</h2><div>
+        <ul class="elenco magazzino">${voci.map((a) => a.pezzi.length === 1 && !a.pezzi[0].taglia ? riga(a, a.pezzi[0]) : html`${riga(a)}${a.pezzi.map((p) => taglia(a, p))}`)}</ul>
+      </div></section>`)}
+      <section><div><button class="primario">Salva</button></div></section>
+    </form>`, errore ? 400 : 200);
+}
+
+async function salvaQuantita(c) {
+  const f = await modulo(c), nuove = {}, prezzi = {};
+  for (const [k, v] of f.entries()) {
+    const dove = k.startsWith("q ") ? nuove : k.startsWith("p ") ? prezzi : null;
+    if (!dove) continue;
+    if (!/^\d{1,3}$/.test(testo(v, 5))) return paginaQuantita(c, "Controlla i numeri: servono interi da 0 a 999, senza centesimi. Non è stato salvato niente.");
+    dove[k.slice(2, 80)] = Number(v);
+  }
+  await c.env.NOLEGGIO.salvaQuantita(nuove, prezzi, c.io.nome);
+  return vai("/gestione/noleggio/quantita?ok=quantita");
+}
+
+// ------------------------------------------------------------------ moduli: prima le date, poi il materiale libero
+
+const MAX_RIGHE = 60;
+const VUOTO = { tipo: "", attivita: "", dal: "", al: "", nome: "", email: "", telefono: "", note: "", totale: "", avvisa: false, quantita: {} };
+
+function leggiModulo(f) {
+  const quantita = {};
+  for (const [k, v] of f.entries()) {
+    const n = k.startsWith("q ") ? testo(v, 5) : "";
+    if (n && n !== "0" && Object.keys(quantita).length < MAX_RIGHE) quantita[k.slice(2, 80)] = n;
+  }
+  return {
+    tipo: testo(f.get("tipo"), 20), attivita: testo(f.get("attivita"), 150), dal: testo(f.get("dal"), 10), al: testo(f.get("al"), 10),
+    nome: testo(f.get("nome"), 100), email: testo(f.get("email"), 200), telefono: testo(f.get("telefono"), 40),
+    note: testo(f.get("note"), 2000, true), totale: testo(f.get("totale"), 12), avvisa: f.get("avvisa") === "1", quantita,
+  };
+}
+
+function righeScelte({ quantita }) {
+  const righe = Object.entries(quantita).map(([chiave, n]) => ({ chiave, quantita: /^\d{1,3}$/.test(n) ? Number(n) : 0 }));
+  if (!righe.length) throw new Errore("Scegli almeno un articolo: scrivi quanti pezzi servono.");
+  if (righe.some((r) => !r.quantita)) throw new Errore("Controlla le quantità: solo numeri interi.");
+  return righe;
+}
+
+const passoDate = (azione, d) => html`
+  <form method="get" action="${azione}">
+    <div class="coppia">
+      <label>Primo giorno <input type="date" name="dal" required min="${oggi()}" value="${d.dal}"></label>
+      <label>Ultimo giorno <input type="date" name="al" required min="${oggi()}" value="${d.al}"></label>
+    </div>
+    <button class="primario">Mostra il materiale libero</button>
+  </form>`;
+
+const passoMateriale = (liberi, d) => html`${liberi.gruppi.map(([gruppo, voci]) => html`
+  <fieldset class="gruppo-materiale"><legend>${gruppo}</legend>
+    <ul class="elenco scelte">${voci.map((v) => html`<li><label><span>${v.nome} <span class="muted">${v.liberi ? `${v.liberi} su ${v.tutti}` : "occupato"}${v.prezzo ? ` · Fr. ${v.prezzo}.– al giorno` : ""}</span></span>
+      <input type="number" name="q ${v.chiave}" min="0" max="${v.liberi}" inputmode="numeric" placeholder="0" value="${d.quantita[v.chiave] || ""}"${v.liberi ? "" : crudo(" disabled")}></label></li>`)}</ul>
+  </fieldset>`)}`;
+
+const scegliTipo = (d, tipi) => html`<label>Per cosa serve <select name="tipo" required><option value="">Scegli…</option>${Object.entries(tipi).map(([k, nome]) => html`<option value="${k}"${d.tipo === k ? crudo(" selected") : ""}>${nome}</option>`)}</select></label>`;
+
+// il materiale libero nel periodo scelto, se le date vanno bene
+async function periodoScelto(c, d) {
+  if (!d.dal && !d.al) return {};
+  if (!dataValida(d.dal) || !dataValida(d.al)) return { errore: "Indica il primo e l’ultimo giorno." };
+  const liberi = await c.env.NOLEGGIO.liberi(d.dal, d.al);
+  return liberi.errore ? { errore: liberi.errore } : { liberi };
+}
+
+const daIndirizzo = ({ url }) => ({ ...VUOTO, dal: testo(url.searchParams.get("dal"), 10), al: testo(url.searchParams.get("al"), 10) });
+const sezioneQuando = (d, via) => html`<input type="hidden" name="dal" value="${d.dal}"><input type="hidden" name="al" value="${d.al}">
+      <section><h2>1. Quando</h2><p class="data">${periodo(d)}. <a href="${via}">Cambia le date</a></p></section>`;
+
+// ------------------------------------------------------------------ richiesta inserita da chi gestisce (telefono, di persona)
+
+async function paginaInserisci(c, { d = daIndirizzo(c), errore = "" } = {}) {
+  const p = await periodoScelto(c, d), via = "/gestione/noleggio/nuova", avviso = errore || p.errore;
+  return pagina(c, "Inserisci una richiesta", html`
+    <h1>Inserisci una richiesta</h1>
+    <p class="lead">Per chi telefona o passa di persona. La richiesta nasce già confermata e il materiale risulta occupato.</p>
+    ${avviso ? html`<p class="errore" role="alert">${avviso}</p>` : ""}
+    ${!p.liberi ? html`<section><h2>1. Quando</h2>${passoDate(via, d)}</section>` : html`
+    <form method="post" action="${via}" class="a-passi">
+      ${sezioneQuando(d, via)}
+      <section><h2>2. Materiale</h2><div>${passoMateriale(p.liberi, d)}</div></section>
+      <section><h2>3. Chi e perché</h2><div class="campi">
+        ${scegliTipo(d, { noleggio: "Noleggio privato: tariffe normali", gita: "Gita: tariffe normali", giovani: "Gita giovani: gratis", corso: "Corso: prezzo forfettario" })}
+        <label>Nome della gita o del corso (facoltativo) <input name="attivita" maxlength="150" value="${d.attivita}"></label>
+        <label>Nome e cognome <input name="nome" required maxlength="100" autocomplete="off" value="${d.nome}"></label>
+        <div class="coppia">
+          <label>Telefono (facoltativo) <input type="tel" name="telefono" maxlength="40" autocomplete="off" value="${d.telefono}"></label>
+          <label>E-mail (facoltativa) <input type="email" name="email" maxlength="200" autocomplete="off" value="${d.email}"></label>
+        </div>
+        <label>Prezzo in franchi <input name="totale" inputmode="numeric" maxlength="12" value="${d.totale}"><span class="muted">Vuoto: si calcola con le tariffe. Per un corso scrivi il forfait.</span></label>
+        <label>Osservazioni (facoltative) <textarea name="note" rows="3" maxlength="2000">${d.note}</textarea></label>
+        <label class="spunta"><input type="checkbox" name="avvisa" value="1"${d.avvisa ? crudo(" checked") : ""}> Manda la conferma per e-mail</label>
+        <button class="primario">Inserisci la richiesta</button>
+      </div></section>
+    </form>`}`, avviso ? 400 : 200);
+}
+
+async function inserisci(c) {
+  const d = leggiModulo(await modulo(c));
+  try {
+    const email = d.email && leggiEmail(d.email);
+    if (!d.nome) throw new Errore("Scrivi nome e cognome.");
+    if (d.email && !email) throw new Errore("Controlla l’indirizzo e-mail.");
+    if (d.avvisa && !email) throw new Errore("Per mandare la conferma serve l’indirizzo e-mail.");
+    const r = await c.env.NOLEGGIO.crea({ ...d, email, righe: righeScelte(d), totale: franchiInteri(d.totale), gestore: c.io.nome });
+    if (r.errore) throw new Errore(r.errore);
+  } catch (e) {
+    if (!(e instanceof Errore)) throw e;
+    return paginaInserisci(c, { d, errore: e.message });
+  }
+  return vai("/gestione/noleggio?vista=corso&ok=inserita");
+}
+
+// ------------------------------------------------------------------ capigita: materiale per gite e corsi
+
+export async function materialeGite(c) {
+  const { request, url, env, io } = c, via = url.pathname, post = request.method === "POST";
+  if (via === "/materiale-gite") return post ? chiedi(c) : paginaGite(c);
+  const m = via.match(/^\/materiale-gite\/(\d+)$/);
+  if (!m || !post) throw new Errore("Pagina non trovata.", 404);
+  const r = await env.NOLEGGIO.ritira(Number(m[1]), io.id, io.nome);
+  if (r.errore) throw new Errore(r.errore, 409);
+  return vai("/materiale-gite?ok=materiale_ritirato");
+}
+
+async function paginaGite(c, { d = daIndirizzo(c), errore = "" } = {}) {
+  const [p, mie] = await Promise.all([periodoScelto(c, d), c.env.NOLEGGIO.mie(c.io.id)]), via = "/materiale-gite", avviso = errore || p.errore;
+  const nuova = p.liberi ? html`
+    <form method="post" action="${via}" class="a-passi">
+      ${sezioneQuando(d, via)}
+      <section><h2>2. Materiale</h2><div>${passoMateriale(p.liberi, d)}</div></section>
+      <section><h2>3. Per quale attività</h2><div class="campi">
+        ${scegliTipo(d, { gita: "Gita: tariffe normali", giovani: "Gita giovani: gratis", corso: "Corso: prezzo forfettario, te lo scriviamo noi" })}
+        <label>Nome della gita o del corso <input name="attivita" required maxlength="150" value="${d.attivita}"></label>
+        <label>Telefono, per accordarsi sul ritiro <input type="tel" name="telefono" required maxlength="40" autocomplete="tel" value="${d.telefono}"></label>
+        <label>Osservazioni (facoltative) <textarea name="note" rows="3" maxlength="2000">${d.note}</textarea></label>
+        <button class="primario">Invia la richiesta</button>
+      </div></section>
+    </form>` : html`
+    <section><h2>Nuova richiesta</h2>
+      <p>Scegli le date, dal ritiro alla riconsegna: vedi subito cosa è libero. Il ritiro è al magazzino di Manno.</p>
+      ${passoDate(via, d)}
+    </section>`;
+  const elenco = html`
+    <section><h2>Le mie richieste</h2>
+      ${mie.length ? mie.map((r) => html`
+      <article class="comanda">
+        <p class="testa"><strong>n. ${r.id}${r.attivita ? ` · ${r.attivita}` : ""}</strong> <span class="stato${STATI[r.stato][1] ? ` stato--${STATI[r.stato][1]}` : ""}">${r.stato === "attesa" ? "In attesa di conferma" : STATI[r.stato][0]}</span></p>
+        <p class="muted">${TIPI[r.tipo]}</p>
+        <p>${periodo(r)}</p>
+        ${elencoRighe(r)}
+        <p>${prezzo(r)}</p>
+        ${["attesa", "confermata"].includes(r.stato) ? html`
+        <details class="elimina"><summary>Ritira la richiesta…</summary>
+          <form method="post" action="/materiale-gite/${r.id}"><p>Ritirare la richiesta n. ${r.id}? Non si può annullare.</p><button>Sì, ritira</button></form>
+        </details>` : ""}
+      </article>`) : html`<p class="muted">Non hai ancora chiesto materiale.</p>`}
+    </section>`;
+  const aperte = mie.some((r) => ["attesa", "confermata", "ritirata"].includes(r.stato));
+  return pagina(c, "Materiale per le gite", html`
+    <h1>Materiale per le gite</h1>
+    <p class="lead">Il materiale della sezione per le gite e i corsi che organizzi, corde comprese. La richiesta vale solo con la conferma del responsabile.</p>
+    ${avviso ? html`<p class="errore" role="alert">${avviso}</p>` : ""}
+    ${p.liberi ? nuova : aperte && !avviso ? [elenco, nuova] : [nuova, elenco]}`, avviso ? 400 : 200);
+}
+
+async function chiedi(c) {
+  const d = leggiModulo(await modulo(c)), { io } = c;
+  try {
+    if (!["gita", "giovani", "corso"].includes(d.tipo)) throw new Errore("Scegli per cosa serve il materiale.");
+    if (!d.attivita) throw new Errore("Scrivi il nome della gita o del corso.");
+    if (!/^[+0-9 ()./-]{7,40}$/.test(d.telefono)) throw new Errore("Controlla il numero di telefono.");
+    const r = await c.env.NOLEGGIO.crea({ tipo: d.tipo, attivita: d.attivita, dal: d.dal, al: d.al, note: d.note, telefono: d.telefono, righe: righeScelte(d), nome: io.nome, email: io.email, persona: io.id });
+    if (r.errore) throw new Errore(r.errore);
+  } catch (e) {
+    if (!(e instanceof Errore)) throw e;
+    return paginaGite(c, { d, errore: e.message });
+  }
+  return vai("/materiale-gite?ok=materiale_chiesto");
 }
