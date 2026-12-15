@@ -100,7 +100,7 @@ async function paginaRimborsi(c, { d = {}, errore = "" } = {}) {
     </section>`;
   return pagina(c, "Rimborsi formazione", html`
     <h1>Rimborsi formazione</h1>
-    <p class="lead">Il fondo sostiene la formazione avanzata di capigita e monitori del gruppo giovani.</p>
+    <p class="lead">Il fondo sostiene la formazione avanzata di capigita e monitori.</p>
     <p><a class="bottone" href="#nuova">Fai domanda</a></p>
     ${mie.length ? [elenco, come] : [come, elenco]}
     <section id="nuova">
