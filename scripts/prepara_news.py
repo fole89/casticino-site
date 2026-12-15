@@ -1,4 +1,4 @@
-"""Prepara le news salvate dall'area di redazione (admin/) prima di generare le pagine.
+"""Prepara le news salvate dalla redazione (scripts/monitori/redazione.js) prima di generare le pagine.
 
 Per ogni data/news/*.json:
   - se manca «file», gli dà il nome della pagina: news/<anno>/<AAAA-MM-GG>-<titolo-breve>.html
@@ -30,7 +30,7 @@ def caricata(src):
 
 
 def stesso_file(src):
-    """Foto che manca perché Decap, quando due campi della news caricano un file con lo stesso nome (es. la foto
+    """Foto che manca perché il vecchio editor, quando due campi della news caricano un file con lo stesso nome (es. la foto
     principale e un allegato), ne salva uno solo: la si cerca con lo stesso nome tra i file caricati."""
     nome = os.path.basename(src)
     for cartella in ("assets/img/news", "docs/news"):

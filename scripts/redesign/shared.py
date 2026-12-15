@@ -22,8 +22,8 @@ SITO = "https://fole89.github.io/casticino-site/"
 # Notifiche (un solo canale): servizio delle iscrizioni (scripts/notifiche/) e chiave pubblica VAPID; la privata è
 # il segreto VAPID_PRIVATE su GitHub, che usa scripts/notifiche.py per inviare
 NOTIFICHE_API = "https://casticino-notifiche.fole89.workers.dev/"
-# Per ora le notifiche non si usano: False toglie il riquadro «Notifiche» dal footer (e in admin/config.yml la casella
-# «Invia anche come notifica» è nascosta). True per riattivarle.
+# Per ora le notifiche non si usano: False toglie il riquadro «Notifiche» dal footer (e la casella
+# «Invia anche come notifica» manca nei moduli di scripts/monitori/redazione.js). True per riattivarle.
 NOTIFICHE_ATTIVE = False
 NOTIFICHE_CHIAVE = "BA9DQYS64NlrmnvBazBF-ARUH_6zoi8xFpxTj7jHu_4pAVsjGbzM5tQlE84_BpTdhZzwY5MdYpVhSsFCLw4IVy8"
 
@@ -212,7 +212,7 @@ def in_lingua(pagina, lang):
 
 
 # ------------------------------------------------------------------ avviso in cima a tutte le pagine
-# data/avviso.json, scritto dalla redazione (admin/, «Avvisi»; si vede se c'è un testo, «Elimina» lo svuota): importante (rosso), testo (+ testo_de, testo_fr, testo_en),
+# data/avviso.json, scritto dalla redazione (area riservata, «Avvisi»; si vede se c'è un testo, «Elimina» lo svuota): importante (rosso), testo (+ testo_de, testo_fr, testo_en),
 # link, scadenza (ultimo giorno in cui si vede). Chi lo chiude non lo rivede finché il testo non cambia: il browser
 # ricorda solo l'impronta dell'avviso chiuso (localStorage «avviso», vedi la privacy). Dopo la scadenza lo nasconde
 # lo script in head(), anche se la pagina non è ancora stata rigenerata.

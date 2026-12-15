@@ -5,12 +5,13 @@ export const RUOLI = { amministrazione: "Amministrazione", materiale: "Comande d
 
 // messaggi dopo un'azione riuscita (?ok=…): testi fissi, mai presi dall'indirizzo
 const FATTO = {
-  aggiunte: "Elenco aggiornato.", salvata: "Modifiche salvate.", eliminata: "Persona eliminata.",
+  aggiunta: "Persona aggiunta.", salvata: "Modifiche salvate.", eliminata: "Persona eliminata.",
   caricato: "Documento caricato.", modificato: "Documento aggiornato.", tolto: "Documento eliminato.",
   ordinata: "Comanda inviata: ti abbiamo mandato un riassunto per e-mail.", ritirata: "Comanda ritirata.",
   comanda: "Comanda aggiornata.",
   domanda: "Domanda inviata: ti abbiamo mandato un riassunto per e-mail.", domanda_ritirata: "Domanda ritirata.",
   conclusa: "Richiesta di versamento inviata.", rimborso: "Domanda aggiornata.",
+  pubblicata: "Pubblicato: è sul sito in uno o due minuti.", tolta_dal_sito: "Tolto: sparisce dal sito in uno o due minuti.",
 };
 
 // errore da mostrare a chi usa la pagina
@@ -186,7 +187,9 @@ export function elimina(azione, domanda) {
     </details>`;
 }
 
-export function pagina({ env, url, io, conti = {} }, titolo, corpo, stato = 200) {
+// script e stile in più: solo per i moduli della redazione, gli unici con JavaScript
+export function pagina({ env, url, io, conti = {} }, titolo, corpo, stato = 200, { script = "", stile: altro = "" } = {}) {
+  const nonce = script && casuale();
   const voci = [["/", "Documenti"], ["/materiale", "Comanda materiale"], ["/rimborsi", "Rimborsi formazione"]];
   const gestione = io ? [
     ["materiale", "/gestione/materiale", "Comande", conti.materiale], ["rimborsi", "/gestione/rimborsi", "Rimborsi", conti.rimborsi],
@@ -203,7 +206,7 @@ export function pagina({ env, url, io, conti = {} }, titolo, corpo, stato = 200)
 <meta name="robots" content="noindex">
 <title>${titolo} · Area riservata · CAS Ticino</title>
 <link rel="icon" href="${env.SITO}assets/logo-cas.webp">
-<style>${crudo(stile(env.SITO))}</style>
+<style>${crudo(stile(env.SITO) + altro)}</style>
 </head>
 <body>
 <header>
@@ -219,15 +222,22 @@ ${fatto ? html`<p class="fatto" role="status">${fatto}</p>` : ""}
 ${corpo}
 </main>
 <footer class="largo"><a href="${env.SITO}privacy.html#area-riservata">Protezione dei dati</a></footer>
+${script ? html`<script nonce="${nonce}">${crudo(script)}</script>` : ""}
 </body>
 </html>`;
-  return new Response(tutta.s, { status: stato, headers: { "Content-Type": "text/html; charset=utf-8" } });
+  return new Response(tutta.s, { status: stato, headers: {
+    "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": `${politica(env)}${nonce ? `; script-src 'nonce-${nonce}'` : ""}`,
+  } });
+}
+
+function politica(env) {
+  const sito = new URL(env.SITO).origin;
+  return `default-src 'none'; style-src 'unsafe-inline'; img-src ${sito}; font-src ${sito}; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`;
 }
 
 // intestazioni di sicurezza su ogni risposta. Referrer-Policy: con «no-referrer» il browser manderebbe
 // «Origin: null» con i moduli e il controllo in instrada() li rifiuterebbe. Valgono se la risposta non ne ha già di sue
-export function protetta(r, env) {
-  const sito = new URL(env.SITO).origin;
+export function protetta(r) {
   for (const [k, v] of Object.entries({
     "Cache-Control": "no-store",
     "X-Robots-Tag": "noindex",
@@ -236,10 +246,6 @@ export function protetta(r, env) {
     "Referrer-Policy": "same-origin",
     "Strict-Transport-Security": "max-age=31536000",
   })) if (!r.headers.has(k)) r.headers.set(k, v);
-  // non sui PDF: alcuni lettori dei browser non si aprirebbero
-  if ((r.headers.get("Content-Type") || "").startsWith("text/html") && !r.headers.has("Content-Security-Policy")) {
-    r.headers.set("Content-Security-Policy", `default-src 'none'; style-src 'unsafe-inline'; img-src ${sito}; font-src ${sito}; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`);
-  }
   return r;
 }
 
@@ -267,6 +273,11 @@ header{border-bottom:1px solid var(--line)}
 nav{display:flex;flex-wrap:wrap;gap:0 24px}
 nav a{padding:10px 0;font-size:15px;font-weight:600;text-decoration:none;border-bottom:3px solid transparent}
 nav a[aria-current]{border-color:var(--accent)}
+.sezioni{margin-bottom:32px;border-bottom:1px solid var(--line)}
+.pagine{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin-top:20px}
+.lungo{flex:1 1 320px;min-width:0}
+.ruoli{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:6px}
+.ruoli:empty{display:none}
 .gestione{background:var(--surface);border-top:1px solid var(--line)}
 #gestione{padding:10px 0;font-size:15px;color:var(--muted)}
 .numero{display:inline-block;min-width:22px;margin-left:4px;padding:0 7px;border-radius:11px;background:var(--accent);color:#fff;font-size:13px;line-height:22px;text-align:center}
@@ -295,6 +306,7 @@ form+.muted{margin-top:20px}
 .elenco{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .elenco li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 20px;padding:12px 0;border-bottom:1px solid var(--line)}
 .elenco a{font-weight:600}
+.elenco .stato{align-self:flex-start}
 .voce{border-top:1px solid var(--line)}
 .voce:last-child{border-bottom:1px solid var(--line)}
 .voce>summary{padding:12px 0;cursor:pointer}

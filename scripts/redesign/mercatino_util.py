@@ -1,6 +1,6 @@
 """Mercatino: lettura di data/mercatino/*.json e scelta degli annunci da mostrare.
 
-Ogni annuncio è un file data/mercatino/<AAAA-MM-GG>-<titolo>.json, scritto dall'area di redazione (admin/) o a mano:
+Ogni annuncio è un file data/mercatino/<AAAA-MM-GG>-<titolo>.json, scritto dalla redazione (area riservata) o a mano:
   tipo      Vendo, Cerco o Regalo
   title     titolo
   date      AAAA-MM-GG, giorno di pubblicazione

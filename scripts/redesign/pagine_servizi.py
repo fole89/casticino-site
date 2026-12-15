@@ -352,7 +352,7 @@ def noleggio():
 
 
 # ------------------------------------------------------------------ mercatino
-# Annunci di materiale tra privati, inseriti dalla redazione (admin/, raccolta «Mercatino») da data/mercatino/*.json:
+# Annunci di materiale tra privati, inseriti dalla redazione (area riservata, «Mercatino») da data/mercatino/*.json:
 # campi e scadenza in mercatino_util.py. La pagina si rigenera ogni mattina (update-gite.yml): gli scaduti escono da soli.
 
 MERCATINO_MAIL = "mercatino@casticino.ch"

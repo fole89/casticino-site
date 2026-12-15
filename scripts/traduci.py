@@ -8,8 +8,8 @@ Gira in .github/workflows/news.yml prima di rigenerare le pagine. Regole, campo 
 - campo cambiato a mano dopo la traduzione automatica (o scritto a mano) → resta com'è; per riavere la traduzione
   automatica basta svuotarlo;
 - italiano svuotato → si svuota anche la traduzione automatica.
-«traduzioni» tiene, per ogni campo tradotto, l'impronta dell'italiano e quella della traduzione («aaaa:bbbb»); in
-admin/config.yml è un campo nascosto, così la redazione lo conserva al salvataggio.
+«traduzioni» tiene, per ogni campo tradotto, l'impronta dell'italiano e quella della traduzione («aaaa:bbbb»); la
+redazione (scripts/monitori/redazione.js) non lo mostra e lo conserva al salvataggio.
 
 Chiave: variabile d'ambiente DEEPL_KEY (secret API_DEEPL su GitHub). Senza chiave, o se DeepL non risponde, non cambia
 niente e il sito mostra l'italiano dove manca la traduzione: la pubblicazione non si ferma.

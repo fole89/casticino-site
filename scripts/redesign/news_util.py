@@ -1,6 +1,6 @@
 """News: lettura di data/news/*.json, nome del file della pagina, testo Markdown → HTML, estratto.
 
-Ogni news è un file data/news/<AAAA-MM-GG>-<titolo>.json, scritto a mano o dall'area di redazione (admin/):
+Ogni news è un file data/news/<AAAA-MM-GG>-<titolo>.json, scritto a mano o dalla redazione (area riservata):
   title     titolo
   date      AAAA-MM-GGTHH:MM (l’ora serve solo a ordinare le news dello stesso giorno)
   image     foto principale (assets/img/news/<anno>/<nome>.webp), facoltativa
@@ -66,7 +66,8 @@ def webp_size(path):
 
 
 # ------------------------------------------------------------------ Markdown → HTML
-# Copre quello che produce l'editor dell'area di redazione: paragrafi, a capo, grassetto, corsivo, link,
+# Le stesse regole sono in scripts/monitori/markdown.js (anteprima della redazione): se cambia una, cambia anche l'altra.
+# Copre quello che serve alla redazione: paragrafi, a capo, grassetto, corsivo, link,
 # titoli, elenchi, citazioni e immagini. L'HTML scritto dentro il testo viene mostrato come testo.
 
 def attr(v):

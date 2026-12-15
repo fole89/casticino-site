@@ -139,7 +139,7 @@ def slug_nome(nome):
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
 
 
-# Testi modificabili dalla redazione (admin/, «Testi del sito»): data/testi/<pagina>.json. Ogni campo ha l'italiano e,
+# Testi modificabili dalla redazione (area riservata, «Guardiani»): data/testi/<pagina>.json. Ogni campo ha l'italiano e,
 # facoltativi, _de, _fr e _en; se la traduzione manca, la pagina tradotta mostra l'italiano marcato lang="it".
 _TESTI = {}
 

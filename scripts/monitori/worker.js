@@ -1,7 +1,8 @@
 // Area riservata: Cloudflare Worker con database D1 (persone, sessioni, schede dei documenti)
 // e archivio R2 (i PDF). Si entra con un codice spedito per e-mail, senza password. Le pagine le genera tutte
-// il Worker, senza JavaScript nel browser. Niente di quello che sta qui dentro va nel repository.
-// Comande di materiale: materiale.js; rimborsi formazione: rimborsi.js; redazione del sito: redazione.js; parti comuni: comune.js.
+// il Worker, senza JavaScript nel browser (tranne nei moduli della redazione). Niente di quello che sta qui dentro va nel repository.
+// Comande di materiale: materiale.js; rimborsi formazione: rimborsi.js; redazione del sito: redazione.js (con
+// redazione-browser.js, markdown.js e github.js); parti comuni: comune.js.
 // Istruzioni per attivarlo: LEGGIMI.md nella stessa cartella; tabelle del database: schema.sql.
 //
 // Variabili (wrangler.toml › [vars]):
@@ -19,7 +20,7 @@
 import { RUOLI, Errore, haRuolo, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, protetta } from "./comune.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi } from "./rimborsi.js";
-import { redazione, apiRedazione, tornaInRedazione, ricordaRedazione, scordaRedazione } from "./redazione.js";
+import { redazione } from "./redazione.js";
 
 const ORA = 3600e3;
 const CODICE_MINUTI = 10;        // validità del codice
@@ -42,16 +43,16 @@ export default {
     }
     const c = { request, env, ctx, url, io: null };
     try {
-      return protetta(await instrada(c), env);
+      return protetta(await instrada(c));
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|rimborsi)|materiale|rimborsi)/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|rimborsi)|materiale|rimborsi|redazione\/(news|mercatino|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
         <p><a href="${indietro && c.io && noto && e.stato !== 403 ? indietro[0] : "/"}">Torna indietro</a></p>`,
-        noto ? e.stato : 500), env);
+        noto ? e.stato : 500));
     }
   },
 
@@ -60,7 +61,6 @@ export default {
     await env.DB.batch([
       env.DB.prepare("DELETE FROM codici WHERE creato < ?").bind(adesso - 24 * ORA),
       env.DB.prepare("DELETE FROM sessioni WHERE scade < ?").bind(adesso),
-      env.DB.prepare("DELETE FROM redazione_passi WHERE creato < ?").bind(adesso - 24 * ORA),
       env.DB.prepare("DELETE FROM registro WHERE tabella = 'redazione' AND quando < datetime('now', ?)").bind(`-${CONSERVA_REDAZIONE} months`),
       env.DB.prepare("DELETE FROM comande WHERE stato IN ('consegnata', 'annullata') AND aggiornata < datetime('now', ?)").bind(`-${CONSERVA_COMANDE} months`),
     ]);
@@ -77,7 +77,6 @@ export default {
 
 async function instrada(c) {
   const { request, env, url } = c, via = url.pathname, metodo = request.method;
-  if (via.startsWith("/redazione/api/")) return apiRedazione(c);   // dall'editor, sul sito pubblico: accesso e controlli propri
   if (metodo !== "GET" && metodo !== "POST") throw new Errore("Richiesta non prevista.", 405);
   // i moduli arrivano solo da queste pagine: un altro sito non può inviarli al posto di chi è collegato
   if (metodo === "POST" && request.headers.get("Origin") !== url.origin) throw new Errore("Richiesta non valida: ricarica la pagina e riprova.", 403);
@@ -87,7 +86,7 @@ async function instrada(c) {
   // senza accesso: solo le pagine del login
   if (via === "/accedi" && metodo === "POST") return accedi(c);
   if (via === "/codice") return c.io ? vai("/") : metodo === "POST" ? verifica(c) : paginaCodice(c);
-  if (!c.io) return metodo === "GET" && via === "/" ? paginaAccesso(c) : vai("/", via === "/redazione/entra" ? [ricordaRedazione()] : []);
+  if (!c.io) return metodo === "GET" && via === "/" ? paginaAccesso(c) : vai("/");
 
   // da qui in poi c'è una persona collegata e con l'accesso attivo
   if (c.io.ruoli) c.conti = await daElaborare(c);
@@ -109,10 +108,13 @@ async function instrada(c) {
     if (!haRuolo(c.io, "rimborsi")) throw new Errore("Questa pagina è riservata ai responsabili dei rimborsi.", 403);
     return gestioneRimborsi(c);
   }
-  if (via === "/redazione" || via.startsWith("/redazione/")) return redazione(c);
+  if (via === "/redazione" || via.startsWith("/redazione/")) {
+    if (!haRuolo(c.io, "redazione")) throw new Errore("Questa pagina è riservata ai redattori del sito.", 403);
+    return redazione(c);
+  }
   if (via.startsWith("/gestione/")) {
     if (!haRuolo(c.io, "amministrazione")) throw new Errore("Questa pagina è riservata all’amministrazione.", 403);
-    if (via === "/gestione/persone") return metodo === "POST" ? aggiungiPersone(c) : paginaPersone(c);
+    if (via === "/gestione/persone") return metodo === "POST" ? aggiungiPersona(c) : paginaPersone(c);
     if (via === "/gestione/documenti") return metodo === "POST" ? caricaDocumento(c) : paginaGestioneDocumenti(c);
     m = via.match(/^\/gestione\/(persone|documenti)\/(\d+)$/);
     if (m && metodo === "POST") return (m[1] === "persone" ? cambiaPersona : cambiaDocumento)(c, Number(m[2]));
@@ -199,7 +201,7 @@ async function verifica(c) {
   const sessione = casuale(), giorni = haRuolo(persona, "redazione") ? SESSIONE_REDAZIONE : SESSIONE_GIORNI;
   await env.DB.prepare("INSERT INTO sessioni (id, monitore, scade) VALUES (?, ?, ?)")
     .bind(await impronta(sessione), persona.id, adesso + giorni * 24 * ORA).run();
-  return vai(tornaInRedazione(c) ? "/redazione/entra" : "/", [biscotto("sessione", sessione, giorni * 86400), biscotto("accesso", "", 0), scordaRedazione()]);
+  return vai("/", [biscotto("sessione", sessione, giorni * 86400), biscotto("accesso", "", 0)]);
 }
 
 function paginaAccesso(c) {
@@ -326,19 +328,29 @@ async function paginaPersone(c) {
   return pagina(c, "Gestione persone", html`
     <h1>Gestione persone</h1>
     <section>
-      <h2>Aggiungi</h2>
+      <h2>Chi ha un ruolo</h2>
+      <ul class="elenco">${Object.entries(RUOLI).map(([k, nome]) => {
+        const chi = results.filter((p) => p.attivo && haRuolo(p, k)).map((p) => p.nome);
+        return html`<li><strong>${nome}</strong> <span${chi.length ? "" : crudo(' class="muted"')}>${chi.join(", ") || "Nessuno"}</span></li>`;
+      })}</ul>
+    </section>
+    <section>
+      <h2>Aggiungi una persona</h2>
       <form method="post" action="/gestione/persone">
-        <label>Una persona per riga, nome e indirizzo e-mail. Puoi incollare le colonne da Excel.
-          <textarea name="elenco" rows="5" required maxlength="50000" placeholder="Anna Esempio; anna@example.ch"></textarea></label>
+        <div class="coppia">
+          <label>Nome <input name="nome" required maxlength="50" autocomplete="off"></label>
+          <label>Cognome <input name="cognome" required maxlength="49" autocomplete="off"></label>
+        </div>
+        <label>Indirizzo e-mail <input type="email" name="email" required maxlength="200" autocomplete="off"></label>
         <button class="primario">Aggiungi</button>
       </form>
-      <p class="muted">Chi è già nell’elenco resta com’è. Non parte nessuna e-mail: avvisa tu le persone nuove.</p>
     </section>
     <section>
       <h2>Con accesso: ${attivi}${results.length > attivi ? ` · senza: ${results.length - attivi}` : ""}</h2>
       ${results.map((p) => html`
       <details class="voce">
-        <summary><strong>${p.nome}</strong> <span class="muted">${p.email}${p.ruoli ? ` · ${nomiRuoli(p.ruoli)}` : ""}${p.attivo ? "" : " · accesso tolto"}</span></summary>
+        <summary><strong>${p.nome}</strong> <span class="muted">${p.email}${p.attivo ? "" : " · accesso tolto"}</span> <span class="ruoli">${
+          p.ruoli.split(",").filter((r) => RUOLI[r]).map((r) => html`<span class="stato">${RUOLI[r]}</span>`)}</span></summary>
         <form method="post" action="/gestione/persone/${p.id}">
           <label>Nome <input name="nome" required maxlength="100" value="${p.nome}"></label>
           <label>E-mail <input type="email" name="email" required maxlength="200" value="${p.email}"></label>
@@ -352,24 +364,13 @@ async function paginaPersone(c) {
     </section>`);
 }
 
-const nomiRuoli = (ruoli) => ruoli.split(",").map((r) => RUOLI[r] || r).join(", ");
-
-// «Nome; email», «Nome <email>» o colonne di Excel: l'indirizzo si riconosce da solo, il resto è il nome
-async function aggiungiPersone(c) {
-  const righe = String((await modulo(c)).get("elenco") || "").split(/\r?\n/).filter((r) => r.trim());
-  if (!righe.length) throw new Errore("Scrivi almeno una persona.");
-  if (righe.length > 300) throw new Errore("Al massimo 300 persone per volta.");
-  const persone = righe.map((riga) => {
-    const trovata = riga.match(/[^\s;,<>"]+@[^\s;,<>"]+/);
-    const email = trovata && leggiEmail(trovata[0]);
-    const nome = trovata && testo(riga.replace(trovata[0], " ").replace(/[;,<>"\t]+/g, " "), 100);
-    if (!email || !nome) throw new Errore(`Non capisco questa riga, e non ho aggiunto nessuno: «${riga.trim().slice(0, 120)}». Servono nome e e-mail.`);
-    return { nome, email };
-  });
-  const adesso = new Date().toISOString();
-  const nuova = c.env.DB.prepare("INSERT INTO monitori (nome, email, creato) VALUES (?, ?, ?) ON CONFLICT (email) DO NOTHING");
-  await c.env.DB.batch(persone.map((p) => nuova.bind(p.nome, p.email, adesso)));
-  return vai("/gestione/persone?ok=aggiunte");
+async function aggiungiPersona(c) {
+  const f = await modulo(c), nome = testo(f.get("nome"), 50), cognome = testo(f.get("cognome"), 49), email = leggiEmail(f.get("email"));
+  if (!nome || !cognome || !email) throw new Errore("Servono nome, cognome e un indirizzo e-mail valido.");
+  const r = await c.env.DB.prepare("INSERT INTO monitori (nome, email, creato) VALUES (?, ?, ?) ON CONFLICT (email) DO NOTHING")
+    .bind(`${nome} ${cognome}`, email, new Date().toISOString()).run();
+  if (!r.meta.changes) throw new Errore("Questo indirizzo e-mail è già nell’elenco.", 409);
+  return vai("/gestione/persone?ok=aggiunta");
 }
 
 async function cambiaPersona(c, id) {

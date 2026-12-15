@@ -90,23 +90,6 @@ CREATE TABLE IF NOT EXISTS rimborsi (
 CREATE INDEX IF NOT EXISTS rimborsi_stato ON rimborsi (stato, anno);
 CREATE INDEX IF NOT EXISTS rimborsi_persona ON rimborsi (persona);
 
--- accessi dell'editor del sito (redazione.js): valgono quanto la sessione da cui nascono e spariscono con lei
-CREATE TABLE IF NOT EXISTS redazione (
-  id TEXT PRIMARY KEY,               -- impronta del gettone dato all'editor
-  sessione TEXT NOT NULL REFERENCES sessioni (id) ON DELETE CASCADE
-);
-CREATE INDEX IF NOT EXISTS redazione_sessione ON redazione (sessione);
-
--- salvataggi della redazione in corso: si pubblica solo quello che è passato da qui
-CREATE TABLE IF NOT EXISTS redazione_passi (
-  sha TEXT NOT NULL,                 -- albero o commit creato su GitHub
-  persona INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,
-  base TEXT NOT NULL,                -- commit pubblicato da cui parte
-  messaggio TEXT NOT NULL DEFAULT '',-- solo per i commit
-  creato INTEGER NOT NULL,           -- millisecondi
-  PRIMARY KEY (sha, persona)
-);
-
 -- chi ha fatto cosa: si scrive soltanto. Comande e rimborsi: si cancella con la riga a cui si riferisce;
 -- redazione: riga = persona, si cancella dopo 12 mesi
 CREATE TABLE IF NOT EXISTS registro (

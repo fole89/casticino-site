@@ -1,4 +1,4 @@
-"""Prepara gli annunci del mercatino salvati dall'area di redazione (admin/) prima di generare le pagine.
+"""Prepara gli annunci del mercatino salvati dalla redazione (scripts/monitori/redazione.js) prima di generare le pagine.
 
 Per ogni data/mercatino/*.json:
   - le foto appena caricate (in assets/img/mercatino/ con un altro nome o non in WebP) diventano WebP larghe al

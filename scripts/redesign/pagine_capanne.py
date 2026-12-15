@@ -226,7 +226,7 @@ def capanna(file):
 
 
 def contenuti(file):
-    """CONTENUTI nella lingua corrente, con i testi che la redazione cambia da admin/ («Testi del sito» › Capanne):
+    """CONTENUTI nella lingua corrente, con i testi che la redazione cambia dall'area riservata («Guardiani»):
     guardiani, tariffe e note per prenotare, in data/testi/capanne/<cartella>.json."""
     c = {"it": CONTENUTI, "de": CONTENUTI_DE, "fr": CONTENUTI_FR, "en": CONTENUTI_EN}[LINGUA["lang"]].get(file)
     if not c or not os.path.exists(os.path.join(ROOT, "data", "testi", "capanne", c["cartella"] + ".json")):
@@ -559,7 +559,7 @@ def facebook(d):
 
 
 def avviso_capanna(file):
-    """Avviso della capanna sotto la foto (data/avvisi-capanne/<capanna>.json, raccolta «Avvisi» in admin/):
+    """Avviso della capanna sotto la foto (data/avvisi-capanne/<capanna>.json, redazione › «Avvisi»):
     scuro, rosso se importante; uno solo per capanna. Dopo la scadenza lo toglie site.js (data-scade),
     anche se la pagina non è ancora stata rigenerata."""
     a = avviso(f"avvisi-capanne/{file.removesuffix('.html')}.json")

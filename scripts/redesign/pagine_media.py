@@ -31,7 +31,7 @@ def og_name(n):
     return n["image"]["src"][len("assets/img/"):-len(".webp")] if n["image"] else "paesaggi/sciatori-villaggio-2000"
 
 
-# Categorie delle news: le stesse (e nello stesso ordine) della lista in admin/config.yml (campo «category»)
+# Categorie delle news: le stesse (e nello stesso ordine) di CATEGORIE in scripts/monitori/redazione.js
 # (tedesco, inglese, francese)
 CATEGORIE = {"Capanne": ("Hütten", "Huts", "Cabanes"), "Gite": ("Touren", "Trips", "Courses"), "Corsi": ("Kurse", "Courses", "Cours"),
              "Giovani": ("Jugend", "Youth", "Jeunesse"), "Senior": ("Senioren", "Seniors", "Seniors"), "Sezione": ("Sektion", "Section", "Section"),

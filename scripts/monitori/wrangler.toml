@@ -2,6 +2,7 @@
 name = "casticino-monitori"
 main = "worker.js"
 compatibility_date = "2026-10-01"
+keep_names = false      # redazione-browser.js va nella pagina così com'è scritto: senza, conterrebbe un aiuto che nel browser non c'è
 
 [[d1_databases]]
 binding = "DB"
@@ -25,6 +26,6 @@ crons = ["40 2 * * *"]
 
 [vars]
 REPO = "fole89/casticino-site"                       # dove salva la redazione
-GITHUB_APP_ID = "Iv23ctXAoK5eVDdVUE0d"                                   # Client ID dell'applicazione GitHub della redazione (LEGGIMI.md)
+GITHUB_APP_ID = "Iv23ctXAoK5eVDdVUE0d"               # Client ID dell'applicazione GitHub della redazione (LEGGIMI.md)
 SITO = "https://fole89.github.io/casticino-site/"   # logo, caratteri e link «Torna al sito»; poi https://casticino.ch/
 MAIL_MITTENTE = "fole89@gmail.com"                  # provvisorio; deve essere un mittente verificato su Brevo
