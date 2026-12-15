@@ -68,10 +68,9 @@ export async function rimborsi(c) {
 
 async function paginaRimborsi(c, { d = {}, errore = "" } = {}) {
   const mie = await domande(c.env, "r.persona = ? ORDER BY r.id DESC", c.io.id);
-  return pagina(c, "Rimborsi formazione", html`
-    <h1>Rimborsi formazione</h1>
+  const come = html`
     <section>
-      <p>Il fondo sostiene la formazione avanzata di capigita e monitori del gruppo giovani.</p>
+      <h2>Come funziona</h2>
       <ol>
         <li><strong>Fai domanda</strong> prima del corso, entro il 30 gennaio dell’anno in cui si svolge. Dopo serve un motivo.</li>
         <li><strong>Il comitato decide</strong>, in ordine di arrivo. Se il budget dell’anno è esaurito entri in lista d’attesa, con la precedenza per l’anno dopo.</li>
@@ -84,7 +83,8 @@ async function paginaRimborsi(c, { d = {}, errore = "" } = {}) {
           ${Object.values(TIPI).map((t) => html`<tr><td>${t[0]}</td><td>${regola(t)}</td></tr>`)}
         </tbody></table>
       </details>
-    </section>
+    </section>`;
+  const elenco = html`
     <section>
       <h2>Le mie domande</h2>
       ${mie.length ? mie.map((x) => html`
@@ -97,7 +97,12 @@ async function paginaRimborsi(c, { d = {}, errore = "" } = {}) {
           <form method="post" action="/rimborsi/${x.id}"><p>Ritirare la domanda n. ${x.id}? Non si può annullare.</p><button name="azione" value="ritira">Sì, ritira</button></form>
         </details>` : ""}
       </article>`) : html`<p class="muted">Non hai ancora fatto domande.</p>`}
-    </section>
+    </section>`;
+  return pagina(c, "Rimborsi formazione", html`
+    <h1>Rimborsi formazione</h1>
+    <p class="lead">Il fondo sostiene la formazione avanzata di capigita e monitori del gruppo giovani.</p>
+    <p><a class="bottone" href="#nuova">Fai domanda</a></p>
+    ${mie.length ? [elenco, come] : [come, elenco]}
     <section id="nuova">
       <h2>Nuova domanda</h2>
       ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
@@ -266,7 +271,7 @@ async function paginaGestione(c) {
   const aperte = await domande(env, "r.stato IN ('approvata', 'da_versare') ORDER BY r.id");
   const concluse = await domande(env, "r.stato IN ('versata', 'rifiutata', 'ritirata') ORDER BY r.aggiornata DESC LIMIT 50");
   const passi = await registro(env, "rimborsi", [...decidere, ...aperte, ...concluse]);
-  const gruppo = (titolo, elenco, sotto = "") => html`<section><h2>${titolo} (${elenco.length})</h2>${sotto}${elenco.map((x) => scheda(x, io, passi.get(x.id)))}</section>`;
+  const gruppo = (titolo, elenco, sotto = "") => html`<section><h2>${titolo} (${elenco.length})</h2>${elenco.length ? sotto : html`<p class="muted">Nessuna.</p>`}${elenco.map((x) => scheda(x, io, passi.get(x.id)))}</section>`;
   return pagina(c, "Gestione rimborsi", html`
     <h1>Gestione rimborsi</h1>
     <section><h2>Budget</h2>${await budget(env)}</section>
@@ -367,6 +372,5 @@ async function paginaComitato(c) {
           <td>${x.corso}<br><span class="muted">${x.ente}, ${periodo(x)}<br>${TIPI[x.tipo][0]}${x.note ? html`<br>${x.note}` : ""}</span></td>
           <td>${franchi(x.costo)}</td><td>${p === null ? "da decidere" : franchi(p)}</td></tr>`; })}</tbody>
     </table></div>
-    <p>Totale secondo il regolamento: <strong>${franchi(elenco.reduce((s, x) => s + (proposto(x.tipo, x.costo) || 0), 0))}</strong></p>
-    <p><a href="/gestione/rimborsi">Gestione rimborsi</a></p>`);
+    <p>Totale secondo il regolamento: <strong>${franchi(elenco.reduce((s, x) => s + (proposto(x.tipo, x.costo) || 0), 0))}</strong></p>`);
 }

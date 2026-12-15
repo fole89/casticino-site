@@ -343,14 +343,14 @@ async function elencoMercatino(c) {
     <h1>Mercatino</h1>
     ${nuovi.length ? html`<section><h2>Da approvare (${nuovi.length})</h2>
     <ul class="elenco">${nuovi.map((x) => html`
-      <li><span><a href="/gestione/mercatino/ricevuti/${x.id}">${x.titolo}</a> <span class="muted">${x.tipo} · ${x.nome} · ${ora(x.creata)}</span></span> <span class="stato stato--da_pagare">Da approvare</span></li>`)}</ul></section>
-    <h2>Sul sito</h2>` : ""}
+      <li><span><a href="/gestione/mercatino/ricevuti/${x.id}">${x.titolo}</a> <span class="muted">${x.tipo} · ${x.nome} · ${ora(x.creata)}</span></span> <span class="stato stato--da_pagare">Da approvare</span></li>`)}</ul></section>` : ""}
+    <section><h2>Sul sito</h2>
     <p><a class="bottone" href="/gestione/mercatino/nuova">Aggiungi un annuncio</a></p>
     ${voci.length ? html`<ul class="elenco">${voci.map(({ voce, d }) => {
       const [stato, classe] = statoAnnuncio(d);
       return html`<li><span><a href="/gestione/mercatino/${voce}">${d.title}</a> <span class="muted">${d.tipo}</span></span> <span class="stato${classe}">${stato}</span></li>`;
     })}</ul>` : html`<p class="muted">Ancora nessun annuncio.</p>`}
-    ${pagine}`);
+    ${pagine}</section>`);
 }
 
 function campiAnnuncio(c, d) {

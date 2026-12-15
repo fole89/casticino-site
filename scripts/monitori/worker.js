@@ -19,7 +19,7 @@
 //   SVILUPPO=1       scrive le e-mail nel terminale invece di spedirle (vale solo su localhost)
 //   GITHUB_PROVA     un finto GitHub su localhost, al posto di quello vero
 
-import { RUOLI, Errore, haRuolo, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, protetta } from "./comune.js";
+import { RUOLI, Errore, haRuolo, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, vociGestione, PERSONALI, protetta } from "./comune.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi } from "./rimborsi.js";
 import { redazione, mercatino } from "./redazione.js";
@@ -52,7 +52,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|rimborsi|mercatino)|materiale|rimborsi|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|rimborsi|mercatino)|documenti|materiale|rimborsi|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -99,7 +99,8 @@ async function instrada(c) {
 
   // da qui in poi c'è una persona collegata e con l'accesso attivo
   if (c.io.ruoli) c.conti = await daElaborare(c);
-  if (via === "/" && metodo === "GET") return paginaDocumenti(c);
+  if (via === "/" && metodo === "GET") return paginaIniziale(c);
+  if (via === "/documenti" && metodo === "GET") return paginaDocumenti(c);
   if (via === "/esci" && metodo === "POST") {
     await env.DB.prepare("DELETE FROM sessioni WHERE id = ?").bind(c.io.sessione).run();
     return vai("/", [biscotto("sessione", "", 0)]);
@@ -224,21 +225,18 @@ async function verifica(c) {
 const aiuto = ({ env }) => html`<p class="muted">Problemi di accesso? Scrivi a <a href="mailto:${env.MAIL_AIUTO}">${env.MAIL_AIUTO}</a>.</p>`;
 
 function paginaAccesso(c) {
-  return pagina(c, "Accesso", html`
-    <div class="stretta">
+  return pagina(c, "Accesso", conFoto(c, html`
       <h1>Login area riservata</h1>
       <p>Scrivi l’indirizzo e-mail con cui sei registrato: ti mandiamo un codice per entrare.</p>
       <form method="post" action="/accedi">
         <label>E-mail <input type="email" name="email" required autocomplete="email" maxlength="200" autofocus></label>
         <button class="primario">Mandami il codice</button>
       </form>
-      ${aiuto(c)}
-    </div>`);
+      ${aiuto(c)}`));
 }
 
 function paginaCodice(c, errore = "", stato = 200) {
-  return pagina(c, "Codice", html`
-    <div class="stretta">
+  return pagina(c, "Codice", conFoto(c, html`
       <h1>Controlla la posta</h1>
       <p>Se il tuo indirizzo è nel nostro elenco, hai ricevuto un’e-mail con un codice di 8 cifre. Vale ${CODICE_MINUTI} minuti.</p>
       ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
@@ -247,8 +245,41 @@ function paginaCodice(c, errore = "", stato = 200) {
         <button class="primario">Entra</button>
       </form>
       <p class="muted">Non è arrivato? Guarda nella posta indesiderata, oppure <a href="/">chiedi un nuovo codice</a>.</p>
-      ${aiuto(c)}
-    </div>`, stato);
+      ${aiuto(c)}`), stato);
+}
+
+// la foto accanto ai due moduli, dal sito
+const conFoto = ({ env }, contenuto) => html`<div class="ingresso"><div class="stretta">${contenuto}</div><img src="${env.SITO}assets/img/paesaggi/traccia-cime-4x5.webp" alt=""></div>`;
+
+// ------------------------------------------------------------------ pagina iniziale
+
+async function paginaIniziale(c) {
+  const { env, io, conti } = c, gestione = vociGestione(io, conti);
+  const mie = await env.DB.prepare(
+    `SELECT (SELECT COUNT(*) FROM comande WHERE monitore = ?1 AND stato = 'da_pagare') AS pagare,
+            (SELECT COUNT(*) FROM comande WHERE monitore = ?1 AND stato = 'arrivata') AS ritirare,
+            (SELECT COUNT(*) FROM rimborsi WHERE persona = ?1 AND stato = 'approvata' AND al <= ?2) AS concludere`
+  ).bind(io.id, oggi()).first();
+  const fare = [
+    ["/materiale", mie.pagare, ["La tua comanda è da pagare", "Le tue comande da pagare"]],
+    ["/materiale", mie.ritirare, ["La tua comanda è arrivata: da ritirare", "Le tue comande arrivate, da ritirare"]],
+    ["/rimborsi", mie.concludere, ["Il tuo corso è finito: chiedi il versamento", "I tuoi corsi finiti: chiedi il versamento"]],
+    ...gestione.map((v) => [v.via, v.n, v.attesa]),
+  ].filter(([, n]) => n);
+  const scheda = (via, nome, spiega) => html`<li><a href="${via}"><strong>${nome}</strong><span>${spiega}</span></a></li>`;
+  return pagina(c, "Inizio", html`
+    <h1>Ciao ${io.nome.split(" ")[0]}</h1>
+    ${fare.length ? html`
+    <section><h2>Da fare</h2>
+      <ul class="elenco da-fare">${fare.map(([via, n, [uno, molti]]) => html`<li><a href="${via}"><span><span class="numero">${n}</span>${n === 1 ? uno : molti}</span></a></li>`)}</ul>
+    </section>` : gestione.some((v) => v.attesa) ? html`<p class="lead">Niente in attesa: è tutto fatto.</p>` : ""}
+    <section><h2>Per te</h2>
+      <ul class="schede">${PERSONALI.map((v) => scheda(...v))}</ul>
+    </section>
+    ${gestione.length ? html`
+    <section><h2>Gestione</h2>
+      <ul class="schede">${gestione.map((v) => scheda(v.via, v.nome, v.spiega))}</ul>
+    </section>` : ""}`);
 }
 
 // ------------------------------------------------------------------ documenti
@@ -280,15 +311,15 @@ async function paginaGestioneDocumenti(c) {
   const documenti = await elencoDocumenti(c.env);
   return pagina(c, "Gestione documenti", html`
     <h1>Gestione documenti</h1>
+    <p class="lead">Li vede chiunque può entrare nell’area riservata.</p>
     <datalist id="categorie">${[...new Set(documenti.map((d) => d.categoria))].map((x) => html`<option value="${x}"></option>`)}</datalist>
-    <section>
-      <h2>Carica un documento</h2>
+    <details class="apri"><summary>Carica un documento</summary>
       <form method="post" action="/gestione/documenti" enctype="multipart/form-data">
         ${campiDocumento()}
         <label>PDF (al massimo ${peso(MAX_PDF)}) <input type="file" name="file" accept="application/pdf,.pdf" required></label>
         <button class="primario">Carica</button>
       </form>
-    </section>
+    </details>
     <section>
       <h2>Documenti caricati (${documenti.length})</h2>
       ${documenti.map((d) => html`
@@ -346,19 +377,13 @@ async function cambiaDocumento(c, id) {
 async function paginaPersone(c) {
   const { results } = await c.env.DB.prepare("SELECT * FROM monitori ORDER BY attivo DESC, nome COLLATE NOCASE").all();
   const attivi = results.filter((p) => p.attivo).length;
+  const cerca = testo(c.url.searchParams.get("cerca"), 100), piano = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const trovate = cerca ? results.filter((p) => piano(`${p.nome} ${p.email}`).includes(piano(cerca))) : results;
   // il super-amministratore vede bloccata la propria scheda, che comunque non si può cambiare (cambiaPersona())
   const ferma = (p) => p.id === c.io.id && eSuper(p), blocco = (p) => (ferma(p) ? crudo(" disabled") : "");
   return pagina(c, "Gestione persone", html`
     <h1>Gestione persone</h1>
-    <section>
-      <h2>Chi ha un ruolo</h2>
-      <ul class="elenco">${Object.entries(RUOLI).map(([k, nome]) => {
-        const chi = results.filter((p) => p.attivo && haRuolo(p, k)).map((p) => p.nome);
-        return html`<li><strong>${nome}</strong> <span${chi.length ? "" : crudo(' class="muted"')}>${chi.join(", ") || "Nessuno"}</span></li>`;
-      })}</ul>
-    </section>
-    <section>
-      <h2>Aggiungi una persona</h2>
+    <details class="apri"><summary>Aggiungi una persona</summary>
       <form method="post" action="/gestione/persone">
         <div class="coppia">
           <label>Nome <input name="nome" required maxlength="50" autocomplete="off"></label>
@@ -367,10 +392,13 @@ async function paginaPersone(c) {
         <label>Indirizzo e-mail <input type="email" name="email" required maxlength="200" autocomplete="off"></label>
         <button class="primario">Aggiungi</button>
       </form>
-    </section>
+    </details>
     <section>
       <h2>Con accesso: ${attivi}${results.length > attivi ? ` · senza: ${results.length - attivi}` : ""}</h2>
-      ${results.map((p) => html`
+      ${results.length > 10 ? html`
+      <form class="cerca" method="get" action="/gestione/persone"><label><span class="nascosto">Cerca per nome o e-mail</span><input type="search" name="cerca" maxlength="100" placeholder="Cerca per nome o e-mail" value="${cerca}"></label><button>Cerca</button></form>` : ""}
+      ${cerca ? html`<p>${trovate.length === 1 ? "1 persona trovata" : `${trovate.length} persone trovate`} per «${cerca}». <a href="/gestione/persone">Mostra tutte</a></p>` : ""}
+      ${trovate.map((p) => html`
       <details class="voce">
         <summary><strong>${p.nome}</strong> <span class="muted">${p.email}${p.attivo ? "" : " · accesso tolto"}</span> <span class="ruoli">${
           p.ruoli.split(",").filter((r) => RUOLI[r]).map((r) => html`<span class="stato">${RUOLI[r]}</span>`)}</span></summary>
@@ -384,6 +412,13 @@ async function paginaPersone(c) {
         </form>
         ${ferma(p) ? "" : elimina(`/gestione/persone/${p.id}`, "Eliminare la persona dall’elenco? Non si può annullare.")}
       </details>`)}
+    </section>
+    <section>
+      <h2>Chi ha un ruolo</h2>
+      <ul class="elenco">${Object.entries(RUOLI).map(([k, nome]) => {
+        const chi = results.filter((p) => p.attivo && haRuolo(p, k)).map((p) => p.nome);
+        return html`<li><strong>${nome}</strong> <span${chi.length ? "" : crudo(' class="muted"')}>${chi.join(", ") || "Nessuno"}</span></li>`;
+      })}</ul>
     </section>`);
 }
 

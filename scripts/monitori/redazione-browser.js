@@ -15,7 +15,7 @@ export const STILE = `
 .azioni{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
 .azioni button:disabled{opacity:.6;cursor:default}
 .barra{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:-12px}
-.barra button{padding:0 12px;font-size:14px}
+.barra button{min-height:44px;padding:0 12px;font-size:14px}
 .foto{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
 .foto img{width:150px;max-height:150px;object-fit:contain;background:var(--surface)}
 .foto label{width:auto}

@@ -52,8 +52,7 @@ export async function materiale(c) {
 async function paginaMateriale(c, { righe = [{}, {}, {}], note = "", errore = "" } = {}) {
   const { env, io } = c, data = prossimaData();
   const mie = await comande(env, "c.monitore = ? ORDER BY c.id DESC", io.id);
-  return pagina(c, "Comanda materiale", html`
-    <h1>Comanda materiale</h1>
+  const nuova = html`
     <section>
       <h2>Nuova comanda</h2>
       ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
@@ -72,7 +71,8 @@ async function paginaMateriale(c, { righe = [{}, {}, {}], note = "", errore = ""
         <label>Osservazioni (facoltative) <textarea name="note" rows="3" maxlength="1000">${note}</textarea></label>
         <button name="azione" value="ordina" class="primario">Invia la comanda</button>
       </form>
-    </section>
+    </section>`;
+  const elenco = html`
     <section>
       <h2>Le mie comande</h2>
       ${mie.length ? mie.map((x) => html`
@@ -84,7 +84,11 @@ async function paginaMateriale(c, { righe = [{}, {}, {}], note = "", errore = ""
           <form method="post" action="/materiale/${x.id}"><p>Ritirare la comanda n. ${x.id}? Non si può annullare.</p><button name="azione" value="ritira">Sì, ritira</button></form>
         </details>` : ""}
       </article>`) : html`<p class="muted">Non hai ancora inviato comande.</p>`}
-    </section>`, errore ? 400 : 200);
+    </section>`;
+  // prima le comande in corso, se ce ne sono: si torna qui per vedere a che punto sono
+  return pagina(c, "Comanda materiale", html`
+    <h1>Comanda materiale</h1>
+    ${mie.some((x) => !["consegnata", "annullata"].includes(x.stato)) ? [elenco, nuova] : [nuova, elenco]}`, errore ? 400 : 200);
 }
 
 async function ordina(c) {
@@ -179,7 +183,7 @@ async function paginaGestione(c) {
   const ultimo = await env.DB.prepare("SELECT pagamento FROM comande WHERE pagamento <> '' ORDER BY aggiornata DESC LIMIT 1").first();
   const gruppo = (stato, titolo) => {
     const x = aperte.filter((y) => y.stato === stato);
-    return html`<section><h2>${titolo} (${x.length})</h2>${x.map((y) => scheda(y, ultimo ? ultimo.pagamento : "", passi.get(y.id)))}</section>`;
+    return html`<section><h2>${titolo} (${x.length})</h2>${x.length ? "" : html`<p class="muted">Nessuna.</p>`}${x.map((y) => scheda(y, ultimo ? ultimo.pagamento : "", passi.get(y.id)))}</section>`;
   };
   return pagina(c, "Gestione comande", html`
     <h1>Gestione comande</h1>
@@ -289,7 +293,6 @@ async function paginaOrdine(c, data) {
   const articoli = Map.groupBy(pronte.flatMap((x) => x.righe.map((r) => ({ ...r, chi: x.nome, id: x.id }))), (r) => `${r.link}\n${r.nome.toLowerCase()}`);
   return pagina(c, `Ordine del ${dataCh(data)}`, html`
     <h1>Ordine del ${dataCh(data)}</h1>
-    <p><a href="/gestione/materiale">Tutte le comande</a></p>
     ${sospese.length ? html`<p class="errore">Comande non ancora pagate, escluse da questo elenco: ${sospese.map((x) => `n. ${x.id}`).join(", ")}.</p>` : ""}
     <section>
       <h2>Da ordinare</h2>
