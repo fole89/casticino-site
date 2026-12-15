@@ -280,6 +280,7 @@ nav a[aria-current]{border-color:var(--accent)}
 .sezioni{margin-bottom:32px;border-bottom:1px solid var(--line)}
 .pagine{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin-top:20px}
 .lungo{flex:1 1 320px;min-width:0}
+.spunta:has(:disabled){color:var(--muted);cursor:not-allowed}
 .ruoli{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:6px}
 .ruoli:empty{display:none}
 .gestione{background:var(--surface);border-top:1px solid var(--line)}

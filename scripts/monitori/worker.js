@@ -332,6 +332,8 @@ async function cambiaDocumento(c, id) {
 async function paginaPersone(c) {
   const { results } = await c.env.DB.prepare("SELECT * FROM monitori ORDER BY attivo DESC, nome COLLATE NOCASE").all();
   const attivi = results.filter((p) => p.attivo).length;
+  // il super-amministratore vede bloccate le proprie spunte, che comunque non cambiano (cambiaPersona())
+  const ferme = (p) => (p.id === c.io.id && eSuper(p) ? crudo(" disabled") : "");
   return pagina(c, "Gestione persone", html`
     <h1>Gestione persone</h1>
     <section>
@@ -361,9 +363,9 @@ async function paginaPersone(c) {
         <form method="post" action="/gestione/persone/${p.id}">
           <label>Nome <input name="nome" required maxlength="100" value="${p.nome}"></label>
           <label>E-mail <input type="email" name="email" required maxlength="200" value="${p.email}"></label>
-          <label class="spunta"><input type="checkbox" name="attivo" value="1"${p.attivo ? crudo(" checked") : ""}> Può entrare nell’area riservata</label>
+          <label class="spunta"><input type="checkbox" name="attivo" value="1"${p.attivo ? crudo(" checked") : ""}${ferme(p)}> Può entrare nell’area riservata</label>
           ${Object.entries(RUOLI).map(([k, nome]) => html`
-          <label class="spunta"><input type="checkbox" name="ruoli" value="${k}"${haRuolo(p, k) ? crudo(" checked") : ""}> ${nome}</label>`)}
+          <label class="spunta"><input type="checkbox" name="ruoli" value="${k}"${haRuolo(p, k) ? crudo(" checked") : ""}${ferme(p)}> ${nome}</label>`)}
           <button name="azione" value="salva" class="primario">Salva</button>
         </form>
         ${elimina(`/gestione/persone/${p.id}`, "Eliminare la persona dall’elenco? Non si può annullare.")}
