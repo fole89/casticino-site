@@ -446,24 +446,10 @@ def mercatino():
 {bottone.replace("btn--primary", "btn--secondary")}
 </div>"""
     mail = f'<a href="mailto:{MERCATINO_MAIL}">{MERCATINO_MAIL}</a>'
-    mesi = mercatino_util.GIORNI_DEFAULT // 30
-    rows = [(tr("Cosa", "Was", "What", "Quoi"), tr("Materiale e abbigliamento per la montagna, da vendere, cercare o regalare tra privati.",
-                                         "Bergausrüstung und -bekleidung, die Private verkaufen, suchen oder verschenken.",
-                                         "Mountain gear and clothing to sell, find or give away between private people.",
-                                         "Matériel et vêtements de montagne à vendre, chercher ou donner entre particuliers.")),
-            (tr("Come", "Wie", "How", "Comment"), tr("Compila il modulo qui sotto, con fino a 3 foto: lo controlliamo e ti scriviamo quando è online.",
-                                        "Füllen Sie das Formular unten aus, mit bis zu 3 Fotos: Wir prüfen das Inserat und schreiben Ihnen, sobald es online ist.",
-                                        "Fill in the form below, with up to 3 photos: we check the listing and write to you once it is online.",
-                                        "Remplissez le formulaire ci-dessous, avec jusqu’à 3 photos : nous vérifions l’annonce et vous écrivons dès qu’elle est en ligne.")),
-            (tr("Durata", "Dauer", "Duration", "Durée"), tr(f"Ogni annuncio resta online {mesi} mesi. Se l’oggetto è venduto, trovato o regalato prima, lo togli tu con il link che ricevi per e-mail.",
-                                                  f"Jedes Inserat bleibt {mesi} Monate online. Ist der Gegenstand vorher verkauft, gefunden oder verschenkt, entfernen Sie es selbst mit dem Link, den Sie per E-Mail erhalten.",
-                                                  f"Each listing stays online for {mesi} months. If the item is sold, found or given away sooner, you remove it yourself with the link you receive by e-mail.",
-                                                  f"Chaque annonce reste en ligne {mesi} mois. Si l’objet est vendu, trouvé ou donné avant, vous la retirez vous-même avec le lien reçu par e-mail.")),
-            (tr("Costo", "Kosten", "Cost", "Coût"), tr("Gratuito", "Gratis", "Free", "Gratuit")),
-            (tr("Trattative", "Abwicklung", "Deals", "Transactions"), tr("Si accordano direttamente le persone interessate: la sezione pubblica gli annunci ma non partecipa alla vendita e non risponde del materiale.",
-                                                         "Die Interessierten einigen sich direkt: Die Sektion veröffentlicht die Inserate, ist aber nicht am Verkauf beteiligt und haftet nicht für das Material.",
-                                                         "The people concerned deal directly with each other: the section publishes the listings but takes no part in the sale and is not liable for the gear.",
-                                                         "Les personnes intéressées s’arrangent directement : la section publie les annonces mais ne participe pas à la vente et ne répond pas du matériel."))]
+    responsabilita = tr("Si accordano direttamente le persone interessate: la sezione pubblica gli annunci ma non partecipa alla vendita e non risponde del materiale.",
+                        "Die Interessierten einigen sich direkt: Die Sektion veröffentlicht die Inserate, ist aber nicht am Verkauf beteiligt und haftet nicht für das Material.",
+                        "The people concerned deal directly with each other: the section publishes the listings but takes no part in the sale and is not liable for the gear.",
+                        "Les personnes intéressées s’arrangent directement : la section publie les annonces mais ne participe pas à la vente et ne répond pas du matériel.")
     titolo = tr("Mercatino", "Marktplatz", "Gear market", "Petites annonces")
     body = page_hero([servizi_crumb(), (titolo, None)], titolo, tr(
                          "Attrezzatura di montagna tra soci e appassionati: vendo, cerco, regalo. Dai una seconda vita al materiale che non usi più.",
@@ -475,21 +461,11 @@ def mercatino():
 <section class="section" aria-label="{tr("Annunci", "Inserate", "Listings", "Annonces")}">
 <div class="container">
 {elenco}
+<p class="note">{responsabilita}</p>
 </div>
 </section>
 
-<section class="section--surface" id="come" aria-labelledby="come-h">
-<div class="container detail">
-<div class="detail-intro">
-<h2 id="come-h" class="h2">{tr("Come funziona", "So funktioniert’s", "How it works", "Comment ça marche")}</h2>
-</div>
-<div data-reveal>
-{facts(rows)}
-</div>
-</div>
-</section>
-
-<section class="section" id="annuncio" aria-labelledby="annuncio-h">
+<section class="section--surface" id="annuncio" aria-labelledby="annuncio-h">
 <div class="container detail">
 <div class="detail-intro">
 <h2 id="annuncio-h" class="h2">{tr("Pubblica un annuncio", "Inserat aufgeben", "Post a listing", "Publier une annonce")}</h2>

@@ -365,14 +365,6 @@ def social(cls=""):
 
 
 def footer():
-    cols = []
-    for label, _, sub in menu():
-        if not sub:
-            continue
-        name = label
-        links = "\n".join(f'<a href="{h}">{l}</a>' for l, h in sub)
-        cols.append(f'<nav class="footer-col" aria-label="{name}">\n<h2>{name}</h2>\n{links}\n</nav>')
-    cols = "\n".join(cols)
     notifiche = f"""<div class="notifiche" data-api="{NOTIFICHE_API}" data-chiave="{NOTIFICHE_CHIAVE}" data-ios="{t('notifiche_ios')}" data-attive="{t('notifiche_attive')}" data-bloccate="{t('notifiche_bloccate')}" data-errore="{t('notifiche_errore')}" hidden>
 <h2 class="social-label">{t('notifiche')}</h2>
 <p class="small">{t('notifiche_p')}</p>
@@ -390,14 +382,13 @@ def footer():
 <span class="brand-text"><strong>CAS Ticino</strong><span>{t('logo_sotto')}</span></span>
 </a>
 <address><a href="mailto:info@casticino.ch">info@casticino.ch</a></address>
+</div>
 <div class="app-install" hidden>
 <h2 class="social-label">{t('app')}</h2>
 <button class="btn btn--secondary app-installa" type="button" hidden>{t('app_installa')}</button>
 <p class="small app-ios" hidden>{t('app_ios')}</p>
 </div>
 {notifiche}</div>
-{cols}
-</div>
 {SPONSORS.replace("{sostegno}", t('sostegno'))}
 <div class="footer-bottom"><span>© 2026 CAS Ticino</span><span>{t('sezione')}</span><a href="{L('privacy.html')}">{t('privacy')}</a></div>
 </div>
