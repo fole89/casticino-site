@@ -12,7 +12,8 @@ Le immagini NON vengono copiate: restano su ssl.dropnet.ch.
 Titolo, luogo e testo:
   1. data/foto-overrides.json  (correzioni manuali, chiave = nome cartella)  ← vince sempre
   2. galleria pubblica Droptour (titolo esatto, resoconto e link alla scheda; vedi fetch_droptour())
-  3. nome della cartella       (fallback: "valsolda-bassa-500-m---italia" → "Valsolda Bassa 500 m", "Italia")
+  3. foto.json già pubblicato  (gite che la galleria non dà, per esempio quando Droptour non risponde)
+  4. nome della cartella       (fallback: "valsolda-bassa-500-m---italia" → "Valsolda Bassa 500 m", "Italia")
 
 Variabili d'ambiente (in GitHub: Settings › Secrets and variables › Actions):
   FTP_HOST       obbligatoria   es. ftp.dropnet.ch
@@ -164,7 +165,7 @@ def fetch_droptour(albums):
         with urllib.request.urlopen(GALLERY_URL, timeout=60) as r:
             page = r.read().decode("utf-8", "replace")
     except Exception as e:  # senza resoconti si pubblicano comunque le foto
-        print(f"Galleria Droptour non raggiungibile ({e}): uso i titoli delle cartelle.", file=sys.stderr)
+        print(f"Galleria Droptour non raggiungibile ({e}): restano titoli e resoconti già salvati.", file=sys.stderr)
         return {}
 
     wanted = {a["id"] for a in albums}
@@ -193,6 +194,15 @@ def load_overrides():
     with open(OVERRIDES, encoding="utf-8") as f:
         data = json.load(f)
     return {k: v for k, v in data.items() if not k.startswith("_")}
+
+
+def gia_salvati(droptour):
+    """Titolo, luogo, resoconto e link già in foto.json, solo per le gite che la galleria stavolta non ha dato."""
+    if not os.path.exists(OUT):
+        return {}
+    with open(OUT, encoding="utf-8") as f:
+        vecchi = json.load(f).get("albums", [])
+    return {a["id"]: a for a in vecchi if a.get("link") and a["id"] not in droptour}
 
 
 def merge(albums, *sources):
@@ -233,7 +243,8 @@ def main():
             ftp.close()
     if not albums:
         sys.exit("Nessuna gita con foto trovata: foto.json non modificato.")
-    albums = merge(albums, fetch_droptour(albums), load_overrides())
+    droptour = fetch_droptour(albums)
+    albums = merge(albums, gia_salvati(droptour), droptour, load_overrides())
     write_if_changed(albums)
 
 
