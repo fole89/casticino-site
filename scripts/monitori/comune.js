@@ -1,7 +1,7 @@
-// Area riservata: parti usate da worker.js, materiale.js e rimborsi.js (ruoli, e-mail, modelli HTML, pagina, utilità).
+// Area riservata: parti usate da worker.js, materiale.js, rimborsi.js e redazione.js (ruoli, e-mail, modelli HTML, pagina, utilità).
 
 // ruoli oltre a quello di capogita semplice
-export const RUOLI = { amministrazione: "Amministrazione", materiale: "Comande di materiale", rimborsi: "Rimborsi formazione" };
+export const RUOLI = { amministrazione: "Amministrazione", materiale: "Comande di materiale", rimborsi: "Rimborsi formazione", redazione: "Redattore del sito" };
 
 // messaggi dopo un'azione riuscita (?ok=…): testi fissi, mai presi dall'indirizzo
 const FATTO = {
@@ -190,7 +190,7 @@ export function pagina({ env, url, io, conti = {} }, titolo, corpo, stato = 200)
   const voci = [["/", "Documenti"], ["/materiale", "Comanda materiale"], ["/rimborsi", "Rimborsi formazione"]];
   const gestione = io ? [
     ["materiale", "/gestione/materiale", "Comande", conti.materiale], ["rimborsi", "/gestione/rimborsi", "Rimborsi", conti.rimborsi],
-    ["amministrazione", "/gestione/documenti", "Documenti"], ["amministrazione", "/gestione/persone", "Persone"],
+    ["redazione", "/redazione", "Redazione"], ["amministrazione", "/gestione/documenti", "Documenti"], ["amministrazione", "/gestione/persone", "Persone"],
   ].filter(([ruolo]) => haRuolo(io, ruolo)).map(([, ...v]) => v) : [];
   const voce = ([v, nome, n]) => html`<a href="${v}"${url.pathname === v || url.pathname.startsWith(`${v}/`) ? crudo(' aria-current="page"') : ""}>${nome}${
     n ? html` <span class="numero">${n}<span class="nascosto"> da elaborare</span></span>` : ""}</a>`;
@@ -225,7 +225,7 @@ ${corpo}
 }
 
 // intestazioni di sicurezza su ogni risposta. Referrer-Policy: con «no-referrer» il browser manderebbe
-// «Origin: null» con i moduli e il controllo in instrada() li rifiuterebbe
+// «Origin: null» con i moduli e il controllo in instrada() li rifiuterebbe. Valgono se la risposta non ne ha già di sue
 export function protetta(r, env) {
   const sito = new URL(env.SITO).origin;
   for (const [k, v] of Object.entries({
@@ -235,9 +235,9 @@ export function protetta(r, env) {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "same-origin",
     "Strict-Transport-Security": "max-age=31536000",
-  })) r.headers.set(k, v);
+  })) if (!r.headers.has(k)) r.headers.set(k, v);
   // non sui PDF: alcuni lettori dei browser non si aprirebbero
-  if ((r.headers.get("Content-Type") || "").startsWith("text/html")) {
+  if ((r.headers.get("Content-Type") || "").startsWith("text/html") && !r.headers.has("Content-Security-Policy")) {
     r.headers.set("Content-Security-Policy", `default-src 'none'; style-src 'unsafe-inline'; img-src ${sito}; font-src ${sito}; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`);
   }
   return r;
@@ -284,6 +284,8 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);
 .spunta input{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--accent)}
 button{min-height:44px;padding:0 18px;border:1.5px solid var(--line-strong);border-radius:0;background:transparent;color:var(--ink);font:600 15px/1 Geist,system-ui,sans-serif;cursor:pointer}
 button:hover{border-color:var(--ink)}
+.bottone{display:inline-block;padding:11px 18px;background:var(--accent);color:#fff;font-weight:600;font-size:15px;text-decoration:none}
+.bottone:hover{background:var(--accent-hover);color:#fff}
 button.primario{background:var(--accent);border-color:var(--accent);color:#fff}
 button.primario:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
 .muted{color:var(--muted);font-size:15px;font-weight:400}

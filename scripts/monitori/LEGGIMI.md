@@ -1,6 +1,6 @@
 # Area riservata
 
-Un piccolo servizio su Cloudflare Workers (`worker.js` in questa cartella, con `materiale.js`, `rimborsi.js` e `comune.js`) con un database D1 e un archivio privato R2.
+Un piccolo servizio su Cloudflare Workers (`worker.js` in questa cartella, con `materiale.js`, `rimborsi.js`, `redazione.js` e `comune.js`) con un database D1 e un archivio privato R2.
 I capigita entrano con un codice ricevuto per e-mail, senza password, trovano i documenti interni,
 ordinano il materiale personale a prezzo scontato e chiedono i contributi per la formazione. Persone e documenti
 stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubblici.
@@ -8,7 +8,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 ## Come funziona
 
 - **Accesso**: il capogita scrive la sua e-mail e riceve un codice di 8 cifre, valido 10 minuti e per 5 tentativi. Resta
-  collegato 30 giorni su quel dispositivo. Chi non è nell’elenco vede la stessa pagina, ma non riceve nulla.
+  collegato 30 giorni su quel dispositivo, 7 se ha il ruolo di redattore. Chi non è nell’elenco vede la stessa pagina, ma non riceve nulla.
   Ogni indirizzo può chiedere al massimo 5 codici all’ora.
 - **Gestione persone** (`/gestione/persone`, solo con il ruolo *Amministrazione*): si aggiungono una o più persone
   incollando nome ed e-mail. Togliendo la spunta «Può entrare» l’accesso finisce subito, su tutti i dispositivi.
@@ -40,6 +40,9 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 
   Nessuno può decidere o versare la propria domanda: servono almeno due persone con questo ruolo. L’IBAN non compare mai
   nelle e-mail. Le domande concluse si cancellano dopo 24 mesi, con attestati e ricevute.
+- **Redazione** (`/redazione`, solo con il ruolo *Redattore del sito*): apre l’editor di news, mercatino, avvisi e testi delle
+  capanne ed elenca le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`. Uscendo dall’area, o
+  togliendo il ruolo, si chiude subito anche l’editor.
 - **Menu di gestione**: i numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
   pagamento scaduto. Rimborsi: da decidere o da versare, esclusa la propria domanda.
 - **Registro**: in ogni comanda e domanda, «Chi ha fatto cosa» elenca i passaggi con data, ora e nome. Lo vede solo chi
@@ -79,6 +82,30 @@ python scripts/monitori/elenco.py .capigita/<export Droptour>.xlsx
 ```
 Scrive `.capigita/monitori.txt` (solo nome ed e-mail dei capigita attivi e nuovi, ignorato da git), da incollare in *Aggiungi*.
 
+### Collegare la redazione
+
+L’editor salva su GitHub attraverso un’applicazione che può scrivere solo in questo repository.
+1. GitHub › **Settings › Developer settings › GitHub Apps › New GitHub App**:
+   - *GitHub App name*: `CAS Ticino redazione`; *Homepage URL*: l’indirizzo del sito;
+   - *Webhook*: togli la spunta **Active**;
+   - *Repository permissions*: **Contents › Read and write**, nient’altro;
+   - *Where can this GitHub App be installed?*: **Only on this account**. Poi **Create GitHub App**.
+2. Copia il **Client ID** in `GITHUB_APP_ID` (`wrangler.toml`).
+3. **Generate a private key**: il browser scarica un file `.pem`. Non va mai nel repository.
+4. **Install App › Install › Only select repositories** e scegli il repository del sito.
+5. Da questa cartella, in PowerShell:
+   ```powershell
+   Get-Content "<percorso del file>.pem" -Raw | npx wrangler secret put GITHUB_APP_KEY
+   npx wrangler d1 execute casticino-monitori --remote --file=schema.sql
+   npx wrangler deploy
+   ```
+   Poi cancella il file `.pem`: se serve di nuovo si genera un’altra chiave.
+6. In *Gestione persone* dai il ruolo *Redattore del sito* a chi scrive.
+
+`REPO` in `wrangler.toml` e `repo` in `admin/config.yml` devono essere uguali; `base_url` e `api_root` in `admin/config.yml`
+sono l’indirizzo di quest’area. Se il repository passa a un’organizzazione, si trasferisce anche l’applicazione
+(**Advanced › Transfer ownership**) e la si installa lì.
+
 L’archivio R2 deve restare privato: non attivare né l’indirizzo `r2.dev` né un dominio pubblico.
 Non impostare mai `SVILUPPO` nel servizio pubblicato.
 
@@ -94,4 +121,5 @@ Le 300 e-mail al giorno del piano gratuito di Brevo sono in comune con il nolegg
 
 ## Dopo il cambio di dominio (casticino.ch)
 
-In `wrangler.toml` cambia `SITO` in `https://casticino.ch/`, poi `npx wrangler deploy`.
+In `wrangler.toml` cambia `SITO` in `https://casticino.ch/`, poi `npx wrangler deploy`. L’editor funziona solo dall’indirizzo scritto lì.
+Se cambia l’indirizzo dell’area, aggiorna `MONITORI` in `scripts/redesign/shared.py`, `base_url` e `api_root` in `admin/config.yml`.

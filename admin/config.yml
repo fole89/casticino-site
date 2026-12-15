@@ -1,15 +1,17 @@
 # Area di redazione delle news e del mercatino (Decap CMS). Si apre su …/admin/ e salva direttamente nel repository:
 # ogni news è un file data/news/<data>-<titolo>.json, ogni annuncio del mercatino data/mercatino/<data>-<titolo>.json;
 # il workflow .github/workflows/news.yml prepara le foto, rigenera le pagine e le pubblica.
-# Vedi scripts/cms-auth/LEGGIMI.md per il login.
+# Si entra dall'area riservata, con il ruolo di redattore (scripts/monitori/redazione.js): l'editor parla con GitHub
+# solo attraverso quel servizio, che accetta modifiche soltanto ai file delle raccolte qui sotto. Se si aggiunge una
+# raccolta o una cartella va aggiunta anche lì (PERCORSI). Guida per chi scrive: scripts/monitori/REDAZIONE.md.
 
 backend:
   name: github
   repo: fole89/casticino-site
   branch: main
-  auth_scope: public_repo          # il repository è pubblico: basta il permesso minimo
-  base_url: https://casticino-cms-auth.fole89.workers.dev   # indirizzo del servizio di login (scripts/cms-auth/)
-  auth_endpoint: auth
+  base_url: https://casticino-monitori.fole89.workers.dev   # area riservata (scripts/monitori/)
+  auth_endpoint: redazione/entra
+  api_root: https://casticino-monitori.fole89.workers.dev/redazione/api
   commit_messages:             # {{collection}} = nome della raccolta (news o annuncio, label_singular qui sotto)
     create: "Redazione: nuovo {{collection}} «{{slug}}»"
     update: "Redazione: modifica {{collection}} «{{slug}}»"

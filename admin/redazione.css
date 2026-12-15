@@ -96,3 +96,6 @@ header{box-shadow:none!important;border-bottom:3px solid var(--accent)!important
 .elimina-annulla:hover{border-color:var(--ink)}
 .elimina-conferma{background:var(--accent);color:#fff}
 .elimina-conferma:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+
+/* pagina di accesso: si entra dall'area riservata, via l'icona di GitHub */
+[class*="-LoginButton"] [class*="-IconWrapper"], [class*="-LoginButton"] svg { display: none !important; }

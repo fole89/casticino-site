@@ -1,28 +1,35 @@
 // Area riservata: Cloudflare Worker con database D1 (persone, sessioni, schede dei documenti)
 // e archivio R2 (i PDF). Si entra con un codice spedito per e-mail, senza password. Le pagine le genera tutte
 // il Worker, senza JavaScript nel browser. Niente di quello che sta qui dentro va nel repository.
-// Comande di materiale: materiale.js; rimborsi formazione: rimborsi.js; parti comuni: comune.js.
+// Comande di materiale: materiale.js; rimborsi formazione: rimborsi.js; redazione del sito: redazione.js; parti comuni: comune.js.
 // Istruzioni per attivarlo: LEGGIMI.md nella stessa cartella; tabelle del database: schema.sql.
 //
 // Variabili (wrangler.toml › [vars]):
 //   SITO             indirizzo del sito pubblico (logo, caratteri, link)
 //   MAIL_MITTENTE    mittente delle e-mail (verificato su Brevo)
+//   REPO             repository del sito, dove salva la redazione
+//   GITHUB_APP_ID    Client ID dell'applicazione GitHub della redazione
 // Segreti (npx wrangler secret put …):
 //   BREVO_API_KEY    chiave API di Brevo: senza, nessuno riceve il codice e nessuno entra
+//   GITHUB_APP_KEY   chiave privata dell'applicazione GitHub (il file .pem): senza, la redazione non si apre
 // Solo in .dev.vars, per le prove:
 //   SVILUPPO=1       scrive le e-mail nel terminale invece di spedirle (vale solo su localhost)
+//   GITHUB_PROVA     un finto GitHub su localhost, al posto di quello vero
 
 import { RUOLI, Errore, haRuolo, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, protetta } from "./comune.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi } from "./rimborsi.js";
+import { redazione, apiRedazione, tornaInRedazione, ricordaRedazione, scordaRedazione } from "./redazione.js";
 
 const ORA = 3600e3;
 const CODICE_MINUTI = 10;        // validità del codice
 const CODICE_TENTATIVI = 5;      // codici sbagliati prima di doverne chiedere uno nuovo
 const CODICI_ORA = 5;            // codici all'ora per lo stesso indirizzo e-mail
 const SESSIONE_GIORNI = 30;      // poi si rientra con un nuovo codice
+const SESSIONE_REDAZIONE = 7;    // idem per chi ha il ruolo di redattore: può pubblicare sul sito
 const CONSERVA_COMANDE = 12;     // mesi: poi le comande concluse si cancellano
 const CONSERVA_RIMBORSI = 24;    // mesi: idem per i rimborsi, con attestati e ricevute
+const CONSERVA_REDAZIONE = 12;   // mesi: elenco di chi ha pubblicato cosa sul sito
 const MAX_PDF = 20 * 1024 * 1024;
 
 export default {
@@ -53,6 +60,8 @@ export default {
     await env.DB.batch([
       env.DB.prepare("DELETE FROM codici WHERE creato < ?").bind(adesso - 24 * ORA),
       env.DB.prepare("DELETE FROM sessioni WHERE scade < ?").bind(adesso),
+      env.DB.prepare("DELETE FROM redazione_passi WHERE creato < ?").bind(adesso - 24 * ORA),
+      env.DB.prepare("DELETE FROM registro WHERE tabella = 'redazione' AND quando < datetime('now', ?)").bind(`-${CONSERVA_REDAZIONE} months`),
       env.DB.prepare("DELETE FROM comande WHERE stato IN ('consegnata', 'annullata') AND aggiornata < datetime('now', ?)").bind(`-${CONSERVA_COMANDE} months`),
     ]);
     const { results } = await env.DB.prepare(
@@ -68,6 +77,7 @@ export default {
 
 async function instrada(c) {
   const { request, env, url } = c, via = url.pathname, metodo = request.method;
+  if (via.startsWith("/redazione/api/")) return apiRedazione(c);   // dall'editor, sul sito pubblico: accesso e controlli propri
   if (metodo !== "GET" && metodo !== "POST") throw new Errore("Richiesta non prevista.", 405);
   // i moduli arrivano solo da queste pagine: un altro sito non può inviarli al posto di chi è collegato
   if (metodo === "POST" && request.headers.get("Origin") !== url.origin) throw new Errore("Richiesta non valida: ricarica la pagina e riprova.", 403);
@@ -77,7 +87,7 @@ async function instrada(c) {
   // senza accesso: solo le pagine del login
   if (via === "/accedi" && metodo === "POST") return accedi(c);
   if (via === "/codice") return c.io ? vai("/") : metodo === "POST" ? verifica(c) : paginaCodice(c);
-  if (!c.io) return metodo === "GET" && via === "/" ? paginaAccesso(c) : vai("/");
+  if (!c.io) return metodo === "GET" && via === "/" ? paginaAccesso(c) : vai("/", via === "/redazione/entra" ? [ricordaRedazione()] : []);
 
   // da qui in poi c'è una persona collegata e con l'accesso attivo
   if (c.io.ruoli) c.conti = await daElaborare(c);
@@ -99,6 +109,7 @@ async function instrada(c) {
     if (!haRuolo(c.io, "rimborsi")) throw new Errore("Questa pagina è riservata ai responsabili dei rimborsi.", 403);
     return gestioneRimborsi(c);
   }
+  if (via === "/redazione" || via.startsWith("/redazione/")) return redazione(c);
   if (via.startsWith("/gestione/")) {
     if (!haRuolo(c.io, "amministrazione")) throw new Errore("Questa pagina è riservata all’amministrazione.", 403);
     if (via === "/gestione/persone") return metodo === "POST" ? aggiungiPersone(c) : paginaPersone(c);
@@ -178,17 +189,17 @@ async function verifica(c) {
   ).bind(id, adesso, CODICE_TENTATIVI).first();
   if (!r) return paginaCodice(c, "Il codice non vale più: chiedine uno nuovo.", 400);
   const giusto = uguali(r.impronta, await impronta(`${gettone}:${codice}`));
-  const persona = giusto && await env.DB.prepare("SELECT id FROM monitori WHERE email = ? AND attivo = 1").bind(r.email).first();
+  const persona = giusto && await env.DB.prepare("SELECT id, ruoli FROM monitori WHERE email = ? AND attivo = 1").bind(r.email).first();
   if (!persona) {
     return paginaCodice(c, r.tentativi >= CODICE_TENTATIVI ? "Troppi codici sbagliati: chiedine uno nuovo." : "Il codice non è giusto: controllalo e riprova.", 400);
   }
   const usato = await env.DB.prepare("UPDATE codici SET usato = 1 WHERE id = ? AND usato = 0").bind(id).run();
   if (!usato.meta.changes) return paginaCodice(c, "Il codice è già stato usato: chiedine uno nuovo.", 400);
 
-  const sessione = casuale();
+  const sessione = casuale(), giorni = haRuolo(persona, "redazione") ? SESSIONE_REDAZIONE : SESSIONE_GIORNI;
   await env.DB.prepare("INSERT INTO sessioni (id, monitore, scade) VALUES (?, ?, ?)")
-    .bind(await impronta(sessione), persona.id, adesso + SESSIONE_GIORNI * 24 * ORA).run();
-  return vai("/", [biscotto("sessione", sessione, SESSIONE_GIORNI * 86400), biscotto("accesso", "", 0)]);
+    .bind(await impronta(sessione), persona.id, adesso + giorni * 24 * ORA).run();
+  return vai(tornaInRedazione(c) ? "/redazione/entra" : "/", [biscotto("sessione", sessione, giorni * 86400), biscotto("accesso", "", 0), scordaRedazione()]);
 }
 
 function paginaAccesso(c) {
@@ -385,7 +396,8 @@ async function cambiaPersona(c, id) {
   const doppia = await env.DB.prepare("SELECT 1 FROM monitori WHERE email = ? AND id <> ?").bind(email, id).first();
   if (doppia) throw new Errore("Questo indirizzo e-mail è già di un’altra persona.", 409);
   const salva = env.DB.prepare("UPDATE monitori SET nome = ?, email = ?, ruoli = ?, attivo = ? WHERE id = ?").bind(nome, email, ruoli, attivo ? 1 : 0, id);
-  // accesso tolto o indirizzo cambiato: fuori da tutti i dispositivi
-  await env.DB.batch(!attivo || email !== p.email ? [salva, esci] : [salva]);
+  // accesso tolto o indirizzo cambiato: fuori da tutti i dispositivi. Nuovo redattore: si accorciano le sessioni aperte
+  const accorcia = env.DB.prepare("UPDATE sessioni SET scade = MIN(scade, ?) WHERE monitore = ?").bind(Date.now() + SESSIONE_REDAZIONE * 24 * ORA, id);
+  await env.DB.batch(!attivo || email !== p.email ? [salva, esci] : haRuolo({ ruoli }, "redazione") && !haRuolo(p, "redazione") ? [salva, accorcia] : [salva]);
   return vai("/gestione/persone?ok=salvata");
 }
