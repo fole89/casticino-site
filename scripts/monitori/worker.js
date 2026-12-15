@@ -1,4 +1,4 @@
-// Area riservata dei monitori: Cloudflare Worker con database D1 (persone, sessioni, schede dei documenti)
+// Area riservata: Cloudflare Worker con database D1 (persone, sessioni, schede dei documenti)
 // e archivio R2 (i PDF). Si entra con un codice spedito per e-mail, senza password. Le pagine le genera tutte
 // il Worker, senza JavaScript nel browser. Niente di quello che sta qui dentro va nel repository.
 // Comande di materiale: materiale.js; rimborsi formazione: rimborsi.js; parti comuni: comune.js.
@@ -159,8 +159,8 @@ async function accedi(c) {
 
 async function mandaCodice(c, email, nome, codice) {
   const leggibile = `${codice.slice(0, 4)} ${codice.slice(4)}`;
-  await mail(c, email, nome, `${leggibile} è il tuo codice per l’area monitori`,
-    `Ciao ${nome},\n\nil tuo codice per entrare nell’area monitori è:\n\n${leggibile}\n\n` +
+  await mail(c, email, nome, `${leggibile} è il tuo codice per l’area riservata`,
+    `Ciao ${nome},\n\nil tuo codice per entrare nell’area riservata è:\n\n${leggibile}\n\n` +
     `Vale ${CODICE_MINUTI} minuti. Non darlo a nessuno: il CAS Ticino non te lo chiederà mai.\n` +
     `Se non l’hai chiesto tu, ignora questa e-mail.\n\nCAS Ticino`);
 }
@@ -194,8 +194,8 @@ async function verifica(c) {
 function paginaAccesso(c) {
   return pagina(c, "Accesso", html`
     <div class="stretta">
-      <h1>Area monitori</h1>
-      <p>Scrivi l’indirizzo e-mail con cui sei iscritto come monitore: ti mandiamo un codice per entrare.</p>
+      <h1>Area riservata</h1>
+      <p>Scrivi l’indirizzo e-mail con cui sei registrato: ti mandiamo un codice per entrare.</p>
       <form method="post" action="/accedi">
         <label>E-mail <input type="email" name="email" required autocomplete="email" maxlength="200" autofocus></label>
         <button class="primario">Mandami il codice</button>
@@ -207,7 +207,7 @@ function paginaCodice(c, errore = "", stato = 200) {
   return pagina(c, "Codice", html`
     <div class="stretta">
       <h1>Controlla la posta</h1>
-      <p>Se il tuo indirizzo è nell’elenco dei monitori, hai ricevuto un’e-mail con un codice di 8 cifre. Vale ${CODICE_MINUTI} minuti.</p>
+      <p>Se il tuo indirizzo è nel nostro elenco, hai ricevuto un’e-mail con un codice di 8 cifre. Vale ${CODICE_MINUTI} minuti.</p>
       ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
       <form method="post" action="/codice">
         <label>Codice <input class="codice" name="codice" required inputmode="numeric" autocomplete="one-time-code" maxlength="12" autofocus></label>
@@ -331,7 +331,7 @@ async function paginaPersone(c) {
         <form method="post" action="/gestione/persone/${p.id}">
           <label>Nome <input name="nome" required maxlength="100" value="${p.nome}"></label>
           <label>E-mail <input type="email" name="email" required maxlength="200" value="${p.email}"></label>
-          <label class="spunta"><input type="checkbox" name="attivo" value="1"${p.attivo ? crudo(" checked") : ""}> Può entrare nell’area monitori</label>
+          <label class="spunta"><input type="checkbox" name="attivo" value="1"${p.attivo ? crudo(" checked") : ""}> Può entrare nell’area riservata</label>
           ${Object.entries(RUOLI).map(([k, nome]) => html`
           <label class="spunta"><input type="checkbox" name="ruoli" value="${k}"${haRuolo(p, k) ? crudo(" checked") : ""}> ${nome}</label>`)}
           <button name="azione" value="salva" class="primario">Salva</button>

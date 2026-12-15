@@ -1,6 +1,6 @@
-// Area monitori: parti usate da worker.js, materiale.js e rimborsi.js (ruoli, e-mail, modelli HTML, pagina, utilità).
+// Area riservata: parti usate da worker.js, materiale.js e rimborsi.js (ruoli, e-mail, modelli HTML, pagina, utilità).
 
-// ruoli oltre a quello di monitore semplice
+// ruoli oltre a quello di capogita semplice
 export const RUOLI = { amministrazione: "Amministrazione", materiale: "Comande di materiale", rimborsi: "Rimborsi formazione" };
 
 // messaggi dopo un'azione riuscita (?ok=…): testi fissi, mai presi dall'indirizzo
@@ -31,7 +31,7 @@ export async function mail({ env, url }, a, nome, oggetto, corpo, rispondiA) {
     method: "POST",
     headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({
-      sender: { name: "CAS Ticino – Area monitori", email: env.MAIL_MITTENTE },
+      sender: { name: "CAS Ticino – Area riservata", email: env.MAIL_MITTENTE },
       to: [{ email: a, name: nome }],
       ...(rispondiA ? { replyTo: { email: rispondiA } } : {}),
       subject: oggetto,
@@ -201,24 +201,24 @@ export function pagina({ env, url, io, conti = {} }, titolo, corpo, stato = 200)
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>${titolo} · Area monitori · CAS Ticino</title>
+<title>${titolo} · Area riservata · CAS Ticino</title>
 <link rel="icon" href="${env.SITO}assets/logo-cas.webp">
 <style>${crudo(stile(env.SITO))}</style>
 </head>
 <body>
 <header>
 <div class="largo testata">
-  <a class="marchio" href="/"><img src="${env.SITO}assets/logo-cas-stemma.webp" width="37" height="44" alt=""><span><strong>CAS Ticino</strong><small>Area monitori</small></span></a>
+  <a class="marchio" href="/"><img src="${env.SITO}assets/logo-cas-stemma.webp" width="37" height="44" alt=""><span><strong>CAS Ticino</strong><small>Area riservata</small></span></a>
   ${io ? html`<form class="esci" method="post" action="/esci"><span class="muted">${io.nome}</span><button>Esci</button></form>` : html`<a href="${env.SITO}">Torna al sito</a>`}
 </div>
-${io ? html`<nav class="largo" aria-label="Area monitori">${voci.map(voce)}</nav>` : ""}
+${io ? html`<nav class="largo" aria-label="Area riservata">${voci.map(voce)}</nav>` : ""}
 ${gestione.length ? html`<div class="gestione"><nav class="largo" aria-labelledby="gestione"><span id="gestione">Gestione</span>${gestione.map(voce)}</nav></div>` : ""}
 </header>
 <main class="largo">
 ${fatto ? html`<p class="fatto" role="status">${fatto}</p>` : ""}
 ${corpo}
 </main>
-<footer class="largo"><a href="${env.SITO}privacy.html#area-monitori">Protezione dei dati</a></footer>
+<footer class="largo"><a href="${env.SITO}privacy.html#area-riservata">Protezione dei dati</a></footer>
 </body>
 </html>`;
   return new Response(tutta.s, { status: stato, headers: { "Content-Type": "text/html; charset=utf-8" } });

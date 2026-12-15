@@ -1,9 +1,9 @@
-// Area monitori: comanda di materiale personale a prezzo scontato (Petzl) tramite la sezione.
+// Area riservata: comanda di materiale personale a prezzo scontato (Petzl) tramite la sezione.
 // Non c'entra con il noleggio. Le comande sono sempre aperte; l'ordine al fornitore parte quattro volte
-// all'anno (DATE). Le gestisce chi ha il ruolo «materiale». Ogni passaggio di stato avvisa il monitore per e-mail.
+// all'anno (DATE). Le gestisce chi ha il ruolo «materiale». Ogni passaggio di stato avvisa il capogita per e-mail.
 //
 //   inviata → (accetta: totale, pagamento, termine) → da_pagare → (pagata) → confermata → (arrivata) → arrivata → (consegnata) → consegnata
-//   annullata: dal responsabile fino a «confermata», dal monitore solo finché è «inviata»
+//   annullata: dal responsabile fino a «confermata», dal capogita solo finché è «inviata»
 
 import { Errore, html, crudo, pagina, modulo, vai, testo, mail, oggi, piuGiorni, dataCh, dataValida, franchi, centesimi, responsabili, passa, registro, storia } from "./comune.js";
 
@@ -17,7 +17,7 @@ const STATI = {
   arrivata: "Pronta per il ritiro", consegnata: "Consegnata", annullata: "Annullata",
 };
 
-// comanda con l'indirizzo attuale del monitore (quello copiato nella comanda se non è più nell'elenco)
+// comanda con l'indirizzo attuale del capogita (quello copiato nella comanda se non è più nell'elenco)
 const SCELTA = `SELECT c.*, COALESCE(m.nome, c.nome) AS nome, COALESCE(m.email, c.email) AS email
   FROM comande c LEFT JOIN monitori m ON m.id = c.monitore`;
 
@@ -39,7 +39,7 @@ const prossimaData = () => dataDal(piuGiorni(oggi(), CHIUDE_GIORNI));
 const scaduta = (c) => c.stato === "da_pagare" && c.paga_entro < oggi();
 const elencoRighe = (righe) => righe.map((r) => `${r.quantita} × ${r.nome}\n  ${r.link}`).join("\n");
 
-// ------------------------------------------------------------------ monitore
+// ------------------------------------------------------------------ capogita
 
 export async function materiale(c) {
   const { request, url } = c, via = url.pathname, metodo = request.method;
@@ -248,7 +248,7 @@ const AZIONI = {
 
 function messaggio(f) {
   const m = testo(f.get("messaggio"), 1000, true);
-  if (!m) throw new Errore("Scrivi il messaggio per il monitore.");
+  if (!m) throw new Errore("Scrivi il messaggio per il capogita.");
   return m;
 }
 

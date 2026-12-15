@@ -1,9 +1,9 @@
-// Area monitori: contributi del fondo di promozione della formazione avanzata, secondo il regolamento del 25.8.2026
+// Area riservata: contributi del fondo di promozione della formazione avanzata, secondo il regolamento del 25.8.2026
 // (in vigore dal 1.1.2027). Percentuali, importi e termini sono qui sotto: se cambia il regolamento, si aggiornano qui.
 // Il comitato decide in seduta; chi ha il ruolo «rimborsi» riporta qui la decisione.
 //
-//   inviata → (approva: contributo, anno, seduta) → approvata → (il monitore dimostra corso e attività) → da_versare → (versa) → versata
-//   inviata → lista (budget dell'anno esaurito) → approvata; rifiutata: con un motivo; ritirata: dal monitore
+//   inviata → (approva: contributo, anno, seduta) → approvata → (il capogita dimostra corso e attività) → da_versare → (versa) → versata
+//   inviata → lista (budget dell'anno esaurito) → approvata; rifiutata: con un motivo; ritirata: dal capogita
 
 import {
   Errore, html, pagina, modulo, vai, testo, mail, oggi, dataCh, dataValida, franchi, centesimi, giorno,
@@ -51,7 +51,7 @@ async function impegnato(env, anno) {
   return (await env.DB.prepare(`SELECT COALESCE(SUM(contributo), 0) AS n FROM rimborsi WHERE anno = ? AND stato IN ${IMPEGNATE}`).bind(anno).first()).n;
 }
 
-// ------------------------------------------------------------------ monitore
+// ------------------------------------------------------------------ capogita
 
 export async function rimborsi(c) {
   const { request, url, env, io } = c, via = url.pathname, post = request.method === "POST";
@@ -300,7 +300,7 @@ function scheda(x, io, passi) {
         ${bottone("versa", "Versato: avvisa")}`)}` : ""}
       <details class="elimina"><summary>${x.stato === "da_versare" ? "Manca qualcosa…" : "Non accogliere…"}</summary>
         ${modulo(html`
-        <label>Messaggio per il monitore <textarea name="messaggio" rows="3" required maxlength="1000"></textarea></label>
+        <label>Messaggio per il capogita <textarea name="messaggio" rows="3" required maxlength="1000"></textarea></label>
         ${x.stato === "da_versare" ? bottone("rimanda", "Chiedi di completare e avvisa", "") : bottone("rifiuta", "Non accolta: avvisa", "")}`)}
       </details>`}
     </article>`;
@@ -317,7 +317,7 @@ async function cambia(c, id) {
 
   const contributo = centesimi(f.get("contributo")), messaggio = testo(f.get("messaggio"), 1000, true);
   if (["approva", "versa"].includes(azione) && !contributo) throw new Errore("Controlla l’importo: scrivilo per esempio così: 315.00");
-  if (["rifiuta", "rimanda"].includes(azione) && !messaggio) throw new Errore("Scrivi il messaggio per il monitore.");
+  if (["rifiuta", "rimanda"].includes(azione) && !messaggio) throw new Errore("Scrivi il messaggio per il capogita.");
   let nuovi, fatto, oggetto, frase, condizione;
 
   if (azione === "approva") {

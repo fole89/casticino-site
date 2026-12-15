@@ -1,4 +1,4 @@
-# Area riservata dei monitori (worker.js). Istruzioni: LEGGIMI.md.
+# Area riservata (worker.js). Istruzioni: LEGGIMI.md.
 name = "casticino-monitori"
 main = "worker.js"
 compatibility_date = "2026-10-01"

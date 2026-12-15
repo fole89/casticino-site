@@ -70,7 +70,7 @@ PRIVACY = {
 <p>Ci atteniamo alla legge federale sulla protezione dei dati (LPD).</p>
 
 <h2>Cookie e memoria del browser</h2>
-<p>Per visitare il sito non servono cookie. L’<a href="#area-monitori">area monitori</a> usa quelli necessari per l’accesso. Il browser può salvare sul tuo dispositivo alcune pagine e preferenze, per aprire il sito più in fretta e anche senza rete: a noi non arrivano.</p>
+<p>Per visitare il sito non servono cookie. L’<a href="#area-riservata">area riservata</a> usa quelli necessari per l’accesso. Il browser può salvare sul tuo dispositivo alcune pagine e preferenze, per aprire il sito più in fretta e anche senza rete: a noi non arrivano.</p>
 
 <h2>Fornitori</h2>
 <p>Per il sito, i moduli e le e-mail ci affidiamo a fornitori di servizi informatici in Svizzera, nell’Unione europea e negli Stati Uniti. Quelli americani aderiscono al Data Privacy Framework Svizzera–USA. Per far funzionare il servizio e per la sicurezza registrano dati tecnici come l’indirizzo IP.</p>
@@ -87,8 +87,8 @@ PRIVACY = {
 <h2 id="noleggio">Noleggio materiale</h2>
 <p>Usiamo i dati del modulo (nome, e-mail, telefono, note, date e materiale) per confermare la richiesta e per il ritiro e la riconsegna. Li vede solo chi gestisce il noleggio e li cancelliamo 12 mesi dopo la fine del noleggio. Per proteggere il modulo dai programmi automatici, quando inizi a compilarlo viene caricato Cloudflare Turnstile, che riceve l’indirizzo IP e alcune informazioni tecniche sul browser, secondo l’<a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">informativa sulla privacy di Cloudflare</a> (in inglese).</p>
 
-<h2 id="area-monitori">Area monitori</h2>
-<p>Per i capigita e i monitori della sezione trattiamo nome, e-mail e i dati inseriti per le comande di materiale e i rimborsi della formazione, compresi IBAN e attestati, con i passaggi di ogni pratica. Li vede solo chi se ne occupa. Cancelliamo le comande 12 mesi e i rimborsi 24 mesi dopo la conclusione, salvo quanto va conservato per la contabilità.</p>
+<h2 id="area-riservata">Area riservata</h2>
+<p>Per i capigita e i monitori del gruppo giovani trattiamo nome, e-mail e i dati inseriti per le comande di materiale e i rimborsi della formazione, compresi IBAN e attestati, con i passaggi di ogni pratica. Li vede solo chi se ne occupa. Cancelliamo le comande 12 mesi e i rimborsi 24 mesi dopo la conclusione, salvo quanto va conservato per la contabilità.</p>
 
 <h2>Persone sul sito</h2>
 <p>Nomi, foto e presentazioni dei membri del comitato, dei dicasteri e dei capigita sono pubblicati con il loro consenso. Nelle news e nei resoconti delle gite possono comparire foto di partecipanti. Se vuoi che una tua foto o il tuo nome venga tolto, scrivici.</p>
@@ -107,7 +107,7 @@ PRIVACY = {
 <p>Wir halten uns an das Bundesgesetz über den Datenschutz (DSG).</p>
 
 <h2>Cookies und Browserspeicher</h2>
-<p>Für den Besuch der Website braucht es keine Cookies. Der <a href="#area-monitori">Bereich für Tourenleitende</a> verwendet die für den Zugang nötigen. Der Browser kann einige Seiten und Einstellungen auf Ihrem Gerät speichern, damit die Website schneller und auch ohne Netz erscheint: Wir erhalten sie nicht.</p>
+<p>Für den Besuch der Website braucht es keine Cookies. Der <a href="#area-riservata">interne Bereich</a> verwendet die für den Zugang nötigen. Der Browser kann einige Seiten und Einstellungen auf Ihrem Gerät speichern, damit die Website schneller und auch ohne Netz erscheint: Wir erhalten sie nicht.</p>
 
 <h2>Dienstleister</h2>
 <p>Für die Website, die Formulare und die E-Mails arbeiten wir mit Informatikdienstleistern in der Schweiz, in der Europäischen Union und in den USA. Die amerikanischen sind dem Swiss-U.S. Data Privacy Framework beigetreten. Für den Betrieb und die Sicherheit des Dienstes speichern sie technische Daten wie die IP-Adresse.</p>
@@ -124,7 +124,7 @@ PRIVACY = {
 <h2 id="noleggio">Materialvermietung</h2>
 <p>Wir verwenden die Angaben aus dem Formular (Name, E-Mail, Telefon, Bemerkungen, Daten und Material) für die Bestätigung der Anfrage sowie für Abholung und Rückgabe. Sie sind nur für die Materialverantwortlichen sichtbar und werden 12 Monate nach Ende der Miete gelöscht. Zum Schutz des Formulars vor automatisierten Programmen wird Cloudflare Turnstile geladen, sobald Sie mit dem Ausfüllen beginnen; Cloudflare erhält dabei die IP-Adresse und einige technische Angaben zum Browser, gemäss seiner <a href="https://www.cloudflare.com/de-de/privacypolicy/" rel="noopener">Datenschutzrichtlinie</a>.</p>
 
-<h2 id="area-monitori">Bereich für Tourenleitende</h2>
+<h2 id="area-riservata">Interner Bereich</h2>
 <p>Von den Tourenleitenden und den Leitenden der Jugendgruppe bearbeiten wir Name, E-Mail-Adresse und die Angaben für Materialbestellungen und Beiträge an die Ausbildung, einschliesslich IBAN und Kursbestätigungen, sowie die einzelnen Bearbeitungsschritte. Sichtbar sind sie nur für die zuständigen Personen. Bestellungen löschen wir 12 Monate und Beitragsgesuche 24 Monate nach Abschluss, ausser was für die Buchhaltung aufbewahrt werden muss.</p>
 
 <h2>Personen auf der Website</h2>
@@ -144,7 +144,7 @@ PRIVACY = {
 <p>Nous respectons la loi fédérale sur la protection des données (LPD).</p>
 
 <h2>Cookies et mémoire du navigateur</h2>
-<p>La visite du site ne nécessite pas de cookies. L’<a href="#area-monitori">espace des chefs de course</a> utilise ceux qui sont nécessaires à l’accès. Le navigateur peut enregistrer sur votre appareil certaines pages et préférences, pour ouvrir le site plus vite et même sans réseau : nous ne les recevons pas.</p>
+<p>La visite du site ne nécessite pas de cookies. L’<a href="#area-riservata">espace réservé</a> utilise ceux qui sont nécessaires à l’accès. Le navigateur peut enregistrer sur votre appareil certaines pages et préférences, pour ouvrir le site plus vite et même sans réseau : nous ne les recevons pas.</p>
 
 <h2>Prestataires</h2>
 <p>Pour le site, les formulaires et les e-mails, nous faisons appel à des prestataires informatiques en Suisse, dans l’Union européenne et aux États-Unis. Les prestataires américains adhèrent au Swiss-U.S. Data Privacy Framework. Pour faire fonctionner le service et pour la sécurité, ils enregistrent des données techniques comme l’adresse IP.</p>
@@ -161,7 +161,7 @@ PRIVACY = {
 <h2 id="noleggio">Location de matériel</h2>
 <p>Nous utilisons les données du formulaire (nom, e-mail, téléphone, remarques, dates et matériel) pour confirmer la demande ainsi que pour le retrait et le retour. Seules les personnes qui gèrent la location les voient ; elles sont effacées 12 mois après la fin de la location. Pour protéger le formulaire des programmes automatiques, Cloudflare Turnstile est chargé quand vous commencez à le remplir ; Cloudflare reçoit alors l’adresse IP et quelques informations techniques sur le navigateur, selon sa <a href="https://www.cloudflare.com/fr-fr/privacypolicy/" rel="noopener">politique de confidentialité</a>.</p>
 
-<h2 id="area-monitori">Espace des chefs de course</h2>
+<h2 id="area-riservata">Espace réservé</h2>
 <p>Pour les chefs de course et les moniteurs du groupe jeunesse, nous traitons le nom, l’e-mail et les données saisies pour les commandes de matériel et les contributions à la formation, y compris l’IBAN et les attestations, ainsi que les étapes de chaque dossier. Seules les personnes qui s’en occupent les voient. Nous effaçons les commandes 12 mois et les demandes de contribution 24 mois après leur clôture, sauf ce qui doit être conservé pour la comptabilité.</p>
 
 <h2>Personnes sur le site</h2>
@@ -181,7 +181,7 @@ PRIVACY = {
 <p>We comply with the Swiss Federal Act on Data Protection (FADP).</p>
 
 <h2>Cookies and browser storage</h2>
-<p>You can visit the website without cookies. The <a href="#area-monitori">trip leaders’ area</a> uses those needed to sign in. Your browser may save some pages and preferences on your device, so that the site opens faster and also without a connection: we do not receive them.</p>
+<p>You can visit the website without cookies. The <a href="#area-riservata">internal area</a> uses those needed to sign in. Your browser may save some pages and preferences on your device, so that the site opens faster and also without a connection: we do not receive them.</p>
 
 <h2>Service providers</h2>
 <p>For the website, the forms and e-mail we rely on IT service providers in Switzerland, the European Union and the United States. The American ones participate in the Swiss-U.S. Data Privacy Framework. To run the service and for security, they log technical data such as your IP address.</p>
@@ -198,7 +198,7 @@ PRIVACY = {
 <h2 id="noleggio">Equipment hire</h2>
 <p>We use the details from the form (name, e-mail, phone number, notes, dates and equipment) to confirm the request and for pick-up and return. Only the people who manage equipment hire see them, and we delete them 12 months after the end of the hire. To protect the form from automated programs, Cloudflare Turnstile is loaded when you start filling it in; Cloudflare receives your IP address and some technical information about your browser, under its <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">privacy policy</a>.</p>
 
-<h2 id="area-monitori">Trip leaders’ area</h2>
+<h2 id="area-riservata">Internal area</h2>
 <p>For the Section’s trip leaders and youth group leaders we process name, e-mail address and the details entered for equipment orders and training contributions, including IBAN and certificates, along with the steps taken on each request. Only the people who deal with them can see them. We delete orders 12 months and contribution requests 24 months after they are closed, except for what must be kept for the accounts.</p>
 
 <h2>People on the website</h2>

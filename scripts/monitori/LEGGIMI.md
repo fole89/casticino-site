@@ -1,13 +1,13 @@
-# Area riservata dei monitori
+# Area riservata
 
 Un piccolo servizio su Cloudflare Workers (`worker.js` in questa cartella, con `materiale.js`, `rimborsi.js` e `comune.js`) con un database D1 e un archivio privato R2.
-I monitori entrano con un codice ricevuto per e-mail, senza password, trovano i documenti interni,
+I capigita entrano con un codice ricevuto per e-mail, senza password, trovano i documenti interni,
 ordinano il materiale personale a prezzo scontato e chiedono i contributi per la formazione. Persone e documenti
 stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubblici.
 
 ## Come funziona
 
-- **Accesso**: il monitore scrive la sua e-mail e riceve un codice di 8 cifre, valido 10 minuti e per 5 tentativi. Resta
+- **Accesso**: il capogita scrive la sua e-mail e riceve un codice di 8 cifre, valido 10 minuti e per 5 tentativi. Resta
   collegato 30 giorni su quel dispositivo. Chi non è nell’elenco vede la stessa pagina, ma non riceve nulla.
   Ogni indirizzo può chiedere al massimo 5 codici all’ora.
 - **Gestione persone** (`/gestione/persone`, solo con il ruolo *Amministrazione*): si aggiungono una o più persone
@@ -15,7 +15,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   L’ultimo amministratore non si può togliere: conviene averne almeno due.
 - **Gestione documenti** (`/gestione/documenti`): solo PDF, fino a 20 MB, con titolo e categoria. Una categoria nuova si
   crea scrivendone il nome. Sostituendo il PDF il link resta lo stesso.
-- **Comanda materiale** (`/materiale`): il monitore scrive nome, quantità e link di ogni articolo. Non c’entra con il noleggio.
+- **Comanda materiale** (`/materiale`): il capogita scrive nome, quantità e link di ogni articolo. Non c’entra con il noleggio.
 - **Gestione comande** (`/gestione/materiale`, solo con il ruolo *Comande di materiale*, che riceve anche l’e-mail di ogni
   comanda nuova):
   1. L’ordine al fornitore parte a fine gennaio, aprile, luglio e ottobre (`DATE` in `materiale.js`). Una comanda nuova va
@@ -27,7 +27,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   5. **Il materiale è arrivato**: si avvisano tutti insieme dalla pagina della data, o uno per uno. Poi **Consegnata**.
 
   Fino alla conferma compresa si può spostare una comanda alla data seguente o annullarla. Ogni passaggio, tranne la
-  consegna, manda un’e-mail al monitore. Le comande concluse si cancellano dopo 12 mesi (di notte).
+  consegna, manda un’e-mail al capogita. Le comande concluse si cancellano dopo 12 mesi (di notte).
 - **Rimborsi formazione** (`/rimborsi`): le domande al fondo per la formazione avanzata, secondo il regolamento in vigore dal
   1.1.2027. Percentuali, budget, termine e minimi di attività sono all’inizio di `rimborsi.js`: se cambia il regolamento, si
   aggiornano lì.
@@ -35,7 +35,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   1. *Elenco per la seduta*: le domande da decidere, prima la lista d’attesa e poi in ordine di arrivo, senza IBAN.
   2. Dopo la seduta si riporta la decisione: **Approvata** (contributo, data della seduta, anno del budget), **lista d’attesa**
      o **Non accolta**. Non si può superare il budget di 7500 franchi all’anno.
-  3. Quando il corso è concluso e ci sono almeno 4 gite e 10 giorni di attività, il monitore carica l’attestato.
+  3. Quando il corso è concluso e ci sono almeno 4 gite e 10 giorni di attività, il capogita carica l’attestato.
   4. Si controlla e si fa il versamento, poi **Versato**. Se manca qualcosa si rimanda la domanda con un messaggio.
 
   Nessuno può decidere o versare la propria domanda: servono almeno due persone con questo ruolo. L’IBAN non compare mai
@@ -84,9 +84,9 @@ Non impostare mai `SVILUPPO` nel servizio pubblicato.
 
 Le 300 e-mail al giorno del piano gratuito di Brevo sono in comune con il noleggio, se si usa lo stesso account.
 
-## Prima di aprirla ai monitori
+## Prima di aprirla ai capigita
 
-- **Privacy**: l’area è descritta nei quattro testi (`PRIVACY` in `scripts/redesign/pagine_altre.py`, sezione `#area-monitori`):
+- **Privacy**: l’area è descritta nei quattro testi (`PRIVACY` in `scripts/redesign/pagine_altre.py`, sezione `#area-riservata`):
   vanno pubblicati prima di aprirla. Se cambiano dati, cookie o tempi di conservazione (`CONSERVA_…` in `worker.js`), vanno aggiornati.
 - **Mittente**: da un indirizzo Gmail i codici possono finire nella posta indesiderata. Con un indirizzo `@casticino.ch`
   verificato su Brevo basta cambiare `MAIL_MITTENTE` in `wrangler.toml` e rifare `npx wrangler deploy`.

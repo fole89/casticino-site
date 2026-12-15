@@ -1,4 +1,4 @@
--- Database D1 dell'area monitori (worker.js).
+-- Database D1 dell'area riservata (worker.js).
 -- Crearlo una volta: npx wrangler d1 execute casticino-monitori --remote --file=schema.sql
 
 -- chi può entrare: l'elenco lo tiene l'amministratore in /gestione/persone
@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS monitori (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   nome TEXT NOT NULL,
   email TEXT NOT NULL UNIQUE,        -- sempre minuscola
-  ruoli TEXT NOT NULL DEFAULT '',    -- separati da virgola, vedi RUOLI in worker.js; vuoto = monitore semplice
+  ruoli TEXT NOT NULL DEFAULT '',    -- separati da virgola, vedi RUOLI in worker.js; vuoto = capogita semplice
   attivo INTEGER NOT NULL DEFAULT 1, -- 0 = accesso tolto
   creato TEXT NOT NULL
 );
