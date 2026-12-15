@@ -615,6 +615,15 @@ body:has(.salti.is-fisso) .site-nav.scrolled{box-shadow:none}
 .annuncio-prezzo .num{font-family:var(--mono);font-weight:500;letter-spacing:-.02em}
 .annuncio-testo{display:grid;gap:.6em;font-size:15.5px;color:var(--ink-2);overflow-wrap:anywhere}
 .annuncio-contatto{font-size:15.5px;font-weight:550;overflow-wrap:anywhere}
+/* modulo «Pubblica un annuncio» (mercatino.js): il resto è in «noleggio» */
+.campo input[type="file"]{padding:9px 12px;font-size:15px}
+.ann-foto{display:flex;flex-wrap:wrap;gap:12px;margin:0;padding:0;list-style:none}
+.ann-foto:empty{display:none}
+.ann-foto li{display:grid;width:min(140px,calc((100% - 24px)/3))}
+.ann-foto img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--surface-2)}
+.ann-foto button{min-height:44px;border:1.5px solid var(--line-strong);border-radius:0;background:var(--bg);color:var(--ink);font:550 15px var(--font);cursor:pointer}
+.ann-spunta{grid-column:1/-1;display:flex;align-items:start;gap:12px;font-size:16px;color:var(--ink-2);cursor:pointer}
+.ann-spunta input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--accent)}
 
 /* ------------------------------------------------------------------ noleggio (noleggio.html, noleggio.js) */
 .nol{display:grid;gap:clamp(32px,4vw,48px)}
@@ -625,9 +634,9 @@ body:has(.salti.is-fisso) .site-nav.scrolled{box-shadow:none}
 .campo{display:grid;gap:6px;min-width:0;font-size:15px;font-weight:550;color:var(--ink-2)}
 .campo--pieno{grid-column:1/-1}
 @media (max-width:560px){.campi{grid-template-columns:minmax(0,1fr)}}
-.campo input,.campo textarea,.nol-riga select{width:100%;min-width:0;min-height:48px;padding:0 12px;border:1.5px solid var(--line-strong);border-radius:0;background:var(--bg);color:var(--ink);font:500 16px var(--font)}
+.campo input,.campo select,.campo textarea,.nol-riga select{width:100%;min-width:0;min-height:48px;padding:0 12px;border:1.5px solid var(--line-strong);border-radius:0;background:var(--bg);color:var(--ink);font:500 16px var(--font)}
 .campo textarea{min-height:96px;padding:10px 12px;line-height:1.5;resize:vertical}
-.campo input:focus,.campo textarea:focus,.nol-riga select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(239,28,36,.18)}
+.campo input:focus,.campo select:focus,.campo textarea:focus,.nol-riga select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(239,28,36,.18)}
 .nol-articoli{display:grid;gap:24px}
 .nol-articoli[aria-busy="true"]{opacity:.6;transition:opacity .2s var(--ease)}
 .nol-gruppo{display:grid;background:var(--bg);padding:clamp(16px,2vw,24px)}

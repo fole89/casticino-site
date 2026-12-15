@@ -16,7 +16,7 @@ def adesione():
               "https://portal.sac-cas.ch/it/groups/6783/self_registration",
               "https://portal.sac-cas.ch/fr/groups/6783/self_registration")
     iscriviti = tr("Iscriviti sul sito del CAS", "Auf der SAC-Website beitreten", "Join on the SAC website", "S’inscrire sur le site du CAS")
-    body = page_hero([(tr("Adesione", "Mitgliedschaft", "Membership", "Adhésion"), None)], testo_campo(d, "titolo"), testo_campo(d, "introduzione"),
+    body = page_hero([sez_crumb(), (tr("Adesione", "Mitgliedschaft", "Membership", "Adhésion"), None)], testo_campo(d, "titolo"), testo_campo(d, "introduzione"),
                      f'<div class="actions hero-actions"><a class="btn btn--primary" href="{join}">{iscriviti} <span class="arrow" aria-hidden="true">→</span></a></div>') + f"""
 
 <figure class="band">
@@ -45,7 +45,9 @@ def adesione():
 {facts(rows)}
 </div>
 </div>
-</section>"""
+</section>
+
+{subnav(SEZ_MENU(), L("adesione.html"))}"""
     return sezione_page("adesione.html", f'{testo_campo(d, "titolo", semplice=True)} | CAS Ticino',
                         tr("Diventa socio della Sezione Ticino del Club Alpino Svizzero: quote annuali per singoli, famiglie e giovani, e vantaggi per i soci.",
                            "Werden Sie Mitglied der Sektion Ticino des Schweizer Alpen-Clubs: Jahresbeiträge für Einzelne, Familien und Jugendliche, und die Vorteile für Mitglieder.",
@@ -81,11 +83,14 @@ PRIVACY = {
 <h2>Facebook</h2>
 <p>Nelle pagine delle capanne i post da Facebook vengono caricati solo se clicchi «Mostra i post». Prima di quel clic a Facebook non arriva nulla; dopo, Meta Platforms riceve dati sulla tua visita (tra cui l’indirizzo IP) e può impostare cookie, secondo la sua <a href="https://www.facebook.com/privacy/policy/" rel="noopener">informativa sulla privacy</a>. I link a Instagram, Facebook, hut-reservation.org e ad altri siti sono semplici link: i tuoi dati li tratta il sito che apri.</p>
 
-<h2>Contatti e annunci</h2>
-<p>Se ci scrivi per e-mail usiamo il tuo messaggio solo per rispondere e per dare seguito alla richiesta (per esempio inoltrandolo al custode di una capanna o al responsabile di un corso). Gli annunci del Mercatino vengono pubblicati con il nome e il contatto che indichi tu e restano online fino alla scadenza; puoi chiederne la rimozione in ogni momento.</p>
+<h2>Contatti</h2>
+<p>Se ci scrivi per e-mail usiamo il tuo messaggio solo per rispondere e per dare seguito alla richiesta (per esempio inoltrandolo al custode di una capanna o al responsabile di un corso).</p>
 
 <h2 id="noleggio">Noleggio materiale</h2>
 <p>Usiamo i dati del modulo (nome, e-mail, telefono, note, date e materiale) per confermare la richiesta e per il ritiro e la riconsegna. Li vede solo chi gestisce il noleggio e li cancelliamo 12 mesi dopo la fine del noleggio. Per proteggere il modulo dai programmi automatici, quando inizi a compilarlo viene caricato Cloudflare Turnstile, che riceve l’indirizzo IP e alcune informazioni tecniche sul browser, secondo l’<a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">informativa sulla privacy di Cloudflare</a> (in inglese).</p>
+
+<h2 id="mercatino">Mercatino</h2>
+<p>Gli annunci vengono pubblicati, dopo un controllo, con le foto, il nome e il contatto che indichi tu, e restano online fino alla scadenza. Puoi toglierli prima con il link ricevuto per e-mail, oppure scrivendoci. Le versioni passate del sito sono pubbliche: una copia può restare lì anche dopo. L’e-mail per le comunicazioni non viene pubblicata: la vedono solo i redattori e la cancelliamo 30 giorni dopo che l’annuncio è stato rifiutato o tolto, al più tardi 12 mesi dopo la pubblicazione. Anche questo modulo è protetto da Cloudflare Turnstile, come quello del <a href="#noleggio">noleggio</a>.</p>
 
 <h2 id="area-riservata">Area riservata</h2>
 <p>Per i capigita e i monitori del gruppo giovani trattiamo nome, e-mail e i dati inseriti per le comande di materiale e i rimborsi della formazione, compresi IBAN e attestati, con i passaggi di ogni pratica. Li vede solo chi se ne occupa. Cancelliamo le comande 12 mesi e i rimborsi 24 mesi dopo la conclusione, salvo quanto va conservato per la contabilità. Di chi scrive sul sito registriamo per 12 mesi le modifiche pubblicate.</p>
@@ -118,11 +123,14 @@ PRIVACY = {
 <h2>Facebook</h2>
 <p>Auf den Hüttenseiten werden die Facebook-Beiträge erst geladen, wenn Sie auf «Beiträge anzeigen» klicken. Vorher geht nichts an Facebook; danach erhält Meta Platforms Daten über Ihren Besuch (darunter die IP-Adresse) und kann Cookies setzen, gemäss seiner <a href="https://www.facebook.com/privacy/policy/" rel="noopener">Datenschutzrichtlinie</a>. Links zu Instagram, Facebook, hut-reservation.org und anderen Websites sind einfache Links: Ihre Daten bearbeitet dann die Website, die Sie öffnen.</p>
 
-<h2>Kontakt und Inserate</h2>
-<p>Wenn Sie uns per E-Mail schreiben, verwenden wir Ihre Nachricht nur, um zu antworten und Ihr Anliegen zu bearbeiten (zum Beispiel durch Weiterleitung an das Hüttenteam oder an die Kursleitung). Inserate auf dem Mercatino werden mit dem Namen und dem Kontakt veröffentlicht, die Sie angeben, und bleiben bis zum Ablaufdatum online; Sie können jederzeit die Entfernung verlangen.</p>
+<h2>Kontakt</h2>
+<p>Wenn Sie uns per E-Mail schreiben, verwenden wir Ihre Nachricht nur, um zu antworten und Ihr Anliegen zu bearbeiten (zum Beispiel durch Weiterleitung an das Hüttenteam oder an die Kursleitung).</p>
 
 <h2 id="noleggio">Materialvermietung</h2>
 <p>Wir verwenden die Angaben aus dem Formular (Name, E-Mail, Telefon, Bemerkungen, Daten und Material) für die Bestätigung der Anfrage sowie für Abholung und Rückgabe. Sie sind nur für die Materialverantwortlichen sichtbar und werden 12 Monate nach Ende der Miete gelöscht. Zum Schutz des Formulars vor automatisierten Programmen wird Cloudflare Turnstile geladen, sobald Sie mit dem Ausfüllen beginnen; Cloudflare erhält dabei die IP-Adresse und einige technische Angaben zum Browser, gemäss seiner <a href="https://www.cloudflare.com/de-de/privacypolicy/" rel="noopener">Datenschutzrichtlinie</a>.</p>
+
+<h2 id="mercatino">Marktplatz</h2>
+<p>Inserate werden nach einer Prüfung mit den Fotos, dem Namen und dem Kontakt veröffentlicht, die Sie angeben, und bleiben bis zum Ablaufdatum online. Sie können sie vorher mit dem Link entfernen, den Sie per E-Mail erhalten, oder uns schreiben. Frühere Versionen der Website sind öffentlich: Eine Kopie kann dort auch danach bestehen bleiben. Die E-Mail-Adresse für Mitteilungen wird nicht veröffentlicht: Nur die Redaktion sieht sie, und wir löschen sie 30 Tage nachdem das Inserat abgelehnt oder entfernt wurde, spätestens 12 Monate nach der Veröffentlichung. Auch dieses Formular wird durch Cloudflare Turnstile geschützt, wie jenes der <a href="#noleggio">Materialvermietung</a>.</p>
 
 <h2 id="area-riservata">Interner Bereich</h2>
 <p>Von den Tourenleitenden und den Leitenden der Jugendgruppe bearbeiten wir Name, E-Mail-Adresse und die Angaben für Materialbestellungen und Beiträge an die Ausbildung, einschliesslich IBAN und Kursbestätigungen, sowie die einzelnen Bearbeitungsschritte. Sichtbar sind sie nur für die zuständigen Personen. Bestellungen löschen wir 12 Monate und Beitragsgesuche 24 Monate nach Abschluss, ausser was für die Buchhaltung aufbewahrt werden muss. Bei Personen, die Inhalte der Website bearbeiten, speichern wir die veröffentlichten Änderungen 12 Monate.</p>
@@ -155,11 +163,14 @@ PRIVACY = {
 <h2>Facebook</h2>
 <p>Sur les pages des cabanes, les publications de Facebook ne sont chargées que si vous cliquez sur « Afficher les publications ». Avant ce clic, rien n’est envoyé à Facebook ; ensuite, Meta Platforms reçoit des données sur votre visite (dont l’adresse IP) et peut placer des cookies, selon sa <a href="https://www.facebook.com/privacy/policy/" rel="noopener">politique de confidentialité</a>. Les liens vers Instagram, Facebook, hut-reservation.org et d’autres sites sont de simples liens : vos données sont alors traitées par le site que vous ouvrez.</p>
 
-<h2>Contacts et annonces</h2>
-<p>Si vous nous écrivez par e-mail, nous utilisons votre message uniquement pour vous répondre et donner suite à votre demande (par exemple en le transmettant au gardien d’une cabane ou au responsable d’un cours). Les annonces du Mercatino sont publiées avec le nom et le contact que vous indiquez et restent en ligne jusqu’à leur échéance ; vous pouvez demander leur retrait à tout moment.</p>
+<h2>Contact</h2>
+<p>Si vous nous écrivez par e-mail, nous utilisons votre message uniquement pour vous répondre et donner suite à votre demande (par exemple en le transmettant au gardien d’une cabane ou au responsable d’un cours).</p>
 
 <h2 id="noleggio">Location de matériel</h2>
 <p>Nous utilisons les données du formulaire (nom, e-mail, téléphone, remarques, dates et matériel) pour confirmer la demande ainsi que pour le retrait et le retour. Seules les personnes qui gèrent la location les voient ; elles sont effacées 12 mois après la fin de la location. Pour protéger le formulaire des programmes automatiques, Cloudflare Turnstile est chargé quand vous commencez à le remplir ; Cloudflare reçoit alors l’adresse IP et quelques informations techniques sur le navigateur, selon sa <a href="https://www.cloudflare.com/fr-fr/privacypolicy/" rel="noopener">politique de confidentialité</a>.</p>
+
+<h2 id="mercatino">Petites annonces</h2>
+<p>Après vérification, les annonces sont publiées avec les photos, le nom et le contact que vous indiquez et restent en ligne jusqu’à leur échéance. Vous pouvez les retirer avant avec le lien reçu par e-mail, ou en nous écrivant. Les versions antérieures du site sont publiques : une copie peut y rester même après. L’e-mail pour les communications n’est pas publié : seule la rédaction le voit et nous l’effaçons 30 jours après le refus ou le retrait de l’annonce, au plus tard 12 mois après la publication. Ce formulaire est lui aussi protégé par Cloudflare Turnstile, comme celui de la <a href="#noleggio">location</a>.</p>
 
 <h2 id="area-riservata">Espace réservé</h2>
 <p>Pour les chefs de course et les moniteurs du groupe jeunesse, nous traitons le nom, l’e-mail et les données saisies pour les commandes de matériel et les contributions à la formation, y compris l’IBAN et les attestations, ainsi que les étapes de chaque dossier. Seules les personnes qui s’en occupent les voient. Nous effaçons les commandes 12 mois et les demandes de contribution 24 mois après leur clôture, sauf ce qui doit être conservé pour la comptabilité. Pour les personnes qui rédigent les contenus du site, nous conservons pendant 12 mois la liste des modifications publiées.</p>
@@ -192,11 +203,14 @@ PRIVACY = {
 <h2>Facebook</h2>
 <p>On the hut pages, posts from Facebook are only loaded if you click «Show posts». Before that click nothing is sent to Facebook; afterwards Meta Platforms receives data about your visit (including your IP address) and may set cookies, under its <a href="https://www.facebook.com/privacy/policy/" rel="noopener">privacy policy</a>. Links to Instagram, Facebook, hut-reservation.org and other websites are plain links: your data is then processed by the website you open.</p>
 
-<h2>Contacts and listings</h2>
-<p>If you e-mail us, we use your message only to reply and to deal with your request (for example by forwarding it to a hut keeper or to a course leader). Mercatino listings are published with the name and contact details you give us and stay online until they expire; you can ask for removal at any time.</p>
+<h2>Contact</h2>
+<p>If you e-mail us, we use your message only to reply and to deal with your request (for example by forwarding it to a hut keeper or to a course leader).</p>
 
 <h2 id="noleggio">Equipment hire</h2>
 <p>We use the details from the form (name, e-mail, phone number, notes, dates and equipment) to confirm the request and for pick-up and return. Only the people who manage equipment hire see them, and we delete them 12 months after the end of the hire. To protect the form from automated programs, Cloudflare Turnstile is loaded when you start filling it in; Cloudflare receives your IP address and some technical information about your browser, under its <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">privacy policy</a>.</p>
+
+<h2 id="mercatino">Gear market</h2>
+<p>After a check, listings are published with the photos, name and contact details you give us, and stay online until they expire. You can remove them sooner with the link you receive by e-mail, or by writing to us. Past versions of the website are public: a copy may remain there even afterwards. The e-mail address for messages is not published: only the editors see it, and we delete it 30 days after the listing is rejected or removed, and at the latest 12 months after publication. This form is also protected by Cloudflare Turnstile, like the one for <a href="#noleggio">equipment hire</a>.</p>
 
 <h2 id="area-riservata">Internal area</h2>
 <p>For the Section’s trip leaders and youth group leaders we process name, e-mail address and the details entered for equipment orders and training contributions, including IBAN and certificates, along with the steps taken on each request. Only the people who deal with them can see them. We delete orders 12 months and contribution requests 24 months after they are closed, except for what must be kept for the accounts. For people who edit the website, we keep a record of the changes they publish for 12 months.</p>

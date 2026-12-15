@@ -90,8 +90,32 @@ CREATE TABLE IF NOT EXISTS rimborsi (
 CREATE INDEX IF NOT EXISTS rimborsi_stato ON rimborsi (stato, anno);
 CREATE INDEX IF NOT EXISTS rimborsi_persona ON rimborsi (persona);
 
+-- annunci del mercatino mandati dal sito (annunci.js); quelli approvati diventano data/mercatino/<voce>.json nel repository
+CREATE TABLE IF NOT EXISTS annunci (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  stato TEXT NOT NULL,               -- attesa, pubblicato, rifiutato, tolto
+  tipo TEXT NOT NULL,                -- Vendo, Cerco, Regalo
+  titolo TEXT NOT NULL,
+  testo TEXT NOT NULL,
+  prezzo TEXT NOT NULL DEFAULT '',
+  luogo TEXT NOT NULL DEFAULT '',
+  nome TEXT NOT NULL,                -- nome e contatto si pubblicano
+  contatto TEXT NOT NULL,
+  email TEXT NOT NULL,               -- solo per le comunicazioni, mai sul sito
+  socio INTEGER NOT NULL DEFAULT 0,  -- lo dice chi scrive, non è verificato
+  lingua TEXT NOT NULL,
+  foto TEXT NOT NULL DEFAULT '[]',   -- JSON: nomi dei file in R2, finché non è approvato o rifiutato
+  messaggio TEXT NOT NULL DEFAULT '',-- motivo del rifiuto
+  voce TEXT,                         -- nome del file sul sito
+  gettone TEXT,                      -- impronta del link personale per toglierlo
+  creata TEXT NOT NULL,
+  aggiornata TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS annunci_stato ON annunci (stato);
+CREATE INDEX IF NOT EXISTS annunci_gettone ON annunci (gettone);
+
 -- chi ha fatto cosa: si scrive soltanto. Comande e rimborsi: si cancella con la riga a cui si riferisce;
--- redazione: riga = persona, si cancella dopo 12 mesi
+-- redazione: riga = persona (0 = chi ha tolto il proprio annuncio), si cancella dopo 12 mesi
 CREATE TABLE IF NOT EXISTS registro (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   tabella TEXT NOT NULL,             -- comande, rimborsi, redazione

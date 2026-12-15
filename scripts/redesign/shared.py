@@ -27,11 +27,13 @@ NOTIFICHE_API = "https://casticino-notifiche.fole89.workers.dev/"
 NOTIFICHE_ATTIVE = False
 NOTIFICHE_CHIAVE = "BA9DQYS64NlrmnvBazBF-ARUH_6zoi8xFpxTj7jHu_4pAVsjGbzM5tQlE84_BpTdhZzwY5MdYpVhSsFCLw4IVy8"
 
+MONITORI = "https://casticino-monitori.fole89.workers.dev/"   # area riservata (scripts/monitori/), solo in italiano: «Accedi» nel menu
+
 MENU = [
     ("La Sezione", "introduzione.html", [
         ("Chi siamo", "introduzione.html"), ("Storia", "storia.html"), ("Comitato", "comitato.html"),
         ("Organizzazione", "organizzazione.html"), ("Capigita", "capigita.html"),
-        ("Soccorso", "soccorso.html"), ("Mettiti in gioco", "volontariato.html"), ("Sede e contatti", "sede.html")]),
+        ("Soccorso", "soccorso.html"), ("Mettiti in gioco", "volontariato.html"), ("Sede e contatti", "sede.html"), ("Adesione", "adesione.html")]),
     ("Attività", "index.html#attivita", [
         ("Partecipare", "partecipare.html"),
         ("Corsi", "corsi.html"), ("Giovani", "giovani.html"), ("Senior", "senior.html")]),
@@ -44,7 +46,7 @@ MENU = [
     ("News e media", "news.html", [
         ("News", "news.html"), ("Foto e resoconti", "foto.html"), ("Annuari", "annuari.html"),
         ("Informazione", "informazione.html")]),
-    ("Adesione", "adesione.html", None),
+    ("Accedi", MONITORI, None),
 ]
 
 # Versioni tedesca (de/), francese (fr/) e inglese (en/): stesse pagine e stessi nomi di file dell'italiano, stessa struttura del menu.
@@ -52,7 +54,7 @@ MENU_DE = [
     ("Die Sektion", "de/introduzione.html", [
         ("Über uns", "de/introduzione.html"), ("Geschichte", "de/storia.html"), ("Vorstand", "de/comitato.html"),
         ("Organisation", "de/organizzazione.html"), ("Tourenleitende", "de/capigita.html"), ("Bergrettung", "de/soccorso.html"),
-        ("Mithelfen", "de/volontariato.html"), ("Sitz und Kontakt", "de/sede.html")]),
+        ("Mithelfen", "de/volontariato.html"), ("Sitz und Kontakt", "de/sede.html"), ("Mitgliedschaft", "de/adesione.html")]),
     ("Aktivitäten", "de/index.html#attivita", [
         ("Teilnehmen", "de/partecipare.html"), ("Kurse", "de/corsi.html"), ("Jugend", "de/giovani.html"), ("Senioren", "de/senior.html")]),
     ("Hütten", "de/index.html#capanne", [
@@ -64,14 +66,14 @@ MENU_DE = [
     ("News und Medien", "de/news.html", [
         ("News", "de/news.html"), ("Fotos und Berichte", "de/foto.html"), ("Jahrbücher", "de/annuari.html"),
         ("Informazione", "de/informazione.html")]),
-    ("Mitgliedschaft", "de/adesione.html", None),
+    ("Login", MONITORI, None),
 ]
 
 MENU_FR = [
     ("La Section", "fr/introduzione.html", [
         ("Qui sommes-nous", "fr/introduzione.html"), ("Histoire", "fr/storia.html"), ("Comité", "fr/comitato.html"),
         ("Organisation", "fr/organizzazione.html"), ("Chefs de course", "fr/capigita.html"), ("Secours en montagne", "fr/soccorso.html"),
-        ("S’engager", "fr/volontariato.html"), ("Siège et contacts", "fr/sede.html")]),
+        ("S’engager", "fr/volontariato.html"), ("Siège et contacts", "fr/sede.html"), ("Adhésion", "fr/adesione.html")]),
     ("Activités", "fr/index.html#attivita", [
         ("Participer", "fr/partecipare.html"), ("Cours", "fr/corsi.html"), ("Jeunesse", "fr/giovani.html"), ("Seniors", "fr/senior.html")]),
     ("Cabanes", "fr/index.html#capanne", [
@@ -83,14 +85,14 @@ MENU_FR = [
     ("News et médias", "fr/news.html", [
         ("News", "fr/news.html"), ("Photos et récits", "fr/foto.html"), ("Annuaires", "fr/annuari.html"),
         ("Informazione", "fr/informazione.html")]),
-    ("Adhésion", "fr/adesione.html", None),
+    ("Connexion", MONITORI, None),
 ]
 
 MENU_EN = [
     ("The Section", "en/introduzione.html", [
         ("About us", "en/introduzione.html"), ("History", "en/storia.html"), ("Committee", "en/comitato.html"),
         ("Organisation", "en/organizzazione.html"), ("Trip leaders", "en/capigita.html"), ("Mountain rescue", "en/soccorso.html"),
-        ("Get involved", "en/volontariato.html"), ("Office and contacts", "en/sede.html")]),
+        ("Get involved", "en/volontariato.html"), ("Office and contacts", "en/sede.html"), ("Membership", "en/adesione.html")]),
     ("Activities", "en/index.html#attivita", [
         ("Taking part", "en/partecipare.html"), ("Courses", "en/corsi.html"), ("Youth", "en/giovani.html"), ("Seniors", "en/senior.html")]),
     ("Huts", "en/index.html#capanne", [
@@ -102,7 +104,7 @@ MENU_EN = [
     ("News and media", "en/news.html", [
         ("News", "en/news.html"), ("Photos and reports", "en/foto.html"), ("Yearbooks", "en/annuari.html"),
         ("Informazione", "en/informazione.html")]),
-    ("Membership", "en/adesione.html", None),
+    ("Log in", MONITORI, None),
 ]
 
 LINGUE = ("it", "de", "fr", "en")  # l'italiano è la lingua principale; le altre hanno tutte le pagine tranne la ricerca.
@@ -118,7 +120,7 @@ T = {
                logo_sotto="Club Alpino Svizzero", cerca="Cerca nel sito", gite="Programma gite",
                lingua="Lingua", percorso="Percorso", seguici="Seguici", sostegno="Con il sostegno di",
                sezione="Club Alpino Svizzero, Sezione Ticino", su_instagram="CAS Ticino su Instagram", su_facebook="CAS Ticino su Facebook",
-               monitori="Area riservata", adesione="Adesione", privacy="Protezione dei dati", locale="it_CH",
+               privacy="Protezione dei dati", locale="it_CH",
                avviso="Avviso", avviso_chiudi="Chiudi l’avviso", avviso_link="Scopri di più",
                app="App sul telefono", app_installa="Installa l’app", app_ios="Su iPhone: tocca Condividi, poi «Aggiungi alla schermata Home».",
                notifiche="Notifiche", notifiche_p="Le notizie importanti dalla sezione",
@@ -130,7 +132,7 @@ T = {
                logo_sotto="Schweizer Alpen-Club", cerca="Suche (italienisch)", gite="Tourenprogramm",
                lingua="Sprache", percorso="Pfad", seguici="Folgen Sie uns", sostegno="Mit Unterstützung von",
                sezione="Schweizer Alpen-Club SAC, Sektion Ticino", su_instagram="CAS Ticino auf Instagram", su_facebook="CAS Ticino auf Facebook",
-               monitori="Interner Bereich", privacy="Datenschutz", locale="de_CH", adesione="Mitgliedschaft",
+               privacy="Datenschutz", locale="de_CH",
                avviso="Hinweis", avviso_chiudi="Hinweis schliessen", avviso_link="Mehr erfahren",
                app="App auf dem Telefon", app_installa="App installieren", app_ios="Auf dem iPhone: Teilen antippen, dann «Zum Home-Bildschirm».",
                notifiche="Mitteilungen", notifiche_p="Wichtige Neuigkeiten der Sektion (italienisch)",
@@ -142,7 +144,7 @@ T = {
                logo_sotto="Club Alpin Suisse", cerca="Recherche (en italien)", gite="Programme des courses",
                lingua="Langue", percorso="Fil d’Ariane", seguici="Suivez-nous", sostegno="Avec le soutien de",
                sezione="Club Alpin Suisse CAS, Section Ticino", su_instagram="CAS Ticino sur Instagram", su_facebook="CAS Ticino sur Facebook",
-               monitori="Espace réservé", privacy="Protection des données", locale="fr_CH", adesione="Adhésion",
+               privacy="Protection des données", locale="fr_CH",
                avviso="Avis", avviso_chiudi="Fermer l’avis", avviso_link="En savoir plus",
                app="L’app sur votre téléphone", app_installa="Installer l’app", app_ios="Sur iPhone : touchez Partager, puis « Sur l’écran d’accueil ».",
                notifiche="Notifications", notifiche_p="Les nouvelles importantes de la section (en italien)",
@@ -154,7 +156,7 @@ T = {
                logo_sotto="Swiss Alpine Club", cerca="Search (in Italian)", gite="Trip programme",
                lingua="Language", percorso="Breadcrumb", seguici="Follow us", sostegno="With the support of",
                sezione="Swiss Alpine Club SAC, Ticino Section", su_instagram="CAS Ticino on Instagram", su_facebook="CAS Ticino on Facebook",
-               monitori="Internal area", privacy="Privacy", locale="en_GB", adesione="Membership",
+               privacy="Privacy", locale="en_GB",
                avviso="Notice", avviso_chiudi="Close the notice", avviso_link="Find out more",
                app="App on your phone", app_installa="Install the app", app_ios="On iPhone: tap Share, then «Add to Home Screen».",
                notifiche="Notifications", notifiche_p="Important news from the section (in Italian)",
@@ -362,17 +364,13 @@ def social(cls=""):
 </div>"""
 
 
-MONITORI = "https://casticino-monitori.fole89.workers.dev/"   # area riservata (scripts/monitori/), solo in italiano
-
-
 def footer():
     cols = []
     for label, _, sub in menu():
         if not sub:
             continue
         name = label
-        extra_end = [(t("adesione"), L("adesione.html"))] if not cols else []  # Adesione in fondo alla prima colonna
-        links = "\n".join(f'<a href="{h}">{l}</a>' for l, h in sub + extra_end)
+        links = "\n".join(f'<a href="{h}">{l}</a>' for l, h in sub)
         cols.append(f'<nav class="footer-col" aria-label="{name}">\n<h2>{name}</h2>\n{links}\n</nav>')
     cols = "\n".join(cols)
     notifiche = f"""<div class="notifiche" data-api="{NOTIFICHE_API}" data-chiave="{NOTIFICHE_CHIAVE}" data-ios="{t('notifiche_ios')}" data-attive="{t('notifiche_attive')}" data-bloccate="{t('notifiche_bloccate')}" data-errore="{t('notifiche_errore')}" hidden>
@@ -401,7 +399,7 @@ def footer():
 {cols}
 </div>
 {SPONSORS.replace("{sostegno}", t('sostegno'))}
-<div class="footer-bottom"><span>© 2026 CAS Ticino</span><span>{t('sezione')}</span><a href="{L('privacy.html')}">{t('privacy')}</a><a href="{MONITORI}">{t('monitori')}</a></div>
+<div class="footer-bottom"><span>© 2026 CAS Ticino</span><span>{t('sezione')}</span><a href="{L('privacy.html')}">{t('privacy')}</a></div>
 </div>
 </footer>
 <script src="{asset("assets/site.js")}" defer></script>

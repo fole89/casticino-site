@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="../assets/icone/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="CAS Ticino">
 <link rel="preload" href="../assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=744c6356">
+<link rel="stylesheet" href="../assets/site.css?v=a3f0fb4f">
 <script>document.documentElement.classList.add('js')</script>
 <meta property="og:image" content="https://fole89.github.io/casticino-site/assets/img/paesaggi/sciatori-villaggio-2000.webp">
 <link rel="canonical" href="https://fole89.github.io/casticino-site/de/mercatino">
@@ -46,6 +46,7 @@
 <a href="../de/soccorso.html">Bergrettung</a>
 <a href="../de/volontariato.html">Mithelfen</a>
 <a href="../de/sede.html">Sitz und Kontakt</a>
+<a href="../de/adesione.html">Mitgliedschaft</a>
 </div>
 </div>
 <div class="dd">
@@ -86,7 +87,7 @@
 <a href="../de/informazione.html">Informazione</a>
 </div>
 </div>
-<a class="navlink" href="../de/adesione.html">Mitgliedschaft</a>
+<a class="navlink" href="https://casticino-monitori.fole89.workers.dev/">Login</a>
 </div>
 <div class="nav-end">
 <details class="nav-langs">
@@ -110,7 +111,7 @@
 <nav class="crumbs" aria-label="Pfad"><a href="../de/index.html">Home</a><span aria-hidden="true">/</span><a href="../de/index.html#servizi">Dienste</a><span aria-hidden="true">/</span><span aria-current="page">Marktplatz</span></nav>
 <h1 id="page-h" class="display fit">Marktplatz</h1>
 <p class="lead">Bergausrüstung unter Mitgliedern und Bergbegeisterten: verkaufen, suchen, verschenken. Die Inserate erscheinen so, wie sie geschrieben wurden, meist auf Italienisch.</p>
-<div class="actions hero-actions"><a class="btn btn--primary" href="mailto:mercatino@casticino.ch?subject=Inserat%20f%C3%BCr%20den%20Marktplatz&amp;body=Art%20%28verkaufe%20/%20suche%20/%20verschenke%29%3A%0ATitel%3A%0APreis%3A%0AOrt%3A%0ABeschreibung%3A%0A%0AName%3A%0AZu%20ver%C3%B6ffentlichender%20Kontakt%20%28E-Mail%20und/oder%20Telefon%29%3A%0A%0AIch%20lege%20bis%20zu%203%20Fotos%20bei.">Inserat aufgeben <span class="arrow" aria-hidden="true">→</span></a></div>
+<div class="actions hero-actions"><a class="btn btn--primary" href="#annuncio">Inserat aufgeben <span class="arrow" aria-hidden="true">→</span></a></div>
 </div>
 </section>
 
@@ -148,11 +149,58 @@
 <div data-reveal>
 <dl class="facts">
 <dt>Was</dt><dd>Bergausrüstung und -bekleidung, die Private verkaufen, suchen oder verschenken.</dd>
-<dt>Wie</dt><dd>Schreiben Sie an <a href="mailto:mercatino@casticino.ch?subject=Inserat%20f%C3%BCr%20den%20Marktplatz&amp;body=Art%20%28verkaufe%20/%20suche%20/%20verschenke%29%3A%0ATitel%3A%0APreis%3A%0AOrt%3A%0ABeschreibung%3A%0A%0AName%3A%0AZu%20ver%C3%B6ffentlichender%20Kontakt%20%28E-Mail%20und/oder%20Telefon%29%3A%0A%0AIch%20lege%20bis%20zu%203%20Fotos%20bei.">mercatino@casticino.ch</a> mit Art, Titel, Preis, Ort, Beschreibung, dem zu veröffentlichenden Kontakt und bis zu 3 Fotos: Die Redaktion schaltet das Inserat auf.</dd>
-<dt>Dauer</dt><dd>Jedes Inserat bleibt 3 Monate online. Ist der Gegenstand vorher verkauft, gefunden oder verschenkt, melden Sie es uns und wir entfernen es.</dd>
+<dt>Wie</dt><dd>Füllen Sie das Formular unten aus, mit bis zu 3 Fotos: Wir prüfen das Inserat und schreiben Ihnen, sobald es online ist.</dd>
+<dt>Dauer</dt><dd>Jedes Inserat bleibt 3 Monate online. Ist der Gegenstand vorher verkauft, gefunden oder verschenkt, entfernen Sie es selbst mit dem Link, den Sie per E-Mail erhalten.</dd>
 <dt>Kosten</dt><dd>Gratis</dd>
 <dt>Abwicklung</dt><dd>Die Interessierten einigen sich direkt: Die Sektion veröffentlicht die Inserate, ist aber nicht am Verkauf beteiligt und haftet nicht für das Material.</dd>
 </dl>
+</div>
+</div>
+</section>
+
+<section class="section" id="annuncio" aria-labelledby="annuncio-h">
+<div class="container detail">
+<div class="detail-intro">
+<h2 id="annuncio-h" class="h2">Inserat aufgeben</h2>
+<p>Schreiben Sie das Inserat so, wie es auf der Website erscheinen soll. Es erscheint nicht sofort: Wir prüfen es zuerst.</p>
+</div>
+<div>
+<p class="nol-alt" id="ann-alt">Für ein Inserat schreiben Sie an <a href="mailto:mercatino@casticino.ch">mercatino@casticino.ch</a> mit Art, Titel, Preis, Ort, Beschreibung, dem zu veröffentlichenden Kontakt und bis zu 3 Fotos.</p>
+<form class="nol" id="ann" data-api="https://casticino-monitori.fole89.workers.dev/annuncio" data-sitekey="0x4AAAAAAFOZV05i6cz8NupF" hidden novalidate>
+<fieldset>
+<legend class="h3">1. Das Inserat</legend>
+<div class="campi">
+<label class="campo">Art<select name="tipo"><option value="Vendo">Verkaufe</option><option value="Cerco">Suche</option><option value="Regalo">Zu verschenken</option></select></label>
+<label class="campo">Titel<input name="titolo" maxlength="100" required placeholder="Zum Beispiel: Skitourenschuhe Scarpa, 42"></label>
+<label class="campo">Preis (freiwillig)<input name="prezzo" maxlength="60" placeholder="Fr. 120.–"></label>
+<label class="campo">Ort (freiwillig)<input name="luogo" maxlength="60" placeholder="Bellinzona"></label>
+<label class="campo campo--pieno">Beschreibung<textarea name="testo" rows="5" maxlength="3000" required placeholder="Zustand, Masse, Jahr…"></textarea></label>
+<label class="campo campo--pieno">Fotos (freiwillig, höchstens 3)<input type="file" name="scegli" accept="image/jpeg,image/png,image/webp" multiple></label>
+</div>
+<ul class="ann-foto" id="ann-foto"></ul>
+</fieldset>
+<fieldset>
+<legend class="h3">2. Was auf der Website erscheint</legend>
+<div class="campi">
+<label class="campo">Name<input name="nome" autocomplete="name" maxlength="80" required></label>
+<label class="campo">Kontakt: E-Mail oder Telefon<input name="contatto" maxlength="120" required></label>
+</div>
+</fieldset>
+<fieldset>
+<legend class="h3">3. Nur für uns</legend>
+<div class="campi">
+<label class="campo campo--pieno">E-Mail für Mitteilungen, wird nicht veröffentlicht<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+<label class="ann-spunta"><input type="checkbox" name="socio" value="1"> <span>Ich bin Mitglied der SAC-Sektion Ticino</span></label>
+<label class="ann-spunta"><input type="checkbox" name="consenso" value="1" required> <span>Ich bin einverstanden, dass das Inserat mit dem Namen und dem Kontakt oben auf der Website erscheint</span></label>
+</div>
+</fieldset>
+<div class="nol-invio">
+<div class="nol-verifica" id="ann-verifica"></div>
+<button class="btn btn--primary" type="submit">Inserat senden <span class="arrow" aria-hidden="true">→</span></button>
+<p class="small">Wie wir mit den Daten umgehen: <a href="../de/privacy.html#mercatino">Datenschutz</a>.</p>
+</div>
+<p class="nol-esito" id="ann-esito" role="status" tabindex="-1"></p>
+</form>
 </div>
 </div>
 </section>
@@ -170,6 +218,7 @@
 </section>
 
 </main>
+<script src="../assets/mercatino.js?v=80ca0c61" defer></script>
 <footer class="site-footer">
 <div class="container">
 <div class="footer-grid">
@@ -236,7 +285,7 @@
 <a class="sponsor" href="https://www.dos-group.com/it/" target="_blank" rel="noopener"><img src="../assets/sponsor/dos-group.webp" alt="DOS Group" width="64" height="48" loading="lazy"></a>
 <a class="sponsor sponsor--white" href="https://www.facebook.com/studiodigraficagrizzi/" target="_blank" rel="noopener"><img src="../assets/sponsor/studio-grafica-grizzi.webp" alt="Studio grafica Grizzi" width="80" height="48" loading="lazy"></a>
 </div>
-<div class="footer-bottom"><span>© 2026 CAS Ticino</span><span>Schweizer Alpen-Club SAC, Sektion Ticino</span><a href="../de/privacy.html">Datenschutz</a><a href="https://casticino-monitori.fole89.workers.dev/">Interner Bereich</a></div>
+<div class="footer-bottom"><span>© 2026 CAS Ticino</span><span>Schweizer Alpen-Club SAC, Sektion Ticino</span><a href="../de/privacy.html">Datenschutz</a></div>
 </div>
 </footer>
 <script src="../assets/site.js?v=271d7a10" defer></script>

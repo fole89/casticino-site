@@ -1,6 +1,6 @@
 """Servizi: Link utili (LINKS), Documenti (DOCS), Noleggio materiale e Mercatino."""
-from urllib.parse import quote
 from comune import *
+from shared import MONITORI
 
 
 def linkgroups(groups, tag):
@@ -352,47 +352,12 @@ def noleggio():
 
 
 # ------------------------------------------------------------------ mercatino
-# Annunci di materiale tra privati, inseriti dalla redazione (area riservata, «Mercatino») da data/mercatino/*.json:
+# Annunci di materiale tra privati, mandati con il modulo della pagina (assets/mercatino.js) e approvati nell'area riservata, o
+# inseriti lì dalla redazione; stanno in data/mercatino/*.json:
 # campi e scadenza in mercatino_util.py. La pagina si rigenera ogni mattina (update-gite.yml): gli scaduti escono da soli.
 
 MERCATINO_MAIL = "mercatino@casticino.ch"
-MERCATINO_MODULO = {"it": """Tipo (vendo / cerco / regalo):
-Titolo:
-Prezzo:
-Luogo:
-Descrizione:
-
-Nome:
-Contatto da pubblicare (e-mail e/o telefono):
-
-Allego fino a 3 foto.""", "de": """Art (verkaufe / suche / verschenke):
-Titel:
-Preis:
-Ort:
-Beschreibung:
-
-Name:
-Zu veröffentlichender Kontakt (E-Mail und/oder Telefon):
-
-Ich lege bis zu 3 Fotos bei.""", "en": """Type (for sale / wanted / free):
-Title:
-Price:
-Place:
-Description:
-
-Name:
-Contact to publish (e-mail and/or phone):
-
-I attach up to 3 photos.""", "fr": """Type (à vendre / recherché / à donner) :
-Titre :
-Prix :
-Lieu :
-Description :
-
-Nom :
-Contact à publier (e-mail et/ou téléphone) :
-
-Je joins jusqu’à 3 photos."""}
+MERCATINO_API = MONITORI + "annuncio"   # riceve gli annunci (scripts/monitori/annunci.js); i redattori li approvano nell'area riservata
 # tipi d'annuncio nelle altre lingue (il testo degli annunci resta come è stato scritto)
 TIPI_L = {"it": {}, "de": {"Vendo": "Verkaufe", "Cerco": "Suche", "Regalo": "Zu verschenken"},
           "fr": {"Vendo": "À vendre", "Cerco": "Recherché", "Regalo": "À donner"},
@@ -460,9 +425,7 @@ def annuncio_html(a):
 def mercatino():
     annunci = mercatino_util.attivi()
     conta = {t: sum(1 for a in annunci if (a.get("tipo") if a.get("tipo") in mercatino_util.TIPI else "Vendo") == t) for t in mercatino_util.TIPI}
-    oggetto = tr("Annuncio per il mercatino", "Inserat für den Marktplatz", "Listing for the gear market", "Annonce pour les petites annonces")
-    mailto = f"mailto:{MERCATINO_MAIL}?subject={quote(oggetto)}&body={quote(MERCATINO_MODULO[LINGUA['lang']])}"
-    bottone = f'<a class="btn btn--primary" href="{esc(mailto)}">{tr("Pubblica un annuncio", "Inserat aufgeben", "Post a listing", "Publier une annonce")} <span class="arrow" aria-hidden="true">→</span></a>'
+    bottone = f'<a class="btn btn--primary" href="#annuncio">{tr("Pubblica un annuncio", "Inserat aufgeben", "Post a listing", "Publier une annonce")} <span class="arrow" aria-hidden="true">→</span></a>'
     if annunci:
         filtri = "\n".join([f'<button type="button" data-filtro="" aria-pressed="true">{tr("Tutti", "Alle", "All", "Toutes")} <span class="num">{len(annunci)}</span></button>'] +
                            [f'<button type="button" data-filtro="{t.lower()}" aria-pressed="false">{tipo_l(t)} <span class="num">{conta[t]}</span></button>'
@@ -482,20 +445,20 @@ def mercatino():
        "<strong>Il n’y a pas d’annonces pour le moment.</strong> Vous avez du matériel que vous n’utilisez plus, ou vous cherchez quelque chose ? Envoyez-nous votre annonce.")}</p>
 {bottone.replace("btn--primary", "btn--secondary")}
 </div>"""
-    mail = f'<a href="{esc(mailto)}">{MERCATINO_MAIL}</a>'
+    mail = f'<a href="mailto:{MERCATINO_MAIL}">{MERCATINO_MAIL}</a>'
     mesi = mercatino_util.GIORNI_DEFAULT // 30
     rows = [(tr("Cosa", "Was", "What", "Quoi"), tr("Materiale e abbigliamento per la montagna, da vendere, cercare o regalare tra privati.",
                                          "Bergausrüstung und -bekleidung, die Private verkaufen, suchen oder verschenken.",
                                          "Mountain gear and clothing to sell, find or give away between private people.",
                                          "Matériel et vêtements de montagne à vendre, chercher ou donner entre particuliers.")),
-            (tr("Come", "Wie", "How", "Comment"), tr(f"Scrivi a {mail} con tipo, titolo, prezzo, luogo, descrizione, il contatto da pubblicare e fino a 3 foto: la redazione lo mette online.",
-                                        f"Schreiben Sie an {mail} mit Art, Titel, Preis, Ort, Beschreibung, dem zu veröffentlichenden Kontakt und bis zu 3 Fotos: Die Redaktion schaltet das Inserat auf.",
-                                        f"Write to {mail} with type, title, price, place, description, the contact to publish and up to 3 photos: the editors put it online.",
-                                        f"Écrivez à {mail} avec le type, le titre, le prix, le lieu, la description, le contact à publier et jusqu’à 3 photos : la rédaction la met en ligne.")),
-            (tr("Durata", "Dauer", "Duration", "Durée"), tr(f"Ogni annuncio resta online {mesi} mesi. Se l’oggetto è venduto, trovato o regalato prima, avvisaci e lo togliamo.",
-                                                  f"Jedes Inserat bleibt {mesi} Monate online. Ist der Gegenstand vorher verkauft, gefunden oder verschenkt, melden Sie es uns und wir entfernen es.",
-                                                  f"Each listing stays online for {mesi} months. If the item is sold, found or given away sooner, let us know and we will remove it.",
-                                                  f"Chaque annonce reste en ligne {mesi} mois. Si l’objet est vendu, trouvé ou donné avant, prévenez-nous et nous la retirons.")),
+            (tr("Come", "Wie", "How", "Comment"), tr("Compila il modulo qui sotto, con fino a 3 foto: lo controlliamo e ti scriviamo quando è online.",
+                                        "Füllen Sie das Formular unten aus, mit bis zu 3 Fotos: Wir prüfen das Inserat und schreiben Ihnen, sobald es online ist.",
+                                        "Fill in the form below, with up to 3 photos: we check the listing and write to you once it is online.",
+                                        "Remplissez le formulaire ci-dessous, avec jusqu’à 3 photos : nous vérifions l’annonce et vous écrivons dès qu’elle est en ligne.")),
+            (tr("Durata", "Dauer", "Duration", "Durée"), tr(f"Ogni annuncio resta online {mesi} mesi. Se l’oggetto è venduto, trovato o regalato prima, lo togli tu con il link che ricevi per e-mail.",
+                                                  f"Jedes Inserat bleibt {mesi} Monate online. Ist der Gegenstand vorher verkauft, gefunden oder verschenkt, entfernen Sie es selbst mit dem Link, den Sie per E-Mail erhalten.",
+                                                  f"Each listing stays online for {mesi} months. If the item is sold, found or given away sooner, you remove it yourself with the link you receive by e-mail.",
+                                                  f"Chaque annonce reste en ligne {mesi} mois. Si l’objet est vendu, trouvé ou donné avant, vous la retirez vous-même avec le lien reçu par e-mail.")),
             (tr("Costo", "Kosten", "Cost", "Coût"), tr("Gratuito", "Gratis", "Free", "Gratuit")),
             (tr("Trattative", "Abwicklung", "Deals", "Transactions"), tr("Si accordano direttamente le persone interessate: la sezione pubblica gli annunci ma non partecipa alla vendita e non risponde del materiale.",
                                                          "Die Interessierten einigen sich direkt: Die Sektion veröffentlicht die Inserate, ist aber nicht am Verkauf beteiligt und haftet nicht für das Material.",
@@ -526,9 +489,64 @@ def mercatino():
 </div>
 </section>
 
+<section class="section" id="annuncio" aria-labelledby="annuncio-h">
+<div class="container detail">
+<div class="detail-intro">
+<h2 id="annuncio-h" class="h2">{tr("Pubblica un annuncio", "Inserat aufgeben", "Post a listing", "Publier une annonce")}</h2>
+<p>{tr("Scrivi l’annuncio come vuoi che si legga sul sito. Non compare subito: prima lo controlliamo.",
+       "Schreiben Sie das Inserat so, wie es auf der Website erscheinen soll. Es erscheint nicht sofort: Wir prüfen es zuerst.",
+       "Write the listing as you want it to appear on the website. It does not appear at once: we check it first.",
+       "Écrivez l’annonce telle qu’elle doit apparaître sur le site. Elle ne paraît pas tout de suite : nous la vérifions d’abord.")}</p>
+</div>
+<div>
+<p class="nol-alt" id="ann-alt">{tr(f"Per pubblicare un annuncio scrivi a {mail} con tipo, titolo, prezzo, luogo, descrizione, il contatto da pubblicare e fino a 3 foto.",
+                                    f"Für ein Inserat schreiben Sie an {mail} mit Art, Titel, Preis, Ort, Beschreibung, dem zu veröffentlichenden Kontakt und bis zu 3 Fotos.",
+                                    f"To post a listing, write to {mail} with type, title, price, place, description, the contact to publish and up to 3 photos.",
+                                    f"Pour publier une annonce, écrivez à {mail} avec le type, le titre, le prix, le lieu, la description, le contact à publier et jusqu’à 3 photos.")}</p>
+<form class="nol" id="ann" data-api="{MERCATINO_API}" data-sitekey="{NOLEGGIO_TURNSTILE}" hidden novalidate>
+<fieldset>
+<legend class="h3">{tr("1. L’annuncio", "1. Das Inserat", "1. The listing", "1. L’annonce")}</legend>
+<div class="campi">
+<label class="campo">{tr("Tipo", "Art", "Type", "Type")}<select name="tipo">{"".join(f'<option value="{t}">{tipo_l(t)}</option>' for t in mercatino_util.TIPI)}</select></label>
+<label class="campo">{tr("Titolo", "Titel", "Title", "Titre")}<input name="titolo" maxlength="100" required placeholder="{tr("Per esempio: Scarponi Scarpa, 42", "Zum Beispiel: Skitourenschuhe Scarpa, 42", "For example: Scarpa touring boots, 42", "Par exemple : Chaussures Scarpa, 42")}"></label>
+<label class="campo">{tr("Prezzo (facoltativo)", "Preis (freiwillig)", "Price (optional)", "Prix (facultatif)")}<input name="prezzo" maxlength="60" placeholder="Fr. 120.–"></label>
+<label class="campo">{tr("Luogo (facoltativo)", "Ort (freiwillig)", "Place (optional)", "Lieu (facultatif)")}<input name="luogo" maxlength="60" placeholder="Bellinzona"></label>
+<label class="campo campo--pieno">{tr("Descrizione", "Beschreibung", "Description", "Description")}<textarea name="testo" rows="5" maxlength="3000" required placeholder="{tr("Stato, misure, anno…", "Zustand, Masse, Jahr…", "Condition, size, year…", "État, dimensions, année…")}"></textarea></label>
+<label class="campo campo--pieno">{tr("Foto (facoltative, al massimo 3)", "Fotos (freiwillig, höchstens 3)", "Photos (optional, up to 3)", "Photos (facultatif, 3 au maximum)")}<input type="file" name="scegli" accept="image/jpeg,image/png,image/webp" multiple></label>
+</div>
+<ul class="ann-foto" id="ann-foto"></ul>
+</fieldset>
+<fieldset>
+<legend class="h3">{tr("2. Cosa si vede sul sito", "2. Was auf der Website erscheint", "2. What appears on the website", "2. Ce qui paraît sur le site")}</legend>
+<div class="campi">
+<label class="campo">{tr("Nome", "Name", "Name", "Nom")}<input name="nome" autocomplete="name" maxlength="80" required></label>
+<label class="campo">{tr("Contatto: e-mail o telefono", "Kontakt: E-Mail oder Telefon", "Contact: e-mail or phone", "Contact : e-mail ou téléphone")}<input name="contatto" maxlength="120" required></label>
+</div>
+</fieldset>
+<fieldset>
+<legend class="h3">{tr("3. Solo per noi", "3. Nur für uns", "3. Only for us", "3. Seulement pour nous")}</legend>
+<div class="campi">
+<label class="campo campo--pieno">{tr("E-mail per le comunicazioni, non viene pubblicata", "E-Mail für Mitteilungen, wird nicht veröffentlicht", "E-mail for messages, not published", "E-mail pour les communications, non publié")}<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+<label class="ann-spunta"><input type="checkbox" name="socio" value="1"> <span>{tr("Sono socio del CAS Ticino", "Ich bin Mitglied der SAC-Sektion Ticino", "I am a member of the SAC Ticino Section", "Je suis membre du CAS Ticino")}</span></label>
+<label class="ann-spunta"><input type="checkbox" name="consenso" value="1" required> <span>{tr("Accetto che l’annuncio, con il nome e il contatto qui sopra, sia pubblicato sul sito", "Ich bin einverstanden, dass das Inserat mit dem Namen und dem Kontakt oben auf der Website erscheint", "I agree that the listing, with the name and contact above, is published on the website", "J’accepte que l’annonce, avec le nom et le contact ci-dessus, soit publiée sur le site")}</span></label>
+</div>
+</fieldset>
+<div class="nol-invio">
+<div class="nol-verifica" id="ann-verifica"></div>
+<button class="btn btn--primary" type="submit">{tr("Invia l’annuncio", "Inserat senden", "Send the listing", "Envoyer l’annonce")} <span class="arrow" aria-hidden="true">→</span></button>
+<p class="small">{tr('Come trattiamo i dati: <a href="privacy.html#mercatino">protezione dei dati</a>.', 'Wie wir mit den Daten umgehen: <a href="privacy.html#mercatino">Datenschutz</a>.',
+                     'How we handle your data: <a href="privacy.html#mercatino">privacy policy</a>.', 'Comment nous traitons les données : <a href="privacy.html#mercatino">protection des données</a>.')}</p>
+</div>
+<p class="nol-esito" id="ann-esito" role="status" tabindex="-1"></p>
+</form>
+</div>
+</div>
+</section>
+
 {subnav(SERVIZI_MENU(), L("mercatino.html"))}"""
     return sezione_page("mercatino.html", titolo + " | CAS Ticino", tr(
         "Il mercatino del CAS Ticino: annunci di attrezzatura di montagna tra privati, da vendere, cercare o regalare.",
         "Der Marktplatz der SAC-Sektion Ticino: Inserate für Bergausrüstung unter Privaten, zum Verkaufen, Suchen oder Verschenken.",
         "The SAC Ticino Section’s gear market: listings of mountain gear between private people, for sale, wanted or free.",
-        "Les petites annonces du CAS Ticino : du matériel de montagne entre particuliers, à vendre, recherché ou à donner."), body)
+        "Les petites annonces du CAS Ticino : du matériel de montagne entre particuliers, à vendre, recherché ou à donner."), body,
+        scripts=f'<script src="{asset("assets/mercatino.js")}" defer></script>\n')

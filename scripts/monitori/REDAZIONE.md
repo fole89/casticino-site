@@ -24,8 +24,12 @@ Il testo delle news del vecchio sito non si corregge da qui: se ne scrivi uno nu
 
 ## Mercatino
 
-Gli annunci arrivano per e-mail a info@casticino.ch (il bottone «Pubblica un annuncio» della pagina Mercatino apre
-un messaggio già impostato). **Mercatino › Aggiungi un annuncio**: fino a 3 foto, la prima è quella grande. **Nome** e
+Ha una voce sua nel menu di gestione, con il numero degli annunci **da approvare**: li manda chiunque con il modulo della
+pagina Mercatino, e a ogni nuovo annuncio i redattori ricevono un’e-mail. Si apre, si corregge se serve, poi **Approva e
+pubblica** oppure **Rifiuta…**, con un motivo facoltativo. Chi l’ha mandato riceve un’e-mail in tutti e due i casi; in quella di pubblicazione
+c’è un link personale per togliere l’annuncio da solo. Se è socio lo dice chi scrive: il sito non può verificarlo.
+
+Per inserirne uno a mano, **Aggiungi un annuncio**: fino a 3 foto, la prima è quella grande. **Nome** e
 **Contatto** si pubblicano così come li scrivi: solo quello che chi ha mandato l’annuncio ha chiesto di mettere.
 
 Senza **Scade il** l’annuncio resta online 3 mesi; per rinnovarlo si sposta la data. Con **Concluso** sparisce dal sito ma

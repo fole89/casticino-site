@@ -151,7 +151,7 @@ if __name__ == "__main__":
     for _lang in LINGUE:
         scrivi("manifest.webmanifest" if _lang == "it" else f"manifest-{_lang}.webmanifest", pwa.manifest(_lang))
     _essenziali = ["index.html", "partecipare.html", "soccorso.html"] + list(HUT_PAGES)
-    _statici = ([asset(f) for f in ("assets/site.css", "assets/site.js", "assets/gite.js", "assets/cerca.js", "assets/foto.js", "assets/noleggio.js")]
+    _statici = ([asset(f) for f in ("assets/site.css", "assets/site.js", "assets/gite.js", "assets/cerca.js", "assets/foto.js", "assets/noleggio.js", "assets/mercatino.js")]
                 + [f"assets/fonts/{f}" for f in sorted(os.listdir(os.path.join(ROOT, "assets", "fonts"))) if f.endswith(".woff2")]
                 + ["assets/logo-cas.webp", "assets/logo-cas-stemma.webp"] + [i["src"] for i in pwa.ICONE] + ["assets/icone/apple-touch-icon.png", pwa.BADGE]
                 + ["offline.html"] + [f"{l}/offline.html" for l in TRADUZIONI])

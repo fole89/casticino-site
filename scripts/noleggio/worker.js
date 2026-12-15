@@ -159,7 +159,7 @@ async function richiesta(request, env, ctx) {
   if (!/^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(email)) return json({ errore: "email" }, 400);
   if (!/^[+0-9 ()./-]{7,40}$/.test(telefono)) return json({ errore: "telefono" }, 400);
 
-  if (!(await turnstile(env, d.token, request))) return json({ errore: "verifica" }, 403);
+  if (!(await turnstile(env, d.token, request.headers.get("CF-Connecting-IP")))) return json({ errore: "verifica" }, 403);
 
   const { inv, disp, pezzi: liberiPezzi } = await calcolaLiberi(env, periodo.dal, periodo.al);
   const righe = [];
@@ -199,12 +199,11 @@ async function richiesta(request, env, ctx) {
   return json({ ok: true, numero: r.id, totale });
 }
 
-async function turnstile(env, token, request) {
+async function turnstile(env, token, ip) {
   if (!env.TURNSTILE_SECRET || typeof token !== "string" || !token) return false;
   const corpo = new FormData();
   corpo.append("secret", env.TURNSTILE_SECRET);
   corpo.append("response", token);
-  const ip = request.headers.get("CF-Connecting-IP");
   if (ip) corpo.append("remoteip", ip);
   const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: corpo });
   return r.ok && (await r.json()).success === true;
@@ -345,6 +344,9 @@ export class Gestione extends WorkerEntrypoint {
   async daConfermare() {
     return (await this.env.DB.prepare("SELECT COUNT(*) AS n FROM richieste WHERE stato = 'attesa'").first()).n;
   }
+
+  // controllo «non sono un robot» per il modulo del mercatino (scripts/monitori/annunci.js): la chiave sta solo qui
+  async umano(token, ip) { return turnstile(this.env, token, ip); }
 
   async elenco(vista) {
     const [stati, ordine] = VISTE[vista];

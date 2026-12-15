@@ -1,13 +1,15 @@
 // Area riservata: Cloudflare Worker con database D1 (persone, sessioni, schede dei documenti)
 // e archivio R2 (i PDF). Si entra con un codice spedito per e-mail, senza password. Le pagine le genera tutte
 // il Worker, senza JavaScript nel browser (tranne nei moduli della redazione). Niente di quello che sta qui dentro va nel repository.
-// Comande di materiale: materiale.js; noleggio: noleggio.js; rimborsi formazione: rimborsi.js; redazione del sito: redazione.js (con
+// Comande di materiale: materiale.js; noleggio: noleggio.js; rimborsi formazione: rimborsi.js; annunci mandati dal sito: annunci.js; redazione del sito: redazione.js (con
 // redazione-browser.js, markdown.js e github.js); parti comuni: comune.js.
 // Istruzioni per attivarlo: LEGGIMI.md nella stessa cartella; tabelle del database: schema.sql.
 //
 // Variabili (wrangler.toml › [vars]):
 //   SITO             indirizzo del sito pubblico (logo, caratteri, link)
 //   MAIL_MITTENTE    mittente delle e-mail (verificato su Brevo)
+//   MAIL_MERCATINO   a chi risponde chi ha mandato un annuncio
+//   MAIL_AIUTO       a chi scrive chi non riesce a entrare (si vede nella pagina di accesso)
 //   REPO             repository del sito, dove salva la redazione
 //   GITHUB_APP_ID    Client ID dell'applicazione GitHub della redazione
 // Segreti (npx wrangler secret put …):
@@ -20,7 +22,8 @@
 import { RUOLI, Errore, haRuolo, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, protetta } from "./comune.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi } from "./rimborsi.js";
-import { redazione } from "./redazione.js";
+import { redazione, mercatino } from "./redazione.js";
+import { riceviAnnuncio, togliAnnuncio, pulisciAnnunci } from "./annunci.js";
 import { gestioneNoleggio, noleggiDaConfermare } from "./noleggio.js";
 
 const ORA = 3600e3;
@@ -44,11 +47,12 @@ export default {
     }
     const c = { request, env, ctx, url, io: null };
     try {
+      if (url.pathname === "/annuncio") return protetta(await riceviAnnuncio(c));   // dal modulo del sito, senza accesso
       return protetta(await instrada(c));
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|rimborsi)|materiale|rimborsi|redazione\/(news|mercatino|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|rimborsi|mercatino)|materiale|rimborsi|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -65,6 +69,7 @@ export default {
       env.DB.prepare("DELETE FROM registro WHERE tabella = 'redazione' AND quando < datetime('now', ?)").bind(`-${CONSERVA_REDAZIONE} months`),
       env.DB.prepare("DELETE FROM comande WHERE stato IN ('consegnata', 'annullata') AND aggiornata < datetime('now', ?)").bind(`-${CONSERVA_COMANDE} months`),
     ]);
+    await pulisciAnnunci(env);
     const { results } = await env.DB.prepare(
       "DELETE FROM rimborsi WHERE stato IN ('versata', 'rifiutata', 'ritirata') AND aggiornata < datetime('now', ?) RETURNING attestato, ricevuta"
     ).bind(`-${CONSERVA_RIMBORSI} months`).all();
@@ -81,6 +86,9 @@ async function instrada(c) {
   if (metodo !== "GET" && metodo !== "POST") throw new Errore("Richiesta non prevista.", 405);
   // i moduli arrivano solo da queste pagine: un altro sito non può inviarli al posto di chi è collegato
   if (metodo === "POST" && request.headers.get("Origin") !== url.origin) throw new Errore("Richiesta non valida: ricarica la pagina e riprova.", 403);
+
+  const annuncio = via.match(/^\/annuncio\/([0-9a-f]{64})$/);
+  if (annuncio) return togliAnnuncio(c, annuncio[1]);
 
   c.io = await chiSono(c);
 
@@ -113,9 +121,10 @@ async function instrada(c) {
     if (!haRuolo(c.io, "rimborsi")) throw new Errore("Questa pagina è riservata ai responsabili dei rimborsi.", 403);
     return gestioneRimborsi(c);
   }
-  if (via === "/redazione" || via.startsWith("/redazione/")) {
+  const annunci = via === "/gestione/mercatino" || via.startsWith("/gestione/mercatino/");
+  if (annunci || via === "/redazione" || via.startsWith("/redazione/")) {
     if (!haRuolo(c.io, "redazione")) throw new Errore("Questa pagina è riservata ai redattori del sito.", 403);
-    return redazione(c);
+    return annunci ? mercatino(c) : redazione(c);
   }
   if (via.startsWith("/gestione/")) {
     if (!haRuolo(c.io, "amministrazione")) throw new Errore("Questa pagina è riservata all’amministrazione.", 403);
@@ -142,12 +151,13 @@ async function chiSono({ request, env }) {
 }
 
 // numeri nel menu di gestione: solo quello che aspetta un'azione di chi gestisce
-// (comande da accettare o col pagamento scaduto; noleggi da confermare; domande da decidere o versare, esclusa la propria)
+// (comande da accettare o col pagamento scaduto; noleggi da confermare; annunci da approvare; domande da decidere o versare, esclusa la propria)
 async function daElaborare({ env, io }) {
   const noleggio = haRuolo(io, "materiale") ? noleggiDaConfermare(env) : 0;
   const conti = await env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM comande WHERE stato = 'inviata' OR (stato = 'da_pagare' AND paga_entro < ?)) AS materiale,
-            (SELECT COUNT(*) FROM rimborsi WHERE stato IN ('inviata', 'da_versare') AND persona IS NOT ?) AS rimborsi`
+            (SELECT COUNT(*) FROM rimborsi WHERE stato IN ('inviata', 'da_versare') AND persona IS NOT ?) AS rimborsi,
+            (SELECT COUNT(*) FROM annunci WHERE stato = 'attesa') AS mercatino`
   ).bind(oggi(), io.id).first();
   return { ...conti, noleggio: await noleggio };
 }
@@ -211,15 +221,18 @@ async function verifica(c) {
   return vai("/", [biscotto("sessione", sessione, giorni * 86400), biscotto("accesso", "", 0)]);
 }
 
+const aiuto = ({ env }) => html`<p class="muted">Problemi di accesso? Scrivi a <a href="mailto:${env.MAIL_AIUTO}">${env.MAIL_AIUTO}</a>.</p>`;
+
 function paginaAccesso(c) {
   return pagina(c, "Accesso", html`
     <div class="stretta">
-      <h1>Area riservata</h1>
+      <h1>Login area riservata</h1>
       <p>Scrivi l’indirizzo e-mail con cui sei registrato: ti mandiamo un codice per entrare.</p>
       <form method="post" action="/accedi">
         <label>E-mail <input type="email" name="email" required autocomplete="email" maxlength="200" autofocus></label>
         <button class="primario">Mandami il codice</button>
       </form>
+      ${aiuto(c)}
     </div>`);
 }
 
@@ -234,6 +247,7 @@ function paginaCodice(c, errore = "", stato = 200) {
         <button class="primario">Entra</button>
       </form>
       <p class="muted">Non è arrivato? Guarda nella posta indesiderata, oppure <a href="/">chiedi un nuovo codice</a>.</p>
+      ${aiuto(c)}
     </div>`, stato);
 }
 

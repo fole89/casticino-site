@@ -1,31 +1,31 @@
 // Area riservata: redazione del sito. Chi ha il ruolo «redazione» scrive news, annunci del mercatino, avvisi e testi dei
 // guardiani; ogni «Pubblica» è un commit nel repository (github.js), poi .github/workflows/news.yml prepara foto e PDF,
 // traduce avvisi e guardiani, rigenera le pagine e le mette online. Guida per chi scrive: REDAZIONE.md.
-//   /redazione/news, /redazione/mercatino            elenco; …/nuova e …/<nome del file> modulo
+//   /redazione/news, /gestione/mercatino             elenco; …/nuova e …/<nome del file> modulo
 //   /redazione/avvisi, /redazione/capanne            elenco; …/<chiave> modulo
+//   /gestione/mercatino/ricevuti/<n.>                annuncio mandato dal sito: si corregge, si approva o si rifiuta (annunci.js)
 //   /redazione/modifiche                             chi ha pubblicato cosa
 //   /redazione/anteprima                             la news o il testo come apparirà, senza pubblicare niente
 // Le pagine funzionano anche senza JavaScript: redazione-browser.js aggiunge i pulsanti del testo e rimpicciolisce le foto.
 
-import { Errore, html, crudo, pagina, vai, modulo, testo, oggi, dataValida, dataCh, piuGiorni, elimina, ora } from "./comune.js";
+import { Errore, html, crudo, pagina, vai, modulo, testo, oggi, dataValida, dataCh, piuGiorni, elimina, ora, invia, annota } from "./comune.js";
+import { TIPI, MAX_FOTO, daApprovare, prenota, approvato, rifiutato } from "./annunci.js";
 import { cartella, leggiFile, salva, base64, Cambiato } from "./github.js";
 import { markdown } from "./markdown.js";
 import { SCRIPT, STILE, ALT_VUOTO } from "./redazione-browser.js";
 
 const PER_PAGINA = 30;
 const MAX_INVIO = 25 * 1024 * 1024;      // byte di un invio, foto e PDF compresi
-const MAX_FOTO_ANNUNCIO = 3;
 const GIORNI_ANNUNCIO = 90;              // senza scadenza: come GIORNI_DEFAULT in scripts/redesign/mercatino_util.py
 // le stesse, e nello stesso ordine, di CATEGORIE in scripts/redesign/pagine_media.py
 const CATEGORIE = ["Capanne", "Gite", "Corsi", "Giovani", "Senior", "Sezione", "Eventi", "Incontri", "Itinerario", "Sicurezza"];
-const TIPI = ["Vendo", "Cerco", "Regalo"];
 const LINGUE = { de: "tedesco", fr: "francese", en: "inglese" };
 const CAPANNE = {
   campotencia: "Capanna Campo Tencia", cristallina: "Capanna Cristallina", adula: "Capanna Adula",
   motterascio: "Capanna Motterascio", montebar: "Capanna Monte Bar", baitadelluca: "Baita del Luca",
 };
 const SENZA_GUARDIANI = ["baitadelluca"];
-const SEZIONI = { news: "News", mercatino: "Mercatino", avvisi: "Avvisi", capanne: "Guardiani", modifiche: "Ultime modifiche" };
+const SEZIONI = { news: "News", avvisi: "Avvisi", capanne: "Guardiani", modifiche: "Ultime modifiche" };
 
 // ------------------------------------------------------------------ raccolte
 
@@ -67,19 +67,33 @@ export async function redazione(c) {
   if (altro === undefined) {
     if (sezione === "anteprima" && !voce && metodo === "POST") return anteprima(c);
     if (sezione === "modifiche" && !voce && metodo === "GET") return paginaModifiche(c);
-    const r = Object.hasOwn(RACCOLTE, sezione || "") ? RACCOLTE[sezione] : null;
-    if (r && !voce && metodo === "GET") return r.elenco(c);
-    const percorso = r && voce ? r.percorso(voce) : null;
-    if (percorso || (r && r.nuova && voce === "nuova")) return scheda(c, sezione, r, voce, percorso);
+    if (Object.hasOwn(SEZIONI, sezione)) return raccolta(c, sezione, voce);
   }
+  throw new Errore("Pagina non trovata.", 404);
+}
+
+// il mercatino ha una voce sua nel menu, con lo stesso ruolo e gli stessi moduli della redazione
+export async function mercatino(c) {
+  const [voce, id, foto] = c.url.pathname.split("/").slice(3);
+  if (voce === "ricevuti" && /^\d{1,9}$/.test(id || "")) return ricevuto(c, Number(id), foto);
+  if (id !== undefined) throw new Errore("Pagina non trovata.", 404);
+  return raccolta(c, "mercatino", voce);
+}
+
+const dove = (sezione) => sezione === "mercatino" ? "/gestione/mercatino" : `/redazione/${sezione}`;
+
+async function raccolta(c, sezione, voce) {
+  const r = RACCOLTE[sezione], percorso = r && voce ? r.percorso(voce) : null;
+  if (r && !voce && c.request.method === "GET") return r.elenco(c);
+  if (percorso || (r && r.nuova && voce === "nuova")) return scheda(c, sezione, r, voce, percorso);
   throw new Errore("Pagina non trovata.", 404);
 }
 
 // pagina della redazione, con le sue sezioni in alto
 function paginaRedazione(c, sezione, titolo, corpo, stato = 200, opzioni = {}) {
   return pagina(c, titolo, html`
-    <nav class="sezioni" aria-label="Redazione">${Object.entries(SEZIONI).map(([k, nome]) => html`
-      <a href="/redazione/${k}"${k === sezione ? crudo(' aria-current="page"') : ""}>${nome}</a>`)}</nav>
+    ${sezione in SEZIONI ? html`<nav class="sezioni" aria-label="Redazione">${Object.entries(SEZIONI).map(([k, nome]) => html`
+      <a href="/redazione/${k}"${k === sezione ? crudo(' aria-current="page"') : ""}>${nome}</a>`)}</nav>` : ""}
     ${corpo}`, stato, opzioni);
 }
 
@@ -103,7 +117,7 @@ async function scheda(c, sezione, r, voce, percorso) {
   if (f.get("azione") === "elimina") {
     if (!percorso || !r.elimina) throw new Errore("Richiesta non valida.");
     await pubblica(c, { percorso, sha, testo: r.svuota ? scrivi(r, r.svuota(originale)) : null }, r.cosa[2], r.nome(originale, voce));
-    return vai(`/redazione/${sezione}?ok=tolta_dal_sito`);
+    return vai(`${dove(sezione)}?ok=tolta_dal_sito`);
   }
   const d = r.bozza(f, originale);
   try {
@@ -119,16 +133,14 @@ async function scheda(c, sezione, r, voce, percorso) {
     const perche = e instanceof Cambiato ? "Qualcun altro l’ha modificato mentre scrivevi. Qui sotto c’è la tua versione: se premi «Pubblica» sostituisce la sua." : e.message;
     return mostra(c, sezione, r, voce, d, sha, `${perche}${persi ? " Foto e PDF nuovi vanno scelti di nuovo." : ""}`, e.stato);
   }
-  return vai(`/redazione/${sezione}?ok=pubblicata`);
+  return vai(`${dove(sezione)}?ok=pubblicata`);
 }
 
 const scrivi = (r, d) => `${JSON.stringify(d, null, r.rientro)}\n`;
 
 async function pubblica({ env, io }, file, cosa, nome) {
   await salva(env, { ...file, messaggio: `Redazione: ${cosa.charAt(0).toLowerCase()}${cosa.slice(1)} «${nome}»` });
-  // a questo punto è pubblicato: un guasto del registro non deve far credere il contrario
-  await env.DB.prepare("INSERT INTO registro (tabella, riga, quando, chi, fatto) VALUES ('redazione', ?, ?, ?, ?)")
-    .bind(io.id, new Date().toISOString(), io.nome, `${cosa} «${nome}»`).run().catch((e) => console.log("registro", e.message));
+  await annota({ env }, io.id, io.nome, `${cosa} «${nome}»`);
 }
 
 function mostra(c, sezione, r, voce, d, sha, errore = "", stato = 200) {
@@ -142,10 +154,10 @@ function mostra(c, sezione, r, voce, d, sha, errore = "", stato = 200) {
       <div class="azioni">
         <button class="primario" name="azione" value="pubblica">Pubblica</button>
         ${r.anteprima ? html`<button name="sezione" value="${sezione}" formaction="/redazione/anteprima" formtarget="_blank" formnovalidate>Anteprima</button>` : ""}
-        <a href="/redazione/${sezione}">Annulla</a>
+        <a href="${dove(sezione)}">Annulla</a>
       </div>
     </form>
-    ${domanda ? elimina(`/redazione/${sezione}/${voce}`, domanda) : ""}`, stato, { script: SCRIPT, stile: STILE });
+    ${domanda ? elimina(`${dove(sezione)}/${voce}`, domanda) : ""}`, stato, { script: SCRIPT, stile: STILE });
 }
 
 // ------------------------------------------------------------------ pezzi dei moduli
@@ -166,7 +178,7 @@ const fotoInput = (etichetta, nome, aiuto, molte = false) => html`
   <label>${etichetta} <input type="file" name="${nome}" accept="image/jpeg,image/png,image/webp" data-foto${acceso(molte, "multiple")}>${nota(aiuto)}</label>`;
 // foto già sul sito, con la casella per toglierla
 const fotoPresente = ({ env }, src, nome) => html`
-  <div class="foto"><img src="${env.SITO}${src}" alt="" loading="lazy"><label class="spunta"><input type="checkbox" name="${nome}" value="${src}"> Togli questa foto</label></div>`;
+  <div class="foto"><img src="${src.startsWith("/") ? src : env.SITO + src}" alt="" loading="lazy"><label class="spunta"><input type="checkbox" name="${nome}" value="${src}"> Togli questa foto</label></div>`;
 
 const traduzioni = (d, nome, opzioni) => html`
   <details class="altro"><summary>Traduzioni (facoltative)</summary>
@@ -326,13 +338,17 @@ function statoAnnuncio(d) {
 }
 
 async function elencoMercatino(c) {
-  const { voci, pagine } = await paginaDiElenco(c, "mercatino");
+  const [{ voci, pagine }, nuovi] = await Promise.all([paginaDiElenco(c, "mercatino"), daApprovare(c.env)]);
   return paginaRedazione(c, "mercatino", "Mercatino", html`
     <h1>Mercatino</h1>
-    <p><a class="bottone" href="/redazione/mercatino/nuova">Aggiungi un annuncio</a></p>
+    ${nuovi.length ? html`<section><h2>Da approvare (${nuovi.length})</h2>
+    <ul class="elenco">${nuovi.map((x) => html`
+      <li><span><a href="/gestione/mercatino/ricevuti/${x.id}">${x.titolo}</a> <span class="muted">${x.tipo} · ${x.nome} · ${ora(x.creata)}</span></span> <span class="stato stato--da_pagare">Da approvare</span></li>`)}</ul></section>
+    <h2>Sul sito</h2>` : ""}
+    <p><a class="bottone" href="/gestione/mercatino/nuova">Aggiungi un annuncio</a></p>
     ${voci.length ? html`<ul class="elenco">${voci.map(({ voce, d }) => {
       const [stato, classe] = statoAnnuncio(d);
-      return html`<li><span><a href="/redazione/mercatino/${voce}">${d.title}</a> <span class="muted">${d.tipo}</span></span> <span class="stato${classe}">${stato}</span></li>`;
+      return html`<li><span><a href="/gestione/mercatino/${voce}">${d.title}</a> <span class="muted">${d.tipo}</span></span> <span class="stato${classe}">${stato}</span></li>`;
     })}</ul>` : html`<p class="muted">Ancora nessun annuncio.</p>`}
     ${pagine}`);
 }
@@ -348,7 +364,7 @@ function campiAnnuncio(c, d) {
       ${campo("Luogo", "luogo", d.luogo, { max: 100, aiuto: "Es. «Bellinzona»." })}
     </div>
     ${foto.map((src) => fotoPresente(c, src, "foto_togli"))}
-    ${fotoInput(foto.length ? "Aggiungi foto" : "Foto", "foto", `Al massimo ${MAX_FOTO_ANNUNCIO} in tutto; la prima è quella grande.`, true)}
+    ${fotoInput(foto.length ? "Aggiungi foto" : "Foto", "foto", `Al massimo ${MAX_FOTO} in tutto; la prima è quella grande.`, true)}
     <div class="coppia">
       ${campo("Nome", "nome", d.nome, { max: 100, aiuto: "Come vuole comparire chi pubblica." })}
       ${campo("Contatto", "contatto", d.contatto, { richiesto: true, aiuto: "E-mail o telefono, solo se chi scrive li vuole pubblicare." })}
@@ -378,9 +394,70 @@ function controllaAnnuncio(d) {
 
 async function caricaAnnuncio(f, d) {
   const nuove = scelti(f, "foto"), presenti = d.foto || [], caricati = [];
-  if (presenti.length + nuove.length > MAX_FOTO_ANNUNCIO) throw new Errore(`Al massimo ${MAX_FOTO_ANNUNCIO} foto per annuncio.`);
+  if (presenti.length + nuove.length > MAX_FOTO) throw new Errore(`Al massimo ${MAX_FOTO} foto per annuncio.`);
   for (const x of nuove) caricati.push(await prepara(x, "assets/img/mercatino", FOTO));
   return [ordina({ ...d, foto: [...presenti, ...caricati.map((x) => x.percorso)] }, CAMPI_ANNUNCIO), caricati];
+}
+
+// un annuncio mandato dal sito: il modulo è quello degli altri, le foto stanno ancora nell'archivio
+async function ricevuto(c, id, altro) {
+  const { env, request } = c, r = RACCOLTE.mercatino;
+  const x = await env.DB.prepare("SELECT * FROM annunci WHERE id = ?").bind(id).first();
+  if (!x || x.stato !== "attesa") throw new Errore("Questo annuncio non è più da approvare: se n’è già occupato qualcuno.", 404);
+  x.foto = JSON.parse(x.foto);
+  const via = `/gestione/mercatino/ricevuti/${id}`, indirizzi = x.foto.map((_, i) => `${via}/${i}`);
+  if (altro !== undefined) return invia(env, /^\d$/.test(altro) && x.foto[altro], x.titolo);
+  const originale = { tipo: x.tipo, title: x.titolo, date: oggi(), prezzo: x.prezzo, luogo: x.luogo, testo: x.testo, foto: indirizzi, nome: x.nome, contatto: x.contatto };
+  if (request.method === "GET") return mostraRicevuto(c, x, originale);
+
+  const f = await modulo(c, MAX_INVIO), versione = testo(f.get("versione"), 40);
+  if (f.get("azione") === "rifiuta") {
+    await prenota(env, x, versione);
+    await rifiutato(c, x, testo(f.get("motivo"), 1000, true));
+    return vai("/gestione/mercatino?ok=rifiutato");
+  }
+  if (f.get("azione") !== "pubblica") throw new Errore("Richiesta non valida.");
+  const d = r.bozza(f, originale);
+  let percorso, pronto, caricati;
+  try {
+    r.controlla(d);
+    [pronto, caricati] = await r.carica(f, structuredClone(d));
+    x.aggiornata = await prenota(env, x, versione);
+    // dall'archivio al sito, con lo stesso nome provvisorio di quelle caricate dai redattori
+    for (const [i, src] of pronto.foto?.entries() ?? []) {
+      const k = indirizzi.indexOf(src), file = k >= 0 && await env.ARCHIVIO.get(x.foto[k]);
+      if (k < 0) continue;
+      if (!file) throw new Errore("Una foto non si trova più: toglila e riprova.");
+      pronto.foto[i] = `assets/img/mercatino/caricato-${crypto.randomUUID()}.jpg`;
+      caricati.push({ percorso: pronto.foto[i], contenuto: await file.arrayBuffer() });
+    }
+    percorso = await nomeLibero(env, "mercatino", d);
+    await pubblica(c, { percorso, sha: null, testo: scrivi(r, pronto), caricati }, "Approvato annuncio", d.title);
+  } catch (e) {
+    if (!(e instanceof Errore)) throw e;
+    return mostraRicevuto(c, x, d, `${e.message}${scelti(f, "foto").length ? " Le foto nuove vanno scelte di nuovo." : ""}`, e.stato);
+  }
+  await approvato(c, x, d, percorso.split("/").pop().slice(0, -5));
+  return vai("/gestione/mercatino?ok=pubblicata");
+}
+
+function mostraRicevuto(c, x, d, errore = "", stato = 200) {
+  const via = `/gestione/mercatino/ricevuti/${x.id}`, versione = html`<input type="hidden" name="versione" value="${x.aggiornata}">`;
+  return paginaRedazione(c, "mercatino", "Annuncio da approvare", html`
+    <h1>Annuncio da approvare</h1>
+    ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
+    <p class="nota">Mandato da <strong>${x.nome}</strong> il ${ora(x.creata)}${x.lingua === "it" ? "" : `, dalla pagina in ${LINGUE[x.lingua]}`}. ${x.socio ? "Dice di essere socio del CAS Ticino." : "Non ha indicato di essere socio."}<br>
+      E-mail per le comunicazioni, da non pubblicare: <a href="mailto:${x.email}">${x.email}</a></p>
+    <form class="redazione" method="post" action="${via}" enctype="multipart/form-data"${errore ? crudo(" data-cambiato") : ""}>
+      ${versione}
+      ${campiAnnuncio(c, d)}
+      <div class="azioni"><button class="primario" name="azione" value="pubblica">Approva e pubblica</button><a href="/gestione/mercatino">Torna all’elenco</a></div>
+    </form>
+    <details class="elimina"><summary>Rifiuta…</summary>
+      <form method="post" action="${via}">${versione}
+        <label>Motivo (facoltativo, va nell’e-mail a chi l’ha mandato) <textarea name="motivo" rows="3" maxlength="1000"></textarea></label>
+        <button name="azione" value="rifiuta">Rifiuta e avvisa</button></form>
+    </details>`, stato, { script: SCRIPT, stile: STILE });
 }
 
 // ------------------------------------------------------------------ avvisi

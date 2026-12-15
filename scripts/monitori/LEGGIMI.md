@@ -45,10 +45,14 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 
   Nessuno può decidere o versare la propria domanda: servono almeno due persone con questo ruolo. L’IBAN non compare mai
   nelle e-mail. Le domande concluse si cancellano dopo 24 mesi, con attestati e ricevute.
-- **Redazione** (`/redazione`, solo con il ruolo *Redattore del sito*): news, mercatino, avvisi e testi dei
+- **Mercatino** (`/gestione/mercatino`, ruolo *Redattore del sito*): gli annunci mandati con il modulo del sito (`annunci.js`) restano
+  nel database e nell’archivio finché un redattore li approva; poi diventano un file del sito. Rifiutati e tolti si cancellano dopo 30
+  giorni, i dati di quelli pubblicati dopo 12 mesi. Il controllo anti-robot passa dal servizio del noleggio (`Gestione.umano()`), che ha la chiave
+  di Turnstile. Le risposte alle e-mail arrivano a `MAIL_MERCATINO` (`wrangler.toml`).
+- **Redazione** (`/redazione`, solo con il ruolo *Redattore del sito*): news, avvisi e testi dei
   guardiani, e le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`.
 - **Menu di gestione**: i numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
-  pagamento scaduto. Noleggio: da confermare. Rimborsi: da decidere o da versare, esclusa la propria domanda.
+  pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Rimborsi: da decidere o da versare, esclusa la propria domanda.
 - **Registro**: in ogni comanda e domanda, «Chi ha fatto cosa» elenca i passaggi con data, ora e nome. Lo vede solo chi
   gestisce, non si può modificare e si cancella con la comanda o la domanda.
 
@@ -116,7 +120,9 @@ Le 300 e-mail al giorno del piano gratuito di Brevo sono in comune con il nolegg
   vanno pubblicati prima di aprirla. Se cambiano dati, cookie o tempi di conservazione (`CONSERVA_…` in `worker.js`), vanno aggiornati.
 - **Mittente**: da un indirizzo Gmail i codici possono finire nella posta indesiderata. Con un indirizzo `@casticino.ch`
   verificato su Brevo basta cambiare `MAIL_MITTENTE` in `wrangler.toml` e rifare `npx wrangler deploy`.
-- **Link dal sito**: è nell’ultima riga del piè di pagina (`MONITORI` in `scripts/redesign/shared.py`). Se cambia l’indirizzo dell’area, si aggiorna lì.
+- **Caselle provvisorie**: quando `mercatino@casticino.ch` e `webmaster@casticino.ch` sono attive, cambia `MAIL_MERCATINO` e `MAIL_AIUTO`
+  in `wrangler.toml` e rifai `npx wrangler deploy`.
+- **Link dal sito**: è «Accedi» nel menu in alto (`MONITORI` in `scripts/redesign/shared.py`). Se cambia l’indirizzo dell’area, si aggiorna lì.
 
 ## Dopo il cambio di dominio (casticino.ch)
 

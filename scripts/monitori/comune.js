@@ -12,7 +12,7 @@ const FATTO = {
   domanda: "Domanda inviata: ti abbiamo mandato un riassunto per e-mail.", domanda_ritirata: "Domanda ritirata.",
   conclusa: "Richiesta di versamento inviata.", rimborso: "Domanda aggiornata.",
   noleggio: "Richiesta aggiornata.",
-  pubblicata: "Pubblicato: è sul sito in uno o due minuti.", tolta_dal_sito: "Tolto: sparisce dal sito in uno o due minuti.",
+  pubblicata: "Pubblicato: è sul sito in uno o due minuti.", rifiutato: "Annuncio rifiutato: abbiamo avvisato chi l’ha mandato.", tolta_dal_sito: "Tolto: sparisce dal sito in uno o due minuti.",
 };
 
 // errore da mostrare a chi usa la pagina
@@ -30,14 +30,14 @@ export function haRuolo(persona, ruolo) {
 
 // ------------------------------------------------------------------ e-mail (Brevo)
 
-export async function mail({ env, url }, a, nome, oggetto, corpo, rispondiA) {
+export async function mail({ env, url }, a, nome, oggetto, corpo, rispondiA, da = "CAS Ticino – Area riservata") {
   if (env.SVILUPPO === "1" && ["localhost", "127.0.0.1"].includes(url.hostname)) return console.log(`e-mail a ${a}: ${oggetto}\n${corpo}\n`);
   if (!env.BREVO_API_KEY) return console.log("e-mail non inviata: manca BREVO_API_KEY");
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify({
-      sender: { name: "CAS Ticino – Area riservata", email: env.MAIL_MITTENTE },
+      sender: { name: da, email: env.MAIL_MITTENTE },
       to: [{ email: a, name: nome }],
       ...(rispondiA ? { replyTo: { email: rispondiA } } : {}),
       subject: oggetto,
@@ -66,6 +66,12 @@ export async function passa({ env, io }, tabella, x, fatto, campi, [sql, ...valo
       .bind(tabella, x.id, adesso, io.nome, fatto),
   ]);
   return r.meta.changes > 0;
+}
+
+// quello che succede sul sito, per «Ultime modifiche» della redazione: è già successo, quindi un guasto qui non ferma niente
+export async function annota({ env }, id, chi, fatto) {
+  await env.DB.prepare("INSERT INTO registro (tabella, riga, quando, chi, fatto) VALUES ('redazione', ?, ?, ?, ?)")
+    .bind(id, new Date().toISOString(), chi, fatto).run().catch((e) => console.log("registro", e.message));
 }
 
 // registro di più righe insieme: Map id → [{quando, chi, fatto}]
@@ -193,31 +199,32 @@ export function elimina(azione, domanda, altro = "") {
 }
 
 // script e stile in più: solo per i moduli della redazione, gli unici con JavaScript
-export function pagina({ env, url, io, conti = {} }, titolo, corpo, stato = 200, { script = "", stile: altro = "" } = {}) {
+// pubblica { lingua, nome, torna, dove }: pagina per chi non ha accesso (annunci.js)
+export function pagina({ env, url, io, conti = {} }, titolo, corpo, stato = 200, { script = "", stile: altro = "", pubblica = { lingua: "it", nome: "Area riservata", torna: "Torna al sito", dove: env.SITO } } = {}) {
   const nonce = script && casuale();
   const voci = [["/", "Documenti"], ["/materiale", "Comanda materiale"], ["/rimborsi", "Rimborsi formazione"]];
   const gestione = io ? [
     ["materiale", "/gestione/materiale", "Comande", conti.materiale], ["materiale", "/gestione/noleggio", "Noleggio", conti.noleggio], ["rimborsi", "/gestione/rimborsi", "Rimborsi", conti.rimborsi],
-    ["redazione", "/redazione", "Redazione"], ["amministrazione", "/gestione/documenti", "Documenti"], ["amministrazione", "/gestione/persone", "Persone"],
+    ["redazione", "/redazione", "Redazione"], ["redazione", "/gestione/mercatino", "Mercatino", conti.mercatino], ["amministrazione", "/gestione/documenti", "Documenti"], ["amministrazione", "/gestione/persone", "Persone"],
   ].filter(([ruolo]) => haRuolo(io, ruolo)).map(([, ...v]) => v) : [];
   const voce = ([v, nome, n]) => html`<a href="${v}"${url.pathname === v || url.pathname.startsWith(`${v}/`) ? crudo(' aria-current="page"') : ""}>${nome}${
     n ? html` <span class="numero">${n}<span class="nascosto"> da elaborare</span></span>` : ""}</a>`;
   const ok = url.searchParams.get("ok") || "", fatto = stato === 200 && io && Object.hasOwn(FATTO, ok) ? FATTO[ok] : "";
   const tutta = html`<!doctype html>
-<html lang="it">
+<html lang="${pubblica.lingua}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>${titolo} · Area riservata · CAS Ticino</title>
+<title>${titolo} · ${pubblica.nome} · CAS Ticino</title>
 <link rel="icon" href="${env.SITO}assets/logo-cas.webp">
 <style>${crudo(stile(env.SITO) + altro)}</style>
 </head>
 <body>
 <header>
 <div class="largo testata">
-  <a class="marchio" href="/"><img src="${env.SITO}assets/logo-cas-stemma.webp" width="37" height="44" alt=""><span><strong>CAS Ticino</strong><small>Area riservata</small></span></a>
-  ${io ? html`<form class="esci" method="post" action="/esci"><span class="muted">${io.nome}</span><button>Esci</button></form>` : html`<a href="${env.SITO}">Torna al sito</a>`}
+  <a class="marchio" href="${pubblica.dove === env.SITO ? "/" : pubblica.dove}"><img src="${env.SITO}assets/logo-cas-stemma.webp" width="37" height="44" alt=""><span><strong>CAS Ticino</strong><small>${pubblica.nome}</small></span></a>
+  ${io ? html`<form class="esci" method="post" action="/esci"><span class="muted">${io.nome}</span><button>Esci</button></form>` : html`<a href="${pubblica.dove}">${pubblica.torna}</a>`}
 </div>
 ${io ? html`<nav class="largo" aria-label="Area riservata">${voci.map(voce)}</nav>` : ""}
 ${gestione.length ? html`<div class="gestione"><nav class="largo" aria-labelledby="gestione"><span id="gestione">Gestione</span>${gestione.map(voce)}</nav></div>` : ""}
@@ -236,7 +243,7 @@ ${script ? html`<script nonce="${nonce}">${crudo(script)}</script>` : ""}
 
 function politica(env) {
   const sito = new URL(env.SITO).origin;
-  return `default-src 'none'; style-src 'unsafe-inline'; img-src ${sito}; font-src ${sito}; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`;
+  return `default-src 'none'; style-src 'unsafe-inline'; img-src 'self' ${sito}; font-src ${sito}; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`;
 }
 
 // intestazioni di sicurezza su ogni risposta. Referrer-Policy: con «no-referrer» il browser manderebbe
