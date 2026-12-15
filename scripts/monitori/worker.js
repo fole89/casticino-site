@@ -17,7 +17,7 @@
 //   SVILUPPO=1       scrive le e-mail nel terminale invece di spedirle (vale solo su localhost)
 //   GITHUB_PROVA     un finto GitHub su localhost, al posto di quello vero
 
-import { RUOLI, Errore, haRuolo, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, protetta } from "./comune.js";
+import { RUOLI, Errore, haRuolo, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, protetta } from "./comune.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi } from "./rimborsi.js";
 import { redazione } from "./redazione.js";
@@ -385,8 +385,11 @@ async function cambiaPersona(c, id) {
   const p = await env.DB.prepare("SELECT * FROM monitori WHERE id = ?").bind(id).first();
   if (!p) throw new Errore("Persona non trovata.", 404);
   const via = f.get("azione") === "elimina";
-  const attivo = !via && f.get("attivo") === "1";
-  const ruoli = via ? "" : f.getAll("ruoli").filter((r) => Object.hasOwn(RUOLI, r)).join(",");
+  // il super-amministratore non si tocca: solo lui può correggere il proprio nome e indirizzo, ruoli e accesso restano
+  const fisso = eSuper(p);
+  if (fisso && (via || c.io.id !== id)) throw new Errore("Questa persona non si può modificare né eliminare.", 403);
+  const attivo = fisso || (!via && f.get("attivo") === "1");
+  const ruoli = fisso ? p.ruoli : via ? "" : f.getAll("ruoli").filter((r) => Object.hasOwn(RUOLI, r)).join(",");
 
   // deve sempre restare qualcuno che può gestire l'elenco
   if (!attivo || !haRuolo({ ruoli }, "amministrazione")) {

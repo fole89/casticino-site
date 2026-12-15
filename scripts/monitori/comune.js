@@ -20,8 +20,12 @@ export class Errore extends Error {
   constructor(messaggio, stato = 400) { super(messaggio); this.stato = stato; }
 }
 
+// «super»: ha tutti i ruoli, anche quelli futuri, e nessuno glieli può togliere (cambiaPersona() in worker.js). Non è in
+// RUOLI, quindi non compare nelle pagine e non si può dare da lì: solo dal database, vedi LEGGIMI.md
+export const eSuper = (persona) => persona.ruoli.split(",").includes("super");
+
 export function haRuolo(persona, ruolo) {
-  return persona.ruoli.split(",").includes(ruolo);
+  return eSuper(persona) || persona.ruoli.split(",").includes(ruolo);
 }
 
 // ------------------------------------------------------------------ e-mail (Brevo)

@@ -13,6 +13,9 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Gestione persone** (`/gestione/persone`, solo con il ruolo *Amministrazione*): si aggiunge una persona con
   nome, cognome ed e-mail, si danno i ruoli e si vede chi ha quali. Togliendo la spunta «Può entrare» l’accesso finisce subito, su tutti i dispositivi.
   L’ultimo amministratore non si può togliere: conviene averne almeno due.
+  Chi ha nel database anche il ruolo `super` ha sempre tutti i ruoli: nelle pagine appare come un normale amministratore, ma gli
+  altri non possono modificarlo né eliminarlo. Si dà e si toglie solo dal database, scrivendo tutti i ruoli (servono per gli avvisi via e-mail):
+  `UPDATE monitori SET ruoli = 'super,amministrazione,materiale,rimborsi,redazione' WHERE email = '…'`.
 - **Gestione documenti** (`/gestione/documenti`): solo PDF, fino a 20 MB, con titolo e categoria. Una categoria nuova si
   crea scrivendone il nome. Sostituendo il PDF il link resta lo stesso.
 - **Comanda materiale** (`/materiale`): il capogita scrive nome, quantità e link di ogni articolo. Non c’entra con il noleggio.

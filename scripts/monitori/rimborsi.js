@@ -6,6 +6,7 @@
 //   inviata → lista (budget dell'anno esaurito) → approvata; rifiutata: con un motivo; ritirata: dal capogita
 
 import {
+  haRuolo,
   Errore, html, pagina, modulo, vai, testo, mail, oggi, dataCh, dataValida, franchi, centesimi, giorno,
   responsabili, passa, registro, storia, archivia, invia,
 } from "./comune.js";
@@ -60,7 +61,7 @@ export async function rimborsi(c) {
   if (!m || post === !!m[2]) throw new Errore("Pagina non trovata.", 404);
   const x = await domanda(env, Number(m[1]));
   // la stessa risposta se non esiste o se è di un'altra persona
-  if (!x || (x.persona !== io.id && !(m[2] && io.ruoli.split(",").includes("rimborsi")))) throw new Errore("Domanda non trovata.", 404);
+  if (!x || (x.persona !== io.id && !(m[2] && haRuolo(io, "rimborsi")))) throw new Errore("Domanda non trovata.", 404);
   if (m[2]) return invia(env, x[m[2]], `${m[2]}-${x.id}`);
   return cambiaMia(c, x);
 }
