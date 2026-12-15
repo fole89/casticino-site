@@ -109,7 +109,7 @@
 <div class="container">
 <nav class="crumbs" aria-label="Fil d’Ariane"><a href="../fr/index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Protection des données</span></nav>
 <h1 id="page-h" class="display fit">Protection des données</h1>
-<p class="lead">Le site du CAS Ticino n’utilise ni cookies ni outils de statistique. Vous trouverez ici quelles données sont tout de même traitées quand vous le visitez ou nous écrivez, par qui et pourquoi.</p>
+<p class="lead">Nous ne recueillons que les données nécessaires, sans statistiques ni publicité. Vous trouverez ici lesquelles, à quoi elles servent et quels sont vos droits.</p>
 
 </div>
 </section>
@@ -121,11 +121,11 @@
 <p>Club Alpin Suisse CAS, Section Ticino<br>Case postale 112, 6998 Monteggio 2<br><a href="mailto:info@casticino.ch">info@casticino.ch</a></p>
 <p>Nous respectons la loi fédérale sur la protection des données (LPD).</p>
 
-<h2>Visite du site</h2>
-<p>Le site est hébergé par GitHub Pages (GitHub Inc., États-Unis). Comme tout serveur web, GitHub enregistre pour chaque visite l’adresse IP, la date et l’heure, la page demandée et le type de navigateur, pour faire fonctionner le service et pour la sécurité. La section ne reçoit pas ces données. GitHub adhère au Swiss-U.S. Data Privacy Framework ; les détails figurent dans la <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">déclaration de confidentialité de GitHub</a> (en anglais).</p>
-
 <h2>Cookies et mémoire du navigateur</h2>
-<p>Le site ne place pas de cookies et n’utilise pas d’outils de statistique, de publicité ou de profilage. Seul l’<a href="#area-monitori">espace des chefs de course</a>, qui a sa propre adresse, utilise deux cookies nécessaires à l’accès. Les polices de caractères sont chargées depuis le site lui-même. Le programme des courses garde la liste des courses pendant 10 minutes dans la mémoire de l’onglet du navigateur (sessionStorage), pour ouvrir plus vite le détail d’une course : elle ne contient pas de données personnelles et s’efface à la fermeture de l’onglet. Si vous fermez l’avis en haut des pages, le navigateur retient seulement quel avis vous avez fermé (localStorage), pour ne plus vous le montrer : cette information reste sur votre appareil et n’est envoyée à personne. Pour ouvrir le site plus vite et même sans réseau (par exemple si vous l’ajoutez à l’écran d’accueil), le navigateur garde en mémoire certaines pages, images et fichiers du site (service worker et cache) : ils restent sur votre appareil et s’effacent avec les données du site dans les réglages du navigateur.</p>
+<p>La visite du site ne nécessite pas de cookies. L’<a href="#area-monitori">espace des chefs de course</a> utilise ceux qui sont nécessaires à l’accès. Le navigateur peut enregistrer sur votre appareil certaines pages et préférences, pour ouvrir le site plus vite et même sans réseau : nous ne les recevons pas.</p>
+
+<h2>Prestataires</h2>
+<p>Pour le site, les formulaires et les e-mails, nous faisons appel à des prestataires informatiques en Suisse, dans l’Union européenne et aux États-Unis. Les prestataires américains adhèrent au Swiss-U.S. Data Privacy Framework. Pour faire fonctionner le service et pour la sécurité, ils enregistrent des données techniques comme l’adresse IP.</p>
 
 <h2>Programme des courses et photos</h2>
 <p>Le programme des courses et les photos des sorties sont chargés depuis Droptour (ssl.dropnet.ch, en Suisse), le service avec lequel la section gère les courses et les inscriptions : en ouvrant ces pages, votre navigateur se connecte à Droptour, qui reçoit votre adresse IP. L’inscription aux courses se fait sur Droptour ; les données que vous y saisissez servent à organiser la course et sont visibles pour les chefs de course.</p>
@@ -137,18 +137,10 @@
 <p>Si vous nous écrivez par e-mail, nous utilisons votre message uniquement pour vous répondre et donner suite à votre demande (par exemple en le transmettant au gardien d’une cabane ou au responsable d’un cours). Les annonces du Mercatino sont publiées avec le nom et le contact que vous indiquez et restent en ligne jusqu’à leur échéance ; vous pouvez demander leur retrait à tout moment.</p>
 
 <h2 id="noleggio">Location de matériel</h2>
-<p>Le formulaire de location envoie le nom, l’e-mail, le téléphone, les remarques, les dates et le matériel choisi à un petit service de la section sur Cloudflare Workers (Cloudflare Inc., États-Unis ; données stockées en Europe). Seul le responsable de la location les voit et les utilise pour confirmer la demande ainsi que pour le retrait et le retour. Les e-mails d’accusé de réception et de confirmation sont envoyés par Brevo (France). Les demandes sont effacées 12 mois après la fin de la location. Pour protéger le formulaire des programmes automatiques, Cloudflare Turnstile est chargé quand vous commencez à le remplir ; Cloudflare reçoit alors l’adresse IP et quelques informations techniques sur le navigateur, selon la <a href="https://www.cloudflare.com/fr-fr/privacypolicy/" rel="noopener">politique de confidentialité de Cloudflare</a>. Cloudflare adhère au Swiss-U.S. Data Privacy Framework.</p>
+<p>Nous utilisons les données du formulaire (nom, e-mail, téléphone, remarques, dates et matériel) pour confirmer la demande ainsi que pour le retrait et le retour. Seules les personnes qui gèrent la location les voient ; elles sont effacées 12 mois après la fin de la location. Pour protéger le formulaire des programmes automatiques, Cloudflare Turnstile est chargé quand vous commencez à le remplir ; Cloudflare reçoit alors l’adresse IP et quelques informations techniques sur le navigateur, selon sa <a href="https://www.cloudflare.com/fr-fr/privacypolicy/" rel="noopener">politique de confidentialité</a>.</p>
 
 <h2 id="area-monitori">Espace des chefs de course</h2>
-<p>Les chefs de course et les moniteurs du groupe jeunesse disposent d’un espace réservé à une adresse propre (« Area monitori », en italien). Il fonctionne sur Cloudflare Workers (Cloudflare Inc., États-Unis ; données et fichiers stockés en Europe) et envoie les e-mails par Brevo (France). Il charge les polices et le logo depuis ce site. Nous y traitons les données suivantes :</p>
-<ul>
-<li><strong>Accès</strong> : nom, adresse e-mail et fonction éventuelle des personnes autorisées, tant qu’elles figurent sur la liste. On entre avec un code envoyé par e-mail. L’adresse que vous saisissez pour demander le code est effacée après environ un jour.</li>
-<li><strong>Cookies</strong> : deux seulement, nécessaires à l’accès. L’un relie le code à votre navigateur et dure 10 minutes, l’autre vous garde connecté pendant 30 jours ou jusqu’à la déconnexion.</li>
-<li><strong>Commande de matériel</strong> : articles, remarques, montant, mode et état du paiement. Visibles pour les personnes qui gèrent les commandes. Effacement 12 mois après la clôture.</li>
-<li><strong>Contributions à la formation</strong> : cours, dates et prix, IBAN, titulaire du compte et adresse, activités accomplies, attestation et quittance éventuelle. Visibles pour les personnes qui gèrent les contributions ; le comité, qui décide, ne reçoit que le nom, le cours, les montants et les remarques, sans IBAN. Effacement 24 mois après la clôture.</li>
-<li><strong>Journal</strong> : pour chaque commande et chaque demande, qui a effectué quelle étape et quand. Visible pour les personnes qui la gèrent et effacé en même temps qu’elle.</li>
-</ul>
-<p>Les données nécessaires à un versement figurent aussi dans la comptabilité de la section, qui doit être conservée pendant la durée prévue par la loi.</p>
+<p>Pour les chefs de course et les moniteurs du groupe jeunesse, nous traitons le nom, l’e-mail et les données saisies pour les commandes de matériel et les contributions à la formation, y compris l’IBAN et les attestations, ainsi que les étapes de chaque dossier. Seules les personnes qui s’en occupent les voient. Nous effaçons les commandes 12 mois et les demandes de contribution 24 mois après leur clôture, sauf ce qui doit être conservé pour la comptabilité.</p>
 
 <h2>Personnes sur le site</h2>
 <p>Les noms, photos et présentations des membres du comité, des départements et des chefs de course sont publiés avec leur accord. Des photos de participants peuvent paraître dans les news et les récits de courses. Si vous souhaitez qu’une photo de vous ou votre nom soit retiré, écrivez-nous.</p>
