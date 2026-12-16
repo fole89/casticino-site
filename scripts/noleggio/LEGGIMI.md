@@ -17,13 +17,13 @@ gestisce nell’area riservata. I dati personali stanno solo lì, mai nel reposi
 - **Disponibilità**: per ogni giorno del periodo si sommano i pezzi delle richieste *da confermare*, *confermate* e
   *ritirate*. È libero il minimo su tutti i giorni. Un set (es. ARVA, sonda e pala) usa i pezzi singoli: si può
   noleggiare se tutti i suoi pezzi sono liberi, e chi noleggia il set li occupa.
-- **Richiesta**: da domani fino a tre mesi avanti (`ANTICIPO_SITO`), durata 1–30 giorni. Il socio riceve subito una ricevuta, che dice che
+- **Richiesta**: da domani fino a tre mesi avanti (`ANTICIPO`), durata 1–30 giorni. Il socio riceve subito una ricevuta, che dice che
   la richiesta vale solo con la conferma. Il responsabile riceve un’e-mail con tutti i dati: rispondendo a quell’e-mail
   si scrive direttamente al socio.
-- **Gite e corsi**: i capigita chiedono il materiale nell’area riservata (*Materiale gite*), da oggi fino a un anno avanti
-  (`ANTICIPO_AREA`). Gite giovani gratis, altre gite alle tariffe normali, corsi a prezzo forfettario scritto alla conferma. Sono
+- **Gite e corsi**: i capigita chiedono il materiale nell’area riservata (*Materiale gite*), da oggi fino a tre mesi avanti
+  (`ANTICIPO`). Gite giovani gratis, altre gite alle tariffe normali, corsi a prezzo forfettario scritto alla conferma. Sono
   richieste come le altre (colonna `tipo`) e usano gli stessi pezzi.
-- **A mano**: *Inserisci una richiesta* per chi telefona o passa di persona; nasce già confermata, con e-mail solo se lo si chiede.
+- **A mano**: *Inserisci una richiesta* per chi telefona o passa di persona; si può fino a un anno avanti (`ANTICIPO_GESTORE`), nasce già confermata, con e-mail solo se lo si chiede.
 - **Calendario**: pezzi occupati per articolo e giorno, ritiri e riconsegne del mese, materiale non ancora tornato (resta occupato
   finché non si segna la riconsegna).
 - **Gestione** nell’area riservata, voce *Noleggio*, con il ruolo *Gestione materiale* (il vecchio `/admin` porta lì):

@@ -122,7 +122,7 @@
   function piu(s, n) { var p = s.split('-'); return iso(new Date(+p[0], p[1] - 1, +p[2] + n)); }
   function conta(a, b) { var x = a.split('-'), y = b.split('-'); return Math.round((Date.UTC(y[0], y[1] - 1, y[2]) - Date.UTC(x[0], x[1] - 1, x[2])) / 864e5) + 1; }
   var domani = piu(iso(new Date()), 1);
-  // al massimo tre mesi prima (ANTICIPO_SITO e piuMesi() nel servizio): stesso giorno tre mesi dopo, o l'ultimo se non c'è
+  // al massimo tre mesi prima (ANTICIPO e piuMesi() nel servizio): stesso giorno tre mesi dopo, o l'ultimo se non c'è
   var o = new Date(), limite = new Date(o.getFullYear(), o.getMonth() + 3, Math.min(o.getDate(), new Date(o.getFullYear(), o.getMonth() + 4, 0).getDate()));
   dal.min = domani; dal.max = iso(limite);
   al.min = domani;

@@ -17,8 +17,8 @@ import { WorkerEntrypoint } from "cloudflare:workers";
 
 const ATTIVI = ["attesa", "confermata", "ritirata"];   // stati che occupano il materiale
 const MAX_GIORNI = 30;       // durata massima di un noleggio
-// quanto in là si può prenotare, in mesi: dal sito, e dall'area riservata (gite e corsi si organizzano prima)
-const ANTICIPO_SITO = 3, ANTICIPO_AREA = 12;
+// quanto in là si può prenotare, in mesi: soci e capigita, e chi gestisce quando inserisce una richiesta
+const ANTICIPO = 3, ANTICIPO_GESTORE = 12;
 const CONSERVA_MESI = 12;    // le richieste si cancellano 12 mesi dopo la fine del noleggio
 const SCADE_GIORNI = 7;      // una richiesta non confermata entro una settimana scade e libera il materiale
 const STATI = {
@@ -490,9 +490,10 @@ export class Gestione extends WorkerEntrypoint {
   }
 
   // materiale libero per un periodo, per i moduli dell'area riservata; { errore } se le date non vanno
-  async liberi(dal, al) {
-    const periodo = controllaDate(dal, al, true);
-    if (periodo.errore) return { errore: DATE[periodo.errore] };
+  // gestore: chi gestisce può prenotare più in là
+  async liberi(dal, al, gestore = false) {
+    const periodo = controllaDate(dal, al, true, gestore ? ANTICIPO_GESTORE : ANTICIPO);
+    if (periodo.errore) return { errore: erroreDate(periodo.errore, gestore) };
     const { inv, disp } = await calcolaLiberi(this.env, dal, al), gruppi = new Map();
     for (const a of Object.values(inv)) {
       const voci = (a.taglie ? Object.keys(a.taglie) : [null]).map((taglia) => {
@@ -507,8 +508,8 @@ export class Gestione extends WorkerEntrypoint {
   // richiesta dall'area riservata. d: { tipo, attivita, dal, al, nome, email, telefono, note, righe: [{chiave, quantita}], persona };
   // se la inserisce chi gestisce anche { gestore: nome, totale, avvisa }: nasce già confermata
   async crea(d) {
-    const { env, ctx } = this, periodo = controllaDate(d.dal, d.al, true);
-    if (periodo.errore) return { errore: DATE[periodo.errore] };
+    const { env, ctx } = this, periodo = controllaDate(d.dal, d.al, true, d.gestore ? ANTICIPO_GESTORE : ANTICIPO);
+    if (periodo.errore) return { errore: erroreDate(periodo.errore, d.gestore) };
     if (!Object.hasOwn(TIPI, d.tipo)) return { errore: "Scegli per cosa serve il materiale." };
     const x = await componi(env, periodo, d.righe.map(({ chiave, quantita }) => { const [articolo, taglia] = chiave.split(":"); return { articolo, taglia, quantita }; }), d.tipo !== "noleggio" || Boolean(d.gestore));
     if (x.errore === "esaurito") return { errore: `Non ci sono abbastanza pezzi liberi: ${x.righe_esaurite}. Controlla le quantità.` };
@@ -657,8 +658,10 @@ function elencoGiorni(dal, al) {
 // gli errori di controllaDate(), per l'area riservata
 const DATE = {
   date: "Indica il primo e l’ultimo giorno.", ordine: "L’ultimo giorno viene prima del primo.", passato: "Il primo giorno è già passato.",
-  lontano: "Si può prenotare al massimo un anno prima.", durata: `Al massimo ${MAX_GIORNI} giorni.`,
+  lontano: `Si può prenotare al massimo ${ANTICIPO} mesi prima.`, durata: `Al massimo ${MAX_GIORNI} giorni.`,
 };
+
+const erroreDate = (errore, gestore) => errore === "lontano" && gestore ? `Si può prenotare al massimo ${ANTICIPO_GESTORE} mesi prima.` : DATE[errore];
 
 // lo stesso giorno n mesi dopo, o l'ultimo del mese se non c'è (31 gennaio → 28 febbraio)
 function piuMesi(data, n) {
@@ -666,13 +669,13 @@ function piuMesi(data, n) {
   return new Date(Date.UTC(a, m - 1 + n, Math.min(g, ultimo))).toISOString().slice(0, 10);
 }
 
-// area: dall'area riservata si può cominciare anche oggi e prenotare più in là; dal sito da domani. Conta il primo giorno
-function controllaDate(dal, al, area = false) {
+// area: dall'area riservata si può cominciare anche oggi, dal sito da domani. mesi: anticipo massimo del primo giorno
+function controllaDate(dal, al, area = false, mesi = ANTICIPO) {
   const ok = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && piuGiorni(s, 0) === s;
   if (!ok(dal) || !ok(al)) return { errore: "date" };
   if (al < dal) return { errore: "ordine" };
   if (area ? dal < oggi() : dal <= oggi()) return { errore: "passato" };
-  if (dal > piuMesi(oggi(), area ? ANTICIPO_AREA : ANTICIPO_SITO)) return { errore: "lontano" };
+  if (dal > piuMesi(oggi(), mesi)) return { errore: "lontano" };
   const giorni = elencoGiorni(dal, al).length;
   if (giorni > MAX_GIORNI) return { errore: "durata", max: MAX_GIORNI };
   return { dal, al, giorni };

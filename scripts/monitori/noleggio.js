@@ -221,10 +221,10 @@ const passoMateriale = (liberi, d) => html`${liberi.gruppi.map(([gruppo, voci]) 
 const scegliTipo = (d, tipi) => html`<label>Per cosa serve <select name="tipo" required><option value="">Scegli…</option>${Object.entries(tipi).map(([k, nome]) => html`<option value="${k}"${d.tipo === k ? crudo(" selected") : ""}>${nome}</option>`)}</select></label>`;
 
 // il materiale libero nel periodo scelto, se le date vanno bene
-async function periodoScelto(c, d) {
+async function periodoScelto(c, d, gestore = false) {
   if (!d.dal && !d.al) return {};
   if (!dataValida(d.dal) || !dataValida(d.al)) return { errore: "Indica il primo e l’ultimo giorno." };
-  const liberi = await c.env.NOLEGGIO.liberi(d.dal, d.al);
+  const liberi = await c.env.NOLEGGIO.liberi(d.dal, d.al, gestore);
   return liberi.errore ? { errore: liberi.errore } : { liberi };
 }
 
@@ -235,7 +235,7 @@ const sezioneQuando = (d, via) => html`<input type="hidden" name="dal" value="${
 // ------------------------------------------------------------------ richiesta inserita da chi gestisce (telefono, di persona)
 
 async function paginaInserisci(c, { d = daIndirizzo(c), errore = "" } = {}) {
-  const p = await periodoScelto(c, d), via = "/gestione/noleggio/nuova", avviso = errore || p.errore;
+  const p = await periodoScelto(c, d, true), via = "/gestione/noleggio/nuova", avviso = errore || p.errore;
   return pagina(c, "Inserisci una richiesta", html`
     <h1>Inserisci una richiesta</h1>
     <p class="lead">Per chi telefona o passa di persona. La richiesta nasce già confermata e il materiale risulta occupato.</p>
@@ -303,7 +303,7 @@ async function paginaGite(c, { d = daIndirizzo(c), errore = "" } = {}) {
       </div></section>
     </form>` : html`
     <section><h2>Nuova richiesta</h2>
-      <p>Scegli le date, dal ritiro alla riconsegna: vedi subito cosa è libero. Il ritiro è al magazzino di Manno.</p>
+      <p>Scegli le date, dal ritiro alla riconsegna, al massimo tre mesi prima: vedi subito cosa è libero. Il ritiro è al magazzino di Manno.</p>
       ${passoDate(via, d)}
     </section>`;
   const elenco = html`
