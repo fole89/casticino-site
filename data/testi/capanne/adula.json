@@ -1,4 +1,9 @@
 {
+  "foto": "assets/img/guardiani/adula-1.webp",
+  "foto_alt": "Il guardiano e due aiutanti davanti all’entrata della capanna in pietra",
+  "foto_alt_de": "Der Hüttenwart und zwei Helfer vor dem Eingang der Steinhütte",
+  "foto_alt_fr": "Le gardien et deux aides devant l’entrée de la cabane en pierre",
+  "foto_alt_en": "The hut keeper and two helpers in front of the entrance of the stone hut",
   "guardiani": "Sono Lele, alla Capanna Adula dal 2024, insieme alla mia compagna Mirella. La passione per la montagna e l’esperienza come aiuto in altre capanne oltralpe mi hanno portato a lasciare il mio lavoro per vivere a contatto con la gente e la natura.\n\nDurante la stagione ci aiutano giovani che hanno voglia di vivere un’esperienza unica in quota. Un sogno diventato realtà.",
   "guardiani_de": "Ich bin Lele, seit 2024 auf der Capanna Adula, zusammen mit meiner Partnerin Mirella. Die Leidenschaft für die Berge und die Erfahrung als Helfer in anderen Hütten jenseits der Alpen haben mich dazu gebracht, meinen Beruf aufzugeben, um mit den Menschen und der Natur zu leben.\n\nWährend der Saison helfen uns junge Leute, die Lust auf ein einzigartiges Erlebnis in der Höhe haben. Ein Traum, der wahr geworden ist.",
   "guardiani_en": "I’m Lele, at Capanna Adula since 2024 together with my partner Mirella. My passion for the mountains and my experience as a helper in other huts on the far side of the Alps led me to give up my job to live with people and nature.\n\nDuring the season we are helped by young people keen on a unique experience at altitude. A dream come true.",
@@ -10,7 +15,12 @@
       "ruolo_de": "Hüttenwart",
       "ruolo_en": "Hut keeper",
       "ruolo_fr": "Gardien",
-      "foto": "lele"
+      "foto": "assets/img/guardiani/adula-2.webp",
+      "traduzioni": {
+        "ruolo_de": "520783398a36:1b32f25c7b31",
+        "ruolo_fr": "520783398a36:c942b26a850d",
+        "ruolo_en": "520783398a36:bf82b5b6eb2f"
+      }
     },
     {
       "nome": "Mirella",
@@ -18,7 +28,12 @@
       "ruolo_de": "Mit Lele in der Hütte",
       "ruolo_en": "With Lele at the hut",
       "ruolo_fr": "À la cabane avec Lele",
-      "foto": "mirella"
+      "foto": "assets/img/guardiani/adula-3.webp",
+      "traduzioni": {
+        "ruolo_de": "2b3f08a5155b:4aef70208d16",
+        "ruolo_fr": "2b3f08a5155b:45e8f40b847b",
+        "ruolo_en": "2b3f08a5155b:c2a0267649b7"
+      }
     }
   ],
   "tariffe": [
@@ -183,6 +198,9 @@
   "traduzioni": {
     "guardiani_de": "cc2995d7f2ec:935eb717cbaf",
     "guardiani_en": "cc2995d7f2ec:b170c19a7304",
-    "guardiani_fr": "cc2995d7f2ec:2619bd3757a3"
+    "guardiani_fr": "cc2995d7f2ec:2619bd3757a3",
+    "foto_alt_de": "88a67736f5e8:4c253ea63864",
+    "foto_alt_fr": "88a67736f5e8:7cc46d05d06b",
+    "foto_alt_en": "88a67736f5e8:5f2fe53db23b"
   }
 }

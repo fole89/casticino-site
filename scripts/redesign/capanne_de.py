@@ -125,7 +125,7 @@ CONTENUTI_DE = {
         cucina="""<p>Ein einfaches, ehrliches Angebot mit einheimischer, aber nicht nur tessinischer Prägung: kalte Teller mit Wurst und Käse aus der Region, Suppen, frische Gnocchi und Polenta mit verschiedenen Beilagen, je nach Saison und Angebot.</p>
 <p>Für Übernachtungsgäste kochen wir Spezialitäten aus der Gegend, mit einem Menü, das je nach Anlass wechselt, inspiriert von den Bergen und mehr.</p>
 <p>Vegetarier, Veganer und Gäste mit besonderer Ernährung sind willkommen: Bitte melden Sie sich frühzeitig, damit wir alle zufriedenstellen können.</p>""",
-        team=dict(img=("guardiani", "Valeria und Paco, Hüttenwarte der Capanna Campo Tencia")),
+        team=True,
         accessi=f"""<p>Im Sommer erreicht man die Hütte bequem zu Fuss, auf familienfreundlichen Wegen; im Winter mit Ski ab Dalpe durch das Val Piumogna.</p>
 <p><strong>Nach Dalpe:</strong> von Norden oder Süden auf der A2, Ausfahrt Rodi-Quinto; mit dem öffentlichen Verkehr bis Rodi und von dort mit dem <a href="https://www.postauto.ch/de" rel="noopener">Postauto</a>.</p>
 <ul>
@@ -282,7 +282,7 @@ CONTENUTI_DE = {
 <p><strong>Wichtig:</strong> Teilen Sie uns rechtzeitig mit, wenn Sie vegetarisch oder vegan essen oder Allergien und Unverträglichkeiten haben: Wir bereiten Ihnen gerne ein passendes Menü zu.</p>
 <p>Die Zimmer werden nach Eingang der Reservation und Grösse der Gruppe zugeteilt; Zimmer können nicht exklusiv reserviert werden. Wenn die Hütte bewartet ist, ist die Halbpension obligatorisch.</p>
 <p>Hunde sind willkommen, aber nicht in den Zimmern und Aufenthaltsräumen: Bitte melden Sie sie vor der Ankunft an.</p>""",
-        team=dict(titolo="Der Hüttenwart", img=("guardiano", "Emanuele Vellati, Hüttenwart der Capanna Cristallina, im Schnee mit dem Basodino im Hintergrund")),
+        team=True,
         accessi="""<p>Im Sommer erreicht man die Hütte in einigen Stunden zu Fuss, meist auf familienfreundlichen Wegen; im Winter mit Ski aus dem Bedrettotal, von Robiei oder aus dem Val Formazza.</p>
 <ul>
 <li>Ab Ossasco: 3 h 30.</li>
@@ -373,7 +373,7 @@ CONTENUTI_DE = {
 <p>Für Übernachtungsgäste gibt es abends Gerichte und Spezialitäten mit saisonalen Produkten, und ein reichhaltiges Frühstück gibt Kraft für neue Abenteuer.</p>
 <p><strong>Wichtig:</strong> Teilen Sie uns rechtzeitig mit, wenn Sie vegetarisch oder vegan essen oder Allergien und Unverträglichkeiten haben.</p>
 <p>Hunde sind willkommen, aber nicht in den Zimmern: Für sie gibt es einen Platz draussen. Bitte melden Sie Ihren Hund vorher an.</p>""",
-        team=dict(img=("guardiani", "Der Hüttenwart und zwei Helfer vor dem Eingang der Steinhütte")),
+        team=True,
         accessi="""<p><strong>Im Sommer</strong> erreicht man die Hütte bequem über den flachen Saumweg durch das Val Carassino ab Compietto. Das Tal ist etwa 6 km lang und führt an zwei Alpen vorbei, der Alpe Bolla und der Alpe Bresciana, wo ein ausgezeichneter Käse entsteht, den man auch in der Hütte geniesst. Der nahe Bach macht den Weg an heissen Tagen ideal für Familien; mit dem Mountainbike genügt etwa eine Stunde.</p>
 <p><strong>Im Winter</strong> steigt man mit Ski ab Dangio durch das Val Soi auf, oder ab Ghirone über den Luzzone und das Val Carassino, bei sicherem Schnee und am besten im Frühling.</p>
 <ul>
@@ -480,7 +480,7 @@ CONTENUTI_DE = {
 <p><strong>Wichtig:</strong> Teilen Sie uns rechtzeitig mit, wenn Sie vegetarisch oder vegan essen oder Allergien und Unverträglichkeiten haben.</p>
 <p>Für Kinder gibt es Spiele, Bücher, Papier und Farbstifte; am Weg sieht man mit etwas Glück Murmeltiere. Hunde sind willkommen, dürfen aber nicht in die Hütte: Für die Nacht steht der geschützte, trockene Holzschopf mit Decke und Näpfen bereit. Bitte vorher melden.</p>
 <p>Im Sommer hilft die Materialseilbahn bei der Versorgung, der Helikopter bleibt aber unverzichtbar: Bitte nehmen Sie Ihre Abfälle wieder mit ins Tal.</p>""",
-        team=dict(titolo="Der Hüttenwart", img=("fabio", "Fabio Merzaghi in der Küche mit frisch gebackenen Kuchen")),
+        team=True,
         accessi="""<p>Im Sommer erreicht man die Hütte bequem zu Fuss, meist auf familienfreundlichen Wegen. Im Winter steigt man mit Ski durch das Val Camadra und über den Greinapass auf (5-6 h), nur bei gesetztem Schnee und wenn die seitlichen Hänge entladen sind.</p>
 <ul>
 <li>Ab Lago di Luzzone, Alpe Garzott: 2 h.</li>
@@ -577,7 +577,7 @@ CONTENUTI_DE = {
 <li>Grill auf der Terrasse im Sommer, Wild im Herbst, Käsefondue im Winter.</li>
 </ul>
 <p>Frühstück ab 7.45 Uhr (im Winter ab 8 Uhr). Hunde sind in der Hütte nicht erlaubt; Minderjährige sind in Begleitung eines Erwachsenen willkommen. Ab 22 Uhr bitte Rücksicht auf die Schlafenden nehmen.</p>""",
-        team=dict(titolo="Die Hüttenwarte", img=("gestori", "James Mauri und Serge Santese auf den Weiden vor der Hütte")),
+        team=True,
         accessi="""<p>Zu Fuss oder mit dem Mountainbike ist die Hütte ohne grosse Schwierigkeiten erreichbar, meist auf familienfreundlichen Wegen. Auch im Winter kommt man mit Ski oder Schneeschuhen hinauf, aber denken Sie daran, dass die Verhältnisse in den Bergen anders sein können als im Tal. Parkplätze im Tal sind knapp: besser mit dem öffentlichen Verkehr.</p>
 <ul>
 <li>Ab Corticiasca: 1 h 30.</li>

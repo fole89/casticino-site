@@ -56,8 +56,8 @@ const RACCOLTE = {
   },
   capanne: {
     percorso: (voce) => Object.hasOwn(CAPANNE, voce) && !SENZA_GUARDIANI.includes(voce) ? `data/testi/capanne/${voce}.json` : null,
-    modifica: "Guardiani", rientro: 2, cosa: ["", "Modificato testo dei guardiani"], nome: (d, voce) => CAPANNE[voce],
-    elenco: elencoCapanne, campi: campiGuardiani, bozza: bozzaGuardiani, controlla: controllaGuardiani, anteprima: true,
+    modifica: "Guardiani", rientro: 2, cosa: ["", "Modificati guardiani"], nome: (d, voce) => CAPANNE[voce],
+    elenco: elencoCapanne, campi: campiGuardiani, bozza: bozzaGuardiani, controlla: controllaGuardiani, carica: caricaGuardiani, anteprima: true,
   },
 };
 
@@ -500,26 +500,103 @@ function svuotaAvviso(d) {
   return { ...d, ...("notifica" in d ? { notifica: false } : {}), importante: false, testo: "", testo_de: "", testo_en: "", testo_fr: "", link: "", scadenza: "" };
 }
 
-// ------------------------------------------------------------------ testo dei guardiani
+// ------------------------------------------------------------------ guardiani: «Chi vi accoglie»
+
+const DOVE_GUARDIANI = "assets/img/guardiani", MAX_PERSONE = 6;
 
 function elencoCapanne(c) {
   return pagina(c, "Testi guardiani", html`
     <h1>Testi guardiani</h1>
-    <p>Il testo accanto alla foto dei guardiani, sulla pagina di ogni capanna.</p>
+    <p>«Chi vi accoglie», sulla pagina di ogni capanna: una foto con il testo e, se serve, le persone con la loro piccola foto.</p>
     <ul class="elenco">${Object.entries(CAPANNE).filter(([k]) => !SENZA_GUARDIANI.includes(k)).map(([k, nome]) => html`
       <li><a href="/redazione/capanne/${k}">${nome}</a></li>`)}</ul>`);
 }
 
 function campiGuardiani(c, d, voce) {
   const opzioni = { righe: 10, max: 10000, barra: "grassetto corsivo elenco numeri link" };
+  const inPreparazione = JSON.stringify(d).includes("/caricato-");
   return html`
     <p class="dove">${CAPANNE[voce]}</p>
+    ${inPreparazione ? html`<p class="nota">Appena pubblicata: le foto sono ancora in preparazione. Aspetta un paio di minuti e ricarica la pagina prima di modificarla.</p>` : ""}
+    ${d.foto ? html`<input type="hidden" name="foto_attuale" value="${d.foto}">${fotoPresente(c, d.foto, "foto_togli")}` : ""}
+    ${fotoInput(d.foto ? "Sostituisci la foto" : "Foto", "foto", "Orizzontale: sul sito si vede in formato 3:2. Anche grande, si rimpicciolisce da sola.")}
+    ${campo("Descrizione della foto", "foto_alt", d.foto_alt, { aiuto: "Cosa si vede, per chi non può vederla (es. «I guardiani davanti alla capanna»). Si traduce da sola." })}
     ${area("Testo", "guardiani", d.guardiani, { ...opzioni, richiesto: true, aiuto: "Una riga vuota separa i paragrafi." })}
-    ${traduzioni(d, "guardiani", opzioni)}`;
+    ${traduzioni(d, "guardiani", opzioni)}
+    <fieldset class="gruppo"><legend>Persone (facoltative)</legend>
+      <small>Compaiono sotto il testo, con una piccola foto, il nome e una descrizione di poche parole.</small>
+      ${(d.persone || []).map((p, i) => campiPersona(c, p, i))}
+      ${campiPersona(c, {}, -1)}
+    </fieldset>`;
 }
 
-function bozzaGuardiani(f, d) { return { ...d, guardiani: scritto(f, "guardiani", 10000), ...bozzaTraduzioni(f, "guardiani", 10000) }; }
-function controllaGuardiani(d) { if (!d.guardiani) throw new Errore("Manca il testo."); }
+// tutti i blocchi hanno gli stessi campi, così l'ordine basta per abbinarli
+function campiPersona({ env }, p, i) {
+  return html`
+      <div class="allegato"${i < 0 ? crudo(' data-ripeti="Aggiungi un’altra persona"') : ""}>
+        ${p.foto ? html`<div class="foto foto--persona"><img src="${env.SITO + p.foto}" alt="" loading="lazy"></div>` : ""}
+        ${campo(i < 0 ? "Aggiungi: nome" : "Nome", "persona_nome", p.nome, { max: 100 })}
+        <input type="hidden" name="persona_attuale" value="${p.foto || ""}">
+        ${campo("Descrizione", "persona_ruolo", p.ruolo, { max: 150, aiuto: i < 0 ? "Es. «Guardiana» o «In capanna con Lele». Si traduce da sola." : "" })}
+        ${fotoInput(p.foto ? "Sostituisci la foto" : "Foto", "persona_foto", p.foto ? "" : "Con il viso ben visibile: sul sito è molto piccola.")}
+        ${i < 0 ? "" : html`<label class="spunta"><input type="checkbox" name="persona_togli" value="${i}"> Togli questa persona</label>`}
+      </div>`;
+}
+
+// persone scritte nel modulo, senza quelle tolte e senza i blocchi lasciati vuoti
+function personeScritte(f) {
+  const ruoli = f.getAll("persona_ruolo"), attuali = f.getAll("persona_attuale"), foto = f.getAll("persona_foto"), togli = f.getAll("persona_togli");
+  return f.getAll("persona_nome").map((nome, i) => ({
+    nome: testo(nome, 100), ruolo: testo(ruoli[i], 150), attuale: attuali[i] || "", file: foto[i] instanceof File && foto[i].size ? foto[i] : null, via: togli.includes(String(i)),
+  })).filter((p) => !p.via && (p.nome || p.ruolo || p.attuale || p.file));
+}
+
+function bozzaGuardiani(f, d) {
+  const vecchie = d.persone || [];
+  const persone = personeScritte(f).map((p) => {
+    // il nome serve se intanto il workflow ha dato alla foto il suo nome definitivo
+    const prima = p.attuale ? vecchie.find((v) => v.foto === p.attuale) || vecchie.find((v) => v.nome === p.nome) : null;
+    return { ...prima, nome: p.nome, ruolo: p.ruolo };
+  });
+  const nuovo = { ...d, foto: f.get("foto_togli") ? "" : d.foto, foto_alt: testo(f.get("foto_alt"), 200), guardiani: scritto(f, "guardiani", 10000), ...bozzaTraduzioni(f, "guardiani", 10000), persone };
+  for (const k of ["foto", "foto_alt", "persone"]) if (!nuovo[k] || !nuovo[k].length) delete nuovo[k];
+  return nuovo;
+}
+
+function controllaGuardiani(d) {
+  if (!d.guardiani) throw new Errore("Manca il testo.");
+  const persone = d.persone || [];
+  if (persone.length > MAX_PERSONE) throw new Errore(`Al massimo ${MAX_PERSONE} persone per capanna.`);
+  if (persone.some((p) => !p.nome)) throw new Errore("Scrivi il nome di ogni persona.");
+}
+
+async function caricaGuardiani(f, d) {
+  const caricati = [], aggiungi = async (file) => { const p = await prepara(file, DOVE_GUARDIANI, FOTO); caricati.push(p); return p.percorso; };
+  const [principale] = scelti(f, "foto");
+  if (principale) d = { foto: "", ...d, foto: await aggiungi(principale) };
+  for (const [i, p] of personeScritte(f).entries()) {
+    if (p.file) d.persone[i].foto = await aggiungi(p.file);
+    if (!d.persone[i].foto) throw new Errore(`Manca la foto di «${p.nome}».`);
+  }
+  return [d, caricati];
+}
+
+// la sezione come la farà hut_extra() in scripts/redesign/pagine_capanne.py
+async function anteprimaGuardiani(f, mostrabile) {
+  const sulSito = (src) => /^assets\/img\/guardiani\/[\w.-]+$/.test(src || "") ? src : "";
+  const [principale] = scelti(f, "foto"), t = scritto(f, "guardiani", 10000);
+  const foto = principale ? await mostrabile(principale) : f.get("foto_togli") ? "" : sulSito(f.get("foto_attuale")), persone = [];
+  for (const p of personeScritte(f)) persone.push({ ...p, foto: p.file ? await mostrabile(p.file) : sulSito(p.attuale) });
+  return html`
+<section class="section"><div class="container hut-life"><div class="hut-team">
+<p class="small">Anteprima: non è ancora pubblicato.</p>
+<h2 class="h2">Chi vi accoglie</h2>
+<div class="hut-team-body">
+${foto ? html`<figure><img src="${foto}" alt="${f.get("foto_alt")}"></figure>` : ""}
+<div><div class="prose">${t ? crudo(markdown(t)) : html`<p>Manca il testo.</p>`}</div>
+${persone.length ? html`<div class="members">${persone.map((p) => html`<div class="member"><div class="member-photo">${p.foto ? html`<img src="${p.foto}" alt="">` : ""}</div><div class="member-body"><strong>${p.nome || "Manca il nome"}</strong><span>${p.ruolo}</span></div></div>`)}</div>` : ""}
+</div></div></div></div></section>`;
+}
 
 // ------------------------------------------------------------------ anteprima
 
@@ -534,21 +611,21 @@ async function anteprima(c) {
   const data = testo(f.get("date"), 16).slice(0, 10);
   const giorno = dataValida(data) ? new Intl.DateTimeFormat("it-CH", { timeZone: "UTC", dateStyle: "long" }).format(new Date(`${data}T00:00:00Z`)) : "";
   const vecchi = f.getAll("allegato"), allegati = [...f.getAll("allegato_titolo").filter((_, i) => !f.getAll("allegato_togli").includes(vecchi[i])), ...f.getAll("nuovo_titolo")];
-  const scritta = scritto(f, news ? "testo" : "guardiani", 50000);
+  const scritta = scritto(f, "testo", 50000);
   const tutta = html`<!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <base href="${env.SITO}"><title>Anteprima · CAS Ticino</title><link rel="stylesheet" href="assets/site.css"></head>
-<body><main>
+<body><main>${news ? html`
 <section class="page-hero article-hero"><div class="container">
 <p class="small">Anteprima: non è ancora pubblicato.</p>
-${news ? html`<p class="news-meta"><time>${giorno}</time>${f.get("category") ? html`<span class="news-cat">${f.get("category")}</span>` : ""}</p>
-<h1 class="article-title">${f.get("title") || "Senza titolo"}</h1>` : ""}
+<p class="news-meta"><time>${giorno}</time>${f.get("category") ? html`<span class="news-cat">${f.get("category")}</span>` : ""}</p>
+<h1 class="article-title">${f.get("title") || "Senza titolo"}</h1>
 </div></section>
 <section class="section section--tight"><div class="container article${foto ? "" : " article--noimg"}">
 ${foto ? html`<figure class="article-figure"><img src="${foto}" alt="${f.get("alt")}"></figure>` : ""}
 <div class="prose">${scritta ? crudo(markdown(scritta, (src) => nuove[src])) : html`<p>${f.get("sha") ? "Il testo resta quello che è ora sul sito." : "Manca il testo."}</p>`}${
   allegati.filter(Boolean).map((t) => html`<p><a class="file-link">${t}</a></p>`)}</div>
-</div></section>
+</div></section>` : await anteprimaGuardiani(f, mostrabile)}
 </main></body></html>`;
   return new Response(tutta.s, { headers: {
     "Content-Type": "text/html; charset=utf-8",

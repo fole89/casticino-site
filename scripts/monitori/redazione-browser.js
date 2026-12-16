@@ -19,6 +19,7 @@ export const STILE = `
 .foto{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
 .foto img{width:150px;max-height:150px;object-fit:contain;background:var(--surface)}
 .foto label{width:auto}
+.foto--persona img{width:72px;height:72px;object-fit:cover;object-position:center 22%}
 .altro{width:100%}
 .altro summary{cursor:pointer;font-size:15px;font-weight:550;color:var(--ink-2)}
 .altro>*+*{margin-top:18px}

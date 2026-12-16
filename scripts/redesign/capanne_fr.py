@@ -126,7 +126,7 @@ CONTENUTI_FR = {
         cucina="""<p>Un menu simple et sincère au goût local, mais pas seulement tessinois : assiettes froides de charcuterie et de fromages de la région, soupes, gnocchis frais et polenta avec différents accompagnements, selon la saison et les disponibilités.</p>
 <p>Pour les hôtes qui passent la nuit, nous cuisinons des spécialités de la région, avec un menu qui change selon l’occasion, inspiré de la montagne et d’ailleurs.</p>
 <p>Végétariens, végans et hôtes avec un régime particulier sont les bienvenus : merci de nous prévenir à temps, pour que nous puissions bien accueillir chacun.</p>""",
-        team=dict(img=("guardiani", "Valeria et Paco, gardiens de la Capanna Campo Tencia")),
+        team=True,
         accessi=f"""<p>En été, la cabane s’atteint facilement à pied, par des sentiers adaptés aux familles ; en hiver à skis depuis Dalpe par le Val Piumogna.</p>
 <p><strong>Pour Dalpe :</strong> du nord ou du sud par l’A2, sortie Rodi-Quinto ; en transports publics jusqu’à Rodi, puis en <a href="https://www.postauto.ch/fr" rel="noopener">CarPostal</a>.</p>
 <ul>
@@ -283,7 +283,7 @@ CONTENUTI_FR = {
 <p><strong>Important :</strong> prévenez-nous à temps si vous êtes végétarien ou végan ou si vous avez des allergies ou des intolérances : nous préparerons volontiers un menu adapté.</p>
 <p>Les chambres sont attribuées selon l’ordre d’arrivée des réservations et la taille du groupe ; elles ne peuvent pas être réservées en exclusivité. Quand la cabane est gardiennée, la demi-pension est obligatoire.</p>
 <p>Les chiens sont les bienvenus, mais pas dans les chambres ni dans les salles communes : merci de nous prévenir avant votre arrivée.</p>""",
-        team=dict(titolo="Le gardien", img=("guardiano", "Emanuele Vellati, gardien de la Capanna Cristallina, dans la neige avec le Basodino derrière")),
+        team=True,
         accessi="""<p>En été, la cabane est à quelques heures de marche, surtout par des sentiers adaptés aux familles ; en hiver à skis depuis le Val Bedretto, Robiei ou le Val Formazza.</p>
 <ul>
 <li>D’Ossasco : 3 h 30.</li>
@@ -374,7 +374,7 @@ CONTENUTI_FR = {
 <p>Pour les hôtes qui passent la nuit, il y a le soir des plats et des spécialités avec des produits de saison, et un petit-déjeuner copieux donne des forces pour de nouvelles aventures.</p>
 <p><strong>Important :</strong> prévenez-nous à temps si vous êtes végétarien ou végan ou si vous avez des allergies ou des intolérances.</p>
 <p>Les chiens sont les bienvenus, mais pas dans les chambres : une place les attend dehors. Merci de nous signaler votre chien à l’avance.</p>""",
-        team=dict(img=("guardiani", "Le gardien et deux aides devant l’entrée de la cabane en pierre")),
+        team=True,
         accessi="""<p><strong>En été</strong>, la cabane s’atteint facilement par le chemin muletier plat du Val Carassino depuis Compietto. La vallée fait environ 6 km et passe par deux alpages, l’Alpe Bolla et l’Alpe Bresciana, où l’on fabrique un excellent fromage, que l’on peut aussi déguster à la cabane. Le torrent tout proche rend le sentier idéal pour les familles par les jours chauds ; à VTT, environ une heure suffit.</p>
 <p><strong>En hiver</strong>, on monte à skis depuis Dangio par le Val Soi, ou depuis Ghirone par le Luzzone et le Val Carassino, avec une neige sûre et de préférence au printemps.</p>
 <ul>
@@ -481,7 +481,7 @@ CONTENUTI_FR = {
 <p><strong>Important :</strong> prévenez-nous à temps si vous êtes végétarien ou végan ou si vous avez des allergies ou des intolérances.</p>
 <p>Pour les enfants, il y a des jeux, des livres, du papier et des crayons de couleur ; le long du sentier, avec un peu de chance, on voit des marmottes. Les chiens sont les bienvenus mais ne peuvent pas entrer dans la cabane : pour la nuit, le bûcher abrité et sec est prêt avec une couverture et des gamelles. Merci de nous prévenir à l’avance.</p>
 <p>En été, le téléphérique de service aide pour le ravitaillement, mais l’hélicoptère reste indispensable : merci de redescendre vos déchets dans la vallée.</p>""",
-        team=dict(titolo="Le gardien", img=("fabio", "Fabio Merzaghi dans la cuisine avec des gâteaux tout juste sortis du four")),
+        team=True,
         accessi="""<p>En été, la cabane s’atteint facilement à pied, surtout par des sentiers adaptés aux familles. En hiver, on monte à skis par le Val Camadra et le col de la Greina (5-6 h), seulement avec une neige stable et quand les pentes latérales se sont déchargées.</p>
 <ul>
 <li>Du lac de Luzzone, Alpe Garzott : 2 h.</li>
@@ -578,7 +578,7 @@ CONTENUTI_FR = {
 <li>Grillades sur la terrasse en été, gibier en automne, fondue au fromage en hiver.</li>
 </ul>
 <p>Petit-déjeuner dès 7 h 45 (dès 8 h en hiver). Les chiens ne sont pas admis dans la cabane ; les mineurs sont les bienvenus accompagnés d’un adulte. À partir de 22 h, merci de respecter ceux qui dorment.</p>""",
-        team=dict(titolo="Les gardiens", img=("gestori", "James Mauri et Serge Santese sur les pâturages devant la cabane")),
+        team=True,
         accessi="""<p>À pied ou à VTT, la cabane s’atteint facilement, surtout par des sentiers adaptés aux familles. En hiver aussi, on peut monter à skis ou à raquettes, mais n’oubliez pas que les conditions en montagne peuvent être différentes de celles de la vallée. Les places de parc dans la vallée sont limitées : mieux vaut prendre les transports publics.</p>
 <ul>
 <li>De Corticiasca : 1 h 30.</li>

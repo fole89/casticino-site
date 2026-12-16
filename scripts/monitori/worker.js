@@ -546,7 +546,7 @@ async function cambiaPersona(c, id) {
   if (!attivo || !haRuolo({ ruoli }, "amministrazione")) {
     const { n } = await env.DB.prepare(
       "SELECT COUNT(*) AS n FROM monitori WHERE id <> ? AND attivo = 1 AND ',' || ruoli || ',' LIKE '%,amministrazione,%'").bind(id).first();
-    if (!n) throw new Errore("È l’unica persona con l’amministrazione: prima dai questo ruolo a qualcun altro.", 409);
+    if (!n) throw new Errore("È l’unica persona con il ruolo «Amministratore»: prima dai questo ruolo a qualcun altro.", 409);
   }
   const esci = env.DB.prepare("DELETE FROM sessioni WHERE monitore = ?").bind(id);
   if (via) {

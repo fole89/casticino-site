@@ -1,7 +1,7 @@
 // Area riservata: parti usate da worker.js, materiale.js, rimborsi.js e redazione.js (ruoli, e-mail, modelli HTML, pagina, utilità).
 
 // ruoli oltre a quello di capogita semplice
-export const RUOLI = { amministrazione: "Amministrazione", materiale: "Gestione materiale", formazione: "Responsabile formazione", rimborsi: "Responsabile rimborsi", redazione: "Redattore del sito" };
+export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale", formazione: "Formazione", rimborsi: "Rimborsi", redazione: "Redattore" };
 
 // messaggi dopo un'azione riuscita (?ok=…): testi fissi, mai presi dall'indirizzo
 const FATTO = {
@@ -229,7 +229,7 @@ const GESTIONE = [
     ["/gestione/documenti", "Documenti interni", "Carica, sostituisci o togli i documenti dell’area riservata.", "amministrazione"],
     ["/redazione/news", "News", "Scrivi e correggi le news del sito.", "redazione"],
     ["/redazione/avvisi", "Avvisi", "La barra in cima al sito e gli avvisi delle capanne.", "redazione"],
-    ["/redazione/capanne", "Testi guardiani", "La presentazione dei guardiani di ogni capanna.", "redazione"],
+    ["/redazione/capanne", "Testi guardiani", "Foto, testo e persone di «Chi vi accoglie», per ogni capanna.", "redazione"],
   ] },
   { tema: "Persone", unica: true, voci: [
     ["/gestione/persone", "Accesso e ruoli", "Chi può entrare e con quali ruoli.", "amministrazione", "accessi", ["Richiesta di accesso da approvare", "Richieste di accesso da approvare"]],

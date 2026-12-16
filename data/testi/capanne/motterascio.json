@@ -1,4 +1,9 @@
 {
+  "foto": "assets/img/guardiani/motterascio-1.webp",
+  "foto_alt": "Fabio Merzaghi in cucina con le torte appena sfornate",
+  "foto_alt_de": "Fabio Merzaghi in der Küche mit frisch gebackenen Kuchen",
+  "foto_alt_fr": "Fabio Merzaghi dans la cuisine avec des gâteaux tout juste sortis du four",
+  "foto_alt_en": "Fabio Merzaghi in the kitchen with freshly baked cakes",
   "guardiani": "Mi chiamo Fabio Merzaghi e sono cresciuto ai piedi del Monte Generoso, sulle rive del Lago di Lugano. La montagna è sempre stata la mia passione: d’inverno salgo le vette con le pelli di foca, d’estate arrampico.\n\nLavorare in un rifugio era il mio sogno: l’ho realizzato nell’estate 2023 alla [Capanna del Forno](https://www.fornohuette.ch/), e poi gestendo per un periodo la [Baltschiederklause](https://www.sac-bluemlisalp.ch/de/Baltschiederklause), a 2783 m in Vallese. Ho seguito il corso per guardiani del Club Alpino Svizzero. Ingegnere meccanico di formazione, ho lasciato l’ufficio per un’avventura a contatto con la natura.\n\nLa capanna si basa su prodotti locali di qualità e su pratiche sostenibili. E senza le mani magiche dei nostri fedelissimi aiutanti non ci sarebbe nemmeno una fetta di torta: grazie di cuore!\n\n**Fabio**",
   "guardiani_de": "Ich heisse Fabio Merzaghi und bin am Fuss des Monte Generoso aufgewachsen, am Ufer des Luganersees. Die Berge sind seit jeher meine Leidenschaft: Im Winter steige ich mit Fellen auf die Gipfel, im Sommer klettere ich.\n\nIn einer Hütte zu arbeiten war mein Traum: Im Sommer 2023 habe ich ihn in der [Fornohütte](https://www.fornohuette.ch/) verwirklicht, danach habe ich eine Zeit lang die [Baltschiederklause](https://www.sac-bluemlisalp.ch/de/Baltschiederklause) auf 2783 m im Wallis geführt. Ich habe den Hüttenwartskurs des Schweizer Alpen-Clubs besucht. Als Maschineningenieur habe ich das Büro gegen ein Abenteuer in der Natur getauscht.\n\nDie Hütte setzt auf hochwertige lokale Produkte und nachhaltiges Wirtschaften. Und ohne die Zauberhände unserer treuen Helferinnen und Helfer gäbe es nicht einmal ein Stück Kuchen: herzlichen Dank!\n\n**Fabio**",
   "guardiani_en": "My name is Fabio Merzaghi and I grew up at the foot of Monte Generoso, on the shores of Lake Lugano. The mountains have always been my passion: in winter I climb peaks on skins, in summer I go climbing.\n\nWorking in a hut was my dream: in summer 2023 I made it come true at the [Fornohütte](https://www.fornohuette.ch/), then for a while I ran the [Baltschiederklause](https://www.sac-bluemlisalp.ch/de/Baltschiederklause) at 2783 m in the Valais. I took the Swiss Alpine Club’s hut keeper course. A mechanical engineer, I swapped the office for an adventure in nature.\n\nThe hut focuses on high-quality local produce and sustainable management. And without the magic hands of our loyal helpers there wouldn’t even be a slice of cake: thank you so much!\n\n**Fabio**",
@@ -179,6 +184,9 @@
   "traduzioni": {
     "guardiani_de": "1f556aef8f88:cf33a2a7e668",
     "guardiani_en": "1f556aef8f88:5337889a3a37",
-    "guardiani_fr": "1f556aef8f88:8d5ac9d9410b"
+    "guardiani_fr": "1f556aef8f88:8d5ac9d9410b",
+    "foto_alt_de": "63b7e0973b95:b91df51c697a",
+    "foto_alt_fr": "63b7e0973b95:2e3a651f9e97",
+    "foto_alt_en": "63b7e0973b95:d567c8c2e055"
   }
 }

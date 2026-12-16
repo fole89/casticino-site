@@ -25,7 +25,7 @@ CONTENUTI = {
         cucina="""<p>Un’offerta semplice e genuina, di impronta nostrana ma non solo ticinese: piatti freddi con salumi e formaggi locali, zuppe, gnocchi freschi e polenta con vari accompagnamenti, secondo la stagione e la disponibilità.</p>
 <p>A chi pernotta proponiamo specialità del territorio, con un menu che cambia secondo l’occasione, ispirato dalla montagna e non solo.</p>
 <p>Vegetariani, vegani e chi segue diete speciali sono i benvenuti: avvisateci con largo anticipo, così da accontentare tutti.</p>""",
-        team=dict(img=("guardiani", "Valeria e Paco, guardiani della Capanna Campo Tencia", 1200, 899)),
+        team=True,
         accessi=f"""<p>D’estate la capanna si raggiunge facilmente a piedi, con itinerari adatti alle famiglie; d’inverno con gli sci da Dalpe per la Val Piumogna.</p>
 <p><strong>Come arrivare a Dalpe:</strong> da nord o da sud con l’autostrada A2, uscita Rodi-Quinto; con i mezzi pubblici fino a Rodi e da lì in <a href="https://www.postauto.ch/it" rel="noopener">autopostale</a>.</p>
 <ul>
@@ -182,7 +182,7 @@ CONTENUTI = {
 <p><strong>Importante:</strong> avvisateci in tempo se siete vegetariani o vegani, o se avete allergie o intolleranze: cercheremo di prepararvi un menu adatto.</p>
 <p>Le camere si assegnano secondo l’ordine delle riservazioni e la grandezza dei gruppi; non si possono riservare camere a uso esclusivo. Quando la capanna è custodita la mezza pensione è obbligatoria.</p>
 <p>I cani sono benvenuti, ma non sono ammessi nelle camere e negli spazi comuni: avvisateci prima dell’arrivo.</p>""",
-        team=dict(titolo="Il guardiano", img=("guardiano", "Emanuele Vellati, guardiano della Capanna Cristallina, nella neve con il Basodino sullo sfondo")),
+        team=True,
         accessi="""<p>D’estate la capanna si raggiunge a piedi in qualche ora di cammino, per lo più su itinerari adatti alle famiglie; d’inverno con gli sci dalla Valle Bedretto, da Robiei o dalla Val Formazza.</p>
 <ul>
 <li>Da Ossasco: 3 h 30.</li>
@@ -274,7 +274,7 @@ CONTENUTI = {
 <p>A chi pernotta la cena propone piatti e specialità secondo i prodotti di stagione, e una ricca colazione dà la forza per nuove avventure.</p>
 <p><strong>Importante:</strong> avvisateci in tempo se siete vegetariani o vegani, o se avete allergie o intolleranze.</p>
 <p>I cani sono benvenuti, ma non nelle camere: per loro c’è una sistemazione all’esterno. Avvisateci prima se portate il vostro cane.</p>""",
-        team=dict(img=("guardiani", "Il guardiano e due aiutanti davanti all’entrata della capanna in pietra")),
+        team=True,
         accessi="""<p><strong>D’estate</strong> la capanna si raggiunge facilmente dalla mulattiera pianeggiante della Val Carassino, partendo da Compietto. La valle è lunga circa 6 km e tocca due alpeggi, l’Alpe Bolla e l’Alpe Bresciana, dove si produce un ottimo formaggio che si gusta anche in capanna. Il fiume vicino ne fa una passeggiata ideale per le famiglie nelle giornate calde; in mountain bike basta circa un’ora.</p>
 <p><strong>D’inverno</strong> si sale con gli sci da Dangio per la Val Soi, oppure da Ghirone per il Luzzone e la Val Carassino, con neve sicura e preferibilmente a inizio primavera.</p>
 <ul>
@@ -380,7 +380,7 @@ CONTENUTI = {
 <p><strong>Importante:</strong> avvisateci in tempo se siete vegetariani o vegani, o se avete allergie o intolleranze.</p>
 <p>Per i bambini ci sono giochi, libri, carta e matite; lungo il sentiero, con un po’ di fortuna, si vedono le marmotte. I cani sono benvenuti ma non entrano in capanna: per la notte c’è la legnaia, riparata e asciutta, con coperta e ciotole. Avvisateci prima.</p>
 <p>D’estate la teleferica aiuta i rifornimenti, ma l’elicottero resta indispensabile: vi chiediamo di riportare a valle i vostri rifiuti.</p>""",
-        team=dict(titolo="Il guardiano", img=("fabio", "Fabio Merzaghi in cucina con le torte appena sfornate")),
+        team=True,
         accessi="""<p>D’estate la capanna si raggiunge facilmente a piedi, per lo più su itinerari adatti alle famiglie. D’inverno si sale con gli sci per la Val Camadra e il Passo della Greina (5-6 h), solo con neve assestata e quando i pendii laterali si sono scaricati.</p>
 <ul>
 <li>Dal Lago di Luzzone, Alpe Garzott: 2 h.</li>
@@ -477,7 +477,7 @@ CONTENUTI = {
 <li>Griglia in terrazza d’estate, selvaggina in autunno, fondue al formaggio d’inverno.</li>
 </ul>
 <p>Colazione dalle 7.45 (d’inverno dalle 8.00). I cani non sono ammessi in capanna; i minorenni sono benvenuti se accompagnati da un adulto. Dopo le 22.00 rispettate chi dorme.</p>""",
-        team=dict(titolo="I gestori", img=("gestori", "James Mauri e Serge Santese sui pascoli davanti alla capanna")),
+        team=True,
         accessi="""<p>A piedi o in mountain bike la capanna si raggiunge senza grosse difficoltà, per lo più su itinerari adatti alle famiglie. Anche d’inverno si arriva con gli sci o le racchette, ricordando che in montagna le condizioni possono essere diverse dal fondovalle. I posteggi in valle sono pochi: meglio i mezzi pubblici.</p>
 <ul>
 <li>Da Corticiasca: 1 h 30.</li>

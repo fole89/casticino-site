@@ -1,6 +1,6 @@
 """Traduce in tedesco, francese e inglese, con DeepL, i testi che la redazione scrive in italiano: l'avviso in cima al sito
-(data/avviso.json), gli avvisi delle capanne (data/avvisi-capanne/*.json) e il testo dei guardiani
-(data/testi/capanne/*.json, campo «guardiani», Markdown).
+(data/avviso.json), gli avvisi delle capanne (data/avvisi-capanne/*.json) e la parte dei guardiani
+(data/testi/capanne/*.json: «guardiani», Markdown, la descrizione della foto «foto_alt» e quella di ogni persona, «ruolo»).
 
 Gira in .github/workflows/news.yml prima di rigenerare le pagine. Regole, campo per campo (es. testo → testo_de):
 - campo tradotto vuoto e italiano presente → si traduce;
@@ -35,7 +35,7 @@ LINGUE = {"de": "DE", "fr": "FR", "en": "EN-GB"}
 # file → campi italiani da tradurre
 FILE = [(os.path.join(RADICE, "data", "avviso.json"), ["testo"])]
 FILE += [(f, ["testo"]) for f in sorted(glob.glob(os.path.join(RADICE, "data", "avvisi-capanne", "*.json")))]
-FILE += [(f, ["guardiani"]) for f in sorted(glob.glob(os.path.join(RADICE, "data", "testi", "capanne", "*.json")))]
+FILE += [(f, ["guardiani", "foto_alt"]) for f in sorted(glob.glob(os.path.join(RADICE, "data", "testi", "capanne", "*.json")))]
 
 # nomi propri che DeepL non deve tradurre («Capanna Campo Tencia» resta così anche in tedesco, francese e inglese, come nel sito)
 NOMI = re.compile(r"\b(?:Capanna|Capanne|Baita)(?:\s+(?:del|della|dei|di|d’|d')?\s*[A-ZÀ-Ý][\w’'-]*)+")
@@ -101,6 +101,44 @@ def traduci(chiave, testo, lingua):
     return out.replace("ß", "ss") if lingua == "de" else out   # tedesco svizzero
 
 
+def traduci_campi(chiave, d, campi, adotta, dove):
+    """Aggiorna le traduzioni dei campi di d (e il suo «traduzioni»); dà quante non sono riuscite."""
+    errori = 0
+    segni = dict(d.get("traduzioni") or {})
+    for campo in campi:
+        it = (d.get(campo) or "").strip()
+        for lingua in LINGUE:
+            k = f"{campo}_{lingua}"
+            attuale = (d.get(k) or "").strip()
+            segno = segni.get(k, "")
+            auto = bool(segno) and segno.split(":")[-1] == impronta(attuale)
+            if adotta:
+                if it and attuale and not segno:
+                    segni[k] = f"{impronta(it)}:{impronta(attuale)}"
+                continue
+            if not it:
+                if auto and attuale:
+                    d[k] = ""
+                segni.pop(k, None)
+            elif attuale and not auto:
+                segni.pop(k, None)          # scritta o corretta a mano: resta
+            elif not attuale or segno.split(":")[0] != impronta(it):
+                try:
+                    nuovo = traduci(chiave, it, lingua)
+                except (urllib.error.URLError, OSError, ValueError, KeyError) as e:
+                    print(f"DeepL non ha tradotto {dove} › {k}: {e}")
+                    errori += 1
+                    continue
+                d[k] = nuovo
+                segni[k] = f"{impronta(it)}:{impronta(nuovo)}"
+                print(f"tradotto {dove} › {k}")
+    if segni:
+        d["traduzioni"] = segni
+    else:
+        d.pop("traduzioni", None)
+    return errori
+
+
 def main():
     adotta = "--adotta" in sys.argv
     chiave = os.environ.get("DEEPL_KEY", "").strip()
@@ -113,39 +151,11 @@ def main():
             continue
         with open(percorso, encoding="utf-8") as f:
             d = json.load(f)
-        segni = dict(d.get("traduzioni") or {})
         prima = json.dumps(d, ensure_ascii=False, sort_keys=True)
-        for campo in campi:
-            it = (d.get(campo) or "").strip()
-            for lingua in LINGUE:
-                k = f"{campo}_{lingua}"
-                attuale = (d.get(k) or "").strip()
-                segno = segni.get(k, "")
-                auto = bool(segno) and segno.split(":")[-1] == impronta(attuale)
-                if adotta:
-                    if it and attuale and not segno:
-                        segni[k] = f"{impronta(it)}:{impronta(attuale)}"
-                    continue
-                if not it:
-                    if auto and attuale:
-                        d[k] = ""
-                    segni.pop(k, None)
-                elif attuale and not auto:
-                    segni.pop(k, None)          # scritta o corretta a mano: resta
-                elif not attuale or segno.split(":")[0] != impronta(it):
-                    try:
-                        nuovo = traduci(chiave, it, lingua)
-                    except (urllib.error.URLError, OSError, ValueError, KeyError) as e:
-                        print(f"DeepL non ha tradotto {os.path.relpath(percorso, RADICE)} › {k}: {e}")
-                        errori += 1
-                        continue
-                    d[k] = nuovo
-                    segni[k] = f"{impronta(it)}:{impronta(nuovo)}"
-                    print(f"tradotto {os.path.relpath(percorso, RADICE)} › {k}")
-        if segni:
-            d["traduzioni"] = segni
-        else:
-            d.pop("traduzioni", None)
+        dove = os.path.relpath(percorso, RADICE)
+        errori += traduci_campi(chiave, d, campi, adotta, dove)
+        for p in d.get("persone") or []:
+            errori += traduci_campi(chiave, p, ["ruolo"], adotta, f"{dove} › {p.get('nome')}")
         if json.dumps(d, ensure_ascii=False, sort_keys=True) != prima:
             with open(percorso, "w", encoding="utf-8", newline="\n") as f:
                 json.dump(d, f, ensure_ascii=False, indent=2)

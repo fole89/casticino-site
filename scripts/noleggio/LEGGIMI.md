@@ -26,7 +26,7 @@ gestisce nell’area riservata. I dati personali stanno solo lì, mai nel reposi
 - **A mano**: *Inserisci una richiesta* per chi telefona o passa di persona; si può fino a un anno avanti (`ANTICIPO_GESTORE`), nasce già confermata, con e-mail solo se lo si chiede.
 - **Calendario**: pezzi occupati per articolo e giorno, ritiri e riconsegne del mese, materiale non ancora tornato (resta occupato
   finché non si segna la riconsegna).
-- **Gestione** nell’area riservata, voce *Noleggio*, con il ruolo *Gestione materiale* (il vecchio `/admin` porta lì):
+- **Gestione** nell’area riservata, voce *Noleggio*, con il ruolo *Materiale* (il vecchio `/admin` porta lì):
   - *Da confermare* → **Conferma** o **Rifiuta**: il socio riceve un’e-mail con l’eventuale messaggio (ad esempio
     l’orario di ritiro).
   - *Confermata* → **Ritirata** quando il materiale esce, oppure **Annulla**, con un’e-mail al socio.

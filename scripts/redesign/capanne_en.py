@@ -126,7 +126,7 @@ CONTENUTI_EN = {
         cucina="""<p>A simple, honest menu with a local flavour, though not only from Ticino: cold platters of cured meats and cheeses from the region, soups, fresh gnocchi and polenta with various accompaniments, depending on the season and what is available.</p>
 <p>For overnight guests we cook specialities from the area, with a menu that changes with the occasion, inspired by the mountains and beyond.</p>
 <p>Vegetarians, vegans and guests with special diets are welcome: please let us know in good time, so that we can look after everyone.</p>""",
-        team=dict(img=("guardiani", "Valeria and Paco, hut keepers of Capanna Campo Tencia")),
+        team=True,
         accessi=f"""<p>In summer the hut is easy to reach on foot, on family-friendly paths; in winter on skis from Dalpe up Val Piumogna.</p>
 <p><strong>To Dalpe:</strong> from the north or south on the A2, exit Rodi-Quinto; by public transport to Rodi and from there by <a href="https://www.postauto.ch/en" rel="noopener">PostBus</a>.</p>
 <ul>
@@ -283,7 +283,7 @@ CONTENUTI_EN = {
 <p><strong>Important:</strong> let us know in good time if you are vegetarian or vegan or have allergies or intolerances: we will gladly prepare a suitable menu.</p>
 <p>Rooms are allocated according to when bookings arrive and the size of the group; rooms cannot be booked exclusively. When the hut is staffed, half board is compulsory.</p>
 <p>Dogs are welcome, but not in the bedrooms or common rooms: please let us know before you arrive.</p>""",
-        team=dict(titolo="The hut keeper", img=("guardiano", "Emanuele Vellati, hut keeper of Capanna Cristallina, in the snow with the Basodino behind")),
+        team=True,
         accessi="""<p>In summer the hut is a few hours’ walk away, mostly on family-friendly paths; in winter on skis from Valle Bedretto, from Robiei or from Val Formazza.</p>
 <ul>
 <li>From Ossasco: 3 h 30.</li>
@@ -374,7 +374,7 @@ CONTENUTI_EN = {
 <p>For overnight guests there are dishes and specialities with seasonal produce in the evening, and a generous breakfast gives you strength for new adventures.</p>
 <p><strong>Important:</strong> let us know in good time if you are vegetarian or vegan or have allergies or intolerances.</p>
 <p>Dogs are welcome, but not in the bedrooms: there is a place for them outside. Please let us know about your dog in advance.</p>""",
-        team=dict(img=("guardiani", "The hut keeper and two helpers in front of the entrance of the stone hut")),
+        team=True,
         accessi="""<p><strong>In summer</strong> the hut is easy to reach on the flat mule track through Val Carassino from Compietto. The valley is about 6 km long and passes two alpine pastures, Alpe Bolla and Alpe Bresciana, where an excellent cheese is made, which you can also enjoy at the hut. The stream close by makes the path ideal for families on hot days; by mountain bike about an hour is enough.</p>
 <p><strong>In winter</strong> you climb on skis from Dangio through Val Soi, or from Ghirone via the Luzzone and Val Carassino, with safe snow and preferably in spring.</p>
 <ul>
@@ -481,7 +481,7 @@ CONTENUTI_EN = {
 <p><strong>Important:</strong> let us know in good time if you are vegetarian or vegan or have allergies or intolerances.</p>
 <p>For children there are games, books, paper and coloured pencils; along the path, with a bit of luck, you will see marmots. Dogs are welcome but may not enter the hut: for the night the sheltered, dry woodshed is ready with a blanket and bowls. Please let us know in advance.</p>
 <p>In summer the goods cableway helps with supplies, but the helicopter remains essential: please take your rubbish back down to the valley.</p>""",
-        team=dict(titolo="The hut keeper", img=("fabio", "Fabio Merzaghi in the kitchen with freshly baked cakes")),
+        team=True,
         accessi="""<p>In summer the hut is easy to reach on foot, mostly on family-friendly paths. In winter you climb on skis through Val Camadra and over the Greina Pass (5-6 h), only with settled snow and once the side slopes have discharged.</p>
 <ul>
 <li>From Lago di Luzzone, Alpe Garzott: 2 h.</li>
@@ -578,7 +578,7 @@ CONTENUTI_EN = {
 <li>Barbecue on the terrace in summer, game in autumn, cheese fondue in winter.</li>
 </ul>
 <p>Breakfast from 7.45 am (from 8 am in winter). Dogs are not allowed in the hut; minors are welcome when accompanied by an adult. From 10 pm please be considerate of those sleeping.</p>""",
-        team=dict(titolo="The hut keepers", img=("gestori", "James Mauri and Serge Santese on the pastures in front of the hut")),
+        team=True,
         accessi="""<p>On foot or by mountain bike the hut is easy to reach, mostly on family-friendly paths. In winter too you can get up on skis or snowshoes, but remember that conditions in the mountains can be different from those in the valley. Parking in the valley is limited: public transport is better.</p>
 <ul>
 <li>From Corticiasca: 1 h 30.</li>

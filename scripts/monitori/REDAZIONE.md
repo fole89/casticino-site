@@ -1,6 +1,6 @@
 # Redazione del sito
 
-Si entra dall’area riservata, menu **Redazione**: serve il ruolo *Redattore del sito*, che si dà in *Gestione persone*.
+Si entra dall’area riservata, menu **Redazione**: serve il ruolo *Redattore*, che si dà in *Gestione persone*.
 Chi ha questo ruolo rientra con un nuovo codice ogni 7 giorni. Dopo «Pubblica» la modifica è online in uno o due minuti.
 
 ## News
@@ -42,14 +42,16 @@ visibili. Si scrive solo in italiano: le altre lingue si traducono da sole. Per 
 
 ## Guardiani
 
-Il testo accanto alla foto dei guardiani di ogni capanna, anche questo tradotto da solo. Nomi, tariffe e note per prenotare
-si cambiano nel repository (`data/testi/capanne/`).
+La parte «Chi vi accoglie» della pagina di ogni capanna, sempre nello stesso formato: una **foto** (orizzontale) con la sua
+descrizione e il **testo**. Sotto si possono aggiungere delle **persone**, fino a 6: nome, descrizione di poche parole e
+piccola foto, obbligatoria. Si scrive solo in italiano: il resto si traduce da solo. Con **Anteprima** si vede com’è prima di
+pubblicare. Il titolo è uguale per tutte; tariffe e note per prenotare si cambiano nel repository (`data/testi/capanne/`).
 
 ## Come funziona
 
 Ogni «Pubblica» è un commit nel repository (`github.js`), fatto dall’applicazione GitHub: chi ha pubblicato cosa si vede
 solo all’indirizzo `/redazione/modifiche` (non è nel menu), per 12 mesi. Il servizio può cambiare solo i file in `PERCORSI` e `CARICATI`. Se due persone
 modificano lo stesso testo, la seconda viene avvisata. Poi `.github/workflows/news.yml` prepara foto e PDF
-(`scripts/prepara_news.py`, `scripts/prepara_mercatino.py`), traduce (`scripts/traduci.py`), rigenera il sito e lo pubblica.
+(`scripts/prepara_news.py`, `scripts/prepara_mercatino.py`, `scripts/prepara_guardiani.py`), traduce (`scripts/traduci.py`), rigenera il sito e lo pubblica.
 L’anteprima usa `markdown.js`, che segue le stesse regole di `md_html()` in `scripts/redesign/news_util.py`.
 Per attivarla: `LEGGIMI.md`, «Collegare la redazione».

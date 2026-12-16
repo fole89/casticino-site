@@ -1,4 +1,9 @@
 {
+  "foto": "assets/img/guardiani/cristallina-1.webp",
+  "foto_alt": "Emanuele Vellati, guardiano della Capanna Cristallina, nella neve con il Basodino sullo sfondo",
+  "foto_alt_de": "Emanuele Vellati, Hüttenwart der Capanna Cristallina, im Schnee mit dem Basodino im Hintergrund",
+  "foto_alt_fr": "Emanuele Vellati, gardien de la Capanna Cristallina, dans la neige avec le Basodino derrière",
+  "foto_alt_en": "Emanuele Vellati, hut keeper of Capanna Cristallina, in the snow with the Basodino behind",
   "guardiani": "Emanuele Vellati gestisce la capanna dall’inverno 2018. Elettricista e cuoco di formazione, la conduce con grande cura e dedizione, come mostrano le infrastrutture curate e l’ottima cucina. Appassionato alpinista in gioventù, oggi vive la montagna ogni giorno, come essenza del suo lavoro.\n\nD’estate e d’inverno lo affiancano numerosi aiutanti, amici e volontari del CAS Ticino, sempre felici di un piccolo ringraziamento. E poi c’è Jack, il più pacifico e curioso abitante della capanna, che ama la neve fresca quasi più di noi.\n\n**Emanuele**",
   "guardiani_de": "Emanuele Vellati führt die Hütte seit dem Winter 2018. Elektriker und Koch von Beruf, leitet er sie mit grosser Sorgfalt und Hingabe, wie die gepflegte Infrastruktur und die ausgezeichnete Küche zeigen. In jungen Jahren begeisterter Bergsteiger, lebt er die Berge heute jeden Tag, als Kern seiner Arbeit.\n\nIm Sommer und im Winter unterstützen ihn viele Helferinnen und Helfer, Freunde und Freiwillige des CAS Ticino, die sich über ein kleines Dankeschön immer freuen. Und dann ist da noch Jack, der friedlichste und neugierigste Bewohner der Hütte, der Neuschnee fast mehr liebt als wir.\n\n**Emanuele**",
   "guardiani_en": "Emanuele Vellati has run the hut since winter 2018. An electrician and a cook by trade, he runs it with great care and dedication, as the well-kept facilities and excellent cooking show. A keen climber in his youth, today he lives the mountains every day, at the heart of his work.\n\nIn summer and winter he is helped by many helpers, friends and CAS Ticino volunteers, who are always glad of a small thank-you. And then there is Jack, the hut’s calmest and most curious resident, who loves fresh snow almost more than we do.\n\n**Emanuele**",
@@ -10,7 +15,12 @@
       "ruolo_de": "Der Hüttenhund, liebt Neuschnee",
       "ruolo_en": "The hut dog, loves fresh snow",
       "ruolo_fr": "Le chien de la cabane, il adore la neige fraîche",
-      "foto": "jack"
+      "foto": "assets/img/guardiani/cristallina-2.webp",
+      "traduzioni": {
+        "ruolo_de": "dddcc34a7787:aa1091fc78e9",
+        "ruolo_fr": "dddcc34a7787:5cb2e752b991",
+        "ruolo_en": "dddcc34a7787:9c50a0bbb7c6"
+      }
     }
   ],
   "tariffe": [
@@ -182,6 +192,9 @@
   "traduzioni": {
     "guardiani_de": "dd3c265aec28:48d6ec50c370",
     "guardiani_en": "dd3c265aec28:71d3ef8f9479",
-    "guardiani_fr": "dd3c265aec28:168e79fec43a"
+    "guardiani_fr": "dd3c265aec28:168e79fec43a",
+    "foto_alt_de": "945aa8315ec3:f0fb3926cf54",
+    "foto_alt_fr": "945aa8315ec3:945a2c39b10d",
+    "foto_alt_en": "945aa8315ec3:a191d41525bf"
   }
 }

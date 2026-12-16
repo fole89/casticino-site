@@ -227,21 +227,30 @@ def capanna(file):
 
 def contenuti(file):
     """CONTENUTI nella lingua corrente, con i testi che la redazione cambia dall'area riservata («Guardiani»):
-    guardiani, tariffe e note per prenotare, in data/testi/capanne/<cartella>.json."""
+    foto, testo e persone dei guardiani; nello stesso file, data/testi/capanne/<cartella>.json, tariffe e note per prenotare."""
     c = {"it": CONTENUTI, "de": CONTENUTI_DE, "fr": CONTENUTI_FR, "en": CONTENUTI_EN}[LINGUA["lang"]].get(file)
     if not c or not os.path.exists(os.path.join(ROOT, "data", "testi", "capanne", c["cartella"] + ".json")):
         return c
     d = testi(f"capanne/{c['cartella']}")
     c = dict(c)
     if c.get("team"):
-        c["team"] = dict(c["team"], testo=testo_md(d, "guardiani"),
-                         persone=[(virgolette(esc(p["nome"])), testo_campo(p, "ruolo"), p["foto"]) for p in d.get("persone", []) if p.get("foto")])
+        c["team"] = dict(testo=testo_md(d, "guardiani"), foto=foto_guardiani(d.get("foto"), esc(testo_campo(d, "foto_alt", True))),
+                         persone=[(virgolette(esc(p["nome"])), testo_campo(p, "ruolo"), foto_guardiani(p.get("foto"), esc(p["nome"])))
+                                  for p in d.get("persone", [])])
     if d.get("tariffe"):
         c["tariffe"] = [(testo_campo(t, "titolo"), testo_campo(t, "nota"),
                          [(testo_campo(r, "voce"), prezzo_l(r.get("prezzo") or "")) for r in t.get("righe", [])])
                         for t in d["tariffe"]]
     c["prenotare"] = testo_md(d, "prenotare")
     return c
+
+
+def foto_guardiani(src, alt):
+    """Foto caricata dalla redazione (assets/img/guardiani/); niente se manca o non è ancora passata da prepara_guardiani.py."""
+    if not src or not src.endswith(".webp") or "/caricato-" in src or not os.path.exists(os.path.join(ROOT, src)):
+        return ""
+    w, h = webp_size(os.path.join(ROOT, src))
+    return f'<img src="{src}" alt="{virgolette(alt)}" width="{w}" height="{h}" loading="lazy" decoding="async">'
 
 
 def virgolette(t):
@@ -352,13 +361,13 @@ def hut_extra(file):
 </div>""" if c.get("cucina") else ""
         team = ""
         if t:
-            foto = f'<figure>{cimg(c, t["img"][0], t["img"][1])}</figure>' if t.get("img") else ""
-            persone = "\n".join(f'<div class="member"><div class="member-photo">{cimg(c, im, nome)}</div>'
+            foto = f'<figure>{t["foto"]}</figure>' if t["foto"] else ""
+            persone = "\n".join(f'<div class="member"><div class="member-photo">{im}</div>'
                                 f'<div class="member-body"><strong>{nome}</strong><span>{ruolo}</span></div></div>'
-                                for nome, ruolo, im in t.get("persone", []))
+                                for nome, ruolo, im in t["persone"])
             persone = f'<div class="members">\n{persone}\n</div>' if persone else ""
             team = f"""<div class="hut-team">
-<h2 class="h2">{t.get("titolo", tc("team"))}</h2>
+<h2 class="h2">{tc("team")}</h2>
 <div class="hut-team-body">
 {foto}
 <div>
@@ -604,7 +613,7 @@ def salti_capanna(c, d):
     if c:
         if c.get("cucina") or c.get("team"):
             voci.append(("vita", tc("s_vita") if c.get("cucina") and c.get("team") else
-                         c.get("cucina_titolo", tc("cucina")) if c.get("cucina") else c["team"].get("titolo", tc("team"))))
+                         c.get("cucina_titolo", tc("cucina")) if c.get("cucina") else tc("team")))
         voci += [(k, tc(l)) for k, l in (("tariffe", "s_tariffe"), ("accessi", "accessi"), ("pagine", "attivita"),
                                           ("storia", "storia"), ("foto", "foto")) if c.get(k)]
         voci = [("attivita" if k == "pagine" else k, l) for k, l in voci]

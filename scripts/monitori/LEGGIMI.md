@@ -13,7 +13,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Richiesta di accesso** (`/richiesta`, dalla pagina di login): chi non è nell’elenco scrive nome, e-mail e di cosa si occupa. Arriva
   un’e-mail a `MAIL_AIUTO` e la richiesta compare in *Gestione persone*: «Approva e avvisa» aggiunge la persona, senza ruoli, e le scrive;
   «Elimina» la toglie senza avvisare. Quelle non elaborate si cancellano dopo 60 giorni.
-- **Gestione persone** (`/gestione/persone`, solo con il ruolo *Amministrazione*): si aggiunge una persona con
+- **Gestione persone** (`/gestione/persone`, solo con il ruolo *Amministratore*): si aggiunge una persona con
   nome, cognome ed e-mail, si danno i ruoli e si vede chi ha quali. Togliendo la spunta «Può entrare» l’accesso finisce subito, su tutti i dispositivi.
   L’ultimo amministratore non si può togliere: conviene averne almeno due.
   Chi ha nel database anche il ruolo `super` ha sempre tutti i ruoli: nelle pagine appare come un normale amministratore, ma
@@ -22,7 +22,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Gestione documenti** (`/gestione/documenti`): solo PDF, fino a 20 MB, con titolo e categoria. Una categoria nuova si
   crea scrivendone il nome. Sostituendo il PDF il link resta lo stesso.
 - **Acquista materiale** (`/materiale`): il capogita scrive nome, quantità e link di ogni articolo. Non c’entra con il noleggio.
-- **Gestione comande** (`/gestione/materiale`, solo con il ruolo *Gestione materiale*, che riceve anche l’e-mail di ogni
+- **Gestione comande** (`/gestione/materiale`, solo con il ruolo *Materiale*, che riceve anche l’e-mail di ogni
   comanda nuova):
   1. L’ordine al fornitore parte a fine gennaio, aprile, luglio e ottobre (`DATE` in `materiale.js`). Una comanda nuova va
      alla prima data che dista almeno 14 giorni (`CHIUDE_GIORNI`).
@@ -36,11 +36,11 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   consegna, manda un’e-mail al capogita. Le comande concluse si cancellano dopo 12 mesi (di notte).
 - **Noleggio materiale** (`/materiale-gite`): il capogita sceglie le date, vede il materiale libero (corde comprese) e manda la richiesta;
   la può ritirare finché il materiale non è uscito.
-- **Gestione noleggio** (`/gestione/noleggio`, stesso ruolo *Gestione materiale*): le richieste dei soci dal sito e quelle dei capigita,
+- **Gestione noleggio** (`/gestione/noleggio`, stesso ruolo *Materiale*): le richieste dei soci dal sito e quelle dei capigita,
   l’inserimento a mano, il calendario, le quantità a magazzino e i prezzi. I dati stanno nel servizio del noleggio, come funziona è nel `LEGGIMI.md` di `scripts/noleggio`, che va pubblicato prima di questo.
 - **Formazione** (`/formazione`, `formazione.js`): il capogita chiede l’iscrizione a un corso, aggiunge quelli già fatti (anche senza attestato) e
   vede quando deve aggiornarsi. «Chiedi il rimborso» apre la domanda al fondo con i dati del corso già scritti.
-- **Gestione formazione** (`/gestione/formazione`, solo con il ruolo *Responsabile formazione*, che riceve un’e-mail per ogni richiesta):
+- **Gestione formazione** (`/gestione/formazione`, solo con il ruolo *Formazione*, che riceve un’e-mail per ogni richiesta):
   1. **Approva**, poi si fa l’iscrizione presso l’ente e si segna **Iscrizione fatta**; si può anche segnarla subito. Ogni passaggio avvisa il capogita.
   2. A corso finito il capogita lo segna come concluso, con l’attestato; può farlo anche il responsabile.
   3. *Scadenze*: per ogni persona e ambito (CAS, G+S, sanitario, altro) conta l’ultimo corso concluso, che per ora vale 2 anni per tutti
@@ -51,7 +51,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Rimborsi formazione** (`/rimborsi`): le domande al fondo per la formazione avanzata, secondo il regolamento in vigore dal
   1.1.2027. Percentuali, budget, termine e minimi di attività sono all’inizio di `rimborsi.js`: se cambia il regolamento, si
   aggiornano lì.
-- **Gestione rimborsi** (`/gestione/rimborsi`, solo con il ruolo *Responsabile rimborsi*):
+- **Gestione rimborsi** (`/gestione/rimborsi`, solo con il ruolo *Rimborsi*):
   1. *Elenco per la seduta*: le domande da decidere, prima la lista d’attesa e poi in ordine di arrivo, senza IBAN.
   2. Dopo la seduta si riporta la decisione: **Approvata** (contributo, data della seduta, anno del budget), **lista d’attesa**
      o **Non accolta**. Non si può superare il budget di 7500 franchi all’anno.
@@ -60,11 +60,11 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 
   Nessuno può decidere o versare la propria domanda: servono almeno due persone con questo ruolo. L’IBAN non compare mai
   nelle e-mail. Le domande concluse si cancellano dopo 24 mesi, con attestati e ricevute.
-- **Mercatino** (`/gestione/mercatino`, ruolo *Redattore del sito*): gli annunci mandati con il modulo del sito (`annunci.js`) restano
+- **Mercatino** (`/gestione/mercatino`, ruolo *Redattore*): gli annunci mandati con il modulo del sito (`annunci.js`) restano
   nel database e nell’archivio finché un redattore li approva; poi diventano un file del sito. Rifiutati e tolti si cancellano dopo 30
   giorni, i dati di quelli pubblicati dopo 12 mesi. Il controllo anti-robot passa dal servizio del noleggio (`Gestione.umano()`), che ha la chiave
   di Turnstile. Le risposte alle e-mail arrivano a `MAIL_MERCATINO` (`wrangler.toml`).
-- **Redazione** (`/redazione`, solo con il ruolo *Redattore del sito*): news, avvisi e testi dei
+- **Redazione** (`/redazione`, solo con il ruolo *Redattore*): news, avvisi e testi dei
   guardiani, e le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`.
 - **Menu di gestione**: per temi (`GESTIONE` in `comune.js`): Materiale, Formazione, Redazione, Persone. Ognuno vede solo le voci dei suoi ruoli. I numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
   pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Corsi: da approvare o da iscrivere. Persone: richieste di accesso. Rimborsi: da decidere o da versare, esclusa la propria domanda.
@@ -101,7 +101,7 @@ npx wrangler d1 execute casticino-monitori --remote --command "INSERT INTO monit
 npx wrangler deploy
 npx wrangler secret put BREVO_API_KEY
 ```
-Poi entra e, in *Gestione persone*, dai i ruoli *Gestione materiale*, *Responsabile formazione* e *Responsabile rimborsi* a chi se ne occupa.
+Poi entra e, in *Gestione persone*, dai i ruoli *Materiale*, *Formazione* e *Rimborsi* a chi se ne occupa.
 
 ### Collegare la redazione
 
@@ -121,7 +121,7 @@ La redazione salva su GitHub attraverso un’applicazione che può scrivere solo
    npx wrangler deploy
    ```
    Poi cancella il file `.pem`: se serve di nuovo si genera un’altra chiave.
-6. In *Gestione persone* dai il ruolo *Redattore del sito* a chi scrive.
+6. In *Gestione persone* dai il ruolo *Redattore* a chi scrive.
 
 `REPO` in `wrangler.toml` è il repository del sito. Se passa a un’organizzazione, si trasferisce anche l’applicazione
 (**Advanced › Transfer ownership**) e la si installa lì.

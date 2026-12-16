@@ -1,4 +1,13 @@
 {
+  "foto": "assets/img/guardiani/campotencia-1.webp",
+  "foto_alt": "Valeria e Paco, guardiani della Capanna Campo Tencia",
+  "foto_alt_de": "Valeria und Paco, Hüttenwarte der Capanna Campo Tencia",
+  "foto_alt_fr": "Valeria et Paco, gardiens de la Capanna Campo Tencia",
+  "foto_alt_en": "Valeria and Paco, hut keepers of Capanna Campo Tencia",
+  "guardiani_de": "Neue Leitung für die Saison 2027",
+  "guardiani_en": "New management for the 2027 season",
+  "guardiani_fr": "Une nouvelle direction pour la saison 2027",
+  "guardiani": "Nuova gestione per la stagione 2027",
   "tariffe": [
     {
       "righe": [
@@ -166,12 +175,11 @@
   "traduzioni": {
     "guardiani_de": "27cd7b399426:c37437faa744",
     "guardiani_en": "27cd7b399426:1846251e0ce5",
-    "guardiani_fr": "27cd7b399426:0a0b0e4a0cd0"
+    "guardiani_fr": "27cd7b399426:0a0b0e4a0cd0",
+    "foto_alt_de": "44bba60d481b:ac7deb596b5d",
+    "foto_alt_fr": "44bba60d481b:ba46e572220b",
+    "foto_alt_en": "44bba60d481b:09ca64ed27d5"
   },
   "prenotare_fr": "- **Réservation obligatoire**, en ligne avec le bouton « Réserver ».\n- Annulation sans frais jusqu’à 18 h **deux jours avant** la date réservée.\n- Pas de réservations ni de demandes par les réseaux sociaux : pour toute information, appelez-nous.\n[Dispositions pour les hôtes](docs/capanne/campotencia/disposizioni-per-gli-ospiti.pdf)\n\n[Conditions générales des cabanes du CAS](docs/capanne/campotencia/2020-cgc-capanne-cas-it.pdf)",
-  "guardiani_de": "Neue Leitung für die Saison 2027",
-  "guardiani_en": "New management for the 2027 season",
-  "guardiani_fr": "Une nouvelle direction pour la saison 2027",
-  "guardiani": "Nuova gestione per la stagione 2027",
   "prenotare_de": "- **Reservation obligatorisch**, online mit der Schaltfläche «Reservieren».\n- Kostenlose Annullierung bis 18 Uhr **zwei Tage vor** dem reservierten Datum.\n- Keine Reservationen oder Anfragen über soziale Medien: Rufen Sie uns bitte an.\n[Hinweise für die Gäste](docs/capanne/campotencia/disposizioni-per-gli-ospiti.pdf)\n\n[Allgemeine Geschäftsbedingungen der SAC-Hütten](docs/capanne/campotencia/2020-cgc-capanne-cas-it.pdf)"
 }

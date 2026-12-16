@@ -1,4 +1,9 @@
 {
+  "foto": "assets/img/guardiani/montebar-1.webp",
+  "foto_alt": "James Mauri e Serge Santese sui pascoli davanti alla capanna",
+  "foto_alt_de": "James Mauri und Serge Santese auf den Weiden vor der Hütte",
+  "foto_alt_fr": "James Mauri et Serge Santese sur les pâturages devant la cabane",
+  "foto_alt_en": "James Mauri and Serge Santese on the pastures in front of the hut",
   "guardiani": "Dal 2020 la capanna è gestita da James Mauri e Serge «Seo» Santese, con esperienze in ottime cucine del cantone e non solo. Siamo felici di fare quello che facciamo: vivere qui è una scelta, e soprattutto una bella scuola di vita.\n\n**James e Seo**",
   "guardiani_de": "Seit 2020 führen James Mauri und Serge «Seo» Santese die Hütte, mit Erfahrung in sehr guten Küchen im Tessin und darüber hinaus. Wir freuen uns über das, was wir tun: Hier zu leben ist eine bewusste Wahl und vor allem eine schöne Lebensschule.\n\n**James und Seo**",
   "guardiani_en": "Since 2020 James Mauri and Serge “Seo” Santese have run the hut, with experience in very good kitchens in Ticino and beyond. We are happy with what we do: living here is a deliberate choice and above all a great school of life.\n\n**James and Seo**",
@@ -231,6 +236,9 @@
   "traduzioni": {
     "guardiani_de": "1240eb965936:61ab7a738c58",
     "guardiani_en": "1240eb965936:38593605710f",
-    "guardiani_fr": "1240eb965936:00129f0823b4"
+    "guardiani_fr": "1240eb965936:00129f0823b4",
+    "foto_alt_de": "fc195571676a:e9fc3b07389f",
+    "foto_alt_fr": "fc195571676a:b66fb247f08b",
+    "foto_alt_en": "fc195571676a:18c546382788"
   }
 }
