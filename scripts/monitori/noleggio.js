@@ -4,6 +4,7 @@
 // si parlano con un collegamento interno di Cloudflare ([[services]] in wrangler.toml), che da fuori non si raggiunge.
 
 import { Errore, html, crudo, pagina, modulo, vai, testo, leggiEmail, dataCh, dataValida, oggi, piuGiorni, ora, elimina } from "./comune.js";
+import { SCRIPT } from "./noleggio-browser.js";
 
 const VISTE = { attesa: "Da confermare", corso: "Confermate e fuori", concluse: "Concluse" };
 const STATI = {
@@ -11,8 +12,9 @@ const STATI = {
   riconsegnata: ["Riconsegnata", ""], rifiutata: ["Rifiutata", ""], annullata: ["Annullata", ""], scaduta: ["Scaduta", ""],
 };
 
-// per cosa serve il materiale (come TIPI nel servizio del noleggio)
-const TIPI = { noleggio: "Noleggio", gita: "Gita", giovani: "Gita giovani", corso: "Corso" };
+// tipologie, nell'ordine in cui si scelgono (come TIPI nel servizio del noleggio)
+const TIPI = { noleggio: "Privato", gita: "Gita sezionale", corso: "Corso sezionale", giovani: "Gita o corso giovani" };
+const TIPI_GITE = ["gita", "corso", "giovani"];   // quelle dei capigita
 
 // quante richieste aspettano una conferma, per il menu; se il noleggio non risponde il resto dell'area va avanti
 export const noleggiDaConfermare = (env) => env.NOLEGGIO.daConfermare().catch((e) => { console.log("noleggio", e.message); return 0; });
@@ -59,7 +61,7 @@ function franchiInteri(v) {
 }
 
 function prezzo(r) {
-  if (r.tipo === "giovani") return "Gratuito: gita giovani";
+  if (r.tipo === "giovani") return "Gratuito: gita o corso giovani";
   if (r.stato === "riconsegnata") return html`Pagato: <strong>Fr.&nbsp;${r.totale}.–</strong>`;
   if (r.tipo === "corso" && r.stato === "attesa") return "Prezzo forfettario, deciso con la conferma";
   return html`${r.tipo === "corso" ? "Forfait" : r.stato === "attesa" || r.tipo === "noleggio" ? "Totale indicativo" : "Totale"}: <strong>Fr.&nbsp;${r.totale}.–</strong>`;
@@ -215,10 +217,10 @@ const passoDate = (azione, d, da = oggi()) => html`
 const passoMateriale = (liberi, d) => html`${liberi.gruppi.map(([gruppo, voci]) => html`
   <fieldset class="gruppo-materiale"><legend>${gruppo}</legend>
     <ul class="elenco scelte">${voci.map((v) => html`<li><label><span>${v.nome} <span class="muted">${v.liberi ? `${v.liberi} su ${v.tutti}` : "occupato"}${v.prezzo ? ` · Fr. ${v.prezzo}.– al giorno` : ""}</span></span>
-      <input type="number" name="q ${v.chiave}" min="0" max="${v.liberi}" inputmode="numeric" placeholder="0" value="${d.quantita[v.chiave] || ""}"${v.liberi ? "" : crudo(" disabled")}></label></li>`)}</ul>
+      <input type="number" name="q ${v.chiave}" data-prezzo="${v.prezzo}" min="0" max="${v.liberi}" inputmode="numeric" placeholder="0" value="${d.quantita[v.chiave] || ""}"${v.liberi ? "" : crudo(" disabled")}></label></li>`)}</ul>
   </fieldset>`)}`;
 
-const scegliTipo = (d, tipi) => html`<label>Per cosa serve <select name="tipo" required><option value="">Scegli…</option>${Object.entries(tipi).map(([k, nome]) => html`<option value="${k}"${d.tipo === k ? crudo(" selected") : ""}>${nome}</option>`)}</select></label>`;
+const scegliTipo = (d, tipi) => html`<label>Tipologia <select name="tipo" required><option value="">Scegli…</option>${tipi.map((k) => html`<option value="${k}"${d.tipo === k ? crudo(" selected") : ""}>${TIPI[k]}</option>`)}</select></label>`;
 
 // il materiale libero nel periodo scelto, se le date vanno bene
 async function periodoScelto(c, d, gestore = false) {
@@ -238,26 +240,25 @@ async function paginaInserisci(c, { d = daIndirizzo(c), errore = "" } = {}) {
   const p = await periodoScelto(c, d, true), via = "/gestione/noleggio/nuova", avviso = errore || p.errore;
   return pagina(c, "Inserisci una richiesta", html`
     <h1>Inserisci una richiesta</h1>
-    <p class="lead">Per chi telefona o passa di persona. La richiesta nasce già confermata e il materiale risulta occupato.</p>
     ${avviso ? html`<p class="errore" role="alert">${avviso}</p>` : ""}
     ${!p.liberi ? html`<section><h2>1. Quando</h2>${passoDate(via, d)}</section>` : html`
-    <form method="post" action="${via}" class="a-passi">
+    <form method="post" action="${via}" class="a-passi" data-giorni="${p.liberi.giorni}">
       ${sezioneQuando(d, via)}
       <section><h2>2. Materiale</h2><div>${passoMateriale(p.liberi, d)}</div></section>
-      <section><h2>3. Chi e perché</h2><div class="campi">
-        ${scegliTipo(d, { noleggio: "Noleggio privato: tariffe normali", gita: "Gita: tariffe normali", giovani: "Gita giovani: gratis", corso: "Corso: prezzo forfettario" })}
+      <section><h2>3. Dati di contatto</h2><div class="campi">
+        ${scegliTipo(d, Object.keys(TIPI))}
         <label>Nome della gita o del corso (facoltativo) <input name="attivita" maxlength="150" value="${d.attivita}"></label>
         <label>Nome e cognome <input name="nome" required maxlength="100" autocomplete="off" value="${d.nome}"></label>
         <div class="coppia">
           <label>Telefono (facoltativo) <input type="tel" name="telefono" maxlength="40" autocomplete="off" value="${d.telefono}"></label>
           <label>E-mail (facoltativa) <input type="email" name="email" maxlength="200" autocomplete="off" value="${d.email}"></label>
         </div>
-        <label>Prezzo in franchi <input name="totale" inputmode="numeric" maxlength="12" value="${d.totale}"><span class="muted">Vuoto: si calcola con le tariffe. Per un corso scrivi il forfait.</span></label>
+        <label>Prezzo in franchi <input name="totale" inputmode="numeric" maxlength="12" value="${d.totale}"><span class="muted" data-prezzo-aiuto>Vuoto: si calcola con le tariffe. Per un corso scrivi il forfait.</span></label>
         <label>Osservazioni (facoltative) <textarea name="note" rows="3" maxlength="2000">${d.note}</textarea></label>
         <label class="spunta"><input type="checkbox" name="avvisa" value="1"${d.avvisa ? crudo(" checked") : ""}> Manda la conferma per e-mail</label>
         <button class="primario">Inserisci la richiesta</button>
       </div></section>
-    </form>`}`, avviso ? 400 : 200);
+    </form>`}`, avviso ? 400 : 200, { script: SCRIPT });
 }
 
 async function inserisci(c) {
@@ -291,14 +292,15 @@ export async function materialeGite(c) {
 async function paginaGite(c, { d = daIndirizzo(c), errore = "" } = {}) {
   const [p, mie] = await Promise.all([periodoScelto(c, d), c.env.NOLEGGIO.mie(c.io.id)]), via = "/materiale-gite", avviso = errore || p.errore;
   const nuova = p.liberi ? html`
-    <form method="post" action="${via}" class="a-passi">
+    <form method="post" action="${via}" class="a-passi" data-giorni="${p.liberi.giorni}">
       ${sezioneQuando(d, via)}
       <section><h2>2. Materiale</h2><div>${passoMateriale(p.liberi, d)}</div></section>
       <section><h2>3. Per quale attività</h2><div class="campi">
-        ${scegliTipo(d, { gita: "Gita: tariffe normali", giovani: "Gita giovani: gratis", corso: "Corso: prezzo forfettario, te lo scriviamo noi" })}
+        ${scegliTipo(d, TIPI_GITE)}
         <label>Nome della gita o del corso <input name="attivita" required maxlength="150" value="${d.attivita}"></label>
         <label>Telefono, per accordarsi sul ritiro <input type="tel" name="telefono" required maxlength="40" autocomplete="tel" value="${d.telefono}"></label>
         <label>Osservazioni (facoltative) <textarea name="note" rows="3" maxlength="2000">${d.note}</textarea></label>
+        <p class="data" data-prezzo-riga aria-live="polite" hidden></p>
         <button class="primario">Invia la richiesta</button>
       </div></section>
     </form>` : html`
@@ -326,13 +328,13 @@ async function paginaGite(c, { d = daIndirizzo(c), errore = "" } = {}) {
     <h1>Noleggio materiale</h1>
     <p class="lead">Il materiale della sezione per le gite e i corsi che organizzi, corde comprese. La richiesta vale solo con la conferma del responsabile.</p>
     ${avviso ? html`<p class="errore" role="alert">${avviso}</p>` : ""}
-    ${p.liberi ? nuova : aperte && !avviso ? [elenco, nuova] : [nuova, elenco]}`, avviso ? 400 : 200);
+    ${p.liberi ? nuova : aperte && !avviso ? [elenco, nuova] : [nuova, elenco]}`, avviso ? 400 : 200, { script: SCRIPT });
 }
 
 async function chiedi(c) {
   const d = leggiModulo(await modulo(c)), { io } = c;
   try {
-    if (!["gita", "giovani", "corso"].includes(d.tipo)) throw new Errore("Scegli per cosa serve il materiale.");
+    if (!TIPI_GITE.includes(d.tipo)) throw new Errore("Scegli la tipologia.");
     if (!d.attivita) throw new Errore("Scrivi il nome della gita o del corso.");
     if (!/^[+0-9 ()./-]{7,40}$/.test(d.telefono)) throw new Errore("Controlla il numero di telefono.");
     const r = await c.env.NOLEGGIO.crea({ tipo: d.tipo, attivita: d.attivita, dal: d.dal, al: d.al, note: d.note, telefono: d.telefono, righe: righeScelte(d), nome: io.nome, email: io.email, persona: io.id });

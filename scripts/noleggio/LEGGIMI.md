@@ -21,7 +21,7 @@ gestisce nell’area riservata. I dati personali stanno solo lì, mai nel reposi
   la richiesta vale solo con la conferma. Il responsabile riceve un’e-mail con tutti i dati: rispondendo a quell’e-mail
   si scrive direttamente al socio.
 - **Gite e corsi**: i capigita chiedono il materiale nell’area riservata (*Noleggio materiale*), anche loro da una
-  settimana a tre mesi avanti. Gite giovani gratis, altre gite alle tariffe normali, corsi a prezzo forfettario scritto alla conferma. Sono
+  settimana a tre mesi avanti. Gite e corsi dei giovani gratis, altre gite alle tariffe normali, corsi a prezzo forfettario scritto alla conferma. Sono
   richieste come le altre (colonna `tipo`) e usano gli stessi pezzi.
 - **A mano**: *Inserisci una richiesta* per chi telefona o passa di persona; si può da oggi fino a un anno avanti (`ANTICIPO_GESTORE`), nasce già confermata, con e-mail solo se lo si chiede.
 - **Calendario**: pezzi occupati per articolo e giorno, ritiri e riconsegne del mese, materiale non ancora tornato (resta occupato
@@ -31,7 +31,7 @@ gestisce nell’area riservata. I dati personali stanno solo lì, mai nel reposi
     l’orario di ritiro).
   - *Confermata* → **Ritirata** quando il materiale esce, oppure **Annulla**, con un’e-mail al socio.
   - *Ritirata* → **Riconsegnato e pagato**: si scrive l’importo pagato (è già inserito quello previsto, da correggere per esempio se
-    i giorni sono stati meno) e il materiale torna libero. L’importo si può correggere anche dopo, tra le *Concluse*. Le gite giovani sono gratis.
+    i giorni sono stati meno) e il materiale torna libero. L’importo si può correggere anche dopo, tra le *Concluse*. Le gite e i corsi dei giovani sono gratis.
   - Una richiesta lasciata *Da confermare* per più di una settimana scade da sola (di notte): diventa *Scaduta*, il
     materiale torna libero e il socio riceve un’e-mail che lo invita a mandarne una nuova.
   - Le richieste rifiutate, annullate, scadute o riconsegnate si possono eliminare. Comunque il servizio le cancella da solo

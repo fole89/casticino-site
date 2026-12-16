@@ -10,7 +10,7 @@ const FONTI = {
   comande: { anno: "CAST(substr(giorno, 1, 4) AS INTEGER)", importo: "totale", buone: "stato = 'consegnata'" },
   rimborsi: { anno: "anno", importo: "contributo", buone: "stato = 'versata' AND anno IS NOT NULL" },
 };
-const MATERIALE = { noleggio: "Noleggi", gita: "Materiale per gite", giovani: "Materiale per gite giovani", corso: "Materiale per corsi" };
+const MATERIALE = { noleggio: "Noleggi", gita: "Materiale per gite", giovani: "Materiale per gite e corsi giovani", corso: "Materiale per corsi" };
 
 // da mettere nello stesso batch della cancellazione, subito prima, con la stessa condizione
 export function conserva(env, cosa, condizione, valore) {

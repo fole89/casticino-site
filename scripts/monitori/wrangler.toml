@@ -2,7 +2,7 @@
 name = "casticino-monitori"
 main = "worker.js"
 compatibility_date = "2026-10-01"
-keep_names = false      # redazione-browser.js va nella pagina così com'è scritto: senza, conterrebbe un aiuto che nel browser non c'è
+keep_names = false      # redazione-browser.js e noleggio-browser.js vanno nella pagina così come sono scritti: senza, conterrebbero un aiuto che nel browser non c'è
 
 [[d1_databases]]
 binding = "DB"

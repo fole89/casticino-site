@@ -37,7 +37,7 @@ const AZIONI = {
 };
 
 // per cosa serve il materiale: dal sito arrivano solo noleggi, gli altri dall'area riservata
-const TIPI = { noleggio: "Noleggio", gita: "Gita", giovani: "Gita giovani", corso: "Corso" };
+const TIPI = { noleggio: "Privato", gita: "Gita sezionale", corso: "Corso sezionale", giovani: "Gita o corso giovani" };
 
 export default {
   async fetch(request, env, ctx) {
@@ -392,7 +392,7 @@ const testi = (r) => r.tipo && r.tipo !== "noleggio" ? { ...TESTI.it, ...GITA } 
 
 // quanto costa, per le richieste dall'area riservata
 function prezzoGita(r, tipo) {
-  if (r.tipo === "giovani") return "Per le gite dei giovani il materiale è gratuito.";
+  if (r.tipo === "giovani") return "Per le gite e i corsi dei giovani il materiale è gratuito.";
   if (r.tipo === "corso") return tipo === "ricevuta" ? "Per i corsi vale un prezzo forfettario: te lo scriviamo con la conferma." : `Prezzo forfettario: Fr. ${r.totale}.–`;
   return `Totale${tipo === "ricevuta" ? " indicativo" : ""}: Fr. ${r.totale}.–`;
 }
@@ -511,7 +511,7 @@ export class Gestione extends WorkerEntrypoint {
   async crea(d) {
     const { env, ctx } = this, periodo = controllaDate(d.dal, d.al, Boolean(d.gestore));
     if (periodo.errore) return { errore: erroreDate(periodo.errore, d.gestore) };
-    if (!Object.hasOwn(TIPI, d.tipo)) return { errore: "Scegli per cosa serve il materiale." };
+    if (!Object.hasOwn(TIPI, d.tipo)) return { errore: "Scegli la tipologia." };
     const x = await componi(env, periodo, d.righe.map(({ chiave, quantita }) => { const [articolo, taglia] = chiave.split(":"); return { articolo, taglia, quantita }; }), d.tipo !== "noleggio" || Boolean(d.gestore));
     if (x.errore === "esaurito") return { errore: `Non ci sono abbastanza pezzi liberi: ${x.righe_esaurite}. Controlla le quantità.` };
     if (x.errore) return { errore: "Scegli almeno un articolo e controlla le quantità." };

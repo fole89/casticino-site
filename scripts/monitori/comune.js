@@ -256,7 +256,7 @@ function percorso(url, titolo, gestione) {
   return html`<nav class="crumbs" aria-label="Percorso">${passi.map(([via, nome], i) => html`${i ? html`<span aria-hidden="true">/</span>` : ""}${via ? html`<a href="${via}">${nome}</a>` : html`<span>${nome}</span>`}`)}</nav>`;
 }
 
-// script e stile in più: solo per i moduli della redazione, gli unici con JavaScript
+// script e stile in più: solo per i moduli della redazione e del noleggio, gli unici con JavaScript
 // pubblica { lingua, nome, torna, dove }: pagina per chi non ha accesso (annunci.js)
 export function pagina({ env, url, io, conti = {} }, titolo, corpo, stato = 200, { script = "", stile: altro = "", pubblica } = {}) {
   const nonce = script && casuale(), lingua = pubblica ? pubblica.lingua : "it", nome = pubblica ? pubblica.nome : "Area riservata";
