@@ -94,8 +94,7 @@ const tipo = (x) => AMBITI[x.ambito] + (x.disciplina ? ` · ${DISCIPLINE[x.disci
 const nomeAmbito = (x) => x.ambito === "altro" ? x.corso : tipo(x);
 const rinnovo = (x) => html`${x.ambito === "cas" ? html`<br>Per il prossimo rinnovo: ${Math.min(x.fatti, CAS_GIORNI)} giorni su ${CAS_GIORNI}` : ""}${x.rinnovo ? html`<br>Nuovo corso: ${x.rinnovo.corso}, ${periodo(x.rinnovo)} (${stato(x.rinnovo).toLowerCase()})` : ""}`;
 const regola = html`<p class="muted"><strong>G+S:</strong> serve 1 giorno di aggiornamento ogni ${VALIDITA_ANNI} anni, che rinnova tutte le discipline.<br>
-  <strong>CAS:</strong> servono ${CAS_GIORNI} giorni di aggiornamento ogni ${CAS_ANNI} anni, anche separati; contano pure quelli G+S.<br>
-  Le scadenze sono sempre al 31 dicembre.</p>`;
+  <strong>CAS:</strong> servono ${CAS_GIORNI} giorni di aggiornamento ogni ${CAS_ANNI} anni, anche separati.</p>`;
 
 // ------------------------------------------------------------------ moduli
 
