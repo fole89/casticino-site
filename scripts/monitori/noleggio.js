@@ -98,7 +98,7 @@ function scheda(r, vista) {
         ${invia(html`${
           r.tipo === "corso" ? html`<label>Prezzo forfettario in franchi (0 se è gratis) <input name="totale" required inputmode="numeric" maxlength="12"></label>`
           : r.tipo === "gita" ? html`<label>Totale in franchi <input name="totale" required inputmode="numeric" maxlength="12" value="${r.totale}"><span class="muted">Calcolato con le tariffe del noleggio, corde escluse: non hanno una tariffa. Correggilo se serve.</span></label>` : ""}${
-          messaggio(`Messaggio per ${r.tipo === "noleggio" ? "il socio" : "il capogita"} (facoltativo)`, "Per esempio quando si può ritirare")}${bottone("conferma", "Conferma e avvisa")}`)}
+          messaggio(`Messaggio per ${r.persona ? "il capogita" : "il socio"} (facoltativo)`, "Per esempio quando si può ritirare")}${bottone("conferma", "Conferma e avvisa")}`)}
         <details class="elimina"><summary>Rifiuta…</summary>${invia(html`${messaggio("Motivo (facoltativo)")}${bottone("rifiuta", "Rifiuta e avvisa", "")}`)}</details>` : ""}
       ${r.stato === "confermata" ? html`
         ${invia(bottone("ritira", "Materiale ritirato"))}
@@ -152,7 +152,8 @@ async function paginaQuantita(c, errore = "") {
   const numero = (nome, etichetta, valore, di) => html`<label>${etichetta} <input type="number" name="${nome}" required min="0" max="999" inputmode="numeric" value="${valore}" aria-label="${etichetta}: ${di}"></label>`;
   const riga = (a, p) => html`<li><span>${a.nome}${p && p.prenotati ? html` <span class="muted">prenotati fino a ${p.prenotati}</span>` : ""}</span>
           ${p ? numero(`q ${p.chiave}`, "Pezzi", p.quantita, a.nome) : ""}${a.prezzo === null ? "" : numero(`p ${a.id}`, "Fr. al giorno", a.prezzo, a.nome)}</li>`;
-  const taglia = (a, p) => html`<li class="taglia"><span>Taglia ${p.taglia}${p.prenotati ? html` <span class="muted">prenotati fino a ${p.prenotati}</span>` : ""}</span>${numero(`q ${p.chiave}`, "Pezzi", p.quantita, `${a.nome}, ${p.taglia}`)}</li>`;
+  const taglie = (a) => html`<li><div class="taglie">${a.pezzi.map((p) => html`<label><b>${p.taglia}</b> ${p.prenotati ? html`<span class="muted">${p.prenotati} prenotati</span>` : ""}
+          <input type="number" name="q ${p.chiave}" required min="0" max="999" inputmode="numeric" value="${p.quantita}" aria-label="Pezzi: ${a.nome}, ${p.taglia}"></label>`)}</div></li>`;
   return pagina(c, "Quantità e prezzi", html`
     <h1>Quantità e prezzi</h1>
     ${sezioni("quantita")}
@@ -161,7 +162,7 @@ async function paginaQuantita(c, errore = "") {
     <form method="post" action="/gestione/noleggio/quantita" class="a-passi">
       ${gruppi.map(([gruppo, voci]) => html`
       <section><h2>${gruppo}</h2><div>
-        <ul class="elenco magazzino">${voci.map((a) => a.pezzi.length === 1 && !a.pezzi[0].taglia ? riga(a, a.pezzi[0]) : html`${riga(a)}${a.pezzi.map((p) => taglia(a, p))}`)}</ul>
+        <ul class="elenco magazzino">${voci.map((a) => a.pezzi.length === 1 && !a.pezzi[0].taglia ? riga(a, a.pezzi[0]) : html`${riga(a)}${taglie(a)}`)}</ul>
       </div></section>`)}
       <section><div><button class="primario">Salva</button></div></section>
     </form>`, errore ? 400 : 200);
@@ -214,11 +215,21 @@ const passoDate = (azione, d, da = oggi()) => html`
     <button class="primario">Mostra il materiale libero</button>
   </form>`;
 
-const passoMateriale = (liberi, d) => html`${liberi.gruppi.map(([gruppo, voci]) => html`
-  <fieldset class="gruppo-materiale"><legend>${gruppo}</legend>
-    <ul class="elenco scelte">${voci.map((v) => html`<li><label><span>${v.nome} <span class="muted">${v.liberi ? `${v.liberi} su ${v.tutti}` : "occupato"}${v.prezzo ? ` · Fr. ${v.prezzo}.– al giorno` : ""}</span></span>
-      <input type="number" name="q ${v.chiave}" data-prezzo="${v.prezzo}" min="0" max="${v.liberi}" inputmode="numeric" placeholder="0" value="${d.quantita[v.chiave] || ""}"${v.liberi ? "" : crudo(" disabled")}></label></li>`)}</ul>
-  </fieldset>`)}`;
+// stessa grafica del modulo pubblico (.nol-* in assets/site.css): un riquadro per gruppo, le taglie affiancate
+function passoMateriale(liberi, d) {
+  const scelta = (a, v) => {
+    const scelti = Math.min(Number(d.quantita[v.chiave]) || 0, v.liberi);
+    return html`<select name="q ${v.chiave}" data-prezzo="${a.prezzo}" aria-label="Quantità: ${a.nome}${v.taglia ? `, taglia ${v.taglia}` : ""}"${v.liberi ? "" : crudo(" disabled")}>${
+      Array.from({ length: v.liberi + 1 }, (_, n) => html`<option${n === scelti ? crudo(" selected") : ""}>${n}</option>`)}</select>`;
+  };
+  const quanti = (v, di = "") => html`<span class="liberi${v.liberi ? "" : " liberi--no"}">${v.liberi ? `${v.liberi} ${v.liberi === 1 ? "libero" : "liberi"}${di}` : "occupato"}</span>`;
+  const nome = (a) => html`<span class="articolo">${a.nome}${a.prezzo ? html` <span class="muted">Fr. ${a.prezzo}.– al giorno</span>` : ""}</span>`;
+  return html`<div class="materiale">${liberi.gruppi.map(([gruppo, articoli]) => html`
+    <div class="gruppo-materiale" role="group" aria-label="${gruppo}"><h3>${gruppo}</h3>${articoli.map((a) => a.voci[0].taglia === null
+      ? html`<label class="pezzo">${nome(a)} ${quanti(a.voci[0], a.voci[0].liberi < a.voci[0].tutti ? ` su ${a.voci[0].tutti}` : "")} ${scelta(a, a.voci[0])}</label>`
+      : html`<div class="pezzo pezzo--taglie">${nome(a)}<div class="taglie">${a.voci.map((v) => html`<label><b>${v.taglia}</b> ${quanti(v)} ${scelta(a, v)}</label>`)}</div></div>`)}
+    </div>`)}</div>`;
+}
 
 const scegliTipo = (d, tipi) => html`<label>Tipologia <select name="tipo" required><option value="">Scegli…</option>${tipi.map((k) => html`<option value="${k}"${d.tipo === k ? crudo(" selected") : ""}>${TIPI[k]}</option>`)}</select></label>`;
 

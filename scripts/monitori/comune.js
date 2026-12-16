@@ -419,17 +419,35 @@ main>p:has(+section){margin-bottom:clamp(28px,3vw,44px)}
 /* moduli a passi e materiale da scegliere */
 main>form.a-passi{max-width:none;gap:0;justify-items:stretch}
 .campi{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;justify-items:start}
-.gruppo-materiale{min-width:0;margin:0 0 28px;padding:0;border:0}
-.gruppo-materiale legend{padding:0 0 10px;font-size:18px;letter-spacing:-.015em}
-.scelte li{padding:8px 0}
-.scelte label{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:16px;color:inherit}
-.scelte input{flex:none;width:84px;text-align:center}
+.materiale{display:grid;gap:20px;padding:clamp(12px,2vw,24px);background:var(--surface)}
+.gruppo-materiale{display:grid;min-width:0;padding:clamp(14px,2vw,24px);background:var(--bg)}
+.gruppo-materiale h3{margin:0;padding-bottom:10px;border-bottom:1px solid var(--line-strong);font-size:13px;font-weight:550;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pezzo{display:grid;grid-template-columns:minmax(0,1fr) auto 76px;align-items:center;gap:8px 16px;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px;font-weight:400;color:var(--ink)}
+.pezzo:last-child{border-bottom:0}
+.pezzo--taglie{grid-template-columns:minmax(0,1fr);padding:12px 0 16px}
+.articolo{display:grid;overflow-wrap:break-word;hyphens:auto}
+.articolo .muted{font-size:14px}
+.liberi{font-size:14px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;color:var(--ok)}
+.liberi--no{color:var(--muted)}
+.materiale select{padding:0 8px}
+.taglie{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px}
+.taglie label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:4px 8px;width:auto;font-size:15px;color:var(--ink)}
+.taglie b{font-weight:600}
+.taglie span{font-size:13px;text-align:right}
+.taglie select,.taglie input{grid-column:1/-1}
+@media (max-width:560px){
+.materiale{padding:0;background:none}
+.gruppo-materiale{border:1px solid var(--line-strong)}
+.pezzo:not(.pezzo--taglie){grid-template-columns:minmax(0,1fr) 76px;gap:0 16px}
+.pezzo>.liberi{grid-row:2;text-align:left}
+.pezzo>select{grid-column:2;grid-row:1/3}
+}
 .elenco.magazzino li{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-end;gap:8px 14px;padding:12px 0}
 .elenco.magazzino li>span{flex:1 1 180px;align-self:center;font-weight:550}
 .elenco.magazzino label{flex:none;width:96px;gap:4px;font-size:13px}
 .magazzino input{width:96px;text-align:center}
-.elenco.magazzino .taglia{padding-left:20px}
-.elenco.magazzino .taglia>span{flex-basis:120px;font-weight:400}
+.elenco.magazzino .taglie{flex:1 1 100%}
+.elenco.magazzino .taglie label,.magazzino .taglie input{width:100%}
 /* calendario */
 .mese{display:flex;align-items:center;gap:12px;margin-bottom:20px}
 .mese h2{flex:0 1 8.5em;font-size:clamp(20px,2.4vw,28px);margin:0;text-align:center}

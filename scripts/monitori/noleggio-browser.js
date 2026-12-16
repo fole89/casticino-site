@@ -7,7 +7,7 @@ function browser() {
   if (!modulo) return;
   const giorni = Number(modulo.dataset.giorni), { tipo, totale: campo } = modulo.elements;
   const riga = modulo.querySelector("[data-prezzo-riga]"), aiuto = modulo.querySelector("[data-prezzo-aiuto]");
-  const pezzi = [...modulo.querySelectorAll("input[data-prezzo]")], durata = giorni === 1 ? "1 giorno" : `${giorni} giorni`;
+  const pezzi = [...modulo.querySelectorAll("select[data-prezzo]")], durata = giorni === 1 ? "1 giorno" : `${giorni} giorni`;
   let scritto = null;   // l'ultimo prezzo messo qui: se nel campo ce n'è un altro l'ha scritto chi compila, e resta
 
   function aggiorna() {

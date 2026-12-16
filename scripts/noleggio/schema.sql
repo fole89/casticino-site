@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS richieste (
   pezzi TEXT NOT NULL,               -- JSON: pezzi occupati {"casco": 2, "imbracatura:M": 1, "arva": 1, …} (i set sono già scomposti)
   totale INTEGER NOT NULL,           -- franchi, indicativo
   nota_gestore TEXT,                 -- messaggi del responsabile, con data
-  tipo TEXT NOT NULL DEFAULT 'noleggio', -- noleggio (dal sito), gita, giovani (gratis), corso (forfait)
+  tipo TEXT NOT NULL DEFAULT 'noleggio', -- noleggio (privato), gita (dal sito se persona è vuota), giovani (gratis), corso (forfait)
   attivita TEXT NOT NULL DEFAULT '', -- nome della gita o del corso
   persona INTEGER                    -- chi l'ha chiesto dall'area riservata (id nella sua tabella monitori)
 );

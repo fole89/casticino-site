@@ -17,7 +17,8 @@ gestisce nell’area riservata. I dati personali stanno solo lì, mai nel reposi
 - **Disponibilità**: per ogni giorno del periodo si sommano i pezzi delle richieste *da confermare*, *confermate* e
   *ritirate*. È libero il minimo su tutti i giorni. Un set (es. ARVA, sonda e pala) usa i pezzi singoli: si può
   noleggiare se tutti i suoi pezzi sono liberi, e chi noleggia il set li occupa.
-- **Richiesta**: da una settimana (`PREAVVISO`) a tre mesi avanti (`ANTICIPO`), durata 1–30 giorni. Il socio riceve subito una ricevuta, che dice che
+- **Richiesta**: da una settimana (`PREAVVISO`) a tre mesi avanti (`ANTICIPO`), durata 1–30 giorni, per uso privato o per
+  una gita sezionale (con il nome della gita; stesse tariffe, corde escluse). Il socio riceve subito una ricevuta, che dice che
   la richiesta vale solo con la conferma. Il responsabile riceve un’e-mail con tutti i dati: rispondendo a quell’e-mail
   si scrive direttamente al socio.
 - **Gite e corsi**: i capigita chiedono il materiale nell’area riservata (*Noleggio materiale*), anche loro da una

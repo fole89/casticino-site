@@ -324,6 +324,8 @@ def noleggio():
 <fieldset>
 <legend class="h3">{tr("3. I tuoi dati", "3. Ihre Angaben", "3. Your details", "3. Vos coordonnées")}</legend>
 <div class="campi">
+<label class="campo campo--pieno">{tr("Tipologia", "Art", "Type", "Type")}<select name="tipo"><option value="noleggio">{tr("Privato", "Privat", "Private", "Privé")}</option><option value="gita">{tr("Gita sezionale", "Sektionstour", "Section trip", "Course de section")}</option></select></label>
+<label class="campo campo--pieno" hidden>{tr("Nome della gita", "Name der Tour", "Name of the trip", "Nom de la course")}<input name="attivita" maxlength="150" autocomplete="off"></label>
 <label class="campo">{tr("Nome e cognome", "Vor- und Nachname", "Full name", "Nom et prénom")}<input name="nome" autocomplete="name" maxlength="100" required></label>
 <label class="campo">{tr("Telefono", "Telefon", "Phone", "Téléphone")}<input type="tel" name="telefono" autocomplete="tel" maxlength="40" required></label>
 <label class="campo campo--pieno">E-mail<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
