@@ -45,9 +45,9 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   2. A corso finito il capogita lo segna come concluso, con l’attestato; può farlo anche il responsabile.
   3. *Scadenze*: le qualifiche di ognuno (*Capogita G+S* estivo, invernale e arrampicata; *Capogita CAS*, anche escursionismo e senior), calcolate
      dai corsi conclusi da `scadenze()` in `formazione.js`, sempre fino al 31 dicembre:
-     - **G+S**: 2 anni; un aggiornamento G+S rinnova tutte le discipline G+S. Sono aggiornamenti i corsi «Formazione continua» dell’elenco.
+     - **G+S**: 2 anni dal corso di base, poi serve 1 giorno di aggiornamento ogni 2 anni; un aggiornamento G+S rinnova tutte le discipline G+S. Sono aggiornamenti i corsi «Formazione continua» dell’elenco.
      - **CAS**: 6 anni dal corso di base, poi servono 3 giorni di aggiornamento negli ultimi 6 anni. Contano anche gli aggiornamenti G+S,
-       non viceversa, e chi è capogita G+S è anche capogita CAS.
+       non viceversa. Il corso G+S dà solo la qualifica G+S, quello CAS solo quella CAS.
      - **Sanitario e altro**: 2 anni.
 
      Non partono promemoria.

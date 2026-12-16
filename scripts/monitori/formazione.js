@@ -42,9 +42,10 @@ const giorni = (x) => Math.round((Date.parse(x.al) - Date.parse(x.dal)) / 864e5)
 const ultimo = (elenco) => elenco.reduce((a, b) => b.al > a.al ? b : a);
 
 // una riga per ogni qualifica della persona, con la scadenza e il corso aperto che la rinnoverà; prima chi scade prima.
-//   G+S: serve un corso G+S nella disciplina; vale 2 anni, e ogni aggiornamento G+S rinnova tutte le discipline G+S
-//   CAS: serve un corso CAS nella disciplina, oppure G+S (chi è capogita G+S è anche capogita CAS, non viceversa); vale 6 anni, poi
-//        finché negli ultimi 6 anni ci sono 3 giorni di aggiornamento, CAS o G+S. Non scade mai prima della stessa qualifica G+S
+//   G+S: serve un corso G+S nella disciplina; vale 2 anni, poi serve 1 giorno di aggiornamento G+S ogni 2 anni (ogni corso dura almeno
+//        un giorno, quindi basta l'ultimo), che rinnova tutte le discipline G+S
+//   CAS: serve un corso CAS nella disciplina (il corso G+S non dà la qualifica CAS, né viceversa); vale 6 anni, poi finché negli
+//        ultimi 6 anni ci sono 3 giorni di aggiornamento, CAS o G+S
 //   sanitario, e altro per nome del corso: 2 anni dall'ultimo
 // I soli aggiornamenti non danno una qualifica: manca il corso di base, vedi senzaBase()
 function scadenze(elenco) {
@@ -54,21 +55,19 @@ function scadenze(elenco) {
   for (const suoi of Map.groupBy(elenco, (x) => x.persona).values()) {
     const conclusi = suoi.filter((x) => x.stato === "concluso"), aperti = suoi.filter((x) => APERTI.includes(x.stato));
     const base = conclusi.filter((x) => !x.aggiornamento && PER_AMBITO[x.ambito]), aggiornamenti = conclusi.filter((x) => x.aggiornamento);
-    const diGs = (x) => x.ambito === "gs", fineGs = new Map();
+    const diGs = (x) => x.ambito === "gs", diCas = (x) => x.ambito === "cas";
 
     for (const d of new Set(base.filter(diGs).map((x) => x.disciplina))) {
       const vale = (x) => diGs(x) && (x.aggiornamento || x.disciplina === d), x = ultimo(conclusi.filter(vale));
-      fineGs.set(d, fineAnno(x, VALIDITA_ANNI));
-      riga(x, "gs", d, fineGs.get(d), aperti.find(vale));
+      riga(x, "gs", d, fineAnno(x, VALIDITA_ANNI), aperti.find(vale));
     }
-    // un corso G+S inserito prima che ci fossero le discipline non dice quale qualifica CAS dà
-    for (const d of new Set(base.filter((x) => !diGs(x) || x.disciplina).map((x) => x.disciplina))) {
-      const suo = (x) => PER_AMBITO[x.ambito] && x.disciplina === d, dopo = [...aggiornamenti].sort((a, b) => b.al.localeCompare(a.al));
+    for (const d of new Set(base.filter(diCas).map((x) => x.disciplina))) {
+      const suo = (x) => diCas(x) && x.disciplina === d, dopo = [...aggiornamenti].sort((a, b) => b.al.localeCompare(a.al));
       let scade = fineAnno(ultimo(base.filter(suo)), CAS_ANNI), somma = 0;
       for (const x of dopo) if ((somma += giorni(x)) >= CAS_GIORNI) { scade = [scade, fineAnno(x, CAS_ANNI)].sort()[1]; break; }
       // giorni che contano ancora quando il periodo di adesso finisce
       const fatti = dopo.filter((x) => anno(x) + CAS_ANNI > Number(scade.slice(0, 4))).reduce((n, x) => n + giorni(x), 0);
-      riga(ultimo([...base.filter(suo), ...aggiornamenti]), "cas", d, [scade, fineGs.get(d) || ""].sort()[1], aperti.find((x) => x.aggiornamento || suo(x)), fatti);
+      riga(ultimo([...base.filter(suo), ...aggiornamenti]), "cas", d, scade, aperti.find((x) => x.aggiornamento || suo(x)), fatti);
     }
     const chiave = (x) => PER_AMBITO[x.ambito] ? "" : `${x.ambito}${x.ambito === "altro" ? `/${x.corso.toLowerCase()}` : ""}`;
     for (const [k, altri] of Map.groupBy(conclusi, chiave)) {
@@ -94,9 +93,9 @@ const segnoScadenza = (x) => html`<span class="stato stato--${x.come}">${{ scadu
 const tipo = (x) => AMBITI[x.ambito] + (x.disciplina ? ` · ${DISCIPLINE[x.disciplina]}` : "");
 const nomeAmbito = (x) => x.ambito === "altro" ? x.corso : tipo(x);
 const rinnovo = (x) => html`${x.ambito === "cas" ? html`<br>Per il prossimo rinnovo: ${Math.min(x.fatti, CAS_GIORNI)} giorni su ${CAS_GIORNI}` : ""}${x.rinnovo ? html`<br>Nuovo corso: ${x.rinnovo.corso}, ${periodo(x.rinnovo)} (${stato(x.rinnovo).toLowerCase()})` : ""}`;
-const regola = html`<p class="muted"><strong>G+S:</strong> vale ${VALIDITA_ANNI} anni, fino al 31 dicembre. Un aggiornamento G+S rinnova tutte le discipline.<br>
-  <strong>CAS:</strong> servono ${CAS_GIORNI} giorni di aggiornamento ogni ${CAS_ANNI} anni, anche separati; contano pure quelli G+S, e chi è capogita G+S è anche capogita CAS.<br>
-  <strong>Altri corsi:</strong> valgono ${VALIDITA_ANNI} anni, fino al 31 dicembre.</p>`;
+const regola = html`<p class="muted"><strong>G+S:</strong> serve 1 giorno di aggiornamento ogni ${VALIDITA_ANNI} anni, che rinnova tutte le discipline.<br>
+  <strong>CAS:</strong> servono ${CAS_GIORNI} giorni di aggiornamento ogni ${CAS_ANNI} anni, anche separati; contano pure quelli G+S.<br>
+  Le scadenze sono sempre al 31 dicembre.</p>`;
 
 // ------------------------------------------------------------------ moduli
 
