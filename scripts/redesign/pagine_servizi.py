@@ -262,8 +262,8 @@ def noleggio():
                 "Choose the dates and the equipment in the form below: you see straight away what is free. Your request will be confirmed by e-mail. Payment in cash or by TWINT on return.",
                 "Choisissez les dates et le matériel dans le formulaire ci-dessous : vous voyez tout de suite ce qui est libre. Votre demande sera confirmée par e-mail. Paiement en espèces ou par TWINT au retour.")),
             (tr("Richiesta", "Anfrage", "Request", "Demande"), tr(
-                "Al massimo tre mesi prima, di preferenza almeno una settimana prima dell’attività", "Höchstens drei Monate im Voraus, wenn möglich mindestens eine Woche vor der Aktivität",
-                "At most three months ahead, preferably at least a week before the activity", "Au plus trois mois à l’avance, de préférence au moins une semaine avant l’activité")),
+                "Al più presto tre mesi, al più tardi una settimana prima del ritiro", "Frühestens drei Monate, spätestens eine Woche vor der Abholung",
+                "Between three months and one week before pick-up", "Au plus tôt trois mois, au plus tard une semaine avant le retrait")),
             (tr("Durata", "Dauer", "Duration", "Durée"), tr(f"Da 1 a {NOLEGGIO_MAX_GIORNI} giorni: il prezzo è per giorno di noleggio",
                                                    f"1 bis {NOLEGGIO_MAX_GIORNI} Tage: Der Preis gilt pro Miettag",
                                                    f"1 to {NOLEGGIO_MAX_GIORNI} days: the price is per day of hire",

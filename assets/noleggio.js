@@ -23,7 +23,7 @@
       nuova: 'Nuova richiesta',
       errori: {
         date: 'Indica il primo e l’ultimo giorno.', ordine: 'L’ultimo giorno viene prima del primo.',
-        passato: 'Si può chiedere il materiale a partire da domani.', lontano: 'Si può prenotare al massimo tre mesi prima.',
+        presto: 'Il materiale si chiede almeno una settimana prima.', lontano: 'Si può prenotare al massimo tre mesi prima.',
         durata: 'Il noleggio può durare al massimo ' + MAX_GIORNI + ' giorni.',
         nome: 'Scrivi nome e cognome.', email: 'Controlla l’indirizzo e-mail.', telefono: 'Controlla il numero di telefono.',
         materiale: 'Scegli almeno un articolo.', verifica: 'Conferma il controllo «non sono un robot» qui sopra e riprova.',
@@ -42,7 +42,7 @@
       nuova: 'Neue Anfrage',
       errori: {
         date: 'Geben Sie den ersten und den letzten Tag an.', ordine: 'Der letzte Tag liegt vor dem ersten.',
-        passato: 'Material kann ab morgen angefragt werden.', lontano: 'Reservationen sind höchstens drei Monate im Voraus möglich.',
+        presto: 'Material muss mindestens eine Woche im Voraus angefragt werden.', lontano: 'Reservationen sind höchstens drei Monate im Voraus möglich.',
         durata: 'Die Miete dauert höchstens ' + MAX_GIORNI + ' Tage.',
         nome: 'Geben Sie Vor- und Nachnamen an.', email: 'Prüfen Sie die E-Mail-Adresse.', telefono: 'Prüfen Sie die Telefonnummer.',
         materiale: 'Wählen Sie mindestens einen Artikel.', verifica: 'Bestätigen Sie oben die Prüfung «Ich bin kein Roboter» und versuchen Sie es nochmals.',
@@ -61,7 +61,7 @@
       nuova: 'Nouvelle demande',
       errori: {
         date: 'Indiquez le premier et le dernier jour.', ordine: 'Le dernier jour est avant le premier.',
-        passato: 'Le matériel peut être demandé à partir de demain.', lontano: 'On peut réserver au plus trois mois à l’avance.',
+        presto: 'Le matériel se demande au moins une semaine à l’avance.', lontano: 'On peut réserver au plus trois mois à l’avance.',
         durata: 'La location peut durer au maximum ' + MAX_GIORNI + ' jours.',
         nome: 'Indiquez vos nom et prénom.', email: 'Vérifiez l’adresse e-mail.', telefono: 'Vérifiez le numéro de téléphone.',
         materiale: 'Choisissez au moins un article.', verifica: 'Confirmez le contrôle « Je ne suis pas un robot » ci-dessus et réessayez.',
@@ -80,7 +80,7 @@
       nuova: 'New request',
       errori: {
         date: 'Enter the first and the last day.', ordine: 'The last day is before the first.',
-        passato: 'Equipment can be requested from tomorrow.', lontano: 'Bookings can be made at most three months ahead.',
+        presto: 'Equipment must be requested at least a week ahead.', lontano: 'Bookings can be made at most three months ahead.',
         durata: 'A hire can last at most ' + MAX_GIORNI + ' days.',
         nome: 'Enter your full name.', email: 'Check the e-mail address.', telefono: 'Check the phone number.',
         materiale: 'Choose at least one item.', verifica: 'Complete the «I am not a robot» check above and try again.',
@@ -121,11 +121,12 @@
   function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function piu(s, n) { var p = s.split('-'); return iso(new Date(+p[0], p[1] - 1, +p[2] + n)); }
   function conta(a, b) { var x = a.split('-'), y = b.split('-'); return Math.round((Date.UTC(y[0], y[1] - 1, y[2]) - Date.UTC(x[0], x[1] - 1, x[2])) / 864e5) + 1; }
-  var domani = piu(iso(new Date()), 1);
+  // da una settimana dopo oggi (PREAVVISO nel servizio)
+  var primo = piu(iso(new Date()), 7);
   // al massimo tre mesi prima (ANTICIPO e piuMesi() nel servizio): stesso giorno tre mesi dopo, o l'ultimo se non c'è
   var o = new Date(), limite = new Date(o.getFullYear(), o.getMonth() + 3, Math.min(o.getDate(), new Date(o.getFullYear(), o.getMonth() + 4, 0).getDate()));
-  dal.min = domani; dal.max = iso(limite);
-  al.min = domani;
+  dal.min = primo; dal.max = iso(limite);
+  al.min = primo;
 
   function messaggio(testo, errore) {
     elEsito.textContent = testo;
@@ -137,7 +138,7 @@
   function dateCambiate() {
     if (dal.value) { al.min = dal.value; al.max = piu(dal.value, MAX_GIORNI - 1); if (!al.value || al.value < dal.value) al.value = dal.value; }
     if (!dal.value || !al.value) return;
-    if (dal.value > dal.max) { attesa++; disponibili = null; elGiorni.textContent = T.errori.lontano; elArticoli.replaceChildren(); elArticoli.removeAttribute('aria-busy'); totale(); return; }
+    if (dal.value < primo || dal.value > dal.max) { attesa++; disponibili = null; elGiorni.textContent = dal.value < primo ? T.errori.presto : T.errori.lontano; elArticoli.replaceChildren(); elArticoli.removeAttribute('aria-busy'); totale(); return; }
     if (al.value < dal.value) { elGiorni.textContent = T.errori.ordine; return; }
     giorni = conta(dal.value, al.value);
     if (giorni > MAX_GIORNI) { elGiorni.textContent = T.errori.durata; return; }

@@ -3,7 +3,7 @@
 // soci stanno nel servizio del noleggio (scripts/noleggio/worker.js, classe Gestione): qui solo le pagine. I due servizi
 // si parlano con un collegamento interno di Cloudflare ([[services]] in wrangler.toml), che da fuori non si raggiunge.
 
-import { Errore, html, crudo, pagina, modulo, vai, testo, leggiEmail, dataCh, dataValida, oggi, ora, elimina } from "./comune.js";
+import { Errore, html, crudo, pagina, modulo, vai, testo, leggiEmail, dataCh, dataValida, oggi, piuGiorni, ora, elimina } from "./comune.js";
 
 const VISTE = { attesa: "Da confermare", corso: "Confermate e fuori", concluse: "Concluse" };
 const STATI = {
@@ -154,7 +154,6 @@ async function paginaQuantita(c, errore = "") {
   return pagina(c, "Quantità e prezzi", html`
     <h1>Quantità e prezzi</h1>
     ${sezioni("quantita")}
-    <p class="lead">Quello che scrivi vale subito, sul sito e per le gite. Con 0 pezzi l’articolo non si può chiedere. I prezzi nuovi non cambiano le richieste già arrivate.</p>
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
     ${troppi.length ? html`<div class="errore"><p>Già prenotati più pezzi di quelli a magazzino:</p><ul>${troppi.map((p) => html`<li>${p.nome}: prenotati ${p.prenotati}, a magazzino ${p.quantita}</li>`)}</ul></div>` : ""}
     <form method="post" action="/gestione/noleggio/quantita" class="a-passi">
@@ -203,11 +202,12 @@ function righeScelte({ quantita }) {
   return righe;
 }
 
-const passoDate = (azione, d) => html`
+// da: prima data che si può scegliere; i capigita chiedono almeno una settimana prima (PREAVVISO nel servizio)
+const passoDate = (azione, d, da = oggi()) => html`
   <form method="get" action="${azione}">
     <div class="coppia">
-      <label>Primo giorno <input type="date" name="dal" required min="${oggi()}" value="${d.dal}"></label>
-      <label>Ultimo giorno <input type="date" name="al" required min="${oggi()}" value="${d.al}"></label>
+      <label>Primo giorno <input type="date" name="dal" required min="${da}" value="${d.dal}"></label>
+      <label>Ultimo giorno <input type="date" name="al" required min="${da}" value="${d.al}"></label>
     </div>
     <button class="primario">Mostra il materiale libero</button>
   </form>`;
@@ -303,8 +303,8 @@ async function paginaGite(c, { d = daIndirizzo(c), errore = "" } = {}) {
       </div></section>
     </form>` : html`
     <section><h2>Nuova richiesta</h2>
-      <p>Scegli le date, dal ritiro alla riconsegna, al massimo tre mesi prima: vedi subito cosa è libero. Il ritiro è al magazzino di Manno.</p>
-      ${passoDate(via, d)}
+      <p>Scegli le date, dal ritiro alla riconsegna, da una settimana a tre mesi prima: vedi subito cosa è libero. Il ritiro è al magazzino di Manno.</p>
+      ${passoDate(via, d, piuGiorni(oggi(), 7))}
     </section>`;
   const elenco = html`
     <section><h2>Le mie richieste</h2>
