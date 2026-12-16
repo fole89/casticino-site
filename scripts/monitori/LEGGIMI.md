@@ -18,7 +18,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   L’ultimo amministratore non si può togliere: conviene averne almeno due.
   Chi ha nel database anche il ruolo `super` ha sempre tutti i ruoli: nelle pagine appare come un normale amministratore, ma
   nessuno può modificarlo né eliminarlo, nemmeno lui stesso. Nome, e-mail e ruoli si cambiano solo dal database; il ruolo si dà scrivendo tutti i ruoli (servono per gli avvisi via e-mail):
-  `UPDATE monitori SET ruoli = 'super,amministrazione,materiale,rimborsi,redazione' WHERE email = '…'`.
+  `UPDATE monitori SET ruoli = 'super,amministrazione,materiale,formazione,rimborsi,redazione' WHERE email = '…'`.
 - **Gestione documenti** (`/gestione/documenti`): solo PDF, fino a 20 MB, con titolo e categoria. Una categoria nuova si
   crea scrivendone il nome. Sostituendo il PDF il link resta lo stesso.
 - **Acquista materiale** (`/materiale`): il capogita scrive nome, quantità e link di ogni articolo. Non c’entra con il noleggio.
@@ -34,14 +34,24 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 
   Fino alla conferma compresa si può spostare una comanda alla data seguente o annullarla. Ogni passaggio, tranne la
   consegna, manda un’e-mail al capogita. Le comande concluse si cancellano dopo 12 mesi (di notte).
-- **Materiale gite** (`/materiale-gite`): il capogita sceglie le date, vede il materiale libero (corde comprese) e manda la richiesta;
+- **Noleggio materiale** (`/materiale-gite`): il capogita sceglie le date, vede il materiale libero (corde comprese) e manda la richiesta;
   la può ritirare finché il materiale non è uscito.
 - **Gestione noleggio** (`/gestione/noleggio`, stesso ruolo *Gestione materiale*): le richieste dei soci dal sito e quelle dei capigita,
   l’inserimento a mano, il calendario, le quantità a magazzino e i prezzi. I dati stanno nel servizio del noleggio, come funziona è nel `LEGGIMI.md` di `scripts/noleggio`, che va pubblicato prima di questo.
+- **Formazione** (`/formazione`, `formazione.js`): il capogita chiede l’iscrizione a un corso, aggiunge quelli già fatti (anche senza attestato) e
+  vede quando deve aggiornarsi. «Chiedi il rimborso» apre la domanda al fondo con i dati del corso già scritti.
+- **Gestione formazione** (`/gestione/formazione`, solo con il ruolo *Responsabile formazione*, che riceve un’e-mail per ogni richiesta):
+  1. **Approva**, poi si fa l’iscrizione presso l’ente e si segna **Iscrizione fatta**; si può anche segnarla subito. Ogni passaggio avvisa il capogita.
+  2. A corso finito il capogita lo segna come concluso, con l’attestato; può farlo anche il responsabile.
+  3. *Scadenze*: per ogni persona e ambito (CAS, G+S, sanitario, altro) conta l’ultimo corso concluso, che per ora vale 2 anni per tutti
+     (`VALIDITA_ANNI` in `formazione.js`, dove andranno le regole per tipo di corso). Non partono promemoria.
+  4. *Tutti i corsi* si filtra per persona, ambito e anno; con *Inserisci* si registra un corso al posto di qualcuno.
+
+  I corsi e gli attestati restano finché la persona è nell’elenco; le richieste non accolte o annullate si cancellano dopo 12 mesi.
 - **Rimborsi formazione** (`/rimborsi`): le domande al fondo per la formazione avanzata, secondo il regolamento in vigore dal
   1.1.2027. Percentuali, budget, termine e minimi di attività sono all’inizio di `rimborsi.js`: se cambia il regolamento, si
   aggiornano lì.
-- **Gestione rimborsi** (`/gestione/rimborsi`, solo con il ruolo *Rimborsi formazione*):
+- **Gestione rimborsi** (`/gestione/rimborsi`, solo con il ruolo *Responsabile rimborsi*):
   1. *Elenco per la seduta*: le domande da decidere, prima la lista d’attesa e poi in ordine di arrivo, senza IBAN.
   2. Dopo la seduta si riporta la decisione: **Approvata** (contributo, data della seduta, anno del budget), **lista d’attesa**
      o **Non accolta**. Non si può superare il budget di 7500 franchi all’anno.
@@ -57,7 +67,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Redazione** (`/redazione`, solo con il ruolo *Redattore del sito*): news, avvisi e testi dei
   guardiani, e le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`.
 - **Menu di gestione**: per temi (`GESTIONE` in `comune.js`): Materiale, Formazione, Redazione, Persone. Ognuno vede solo le voci dei suoi ruoli. I numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
-  pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Persone: richieste di accesso. Rimborsi: da decidere o da versare, esclusa la propria domanda.
+  pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Corsi: da approvare o da iscrivere. Persone: richieste di accesso. Rimborsi: da decidere o da versare, esclusa la propria domanda.
 - **Riepilogo** (`/gestione/riepilogo`, per ora non è nel menu: si scrive l’indirizzo): totali per anno, senza nomi. Chi gestisce il materiale vede noleggi, gite, corsi e comande, chi
   gestisce i rimborsi il fondo, l’amministrazione tutto. Le pratiche eliminate a mano non contano più.
 - **Registro**: in ogni comanda e domanda, «Chi ha fatto cosa» elenca i passaggi con data, ora e nome. Lo vede solo chi
@@ -91,7 +101,7 @@ npx wrangler d1 execute casticino-monitori --remote --command "INSERT INTO monit
 npx wrangler deploy
 npx wrangler secret put BREVO_API_KEY
 ```
-Poi entra e, in *Gestione persone*, dai i ruoli *Gestione materiale* e *Rimborsi formazione* a chi se ne occupa.
+Poi entra e, in *Gestione persone*, dai i ruoli *Gestione materiale*, *Responsabile formazione* e *Responsabile rimborsi* a chi se ne occupa.
 
 ### Collegare la redazione
 

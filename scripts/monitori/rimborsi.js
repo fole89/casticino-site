@@ -68,6 +68,11 @@ export async function rimborsi(c) {
 
 async function paginaRimborsi(c, { d = {}, errore = "" } = {}) {
   const mie = await domande(c.env, "r.persona = ? ORDER BY r.id DESC", c.io.id);
+  // da «La mia formazione»: i dati del corso sono già scritti
+  const dalCorso = c.url.searchParams.get("corso");
+  if (!errore && /^\d{1,9}$/.test(dalCorso || "")) {
+    d = await c.env.DB.prepare("SELECT corso, ente, dal, al FROM corsi WHERE id = ? AND persona = ?").bind(Number(dalCorso), c.io.id).first() || {};
+  }
   const come = html`
     <section>
       <h2>Come funziona</h2>
@@ -291,7 +296,7 @@ function scheda(x, io, passi) {
       ${testata(x, true)}
       ${corpo(x, true)}
       ${storia(x, passi)}
-      ${mia ? html`<p class="nota">È la tua domanda: la deve gestire un’altra persona con il ruolo «Rimborsi formazione».</p>` : html`
+      ${mia ? html`<p class="nota">È la tua domanda: la deve gestire un’altra persona con il ruolo «Responsabile rimborsi».</p>` : html`
       ${["inviata", "lista"].includes(x.stato) ? modulo(html`
         <div class="coppia">
           <label>Contributo in franchi <input name="contributo" required inputmode="decimal" maxlength="12" value="${c === null ? "" : (c / 100).toFixed(2)}"></label>
@@ -317,7 +322,7 @@ async function cambia(c, id) {
   const { env } = c, f = await modulo(c), x = await domanda(env, id), azione = f.get("azione");
   if (!x) throw new Errore("Domanda non trovata.", 404);
   // nessuno decide o versa a sé stesso
-  if (x.persona === c.io.id) throw new Errore("È la tua domanda: la deve gestire un’altra persona con il ruolo «Rimborsi formazione».", 403);
+  if (x.persona === c.io.id) throw new Errore("È la tua domanda: la deve gestire un’altra persona con il ruolo «Responsabile rimborsi».", 403);
   const da = { approva: ["inviata", "lista"], lista: ["inviata"], rifiuta: ["inviata", "lista", "approvata"], rimanda: ["da_versare"], versa: ["da_versare"] };
   if (!Object.hasOwn(da, azione)) throw new Errore("Azione non prevista.");
   if (!da[azione].includes(x.stato)) throw new Errore(`La domanda n. ${id} è già cambiata: ora è «${STATI[x.stato]}».`, 409);

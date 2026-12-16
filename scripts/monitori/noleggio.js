@@ -322,8 +322,8 @@ async function paginaGite(c, { d = daIndirizzo(c), errore = "" } = {}) {
       </article>`) : html`<p class="muted">Non hai ancora chiesto materiale.</p>`}
     </section>`;
   const aperte = mie.some((r) => ["attesa", "confermata", "ritirata"].includes(r.stato));
-  return pagina(c, "Materiale per le gite", html`
-    <h1>Materiale per le gite</h1>
+  return pagina(c, "Noleggio materiale", html`
+    <h1>Noleggio materiale</h1>
     <p class="lead">Il materiale della sezione per le gite e i corsi che organizzi, corde comprese. La richiesta vale solo con la conferma del responsabile.</p>
     ${avviso ? html`<p class="errore" role="alert">${avviso}</p>` : ""}
     ${p.liberi ? nuova : aperte && !avviso ? [elenco, nuova] : [nuova, elenco]}`, avviso ? 400 : 200);

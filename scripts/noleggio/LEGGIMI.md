@@ -20,7 +20,7 @@ gestisce nell’area riservata. I dati personali stanno solo lì, mai nel reposi
 - **Richiesta**: da domani fino a tre mesi avanti (`ANTICIPO`), durata 1–30 giorni. Il socio riceve subito una ricevuta, che dice che
   la richiesta vale solo con la conferma. Il responsabile riceve un’e-mail con tutti i dati: rispondendo a quell’e-mail
   si scrive direttamente al socio.
-- **Gite e corsi**: i capigita chiedono il materiale nell’area riservata (*Materiale gite*), da oggi fino a tre mesi avanti
+- **Gite e corsi**: i capigita chiedono il materiale nell’area riservata (*Noleggio materiale*), da oggi fino a tre mesi avanti
   (`ANTICIPO`). Gite giovani gratis, altre gite alle tariffe normali, corsi a prezzo forfettario scritto alla conferma. Sono
   richieste come le altre (colonna `tipo`) e usano gli stessi pezzi.
 - **A mano**: *Inserisci una richiesta* per chi telefona o passa di persona; si può fino a un anno avanti (`ANTICIPO_GESTORE`), nasce già confermata, con e-mail solo se lo si chiede.

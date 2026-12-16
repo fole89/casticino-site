@@ -1,7 +1,7 @@
 // Area riservata: parti usate da worker.js, materiale.js, rimborsi.js e redazione.js (ruoli, e-mail, modelli HTML, pagina, utilità).
 
 // ruoli oltre a quello di capogita semplice
-export const RUOLI = { amministrazione: "Amministrazione", materiale: "Gestione materiale", rimborsi: "Rimborsi formazione", redazione: "Redattore del sito" };
+export const RUOLI = { amministrazione: "Amministrazione", materiale: "Gestione materiale", formazione: "Responsabile formazione", rimborsi: "Responsabile rimborsi", redazione: "Redattore del sito" };
 
 // messaggi dopo un'azione riuscita (?ok=…): testi fissi, mai presi dall'indirizzo
 const FATTO = {
@@ -14,6 +14,8 @@ const FATTO = {
   domanda: "Domanda inviata: ti abbiamo mandato un riassunto per e-mail.", domanda_ritirata: "Domanda ritirata.",
   conclusa: "Richiesta di versamento inviata.", rimborso: "Domanda aggiornata.",
   noleggio: "Richiesta aggiornata.",
+  iscrizione_chiesta: "Richiesta inviata: ti scriviamo appena c’è una risposta.", iscrizione_ritirata: "Richiesta ritirata.",
+  corso_aggiunto: "Corso aggiunto.", corso_concluso: "Corso concluso.", corso_salvato: "Salvato.", corso_tolto: "Corso eliminato.", corso_inserito: "Corso inserito.",
   pubblicata: "Pubblicato: è sul sito in uno o due minuti.", rifiutato: "Annuncio rifiutato: abbiamo avvisato chi l’ha mandato.", tolta_dal_sito: "Tolto: sparisce dal sito in uno o due minuti.",
 };
 
@@ -83,10 +85,11 @@ export async function registro(env, tabella, righe) {
   return Map.groupBy(results, (r) => r.riga);
 }
 
-export function storia(x, passi = []) {
+// primo: cosa ha fatto la persona all'inizio; vuoto se la riga l'ha inserita qualcun altro
+export function storia(x, passi = [], primo = "Inviata") {
   return html`
     <details class="storia"><summary>Chi ha fatto cosa</summary>
-      <ul>${[{ quando: x.creata, chi: x.nome, fatto: "Inviata" }, ...passi].map((p) => html`
+      <ul>${[...(primo ? [{ quando: x.creata, chi: x.nome, fatto: primo }] : []), ...passi].map((p) => html`
         <li>${ora(p.quando)} · <strong>${p.chi}</strong> · ${p.fatto}</li>`)}</ul>
     </details>`;
 }
@@ -206,8 +209,9 @@ const CLUB = { it: "Club Alpino Svizzero", de: "Schweizer Alpen-Club", fr: "Club
 // voci del menu: indirizzo, nome, spiegazione per la pagina iniziale; per la gestione anche ruolo, conteggio in `conti` e cosa aspetta (uno, molti)
 export const PERSONALI = [
   ["/documenti", "Documenti", "Manuali, moduli e regolamenti da consultare e scaricare."],
-  ["/materiale-gite", "Materiale gite", "Chiedi corde, caschi e altro materiale della sezione per le tue gite e i tuoi corsi."],
+  ["/materiale-gite", "Noleggio materiale", "Chiedi corde, caschi e altro materiale della sezione per le tue gite e i tuoi corsi."],
   ["/materiale", "Acquista materiale", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande."],
+  ["/formazione", "Formazione", "Chiedi l’iscrizione a un corso e tieni traccia di quelli fatti."],
   ["/rimborsi", "Rimborsi formazione", "Chiedi un contributo per un corso e segui le tue domande."],
 ];
 // la gestione per temi; un tema con `unica` ha una pagina sola e nel menu porta subito lì
@@ -218,6 +222,7 @@ const GESTIONE = [
     ["/gestione/mercatino", "Mercatino", "Approva gli annunci ricevuti e gestisci quelli sul sito.", "redazione", "mercatino", ["Annuncio del mercatino da approvare", "Annunci del mercatino da approvare"]],
   ] },
   { tema: "Formazione", voci: [
+    ["/gestione/formazione", "Corsi", "Approva le richieste, iscrivi i capigita e segui le scadenze.", "formazione", "formazione", ["Richiesta di corso da elaborare", "Richieste di corso da elaborare"]],
     ["/gestione/rimborsi", "Rimborsi", "Budget, decisioni del comitato e versamenti.", "rimborsi", "rimborsi", ["Domanda di rimborso da elaborare", "Domande di rimborso da elaborare"]],
   ] },
   { tema: "Redazione", voci: [
@@ -493,9 +498,13 @@ legend{padding:0 6px;font-size:15px;font-weight:700}
 .apri>form{margin-top:16px;padding:clamp(18px,2.4vw,28px);background:var(--surface)}
 .cerca{display:flex;gap:8px;margin-bottom:24px}
 .cerca label{flex:1}
+form.filtri{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));align-items:end;gap:12px;margin-bottom:clamp(24px,3vw,40px)}
+.apri--secondo>summary{background:transparent;border-color:var(--line-strong);color:var(--ink)}
+.apri--secondo>summary:hover{background:transparent;border-color:var(--ink);color:var(--ink)}
+.apri:has(+.apri){margin-bottom:12px}
 
 .muted{color:var(--muted);font-size:15px;font-weight:400}
-form+.muted{margin-top:20px}
+form+.muted{margin-top:20px}.elenco+.muted{margin-top:14px}
 .errore,.fatto{margin-bottom:24px;padding:14px 18px;border-left:4px solid var(--accent);background:var(--surface);font-weight:550}
 .fatto{border-color:var(--ok)}
 .nota{padding:14px 18px;background:var(--surface)}
@@ -531,8 +540,9 @@ li+li{margin-top:6px}
 .testa{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;margin:0 0 4px}
 .testa strong{font-size:19px;font-weight:650;line-height:1.25;letter-spacing:-.015em}
 .stato{padding:3px 10px;background:var(--surface-2);font-size:14px;font-weight:600;line-height:1.5}
-.stato--da_pagare,.stato--da_versare{background:var(--accent);color:#fff}
-.stato--confermata,.stato--arrivata,.stato--approvata,.stato--versata{background:var(--ok);color:#fff}
+.stato--presto{box-shadow:inset 0 0 0 1.5px var(--accent);background:var(--bg);color:var(--accent)}
+.stato--da_pagare,.stato--da_versare,.stato--scaduto{background:var(--accent);color:#fff}
+.stato--confermata,.stato--arrivata,.stato--approvata,.stato--versata,.stato--iscritto,.stato--concluso,.stato--valido{background:var(--ok);color:#fff}
 .elimina,.storia{margin-bottom:16px;font-size:15px}
 .elimina>summary,.storia>summary{width:fit-content;padding:4px 0;cursor:pointer;color:var(--muted)}
 .elimina>summary:hover,.storia>summary:hover{color:var(--ink)}

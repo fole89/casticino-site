@@ -99,6 +99,26 @@ CREATE TABLE IF NOT EXISTS rimborsi (
 CREATE INDEX IF NOT EXISTS rimborsi_stato ON rimborsi (stato, anno);
 CREATE INDEX IF NOT EXISTS rimborsi_persona ON rimborsi (persona);
 
+-- corsi dei capigita (formazione.js); restano finché la persona è nell'elenco
+CREATE TABLE IF NOT EXISTS corsi (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  persona INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,
+  ambito TEXT NOT NULL,              -- vedi AMBITI in formazione.js: dice quale diploma rinnova
+  corso TEXT NOT NULL,
+  ente TEXT NOT NULL,
+  dal TEXT NOT NULL,                 -- AAAA-MM-GG; la scadenza si calcola da «al»
+  al TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  stato TEXT NOT NULL,               -- inviata, approvata, iscritto, concluso, rifiutata, annullata
+  origine TEXT NOT NULL,             -- richiesta, dichiarata (già fatto, lo dice il capogita), responsabile
+  messaggio TEXT NOT NULL DEFAULT '',-- motivo del rifiuto o dell'annullamento
+  attestato TEXT,                    -- nome del file in R2
+  creata TEXT NOT NULL,
+  aggiornata TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS corsi_persona ON corsi (persona);
+CREATE INDEX IF NOT EXISTS corsi_stato ON corsi (stato);
+
 -- annunci del mercatino mandati dal sito (annunci.js); quelli approvati diventano data/mercatino/<voce>.json nel repository
 CREATE TABLE IF NOT EXISTS annunci (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -123,11 +143,11 @@ CREATE TABLE IF NOT EXISTS annunci (
 CREATE INDEX IF NOT EXISTS annunci_stato ON annunci (stato);
 CREATE INDEX IF NOT EXISTS annunci_gettone ON annunci (gettone);
 
--- chi ha fatto cosa: si scrive soltanto. Comande e rimborsi: si cancella con la riga a cui si riferisce;
+-- chi ha fatto cosa: si scrive soltanto. Comande, rimborsi e corsi: si cancella con la riga a cui si riferisce;
 -- redazione: riga = persona (0 = chi ha tolto il proprio annuncio), si cancella dopo 12 mesi
 CREATE TABLE IF NOT EXISTS registro (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  tabella TEXT NOT NULL,             -- comande, rimborsi, redazione
+  tabella TEXT NOT NULL,             -- comande, rimborsi, corsi, redazione
   riga INTEGER NOT NULL,
   quando TEXT NOT NULL,              -- data e ora ISO
   chi TEXT NOT NULL,                 -- nome della persona in quel momento

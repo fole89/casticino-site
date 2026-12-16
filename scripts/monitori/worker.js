@@ -1,7 +1,7 @@
 // Area riservata: Cloudflare Worker con database D1 (persone, sessioni, schede dei documenti)
 // e archivio R2 (i PDF). Si entra con un codice spedito per e-mail, senza password. Le pagine le genera tutte
 // il Worker, senza JavaScript nel browser (tranne nei moduli della redazione). Niente di quello che sta qui dentro va nel repository.
-// Comande di materiale: materiale.js; noleggio e materiale per le gite: noleggio.js; totali per anno: riepilogo.js; rimborsi formazione: rimborsi.js; annunci mandati dal sito: annunci.js; redazione del sito: redazione.js (con
+// Comande di materiale: materiale.js; noleggio e materiale per le gite: noleggio.js; totali per anno: riepilogo.js; corsi dei capigita: formazione.js; rimborsi formazione: rimborsi.js; annunci mandati dal sito: annunci.js; redazione del sito: redazione.js (con
 // redazione-browser.js, markdown.js e github.js); parti comuni: comune.js.
 // Istruzioni per attivarlo: LEGGIMI.md nella stessa cartella; tabelle del database: schema.sql.
 //
@@ -22,6 +22,7 @@
 import { RUOLI, Errore, haRuolo, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, PERSONALI, protetta } from "./comune.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi } from "./rimborsi.js";
+import { formazione, gestioneFormazione, formazioneDaFare } from "./formazione.js";
 import { redazione, mercatino } from "./redazione.js";
 import { riceviAnnuncio, togliAnnuncio, pulisciAnnunci } from "./annunci.js";
 import { gestioneNoleggio, materialeGite, noleggiDaConfermare } from "./noleggio.js";
@@ -35,6 +36,7 @@ const SESSIONE_GIORNI = 30;      // poi si rientra con un nuovo codice
 const SESSIONE_REDAZIONE = 7;    // idem per chi ha il ruolo di redattore: può pubblicare sul sito
 const CONSERVA_COMANDE = 12;     // mesi: poi le comande concluse si cancellano
 const CONSERVA_RIMBORSI = 24;    // mesi: idem per i rimborsi, con attestati e ricevute
+const CONSERVA_CORSI = 12;       // mesi: richieste di corso non accolte o annullate; i corsi fatti restano finché la persona è nell'elenco
 const CONSERVA_REDAZIONE = 12;   // mesi: elenco di chi ha pubblicato cosa sul sito
 const CONSERVA_ACCESSI = 60;     // giorni: poi le richieste di accesso non approvate si cancellano
 const MAX_ACCESSI = 50;          // richieste di accesso in attesa, tutte insieme: oltre non se ne accettano (e non partono e-mail)
@@ -55,7 +57,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|rimborsi|mercatino)|documenti|materiale-gite|materiale|rimborsi|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|formazione|rimborsi|mercatino)|documenti|materiale-gite|materiale|formazione|rimborsi|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -77,12 +79,13 @@ export default {
       env.DB.prepare("DELETE FROM comande WHERE stato IN ('consegnata', 'annullata') AND aggiornata < ?").bind(comandePrima),
     ]);
     await pulisciAnnunci(env);
+    await env.DB.prepare("DELETE FROM corsi WHERE stato IN ('rifiutata', 'annullata') AND aggiornata < ?").bind(await mesiFa(CONSERVA_CORSI)).run();
     const [, { results }] = await env.DB.batch([
       conserva(env, "rimborsi", "aggiornata < ?", rimborsiPrima),
       env.DB.prepare("DELETE FROM rimborsi WHERE stato IN ('versata', 'rifiutata', 'ritirata') AND aggiornata < ? RETURNING attestato, ricevuta").bind(rimborsiPrima),
     ]);
     await env.DB.prepare(
-      "DELETE FROM registro WHERE (tabella = 'comande' AND riga NOT IN (SELECT id FROM comande)) OR (tabella = 'rimborsi' AND riga NOT IN (SELECT id FROM rimborsi))"
+      "DELETE FROM registro WHERE (tabella = 'comande' AND riga NOT IN (SELECT id FROM comande)) OR (tabella = 'rimborsi' AND riga NOT IN (SELECT id FROM rimborsi)) OR (tabella = 'corsi' AND riga NOT IN (SELECT id FROM corsi))"
     ).run();
     const file = results.flatMap((r) => [r.attestato, r.ricevuta]).filter(Boolean);
     if (file.length) await env.ARCHIVIO.delete(file);
@@ -127,6 +130,11 @@ async function instrada(c) {
     if (!haRuolo(c.io, "materiale")) throw new Errore("Questa pagina è riservata al responsabile del materiale.", 403);
     return gestioneNoleggio(c);
   }
+  if (via === "/formazione" || via.startsWith("/formazione/")) return formazione(c);
+  if (via === "/gestione/formazione" || via.startsWith("/gestione/formazione/")) {
+    if (!haRuolo(c.io, "formazione")) throw new Errore("Questa pagina è riservata al responsabile formazione.", 403);
+    return gestioneFormazione(c);
+  }
   if (via === "/rimborsi" || via.startsWith("/rimborsi/")) return rimborsi(c);
   if (via === "/gestione/rimborsi" || via.startsWith("/gestione/rimborsi/")) {
     if (!haRuolo(c.io, "rimborsi")) throw new Errore("Questa pagina è riservata ai responsabili dei rimborsi.", 403);
@@ -168,13 +176,14 @@ async function chiSono({ request, env }) {
 }
 
 // numeri nel menu di gestione: solo quello che aspetta un'azione di chi gestisce
-// (comande da accettare o col pagamento scaduto; noleggi da confermare; annunci e accessi da approvare; domande da decidere o versare, esclusa la propria)
+// (comande da accettare o col pagamento scaduto; noleggi da confermare; corsi da approvare o da iscrivere; annunci e accessi da approvare; domande da decidere o versare, esclusa la propria)
 async function daElaborare({ env, io }) {
   const noleggio = haRuolo(io, "materiale") ? noleggiDaConfermare(env) : 0;
   const conti = await env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM comande WHERE stato = 'inviata' OR (stato = 'da_pagare' AND paga_entro < ?)) AS materiale,
             (SELECT COUNT(*) FROM rimborsi WHERE stato IN ('inviata', 'da_versare') AND persona IS NOT ?) AS rimborsi,
             (SELECT COUNT(*) FROM annunci WHERE stato = 'attesa') AS mercatino,
+            (SELECT COUNT(*) FROM corsi WHERE stato IN ('inviata', 'approvata')) AS formazione,
             (SELECT COUNT(*) FROM accessi) AS accessi`
   ).bind(oggi(), io.id).first();
   return { ...conti, noleggio: await noleggio };
@@ -320,10 +329,13 @@ async function paginaIniziale(c) {
             (SELECT COUNT(*) FROM comande WHERE monitore = ?1 AND stato = 'arrivata') AS ritirare,
             (SELECT COUNT(*) FROM rimborsi WHERE persona = ?1 AND stato = 'approvata' AND al <= ?2) AS concludere`
   ).bind(io.id, oggi()).first();
+  const corsi = await formazioneDaFare(env, io);
   const fare = [
     ["/materiale", mie.pagare, ["La tua comanda è da pagare", "Le tue comande da pagare"]],
     ["/materiale", mie.ritirare, ["La tua comanda è arrivata: da ritirare", "Le tue comande arrivate, da ritirare"]],
     ["/rimborsi", mie.concludere, ["Il tuo corso è finito: chiedi il versamento", "I tuoi corsi finiti: chiedi il versamento"]],
+    ["/formazione", corsi.concludere, ["Il tuo corso è finito: segnalo come concluso", "I tuoi corsi finiti: segnali come conclusi"]],
+    ["/formazione", corsi.scadenze, ["Un tuo corso è scaduto o scade presto: serve un aggiornamento", "I tuoi corsi scaduti o in scadenza: serve un aggiornamento"]],
     ...voci.map((v) => [v.via, v.n, v.attesa]),
   ].filter(([, n]) => n);
   const scheda = (via, nome, spiega) => html`<li><a href="${via}"><strong>${nome}</strong><span>${spiega}</span></a></li>`;
@@ -490,7 +502,7 @@ async function paginaPersone(c) {
           <label class="spunta"><input type="checkbox" name="ruoli" value="${k}"${haRuolo(p, k) ? crudo(" checked") : ""}${blocco(p)}> ${nome}</label>`)}
           ${ferma(p) ? "" : html`<button name="azione" value="salva" class="primario">Salva</button>`}
         </form>
-        ${ferma(p) ? "" : elimina(`/gestione/persone/${p.id}`, "Eliminare la persona dall’elenco? Non si può annullare.")}
+        ${ferma(p) ? "" : elimina(`/gestione/persone/${p.id}`, "Eliminare la persona dall’elenco, con i corsi e gli attestati della sua formazione? Non si può annullare.")}
       </details>`)}
     </section>`);
 }
@@ -538,7 +550,10 @@ async function cambiaPersona(c, id) {
   }
   const esci = env.DB.prepare("DELETE FROM sessioni WHERE monitore = ?").bind(id);
   if (via) {
-    await env.DB.batch([esci, env.DB.prepare("DELETE FROM monitori WHERE id = ?").bind(id)]);
+    // i suoi corsi vanno via con la persona, attestati compresi
+    const [, { results }] = await env.DB.batch([esci, env.DB.prepare("DELETE FROM corsi WHERE persona = ? RETURNING attestato").bind(id), env.DB.prepare("DELETE FROM monitori WHERE id = ?").bind(id)]);
+    const file = results.map((r) => r.attestato).filter(Boolean);
+    if (file.length) await env.ARCHIVIO.delete(file);
     return vai("/gestione/persone?ok=eliminata");
   }
   const nome = testo(f.get("nome"), 100), email = leggiEmail(f.get("email"));
