@@ -43,9 +43,14 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Gestione formazione** (`/gestione/formazione`, solo con il ruolo *Formazione*, che riceve un’e-mail per ogni richiesta):
   1. **Approva**, poi si fa l’iscrizione presso l’ente e si segna **Iscrizione fatta**; si può anche segnarla subito. Ogni passaggio avvisa il capogita.
   2. A corso finito il capogita lo segna come concluso, con l’attestato; può farlo anche il responsabile.
-  3. *Scadenze*: per ogni persona, ambito (CAS, G+S, sanitario, altro) e disciplina conta l’ultimo corso concluso, che per ora vale 2 anni per tutti,
-     fino al 31 dicembre (fatto nel 2025: fine 2027); un aggiornamento conta dall’anno in cui si fa
-     (`VALIDITA_ANNI` in `formazione.js`, dove andranno le regole per tipo di corso). Non partono promemoria.
+  3. *Scadenze*: le qualifiche di ognuno (*Capogita G+S* estivo, invernale e arrampicata; *Capogita CAS*, anche escursionismo e senior), calcolate
+     dai corsi conclusi da `scadenze()` in `formazione.js`, sempre fino al 31 dicembre:
+     - **G+S**: 2 anni; un aggiornamento G+S rinnova tutte le discipline G+S. Sono aggiornamenti i corsi «Formazione continua» dell’elenco.
+     - **CAS**: 6 anni dal corso di base, poi servono 3 giorni di aggiornamento negli ultimi 6 anni. Contano anche gli aggiornamenti G+S,
+       non viceversa, e chi è capogita G+S è anche capogita CAS.
+     - **Sanitario e altro**: 2 anni.
+
+     Non partono promemoria.
   4. *Tutti i corsi* si filtra per persona, ambito, disciplina e anno; con *Inserisci* si registra un corso al posto di qualcuno.
 
   Un corso si sceglie per ambito, disciplina (solo CAS e G+S) e corso. L’elenco dei corsi G+S è in `corsi-gs.js`, copiato a mano

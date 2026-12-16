@@ -502,14 +502,19 @@ legend{padding:0 6px;font-size:15px;font-weight:700}
 .apri>summary::-webkit-details-marker{display:none}
 .apri[open]>summary{background:transparent;border-color:var(--ink);color:var(--ink)}
 .corso{display:contents}
-.corso:not(:has([value=cas]:checked,[value=gs]:checked)) .c-disciplina{display:none}
-.corso:not(:has([value=gs]:checked):has([value=alpinismo]:checked)) .c-alpinismo{display:none}
-.corso:not(:has([value=gs]:checked):has([value=sci]:checked)) .c-sci{display:none}
-.corso:not(:has([value=gs]:checked):has([value=arrampicata]:checked)) .c-arrampicata{display:none}
-.corso:has([value=gs]:checked) .c-nome{display:none}
-.corso:has([value=gs]:checked):has([value=alpinismo]:checked):has(.c-alpinismo [value="*"]:checked) .c-nome,
-.corso:has([value=gs]:checked):has([value=sci]:checked):has(.c-sci [value="*"]:checked) .c-nome,
-.corso:has([value=gs]:checked):has([value=arrampicata]:checked):has(.c-arrampicata [value="*"]:checked) .c-nome{display:grid}
+.corso:not(:has([value=cas]:checked)) .c-disciplina-cas,
+.corso:not(:has([value=gs]:checked)) .c-disciplina-gs,
+.corso:not(:has([value=cas]:checked,[value=gs]:checked)) .c-aggiornamento,
+.corso:not(:has([value=gs]:checked):has(.c-disciplina-gs [value=alpinismo]:checked)) .c-alpinismo,
+.corso:not(:has([value=gs]:checked):has(.c-disciplina-gs [value=sci]:checked)) .c-sci,
+.corso:not(:has([value=gs]:checked):has(.c-disciplina-gs [value=arrampicata]:checked)) .c-arrampicata,
+.corso:has([value=gs]:checked) :is(.c-nome,.c-aggiornamento){display:none}
+.corso:has([value=gs]:checked):has(.c-disciplina-gs [value=alpinismo]:checked):has(.c-alpinismo [value="*"]:checked) .c-nome,
+.corso:has([value=gs]:checked):has(.c-disciplina-gs [value=sci]:checked):has(.c-sci [value="*"]:checked) .c-nome,
+.corso:has([value=gs]:checked):has(.c-disciplina-gs [value=arrampicata]:checked):has(.c-arrampicata [value="*"]:checked) .c-nome{display:grid}
+.corso:has([value=gs]:checked):has(.c-disciplina-gs [value=alpinismo]:checked):has(.c-alpinismo [value="*"]:checked) .c-aggiornamento,
+.corso:has([value=gs]:checked):has(.c-disciplina-gs [value=sci]:checked):has(.c-sci [value="*"]:checked) .c-aggiornamento,
+.corso:has([value=gs]:checked):has(.c-disciplina-gs [value=arrampicata]:checked):has(.c-arrampicata [value="*"]:checked) .c-aggiornamento{display:flex}
 .apri>form{margin-top:16px;padding:clamp(18px,2.4vw,28px);background:var(--surface)}
 .cerca{display:flex;gap:8px;margin-bottom:24px}
 .cerca label{flex:1}

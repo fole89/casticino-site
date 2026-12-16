@@ -105,8 +105,9 @@ CREATE TABLE IF NOT EXISTS corsi (
   persona INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,
   ambito TEXT NOT NULL,              -- vedi AMBITI in formazione.js: dice quale diploma rinnova
   disciplina TEXT NOT NULL DEFAULT '',-- vedi DISCIPLINE in corsi-gs.js; vuota per gli ambiti che non ne hanno
+  aggiornamento INTEGER NOT NULL DEFAULT 0,-- 1: rinnova tutte le discipline dell'ambito
   corso TEXT NOT NULL,
-  ente TEXT NOT NULL,
+  ente TEXT NOT NULL,                -- non si chiede più: vuoto nei corsi nuovi
   dal TEXT NOT NULL,                 -- AAAA-MM-GG; la scadenza si calcola da «al»
   al TEXT NOT NULL,
   note TEXT NOT NULL DEFAULT '',

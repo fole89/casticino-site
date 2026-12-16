@@ -3,8 +3,11 @@
 // Copiati a mano il 16.12.2026: quando la struttura cambia si aggiorna qui. I corsi già inseriti tengono il loro nome.
 // Senza i moduli interdisciplinari. Per i corsi CAS non c'è ancora un elenco: il nome si scrive.
 
-export const DISCIPLINE = { alpinismo: "Alpinismo", sci: "Sci-escursionismo", arrampicata: "Arrampicata sportiva" };
+// il nome interno dei ruoli: «Capogita G+S · Estivo» ha G+S alpinismo. Le ultime due sono solo formazioni CAS
+export const DISCIPLINE = { alpinismo: "Estivo", sci: "Invernale", arrampicata: "Arrampicata", escursionismo: "Escursionismo", senior: "Senior" };
+export const NOMI_GS = { alpinismo: "Estivo (alpinismo)", sci: "Invernale (sci-escursionismo)", arrampicata: "Arrampicata (arrampicata sportiva)" };
 
+export const CONTINUA = "Formazione continua";   // i gruppi che iniziano così sono aggiornamenti
 export const CORSI_GS = {
   alpinismo: {   // 6009097223926466152
     "Formazione monitori": ["Corso monitori", "CIM per monitori G+S sci-escursionismo o arrampicata (passerelle)", "CIM per (aspirante-) guide", "CIM per capocorsi CAS Alpinismo, specialisti di montagna dell’esercito"],
