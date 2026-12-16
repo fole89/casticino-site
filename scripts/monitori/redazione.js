@@ -25,7 +25,7 @@ const CAPANNE = {
   motterascio: "Capanna Motterascio", montebar: "Capanna Monte Bar", baitadelluca: "Baita del Luca",
 };
 const SENZA_GUARDIANI = ["baitadelluca"];
-const SEZIONI = { news: "News", avvisi: "Avvisi", capanne: "Guardiani", modifiche: "Ultime modifiche" };
+const SEZIONI = ["news", "avvisi", "capanne"];
 
 // ------------------------------------------------------------------ raccolte
 
@@ -67,7 +67,7 @@ export async function redazione(c) {
   if (altro === undefined) {
     if (sezione === "anteprima" && !voce && metodo === "POST") return anteprima(c);
     if (sezione === "modifiche" && !voce && metodo === "GET") return paginaModifiche(c);
-    if (Object.hasOwn(SEZIONI, sezione)) return raccolta(c, sezione, voce);
+    if (SEZIONI.includes(sezione)) return raccolta(c, sezione, voce);
   }
   throw new Errore("Pagina non trovata.", 404);
 }
@@ -89,17 +89,10 @@ async function raccolta(c, sezione, voce) {
   throw new Errore("Pagina non trovata.", 404);
 }
 
-// pagina della redazione, con le sue sezioni in alto
-function paginaRedazione(c, sezione, titolo, corpo, stato = 200, opzioni = {}) {
-  return pagina(c, titolo, html`
-    ${sezione in SEZIONI ? html`<nav class="sezioni" aria-label="Redazione">${Object.entries(SEZIONI).map(([k, nome]) => html`
-      <a href="/redazione/${k}"${k === sezione ? crudo(' aria-current="page"') : ""}>${nome}</a>`)}</nav>` : ""}
-    ${corpo}`, stato, opzioni);
-}
-
+// non è nel menu: si apre scrivendo l'indirizzo
 async function paginaModifiche(c) {
   const { results } = await c.env.DB.prepare("SELECT quando, chi, fatto FROM registro WHERE tabella = 'redazione' ORDER BY id DESC LIMIT 60").all();
-  return paginaRedazione(c, "modifiche", "Ultime modifiche", html`
+  return pagina(c, "Ultime modifiche", html`
     <h1>Ultime modifiche</h1>
     ${results.length ? html`<ul class="elenco">${results.map((r) => html`
       <li><span>${r.fatto}</span> <span class="muted">${r.chi} · ${ora(r.quando)}</span></li>`)}</ul>` : html`<p class="muted">Ancora nessuna.</p>`}`);
@@ -145,7 +138,7 @@ async function pubblica({ env, io }, file, cosa, nome) {
 
 function mostra(c, sezione, r, voce, d, sha, errore = "", stato = 200) {
   const titolo = sha ? r.modifica : r.nuova, domanda = sha && r.elimina && r.elimina(d);
-  return paginaRedazione(c, sezione, titolo, html`
+  return pagina(c, titolo, html`
     <h1>${titolo}</h1>
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
     <form class="redazione" method="post" enctype="multipart/form-data"${errore ? crudo(" data-cambiato") : ""}>
@@ -249,7 +242,7 @@ async function paginaDiElenco(c, sezione) {
 
 async function elencoNews(c) {
   const { voci, pagine } = await paginaDiElenco(c, "news");
-  return paginaRedazione(c, "news", "News", html`
+  return pagina(c, "News", html`
     <h1>News</h1>
     <p><a class="bottone" href="/redazione/news/nuova">Scrivi una news</a></p>
     <ul class="elenco">${voci.map(({ voce, d }) => html`
@@ -339,7 +332,7 @@ function statoAnnuncio(d) {
 
 async function elencoMercatino(c) {
   const [{ voci, pagine }, nuovi] = await Promise.all([paginaDiElenco(c, "mercatino"), daApprovare(c.env)]);
-  return paginaRedazione(c, "mercatino", "Mercatino", html`
+  return pagina(c, "Mercatino", html`
     <h1>Mercatino</h1>
     ${nuovi.length ? html`<section><h2>Da approvare (${nuovi.length})</h2>
     <ul class="elenco">${nuovi.map((x) => html`
@@ -443,7 +436,7 @@ async function ricevuto(c, id, altro) {
 
 function mostraRicevuto(c, x, d, errore = "", stato = 200) {
   const via = `/gestione/mercatino/ricevuti/${x.id}`, versione = html`<input type="hidden" name="versione" value="${x.aggiornata}">`;
-  return paginaRedazione(c, "mercatino", "Annuncio da approvare", html`
+  return pagina(c, "Annuncio da approvare", html`
     <h1>Annuncio da approvare</h1>
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
     <p class="nota">Mandato da <strong>${x.nome}</strong> il ${ora(x.creata)}${x.lingua === "it" ? "" : `, dalla pagina in ${LINGUE[x.lingua]}`}. ${x.socio ? "Dice di essere socio del CAS Ticino." : "Non ha indicato di essere socio."}<br>
@@ -466,7 +459,7 @@ function nomeAvviso(voce) { return voce === "sito" ? "In cima a tutto il sito" :
 
 async function elencoAvvisi(c) {
   const chiavi = ["sito", ...Object.keys(CAPANNE)], letti = await leggiFile(c.env, chiavi.map(RACCOLTE.avvisi.percorso));
-  return paginaRedazione(c, "avvisi", "Avvisi", html`
+  return pagina(c, "Avvisi", html`
     <h1>Avvisi</h1>
     <p>Uno per tutto il sito, in cima alle pagine, e uno per capanna, sotto la sua foto.</p>
     <ul class="elenco">${chiavi.map((k, i) => {
@@ -510,8 +503,8 @@ function svuotaAvviso(d) {
 // ------------------------------------------------------------------ testo dei guardiani
 
 function elencoCapanne(c) {
-  return paginaRedazione(c, "capanne", "Guardiani", html`
-    <h1>Guardiani</h1>
+  return pagina(c, "Testi guardiani", html`
+    <h1>Testi guardiani</h1>
     <p>Il testo accanto alla foto dei guardiani, sulla pagina di ogni capanna.</p>
     <ul class="elenco">${Object.entries(CAPANNE).filter(([k]) => !SENZA_GUARDIANI.includes(k)).map(([k, nome]) => html`
       <li><a href="/redazione/capanne/${k}">${nome}</a></li>`)}</ul>`);

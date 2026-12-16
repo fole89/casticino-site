@@ -56,9 +56,9 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   di Turnstile. Le risposte alle e-mail arrivano a `MAIL_MERCATINO` (`wrangler.toml`).
 - **Redazione** (`/redazione`, solo con il ruolo *Redattore del sito*): news, avvisi e testi dei
   guardiani, e le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`.
-- **Menu di gestione**: i numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
+- **Menu di gestione**: per temi (`GESTIONE` in `comune.js`): Materiale, Formazione, Redazione, Persone. Ognuno vede solo le voci dei suoi ruoli. I numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
   pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Persone: richieste di accesso. Rimborsi: da decidere o da versare, esclusa la propria domanda.
-- **Riepilogo** (`/gestione/riepilogo`): totali per anno, senza nomi. Chi gestisce il materiale vede noleggi, gite, corsi e comande, chi
+- **Riepilogo** (`/gestione/riepilogo`, per ora non è nel menu: si scrive l’indirizzo): totali per anno, senza nomi. Chi gestisce il materiale vede noleggi, gite, corsi e comande, chi
   gestisce i rimborsi il fondo, l’amministrazione tutto. Le pratiche eliminate a mano non contano più.
 - **Registro**: in ogni comanda e domanda, «Chi ha fatto cosa» elenca i passaggi con data, ora e nome. Lo vede solo chi
   gestisce, non si può modificare e si cancella con la comanda o la domanda.

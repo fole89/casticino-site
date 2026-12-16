@@ -203,35 +203,47 @@ export function elimina(azione, domanda, altro = "") {
 // sotto il logo, come sul sito (`logo_sotto` in shared.py); il logo porta al sito senza uscire dall’area
 const CLUB = { it: "Club Alpino Svizzero", de: "Schweizer Alpen-Club", fr: "Club Alpin Suisse", en: "Swiss Alpine Club" };
 
-// voci del menu: indirizzo, nome, spiegazione per la pagina iniziale; per la gestione anche ruolo (o ruoli: ne basta uno), conteggio in `conti` e cosa aspetta (uno, molti)
+// voci del menu: indirizzo, nome, spiegazione per la pagina iniziale; per la gestione anche ruolo, conteggio in `conti` e cosa aspetta (uno, molti)
 export const PERSONALI = [
   ["/documenti", "Documenti", "Manuali, moduli e regolamenti da consultare e scaricare."],
   ["/materiale-gite", "Materiale gite", "Chiedi corde, caschi e altro materiale della sezione per le tue gite e i tuoi corsi."],
   ["/materiale", "Acquista materiale", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande."],
   ["/rimborsi", "Rimborsi formazione", "Chiedi un contributo per un corso e segui le tue domande."],
 ];
+// la gestione per temi; un tema con `unica` ha una pagina sola e nel menu porta subito lì
 const GESTIONE = [
-  ["/gestione/materiale", "Comande", "Accetta le comande, conferma i pagamenti e prepara gli ordini.", "materiale", "materiale", ["Comanda di materiale da elaborare", "Comande di materiale da elaborare"]],
-  ["/gestione/noleggio", "Noleggio", "Richieste dei soci e per le gite, calendario, quantità e prezzi.", "materiale", "noleggio", ["Richiesta di materiale da confermare", "Richieste di materiale da confermare"]],
-  ["/gestione/rimborsi", "Rimborsi", "Budget, decisioni del comitato e versamenti.", "rimborsi", "rimborsi", ["Domanda di rimborso da elaborare", "Domande di rimborso da elaborare"]],
-  ["/redazione", "Redazione", "News, avvisi e testi dei guardiani sul sito.", "redazione"],
-  ["/gestione/mercatino", "Mercatino", "Approva gli annunci ricevuti e gestisci quelli sul sito.", "redazione", "mercatino", ["Annuncio del mercatino da approvare", "Annunci del mercatino da approvare"]],
-  ["/gestione/documenti", "Documenti", "Carica, sostituisci o togli i documenti.", "amministrazione"],
-  ["/gestione/persone", "Persone", "Chi può entrare e con quali ruoli.", "amministrazione", "accessi", ["Richiesta di accesso da approvare", "Richieste di accesso da approvare"]],
-  ["/gestione/riepilogo", "Riepilogo", "Totali per anno di noleggi, gite, comande e rimborsi.", ["materiale", "rimborsi", "amministrazione"]],
+  { tema: "Materiale", voci: [
+    ["/gestione/materiale", "Comande", "Accetta le comande, conferma i pagamenti e prepara gli ordini.", "materiale", "materiale", ["Comanda di materiale da elaborare", "Comande di materiale da elaborare"]],
+    ["/gestione/noleggio", "Noleggio", "Richieste dei soci e per le gite, calendario, quantità e prezzi.", "materiale", "noleggio", ["Richiesta di materiale da confermare", "Richieste di materiale da confermare"]],
+    ["/gestione/mercatino", "Mercatino", "Approva gli annunci ricevuti e gestisci quelli sul sito.", "redazione", "mercatino", ["Annuncio del mercatino da approvare", "Annunci del mercatino da approvare"]],
+  ] },
+  { tema: "Formazione", voci: [
+    ["/gestione/rimborsi", "Rimborsi", "Budget, decisioni del comitato e versamenti.", "rimborsi", "rimborsi", ["Domanda di rimborso da elaborare", "Domande di rimborso da elaborare"]],
+  ] },
+  { tema: "Redazione", voci: [
+    ["/gestione/documenti", "Documenti interni", "Carica, sostituisci o togli i documenti dell’area riservata.", "amministrazione"],
+    ["/redazione/news", "News", "Scrivi e correggi le news del sito.", "redazione"],
+    ["/redazione/avvisi", "Avvisi", "La barra in cima al sito e gli avvisi delle capanne.", "redazione"],
+    ["/redazione/capanne", "Testi guardiani", "La presentazione dei guardiani di ogni capanna.", "redazione"],
+  ] },
+  { tema: "Persone", unica: true, voci: [
+    ["/gestione/persone", "Accesso e ruoli", "Chi può entrare e con quali ruoli.", "amministrazione", "accessi", ["Richiesta di accesso da approvare", "Richieste di accesso da approvare"]],
+  ] },
 ];
-export const vociGestione = (io, conti = {}) => GESTIONE.filter(([, , , ruolo]) => [ruolo].flat().some((r) => haRuolo(io, r)))
-  .map(([via, nome, spiega, , conto, attesa]) => ({ via, nome, spiega, n: conto && conti[conto] || 0, attesa }));
+// solo i temi e le voci che la persona può aprire; n: quante cose aspettano
+export const temiGestione = (io, conti = {}) => GESTIONE.map(({ tema, unica, voci }) => {
+  const sue = voci.filter(([, , , ruolo]) => haRuolo(io, ruolo)).map(([via, nome, spiega, , conto, attesa]) => ({ via, nome, spiega, n: conto && conti[conto] || 0, attesa }));
+  return { tema, unica, voci: sue, n: sue.reduce((s, v) => s + v.n, 0) };
+}).filter((t) => t.voci.length);
 
 const dentro = (url, via) => url.pathname === via || url.pathname.startsWith(`${via}/`);
 
 // il percorso in cima alle pagine, come sul sito
 function percorso(url, titolo, gestione) {
-  const mia = PERSONALI.find(([via]) => dentro(url, via)), sua = !mia && gestione.find((v) => dentro(url, v.via));
-  if (!mia && !sua) return "";
-  const passi = [["/", "Area riservata"], ...(sua ? [["", "Gestione"]] : []), mia ? [mia[0], mia[1]] : [sua.via, sua.nome]];
-  const parte = url.pathname.match(/^\/redazione\/(news|avvisi|capanne)(\/.)?/);
-  if (parte) passi.push([`/redazione/${parte[1]}`, { news: "News", avvisi: "Avvisi", capanne: "Guardiani" }[parte[1]]]);
+  const mia = PERSONALI.find(([via]) => dentro(url, via)), tema = !mia && gestione.find((t) => t.voci.some((v) => dentro(url, v.via)));
+  if (!mia && !tema) return "";
+  const sua = tema && tema.voci.find((v) => dentro(url, v.via));
+  const passi = [["/", "Area riservata"], ...(mia ? [[mia[0], mia[1]]] : tema.unica ? [[sua.via, tema.tema]] : [["", tema.tema], [sua.via, sua.nome]])];
   const fondo = passi.at(-1)[0];
   if (url.pathname !== fondo) passi.push(["", titolo]);
   else passi.at(-1)[0] = "";
@@ -242,10 +254,12 @@ function percorso(url, titolo, gestione) {
 // pubblica { lingua, nome, torna, dove }: pagina per chi non ha accesso (annunci.js)
 export function pagina({ env, url, io, conti = {} }, titolo, corpo, stato = 200, { script = "", stile: altro = "", pubblica } = {}) {
   const nonce = script && casuale(), lingua = pubblica ? pubblica.lingua : "it", nome = pubblica ? pubblica.nome : "Area riservata";
-  const gestione = io ? vociGestione(io, conti) : [], attesa = gestione.reduce((s, v) => s + v.n, 0);
+  const gestione = io ? temiGestione(io, conti) : [], attesa = gestione.reduce((s, t) => s + t.n, 0);
   const numero = (n) => n ? html` <span class="numero">${n}<span class="nascosto"> da elaborare</span></span>` : "";
   const voce = (via, testo, n) => html`<a href="${via}"${dentro(url, via) ? crudo(' aria-current="page"') : ""}>${testo}${numero(n)}</a>`;
-  const mie = () => PERSONALI.map(([via, testo]) => voce(via, testo)), sue = () => gestione.map((v) => voce(v.via, v.nome, v.n));
+  const mie = () => PERSONALI.map(([via, testo]) => voce(via, testo)), sue = (t) => t.voci.map((v) => voce(v.via, t.unica ? t.tema : v.nome, v.n));
+  // i temi si aprono senza JavaScript: il browser chiude da solo quello aperto con un clic fuori o con Esc
+  const temi = () => gestione.map((t, i) => t.unica ? sue(t) : html`<div class="tema"><button type="button" popovertarget="tema-${i}"${t.voci.some((v) => dentro(url, v.via)) ? crudo(' class="attivo"') : ""}>${t.tema}${numero(t.n)}</button><div class="sotto" id="tema-${i}" popover>${sue(t)}</div></div>`);
   const esci = () => html`<form class="esci" method="post" action="/esci"><span>${io.nome}</span><button>Esci</button></form>`;
   const ok = url.searchParams.get("ok") || "", fatto = stato === 200 && io && Object.hasOwn(FATTO, ok) ? FATTO[ok] : "";
   const tutta = html`<!doctype html>
@@ -268,12 +282,12 @@ export function pagina({ env, url, io, conti = {} }, titolo, corpo, stato = 200,
   <div class="uscita">${esci()}</div>
   <details class="menu"><summary><span class="riga-menu">Menu</span>${numero(attesa)}</summary>
     <div class="tendina"><nav aria-label="Area riservata">${mie()}</nav>
-    ${gestione.length ? html`<nav aria-label="Gestione"><p>Gestione</p>${sue()}</nav>` : ""}
+    ${gestione.length ? html`<nav aria-label="Gestione">${gestione.map((t) => html`${t.unica ? "" : html`<p>${t.tema}</p>`}${sue(t)}`)}</nav>` : ""}
     ${esci()}</div>
   </details>` : ""}
 </div>
 </header>
-${gestione.length ? html`<div class="gestione"><nav class="largo voci" aria-labelledby="gestione"><span id="gestione">Gestione</span>${sue()}</nav></div>` : ""}
+${gestione.length ? html`<div class="gestione"><nav class="largo voci" aria-labelledby="gestione"><span id="gestione">Gestione</span>${temi()}</nav></div>` : ""}
 <main class="largo">
 ${io ? percorso(url, titolo, gestione) : ""}
 ${fatto ? html`<p class="fatto" role="status">${fatto}</p>` : ""}
@@ -343,6 +357,18 @@ p{margin:0 0 16px;text-wrap:pretty}
 .esci button{flex:none;min-height:44px}
 .gestione{background:var(--surface);border-bottom:1px solid var(--line)}
 .gestione .voci{min-height:52px}
+.tema button{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:0;background:none;font-size:15px;font-weight:550;color:var(--ink-2);white-space:nowrap}
+.tema button:hover{background:none;color:var(--ink)}
+.tema button.attivo{color:var(--accent)}
+.tema button::after{content:"";width:6px;height:6px;margin:-3px 2px 0 9px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.tema:has(:popover-open) button::after{margin-top:3px;transform:rotate(225deg)}
+/* sotto il suo pulsante; i browser che non lo sanno fare lo mostrano a sinistra, sotto la barra */
+.tema{anchor-scope:--tema}
+.tema button{anchor-name:--tema}
+.sotto{position:absolute;inset:126px auto auto var(--gutter);min-width:210px;margin:0;padding:8px 0;border:1px solid var(--line-strong);background:var(--bg);box-shadow:var(--shadow)}
+@supports (top:anchor(bottom)){.sotto{position-anchor:--tema;top:calc(anchor(bottom) + 4px);left:anchor(left)}}
+.sotto a{display:flex;justify-content:space-between;padding:0 16px}
+.sotto a:hover{background:var(--surface)}
 #gestione{margin-right:8px;font-size:14px;font-weight:600;color:var(--muted)}
 .numero{display:inline-block;min-width:22px;margin-left:6px;padding:0 7px;background:var(--accent);color:#fff;font-size:13px;font-weight:600;line-height:22px;text-align:center}
 .nascosto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -353,6 +379,7 @@ p{margin:0 0 16px;text-wrap:pretty}
 .tendina{position:absolute;top:100%;left:0;right:0;max-height:calc(100dvh - 72px);overflow-y:auto;padding:12px var(--gutter) 24px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
 .tendina nav{display:grid;padding:8px 0}
 .tendina nav+nav{margin-top:8px;padding-top:20px;border-top:1px solid var(--line)}
+.tendina a+p{margin-top:18px}
 .tendina p{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--muted)}
 .tendina a{display:flex;align-items:center;min-height:46px;font-size:18px;font-weight:550;text-decoration:none}
 .tendina .esci{justify-content:space-between;margin-top:12px;padding-top:16px;border-top:1px solid var(--line)}
@@ -428,6 +455,8 @@ section.piena>h2{margin-bottom:16px}
 .schede strong{font-size:18px;font-weight:650;line-height:1.25;letter-spacing:-.02em}
 .schede span{grid-column:1/-1;font-size:15px;line-height:1.4;color:var(--ink-2)}
 .schede a::after{content:"→";grid-area:1/2;line-height:1.3;font-weight:600;transition:transform .25s var(--ease)}
+.temi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px 10px}
+.temi h3{margin:0 0 10px;font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--muted)}
 .da-fare a{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;font-weight:600;text-decoration:none}
 .da-fare a::after{content:"→";color:var(--accent);transition:transform .25s var(--ease)}
 .da-fare .numero{margin:0 12px 0 0}

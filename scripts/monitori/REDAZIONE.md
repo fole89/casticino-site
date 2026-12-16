@@ -1,6 +1,6 @@
 # Redazione del sito
 
-Si entra dall’area riservata, voce **Redazione**: serve il ruolo *Redattore del sito*, che si dà in *Gestione persone*.
+Si entra dall’area riservata, menu **Redazione**: serve il ruolo *Redattore del sito*, che si dà in *Gestione persone*.
 Chi ha questo ruolo rientra con un nuovo codice ogni 7 giorni. Dopo «Pubblica» la modifica è online in uno o due minuti.
 
 ## News
@@ -48,7 +48,7 @@ si cambiano nel repository (`data/testi/capanne/`).
 ## Come funziona
 
 Ogni «Pubblica» è un commit nel repository (`github.js`), fatto dall’applicazione GitHub: chi ha pubblicato cosa si vede
-solo in *Ultime modifiche*, per 12 mesi. Il servizio può cambiare solo i file in `PERCORSI` e `CARICATI`. Se due persone
+solo all’indirizzo `/redazione/modifiche` (non è nel menu), per 12 mesi. Il servizio può cambiare solo i file in `PERCORSI` e `CARICATI`. Se due persone
 modificano lo stesso testo, la seconda viene avvisata. Poi `.github/workflows/news.yml` prepara foto e PDF
 (`scripts/prepara_news.py`, `scripts/prepara_mercatino.py`), traduce (`scripts/traduci.py`), rigenera il sito e lo pubblica.
 L’anteprima usa `markdown.js`, che segue le stesse regole di `md_html()` in `scripts/redesign/news_util.py`.

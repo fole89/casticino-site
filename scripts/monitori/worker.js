@@ -19,7 +19,7 @@
 //   SVILUPPO=1       scrive le e-mail nel terminale invece di spedirle (vale solo su localhost)
 //   GITHUB_PROVA     un finto GitHub su localhost, al posto di quello vero
 
-import { RUOLI, Errore, haRuolo, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, vociGestione, PERSONALI, protetta } from "./comune.js";
+import { RUOLI, Errore, haRuolo, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, PERSONALI, protetta } from "./comune.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi } from "./rimborsi.js";
 import { redazione, mercatino } from "./redazione.js";
@@ -314,7 +314,7 @@ async function chiediAccesso(c) {
 // ------------------------------------------------------------------ pagina iniziale
 
 async function paginaIniziale(c) {
-  const { env, io, conti } = c, gestione = vociGestione(io, conti);
+  const { env, io, conti } = c, gestione = temiGestione(io, conti), voci = gestione.flatMap((t) => t.voci);
   const mie = await env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM comande WHERE monitore = ?1 AND stato = 'da_pagare') AS pagare,
             (SELECT COUNT(*) FROM comande WHERE monitore = ?1 AND stato = 'arrivata') AS ritirare,
@@ -324,7 +324,7 @@ async function paginaIniziale(c) {
     ["/materiale", mie.pagare, ["La tua comanda è da pagare", "Le tue comande da pagare"]],
     ["/materiale", mie.ritirare, ["La tua comanda è arrivata: da ritirare", "Le tue comande arrivate, da ritirare"]],
     ["/rimborsi", mie.concludere, ["Il tuo corso è finito: chiedi il versamento", "I tuoi corsi finiti: chiedi il versamento"]],
-    ...gestione.map((v) => [v.via, v.n, v.attesa]),
+    ...voci.map((v) => [v.via, v.n, v.attesa]),
   ].filter(([, n]) => n);
   const scheda = (via, nome, spiega) => html`<li><a href="${via}"><strong>${nome}</strong><span>${spiega}</span></a></li>`;
   return pagina(c, "Inizio", html`
@@ -332,13 +332,13 @@ async function paginaIniziale(c) {
     ${fare.length ? html`
     <section class="piena"><h2>Da fare</h2>
       <ul class="elenco da-fare">${fare.map(([via, n, [uno, molti]]) => html`<li><a href="${via}"><span><span class="numero">${n}</span>${n === 1 ? uno : molti}</span></a></li>`)}</ul>
-    </section>` : gestione.some((v) => v.attesa) ? html`<p class="lead">Niente in attesa: è tutto fatto.</p>` : ""}
+    </section>` : voci.some((v) => v.attesa) ? html`<p class="lead">Niente in attesa: è tutto fatto.</p>` : ""}
     <section class="piena"><h2>Per te</h2>
       <ul class="schede">${PERSONALI.map((v) => scheda(...v))}</ul>
     </section>
     ${gestione.length ? html`
     <section class="piena"><h2>Gestione</h2>
-      <ul class="schede">${gestione.map((v) => scheda(v.via, v.nome, v.spiega))}</ul>
+      <div class="temi">${gestione.map((t) => html`<div><h3>${t.tema}</h3><ul class="schede">${t.voci.map((v) => scheda(v.via, v.nome, v.spiega))}</ul></div>`)}</div>
     </section>` : ""}`);
 }
 
