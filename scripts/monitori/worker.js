@@ -9,7 +9,7 @@
 //   SITO             indirizzo del sito pubblico (logo, caratteri, link)
 //   MAIL_MITTENTE    mittente delle e-mail (verificato su Brevo)
 //   MAIL_MERCATINO   a chi risponde chi ha mandato un annuncio
-//   MAIL_AIUTO       a chi scrive chi non riesce a entrare (si vede nella pagina di accesso)
+//   MAIL_AIUTO       a chi scrive chi non riesce a entrare (si vede nella pagina di accesso) e a chi arrivano le richieste di accesso
 //   REPO             repository del sito, dove salva la redazione
 //   GITHUB_APP_ID    Client ID dell'applicazione GitHub della redazione
 // Segreti (npx wrangler secret put …):
@@ -36,6 +36,8 @@ const SESSIONE_REDAZIONE = 7;    // idem per chi ha il ruolo di redattore: può 
 const CONSERVA_COMANDE = 12;     // mesi: poi le comande concluse si cancellano
 const CONSERVA_RIMBORSI = 24;    // mesi: idem per i rimborsi, con attestati e ricevute
 const CONSERVA_REDAZIONE = 12;   // mesi: elenco di chi ha pubblicato cosa sul sito
+const CONSERVA_ACCESSI = 60;     // giorni: poi le richieste di accesso non approvate si cancellano
+const MAX_ACCESSI = 50;          // richieste di accesso in attesa, tutte insieme: oltre non se ne accettano (e non partono e-mail)
 const MAX_PDF = 20 * 1024 * 1024;
 
 export default {
@@ -69,6 +71,7 @@ export default {
     await env.DB.batch([
       env.DB.prepare("DELETE FROM codici WHERE creato < ?").bind(adesso - 24 * ORA),
       env.DB.prepare("DELETE FROM sessioni WHERE scade < ?").bind(adesso),
+      env.DB.prepare("DELETE FROM accessi WHERE creata < ?").bind(new Date(adesso - CONSERVA_ACCESSI * 24 * ORA).toISOString()),
       env.DB.prepare("DELETE FROM registro WHERE tabella = 'redazione' AND quando < datetime('now', ?)").bind(`-${CONSERVA_REDAZIONE} months`),
       conserva(env, "comande", "aggiornata < ?", comandePrima),
       env.DB.prepare("DELETE FROM comande WHERE stato IN ('consegnata', 'annullata') AND aggiornata < ?").bind(comandePrima),
@@ -100,6 +103,7 @@ async function instrada(c) {
   // senza accesso: solo le pagine del login
   if (via === "/accedi" && metodo === "POST") return accedi(c);
   if (via === "/codice") return c.io ? vai("/") : metodo === "POST" ? verifica(c) : paginaCodice(c);
+  if (via === "/richiesta") return c.io ? vai("/") : metodo === "POST" ? chiediAccesso(c) : paginaRichiesta(c);
   if (!c.io) return metodo === "GET" && via === "/" ? paginaAccesso(c) : vai("/");
 
   // da qui in poi c'è una persona collegata e con l'accesso attivo
@@ -141,6 +145,8 @@ async function instrada(c) {
     if (!haRuolo(c.io, "amministrazione")) throw new Errore("Questa pagina è riservata all’amministrazione.", 403);
     if (via === "/gestione/persone") return metodo === "POST" ? aggiungiPersona(c) : paginaPersone(c);
     if (via === "/gestione/documenti") return metodo === "POST" ? caricaDocumento(c) : paginaGestioneDocumenti(c);
+    m = via.match(/^\/gestione\/persone\/richieste\/(\d+)$/);
+    if (m && metodo === "POST") return decidiAccesso(c, Number(m[1]));
     m = via.match(/^\/gestione\/(persone|documenti)\/(\d+)$/);
     if (m && metodo === "POST") return (m[1] === "persone" ? cambiaPersona : cambiaDocumento)(c, Number(m[2]));
   }
@@ -162,13 +168,14 @@ async function chiSono({ request, env }) {
 }
 
 // numeri nel menu di gestione: solo quello che aspetta un'azione di chi gestisce
-// (comande da accettare o col pagamento scaduto; noleggi da confermare; annunci da approvare; domande da decidere o versare, esclusa la propria)
+// (comande da accettare o col pagamento scaduto; noleggi da confermare; annunci e accessi da approvare; domande da decidere o versare, esclusa la propria)
 async function daElaborare({ env, io }) {
   const noleggio = haRuolo(io, "materiale") ? noleggiDaConfermare(env) : 0;
   const conti = await env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM comande WHERE stato = 'inviata' OR (stato = 'da_pagare' AND paga_entro < ?)) AS materiale,
             (SELECT COUNT(*) FROM rimborsi WHERE stato IN ('inviata', 'da_versare') AND persona IS NOT ?) AS rimborsi,
-            (SELECT COUNT(*) FROM annunci WHERE stato = 'attesa') AS mercatino`
+            (SELECT COUNT(*) FROM annunci WHERE stato = 'attesa') AS mercatino,
+            (SELECT COUNT(*) FROM accessi) AS accessi`
   ).bind(oggi(), io.id).first();
   return { ...conti, noleggio: await noleggio };
 }
@@ -235,18 +242,19 @@ async function verifica(c) {
 const aiuto = ({ env }) => html`<p class="muted">Problemi di accesso? Scrivi a <a href="mailto:${env.MAIL_AIUTO}">${env.MAIL_AIUTO}</a>.</p>`;
 
 function paginaAccesso(c) {
-  return pagina(c, "Accesso", conFoto(c, html`
+  return pagina(c, "Accesso", ingresso(html`
       <h1>Login area riservata</h1>
       <p>Scrivi l’indirizzo e-mail con cui sei registrato: ti mandiamo un codice per entrare.</p>
       <form method="post" action="/accedi">
         <label>E-mail <input type="email" name="email" required autocomplete="email" maxlength="200" autofocus></label>
         <button class="primario">Mandami il codice</button>
       </form>
+      <p>Non hai ancora l’accesso? <a href="/richiesta">Richiedilo</a>.</p>
       ${aiuto(c)}`));
 }
 
 function paginaCodice(c, errore = "", stato = 200) {
-  return pagina(c, "Codice", conFoto(c, html`
+  return pagina(c, "Codice", ingresso(html`
       <h1>Controlla la posta</h1>
       <p>Se il tuo indirizzo è nel nostro elenco, hai ricevuto un’e-mail con un codice di 8 cifre. Vale ${CODICE_MINUTI} minuti.</p>
       ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
@@ -254,12 +262,54 @@ function paginaCodice(c, errore = "", stato = 200) {
         <label>Codice <input class="codice" name="codice" required inputmode="numeric" autocomplete="one-time-code" maxlength="12" autofocus></label>
         <button class="primario">Entra</button>
       </form>
-      <p class="muted">Non è arrivato? Guarda nella posta indesiderata, oppure <a href="/">chiedi un nuovo codice</a>.</p>
+      <p class="muted">Non è arrivato? Guarda nella posta indesiderata, oppure <a href="/">chiedi un nuovo codice</a>. Se non sei nell’elenco, <a href="/richiesta">richiedi l’accesso</a>.</p>
       ${aiuto(c)}`), stato);
 }
 
-// la foto accanto ai due moduli, dal sito
-const conFoto = ({ env }, contenuto) => html`<div class="ingresso"><div class="stretta">${contenuto}</div><img src="${env.SITO}assets/img/paesaggi/traccia-cime-4x5.webp" alt=""></div>`;
+const ingresso = (contenuto) => html`<div class="ingresso">${contenuto}</div>`;
+
+// chi non è nell'elenco chiede l'accesso: l'amministrazione lo approva in Gestione persone
+function paginaRichiesta(c, d = {}, errore = "", stato = 200) {
+  if (c.url.searchParams.has("inviata")) return pagina(c, "Richiesta inviata", ingresso(html`
+      <h1>Richiesta inviata</h1>
+      <p>La guardiamo appena possibile. Quando l’accesso è attivo ti scriviamo un’e-mail.</p>
+      <p><a href="/">Torna al login</a></p>`));
+  return pagina(c, "Richiedi l’accesso", ingresso(html`
+      <h1>Richiedi l’accesso</h1>
+      <p>L’area riservata è per i capigita, i monitori e chi collabora con la sezione.</p>
+      ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
+      <form method="post" action="/richiesta">
+        <label>Nome <input name="nome" required maxlength="50" autocomplete="given-name" value="${d.nome}"></label>
+        <label>Cognome <input name="cognome" required maxlength="49" autocomplete="family-name" value="${d.cognome}"></label>
+        <label>E-mail <input type="email" name="email" required maxlength="200" autocomplete="email" value="${d.email}"></label>
+        <label>Di cosa ti occupi nella sezione? <textarea name="motivo" required maxlength="500" rows="3">${d.motivo}</textarea></label>
+        <label class="trappola" aria-hidden="true">Lascia vuoto <input name="sito" tabindex="-1" autocomplete="off"></label>
+        <button class="primario">Invia la richiesta</button>
+      </form>
+      <p class="muted">Usiamo questi dati solo per decidere sull’accesso: <a href="${c.env.SITO}privacy.html#area-riservata">protezione dei dati</a>.</p>
+      <p><a href="/">Torna al login</a></p>`), stato);
+}
+
+async function chiediAccesso(c) {
+  const { env, ctx, url } = c;
+  await limite(c);
+  const f = await modulo(c), inviata = () => vai("/richiesta?inviata=1");
+  const d = { nome: testo(f.get("nome"), 50), cognome: testo(f.get("cognome"), 49), email: testo(f.get("email"), 200), motivo: testo(f.get("motivo"), 500, true) };
+  if (f.get("sito")) return inviata();   // campo nascosto: lo riempie solo un programma
+  const email = leggiEmail(d.email), nome = `${d.nome} ${d.cognome}`;
+  if (!d.nome || !d.cognome || !email || !d.motivo) return paginaRichiesta(c, d, "Compila tutti i campi e controlla l’indirizzo e-mail.", 400);
+  // stessa risposta anche per chi è già nell'elenco o ha già chiesto: da qui non si scopre chi può entrare
+  if (await env.DB.prepare("SELECT 1 FROM monitori WHERE email = ? AND attivo = 1").bind(email).first()) return inviata();
+  const r = await env.DB.prepare(
+    "INSERT INTO accessi (nome, email, motivo, creata) SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM accessi) < ? ON CONFLICT (email) DO NOTHING"
+  ).bind(nome, email, d.motivo, new Date().toISOString(), MAX_ACCESSI).run();
+  if (r.meta.changes) ctx.waitUntil(mail(c, env.MAIL_AIUTO, "Area riservata", `Richiesta di accesso di ${nome}`,
+    `${nome} (${email}) chiede di entrare nell’area riservata.\n\n${d.motivo}\n\nApprova o elimina la richiesta: ${url.origin}/gestione/persone\n\nCAS Ticino`, email));
+  else if (!(await env.DB.prepare("SELECT 1 FROM accessi WHERE email = ?").bind(email).first())) {
+    return paginaRichiesta(c, d, `Ci sono troppe richieste in attesa: scrivi a ${env.MAIL_AIUTO}.`, 429);
+  }
+  return inviata();
+}
 
 // ------------------------------------------------------------------ pagina iniziale
 
@@ -391,6 +441,7 @@ async function paginaPersone(c) {
   const trovate = cerca ? results.filter((p) => piano(`${p.nome} ${p.email}`).includes(piano(cerca))) : results;
   // il super-amministratore vede bloccata la propria scheda, che comunque non si può cambiare (cambiaPersona())
   const ferma = (p) => p.id === c.io.id && eSuper(p), blocco = (p) => (ferma(p) ? crudo(" disabled") : "");
+  const richieste = (await c.env.DB.prepare("SELECT * FROM accessi ORDER BY id").all()).results;
   return pagina(c, "Gestione persone", html`
     <h1>Gestione persone</h1>
     <details class="apri"><summary>Aggiungi una persona</summary>
@@ -403,6 +454,25 @@ async function paginaPersone(c) {
         <button class="primario">Aggiungi</button>
       </form>
     </details>
+    ${richieste.length ? html`
+    <section>
+      <h2>Richieste di accesso (${richieste.length})</h2>
+      ${richieste.map((r) => html`
+      <article class="comanda">
+        <p><strong>${r.nome}</strong><br><span class="muted"><a href="mailto:${r.email}">${r.email}</a> · ${giorno(r.creata)}</span></p>
+        <p class="testo">${r.motivo}</p>
+        ${results.some((p) => p.email === r.email && !p.attivo) ? html`<p class="errore">A questa persona l’accesso era stato tolto. Se approvi, rientra senza i ruoli di prima.</p>` : ""}
+        <form method="post" action="/gestione/persone/richieste/${r.id}"><button name="azione" value="approva" class="primario">Approva e avvisa</button></form>
+        ${elimina(`/gestione/persone/richieste/${r.id}`, "Eliminare la richiesta? La persona non riceve nessun avviso.")}
+      </article>`)}
+    </section>` : ""}
+    <section>
+      <h2>Chi ha un ruolo</h2>
+      <ul class="elenco">${Object.entries(RUOLI).map(([k, nome]) => {
+        const chi = results.filter((p) => p.attivo && haRuolo(p, k)).map((p) => p.nome);
+        return html`<li><strong>${nome}</strong> <span${chi.length ? "" : crudo(' class="muted"')}>${chi.join(", ") || "Nessuno"}</span></li>`;
+      })}</ul>
+    </section>
     <section>
       <h2>Con accesso: ${attivi}${results.length > attivi ? ` · senza: ${results.length - attivi}` : ""}</h2>
       ${results.length > 10 ? html`
@@ -422,13 +492,6 @@ async function paginaPersone(c) {
         </form>
         ${ferma(p) ? "" : elimina(`/gestione/persone/${p.id}`, "Eliminare la persona dall’elenco? Non si può annullare.")}
       </details>`)}
-    </section>
-    <section>
-      <h2>Chi ha un ruolo</h2>
-      <ul class="elenco">${Object.entries(RUOLI).map(([k, nome]) => {
-        const chi = results.filter((p) => p.attivo && haRuolo(p, k)).map((p) => p.nome);
-        return html`<li><strong>${nome}</strong> <span${chi.length ? "" : crudo(' class="muted"')}>${chi.join(", ") || "Nessuno"}</span></li>`;
-      })}</ul>
     </section>`);
 }
 
@@ -439,6 +502,22 @@ async function aggiungiPersona(c) {
     .bind(`${nome} ${cognome}`, email, new Date().toISOString()).run();
   if (!r.meta.changes) throw new Errore("Questo indirizzo e-mail è già nell’elenco.", 409);
   return vai("/gestione/persone?ok=aggiunta");
+}
+
+// approva: entra nell'elenco senza ruoli, che si danno poi dalla sua scheda
+async function decidiAccesso(c, id) {
+  const { env, ctx, url } = c, azione = (await modulo(c)).get("azione");
+  if (!["approva", "elimina"].includes(azione)) throw new Errore("Richiesta non prevista.");
+  const via = env.DB.prepare("DELETE FROM accessi WHERE id = ? RETURNING nome, email").bind(id);
+  const r = (await env.DB.batch(azione === "elimina" ? [via] : [
+    env.DB.prepare(
+      `INSERT INTO monitori (nome, email, creato) SELECT nome, email, ? FROM accessi WHERE id = ?
+       ON CONFLICT (email) DO UPDATE SET attivo = 1, ruoli = '' WHERE attivo = 0`).bind(new Date().toISOString(), id), via])).at(-1).results[0];
+  if (!r) throw new Errore("Questa richiesta è già stata elaborata.", 409);
+  if (azione === "elimina") return vai("/gestione/persone?ok=scartata");
+  ctx.waitUntil(mail(c, r.email, r.nome, "Ora puoi entrare nell’area riservata",
+    `Ciao ${r.nome},\n\nil tuo accesso all’area riservata del CAS Ticino è attivo.\n\nEntra da ${url.origin} con questo indirizzo e-mail: ricevi un codice, non serve una password.\n\nCAS Ticino`, env.MAIL_AIUTO));
+  return vai("/gestione/persone?ok=approvata");
 }
 
 async function cambiaPersona(c, id) {

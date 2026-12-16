@@ -7,7 +7,7 @@ export const RUOLI = { amministrazione: "Amministrazione", materiale: "Gestione 
 const FATTO = {
   inserita: "Richiesta inserita e confermata.", quantita: "Salvato: vale da subito.",
   materiale_chiesto: "Richiesta inviata: ti scriviamo appena è confermata.", materiale_ritirato: "Richiesta ritirata.",
-  aggiunta: "Persona aggiunta.", salvata: "Modifiche salvate.", eliminata: "Persona eliminata.",
+  aggiunta: "Persona aggiunta.", approvata: "Accesso dato: abbiamo avvisato la persona per e-mail.", scartata: "Richiesta eliminata.", salvata: "Modifiche salvate.", eliminata: "Persona eliminata.",
   caricato: "Documento caricato.", modificato: "Documento aggiornato.", tolto: "Documento eliminato.",
   ordinata: "Comanda inviata: ti abbiamo mandato un riassunto per e-mail.", ritirata: "Comanda ritirata.",
   comanda: "Comanda aggiornata.",
@@ -207,7 +207,7 @@ const CLUB = { it: "Club Alpino Svizzero", de: "Schweizer Alpen-Club", fr: "Club
 export const PERSONALI = [
   ["/documenti", "Documenti", "Manuali, moduli e regolamenti da consultare e scaricare."],
   ["/materiale-gite", "Materiale gite", "Chiedi corde, caschi e altro materiale della sezione per le tue gite e i tuoi corsi."],
-  ["/materiale", "Comanda materiale", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande."],
+  ["/materiale", "Acquista materiale", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande."],
   ["/rimborsi", "Rimborsi formazione", "Chiedi un contributo per un corso e segui le tue domande."],
 ];
 const GESTIONE = [
@@ -217,7 +217,7 @@ const GESTIONE = [
   ["/redazione", "Redazione", "News, avvisi e testi dei guardiani sul sito.", "redazione"],
   ["/gestione/mercatino", "Mercatino", "Approva gli annunci ricevuti e gestisci quelli sul sito.", "redazione", "mercatino", ["Annuncio del mercatino da approvare", "Annunci del mercatino da approvare"]],
   ["/gestione/documenti", "Documenti", "Carica, sostituisci o togli i documenti.", "amministrazione"],
-  ["/gestione/persone", "Persone", "Chi può entrare e con quali ruoli.", "amministrazione"],
+  ["/gestione/persone", "Persone", "Chi può entrare e con quali ruoli.", "amministrazione", "accessi", ["Richiesta di accesso da approvare", "Richieste di accesso da approvare"]],
   ["/gestione/riepilogo", "Riepilogo", "Totali per anno di noleggi, gite, comande e rimborsi.", ["materiale", "rimborsi", "amministrazione"]],
 ];
 export const vociGestione = (io, conti = {}) => GESTIONE.filter(([, , , ruolo]) => [ruolo].flat().some((r) => haRuolo(io, r)))
@@ -229,7 +229,7 @@ const dentro = (url, via) => url.pathname === via || url.pathname.startsWith(`${
 function percorso(url, titolo, gestione) {
   const mia = PERSONALI.find(([via]) => dentro(url, via)), sua = !mia && gestione.find((v) => dentro(url, v.via));
   if (!mia && !sua) return "";
-  const passi = [["/", "Inizio"], ...(sua ? [["", "Gestione"]] : []), mia ? [mia[0], mia[1]] : [sua.via, sua.nome]];
+  const passi = [["/", "Area riservata"], ...(sua ? [["", "Gestione"]] : []), mia ? [mia[0], mia[1]] : [sua.via, sua.nome]];
   const parte = url.pathname.match(/^\/redazione\/(news|avvisi|capanne)(\/.)?/);
   if (parte) passi.push([`/redazione/${parte[1]}`, { news: "News", avvisi: "Avvisi", capanne: "Guardiani" }[parte[1]]]);
   const fondo = passi.at(-1)[0];
@@ -245,7 +245,7 @@ export function pagina({ env, url, io, conti = {} }, titolo, corpo, stato = 200,
   const gestione = io ? vociGestione(io, conti) : [], attesa = gestione.reduce((s, v) => s + v.n, 0);
   const numero = (n) => n ? html` <span class="numero">${n}<span class="nascosto"> da elaborare</span></span>` : "";
   const voce = (via, testo, n) => html`<a href="${via}"${dentro(url, via) ? crudo(' aria-current="page"') : ""}>${testo}${numero(n)}</a>`;
-  const mie = () => [voce("/", "Inizio"), ...PERSONALI.map(([via, testo]) => voce(via, testo))], sue = () => gestione.map((v) => voce(v.via, v.nome, v.n));
+  const mie = () => PERSONALI.map(([via, testo]) => voce(via, testo)), sue = () => gestione.map((v) => voce(v.via, v.nome, v.n));
   const esci = () => html`<form class="esci" method="post" action="/esci"><span>${io.nome}</span><button>Esci</button></form>`;
   const ok = url.searchParams.get("ok") || "", fatto = stato === 200 && io && Object.hasOwn(FATTO, ok) ? FATTO[ok] : "";
   const tutta = html`<!doctype html>
@@ -263,7 +263,7 @@ export function pagina({ env, url, io, conti = {} }, titolo, corpo, stato = 200,
 <div class="largo testata">
   <a class="marchio" href="${env.SITO}${lingua === "it" ? "" : `${lingua}/`}"><img src="${env.SITO}assets/logo-cas-stemma.webp" width="37" height="44" alt=""><span><strong>CAS Ticino</strong><small>${CLUB[lingua]}</small></span></a>
   ${pubblica ? html`<span class="qui">${nome}</span><a class="torna" href="${pubblica.dove}">${pubblica.torna}</a>`
-    : io ? html`<a class="qui" href="/">${nome}</a>` : html`<span class="qui">${nome}</span><a class="torna torna--area" href="${env.SITO}">Torna al sito</a>`}
+    : io ? html`<a class="qui" href="/"${url.pathname === "/" ? crudo(' aria-current="page"') : ""}>${nome}</a>` : html`<span class="qui">${nome}</span><a class="torna torna--area" href="${env.SITO}">Torna al sito</a>`}
   ${io ? html`<nav class="voci" aria-label="Area riservata">${mie()}</nav>
   <div class="uscita">${esci()}</div>
   <details class="menu"><summary><span class="riga-menu">Menu</span>${numero(attesa)}</summary>
@@ -413,10 +413,10 @@ main>.scorre.calendario{max-width:none;margin-bottom:16px}
 .totali :is(td,th):nth-child(n+2){width:1%;padding-left:20px;text-align:right;font-variant-numeric:tabular-nums}
 .totali :is(td,th){overflow-wrap:normal}
 @media (max-width:520px){.totali :is(td,th):nth-child(n+2){padding-left:10px}}
-.ingresso{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(32px,6vw,96px);align-items:center}
-.ingresso h1{font-size:clamp(38px,4.6vw,64px)}
-.ingresso>img{display:block;width:100%;height:min(680px,calc(100dvh - 200px));min-height:420px;object-fit:cover;background:var(--surface-2)}
-@media (max-width:900px){.ingresso{grid-template-columns:minmax(0,1fr)}.ingresso>img{display:none}}
+.ingresso{max-width:460px;margin-inline:auto}
+.ingresso h1{font-size:clamp(36px,4vw,48px)}
+.ingresso form+p{margin-top:24px}
+.trappola{position:absolute;left:-9999px}
 
 /* pagina iniziale: titolo sopra e schede basse su tutta la larghezza */
 section.piena{display:block;padding-block:clamp(24px,2.6vw,36px)}

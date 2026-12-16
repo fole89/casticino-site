@@ -10,6 +10,9 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Accesso**: il capogita scrive la sua e-mail e riceve un codice di 8 cifre, valido 10 minuti e per 5 tentativi. Resta
   collegato 30 giorni su quel dispositivo, 7 se ha il ruolo di redattore. Chi non è nell’elenco vede la stessa pagina, ma non riceve nulla.
   Ogni indirizzo può chiedere al massimo 5 codici all’ora.
+- **Richiesta di accesso** (`/richiesta`, dalla pagina di login): chi non è nell’elenco scrive nome, e-mail e di cosa si occupa. Arriva
+  un’e-mail a `MAIL_AIUTO` e la richiesta compare in *Gestione persone*: «Approva e avvisa» aggiunge la persona, senza ruoli, e le scrive;
+  «Elimina» la toglie senza avvisare. Quelle non elaborate si cancellano dopo 60 giorni.
 - **Gestione persone** (`/gestione/persone`, solo con il ruolo *Amministrazione*): si aggiunge una persona con
   nome, cognome ed e-mail, si danno i ruoli e si vede chi ha quali. Togliendo la spunta «Può entrare» l’accesso finisce subito, su tutti i dispositivi.
   L’ultimo amministratore non si può togliere: conviene averne almeno due.
@@ -18,7 +21,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   `UPDATE monitori SET ruoli = 'super,amministrazione,materiale,rimborsi,redazione' WHERE email = '…'`.
 - **Gestione documenti** (`/gestione/documenti`): solo PDF, fino a 20 MB, con titolo e categoria. Una categoria nuova si
   crea scrivendone il nome. Sostituendo il PDF il link resta lo stesso.
-- **Comanda materiale** (`/materiale`): il capogita scrive nome, quantità e link di ogni articolo. Non c’entra con il noleggio.
+- **Acquista materiale** (`/materiale`): il capogita scrive nome, quantità e link di ogni articolo. Non c’entra con il noleggio.
 - **Gestione comande** (`/gestione/materiale`, solo con il ruolo *Gestione materiale*, che riceve anche l’e-mail di ogni
   comanda nuova):
   1. L’ordine al fornitore parte a fine gennaio, aprile, luglio e ottobre (`DATE` in `materiale.js`). Una comanda nuova va
@@ -54,7 +57,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Redazione** (`/redazione`, solo con il ruolo *Redattore del sito*): news, avvisi e testi dei
   guardiani, e le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`.
 - **Menu di gestione**: i numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
-  pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Rimborsi: da decidere o da versare, esclusa la propria domanda.
+  pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Persone: richieste di accesso. Rimborsi: da decidere o da versare, esclusa la propria domanda.
 - **Riepilogo** (`/gestione/riepilogo`): totali per anno, senza nomi. Chi gestisce il materiale vede noleggi, gite, corsi e comande, chi
   gestisce i rimborsi il fondo, l’amministrazione tutto. Le pratiche eliminate a mano non contano più.
 - **Registro**: in ogni comanda e domanda, «Chi ha fatto cosa» elenca i passaggi con data, ora e nome. Lo vede solo chi

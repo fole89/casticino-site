@@ -11,6 +11,15 @@ CREATE TABLE IF NOT EXISTS monitori (
   creato TEXT NOT NULL
 );
 
+-- chi ha chiesto l'accesso dalla pagina di login, finché l'amministrazione non approva o elimina
+CREATE TABLE IF NOT EXISTS accessi (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nome TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,        -- sempre minuscola
+  motivo TEXT NOT NULL,
+  creata TEXT NOT NULL
+);
+
 -- codici spediti per e-mail: una riga anche per gli indirizzi sconosciuti, così la risposta è sempre la stessa
 CREATE TABLE IF NOT EXISTS codici (
   id TEXT PRIMARY KEY,               -- impronta del gettone nel cookie di chi ha chiesto il codice
