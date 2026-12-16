@@ -10,6 +10,7 @@ import {
   haRuolo, Errore, html, crudo, pagina, modulo, vai, testo, mail, oggi, dataCh, dataValida, giorno, piuGiorni,
   responsabili, passa, registro, storia, archivia, invia, elimina,
 } from "./comune.js";
+import { DISCIPLINE, CORSI_GS } from "./corsi-gs.js";
 
 // per ora uguale per tutti: la scadenza si calcola quando serve, quindi cambiando qui cambia anche per i corsi già inseriti
 const VALIDITA_ANNI = 2;
@@ -19,8 +20,11 @@ const MAX_FILE = 10 * 1024 * 1024;
 const TIPI_FILE = ["pdf", "jpg", "png"];
 const ACCETTA = ".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";
 
-// dentro lo stesso ambito vale il corso concluso più recente: un aggiornamento rinnova il diploma. «Altro» vale per nome del corso
+// nella stessa disciplina (o nello stesso ambito, se non ne ha) vale il corso concluso più recente: un aggiornamento rinnova il
+// diploma. «Altro» vale per nome del corso
 const AMBITI = { cas: "Capogita CAS", gs: "Monitore G+S", sanitario: "Sanitario", altro: "Altro" };
+const CON_DISCIPLINA = ["cas", "gs"];
+const FUORI_ELENCO = "*";        // corso G+S che non è in CORSI_GS: il nome si scrive
 const STATI = { inviata: "Da approvare", approvata: "Approvata, da iscrivere", iscritto: "Iscritto", concluso: "Concluso", rifiutata: "Non accolta", annullata: "Annullata" };
 const APERTI = ["inviata", "approvata", "iscritto"];
 
@@ -31,12 +35,10 @@ const corsi = async (env, dove, ...valori) => (await env.DB.prepare(`${SCELTA} W
 const periodo = (x) => dataCh(x.dal) + (x.al === x.dal ? "" : ` – ${dataCh(x.al)}`);
 const finito = (x) => x.stato === "iscritto" && x.al < oggi();
 const stato = (x) => finito(x) ? "Finito, da concludere" : x.stato === "iscritto" && x.dal <= oggi() ? "In corso" : STATI[x.stato];
-const chiave = (x) => `${x.persona}/${x.ambito}${x.ambito === "altro" ? `/${x.corso.toLowerCase()}` : ""}`;
+const chiave = (x) => `${x.persona}/${x.ambito}/${x.disciplina}${x.ambito === "altro" ? `/${x.corso.toLowerCase()}` : ""}`;
 
-function scadenza(al) {
-  const data = `${Number(al.slice(0, 4)) + VALIDITA_ANNI}${al.slice(4)}`;
-  return dataValida(data) ? data : `${data.slice(0, 4)}-03-01`;   // dal 29 febbraio
-}
+// fino al 31 dicembre: un corso finito il 10.5.2025 vale fino al 31.12.2027
+const scadenza = (al) => `${Number(al.slice(0, 4)) + VALIDITA_ANNI}-12-31`;
 
 // l'ultimo corso concluso di ogni persona e ambito, con la scadenza e il corso aperto che lo rinnoverà; prima chi scade prima
 function scadenze(elenco) {
@@ -56,9 +58,10 @@ export async function formazioneDaFare(env, io) {
 }
 
 const segnoScadenza = (x) => html`<span class="stato stato--${x.come}">${{ scaduto: "Scaduto il", presto: "Scade il", valido: "Valido fino al" }[x.come]} ${dataCh(x.scade)}</span>`;
-const nomeAmbito = (x) => x.ambito === "altro" ? x.corso : AMBITI[x.ambito];
+const tipo = (x) => AMBITI[x.ambito] + (x.disciplina ? ` · ${DISCIPLINE[x.disciplina]}` : "");
+const nomeAmbito = (x) => x.ambito === "altro" ? x.corso : tipo(x);
 const rinnovo = (x) => x.rinnovo ? html`<br>Nuovo corso: ${x.rinnovo.corso}, ${periodo(x.rinnovo)} (${stato(x.rinnovo).toLowerCase()})` : "";
-const regola = html`Per ora ogni corso vale ${VALIDITA_ANNI} anni dalla fine. Un corso più recente dello stesso ambito lo rinnova.`;
+const regola = html`Un corso vale ${VALIDITA_ANNI} anni, fino al 31 dicembre: fatto nel 2025, vale fino a fine 2027. Un aggiornamento nella stessa disciplina vale altri ${VALIDITA_ANNI} anni, contati dall’anno in cui lo fai.`;
 
 // ------------------------------------------------------------------ moduli
 
@@ -68,9 +71,20 @@ const scelta = (nome, voci, v, tutti = "") => html`<select name="${nome}"${tutti
 
 function campi(d, fatto = false) {
   const max = fatto ? html` max="${oggi()}"` : "";
+  // Ambito › Disciplina › Corso: i campi che non servono li nasconde il foglio di stile (.corso in comune.js), per questo non
+  // sono «required»: li controlla leggi()
+  const inElenco = (k) => Object.values(CORSI_GS[k]).some((g) => g.includes(d.corso));
+  const opzione = (v, t, si) => html`<option value="${v}"${si ? crudo(" selected") : ""}>${t}</option>`;
   return html`
-  <label>Ambito ${scelta("ambito", Object.entries(AMBITI), d.ambito)}</label>
-  <label>Nome o numero del corso <input name="corso" required maxlength="200" value="${d.corso}"></label>
+  <div class="corso">
+    <label>Ambito ${scelta("ambito", Object.entries(AMBITI), d.ambito)}</label>
+    <label class="c-disciplina">Disciplina <select name="disciplina"><option value="">Scegli…</option>${Object.entries(DISCIPLINE).map(([k, t]) => opzione(k, t, d.disciplina === k))}</select></label>
+    ${Object.entries(CORSI_GS).map(([k, gruppi]) => html`
+    <label class="c-${k}">Corso <select name="corso_${k}"><option value="">Scegli…</option>${Object.entries(gruppi).map(([g, nomi]) => html`
+      <optgroup label="${g}">${nomi.map((n) => opzione(n, n, d.disciplina === k && d.corso === n))}</optgroup>`)}
+      ${opzione(FUORI_ELENCO, "Altro corso, non in elenco", d.disciplina === k && d.ambito === "gs" && d.corso && !inElenco(k))}</select></label>`)}
+    <label class="c-nome">Nome o numero del corso <input name="corso" maxlength="200" value="${d.ambito === "gs" && d.disciplina && inElenco(d.disciplina) ? "" : d.corso}"></label>
+  </div>
   <label>Ente organizzatore <input name="ente" required maxlength="200" placeholder="CAS, G+S, sezione…" value="${d.ente}"></label>
   <div class="coppia">
     <label>Dal <input type="date" name="dal" required${max} value="${d.dal}"></label>
@@ -80,9 +94,21 @@ function campi(d, fatto = false) {
 const campoAttestato = html`<label>Attestato (PDF o foto, facoltativo, al massimo 10 MB) <input type="file" name="attestato" accept="${ACCETTA}"></label>`;
 
 function leggi(f) {
-  const d = Object.fromEntries([["ambito", 20], ["corso", 200], ["ente", 200], ["dal", 10], ["al", 10]].map(([k, n]) => [k, testo(f.get(k), n)]));
+  const d = Object.fromEntries([["ambito", 20], ["disciplina", 20], ["corso", 200], ["ente", 200], ["dal", 10], ["al", 10]].map(([k, n]) => [k, testo(f.get(k), n)]));
   d.note = testo(f.get("note"), 1000, true);
+  if (!CON_DISCIPLINA.includes(d.ambito)) d.disciplina = "";
+  const senzaDisciplina = CON_DISCIPLINA.includes(d.ambito) && !Object.hasOwn(DISCIPLINE, d.disciplina);
+  let daScegliere = false;
+  if (d.ambito === "gs" && !senzaDisciplina) {
+    const scelto = testo(f.get(`corso_${d.disciplina}`), 200);
+    if (scelto !== FUORI_ELENCO) {
+      d.corso = Object.values(CORSI_GS[d.disciplina]).flat().includes(scelto) ? scelto : "";
+      daScegliere = !d.corso;
+    }
+  }
   const errore = !Object.hasOwn(AMBITI, d.ambito) ? "Scegli l’ambito del corso." :
+    senzaDisciplina ? "Scegli la disciplina." :
+    daScegliere ? "Scegli il corso dall’elenco." :
     !d.corso || !d.ente ? "Servono il nome del corso e l’ente organizzatore." :
     !dataValida(d.dal) || !dataValida(d.al) || d.al < d.dal || d.dal < "1950" || d.al > "2100" ? "Controlla le date del corso." : "";
   return [d, errore];
@@ -93,8 +119,8 @@ async function aggiungi({ env, io }, persona, d, st, origine, f) {
   const adesso = new Date().toISOString(), file = f ? await archivia(env, f.get("attestato"), "formazione", TIPI_FILE, MAX_FILE) : null;
   try {
     const inserisci = env.DB.prepare(
-      "INSERT INTO corsi (persona, ambito, corso, ente, dal, al, note, stato, origine, attestato, creata, aggiornata) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
-    ).bind(persona, d.ambito, d.corso, d.ente, d.dal, d.al, d.note, st, origine, file && file.chiave, adesso, adesso);
+      "INSERT INTO corsi (persona, ambito, disciplina, corso, ente, dal, al, note, stato, origine, attestato, creata, aggiornata) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ).bind(persona, d.ambito, d.disciplina, d.corso, d.ente, d.dal, d.al, d.note, st, origine, file && file.chiave, adesso, adesso);
     const firma = env.DB.prepare("INSERT INTO registro (tabella, riga, quando, chi, fatto) VALUES ('corsi', last_insert_rowid(), ?, ?, ?)")
       .bind(adesso, io.nome, st === "concluso" ? "Inserito come concluso" : "Inserita l’iscrizione");
     await env.DB.batch(origine === "responsabile" ? [inserisci, firma] : [inserisci]);
@@ -104,7 +130,7 @@ async function aggiungi({ env, io }, persona, d, st, origine, f) {
   }
 }
 
-const riassunto = (x) => `${x.corso}\n${AMBITI[x.ambito]}\nEnte: ${x.ente}\nData: ${periodo(x)}`;
+const riassunto = (x) => `${x.corso}\n${tipo(x)}\nEnte: ${x.ente}\nData: ${periodo(x)}`;
 
 async function avvisaResponsabili(c, oggetto, frase) {
   for (const r of await responsabili(c.env, "formazione")) {
@@ -149,7 +175,7 @@ export async function formazione(c) {
 }
 
 const dettagli = (x) => html`
-  <p>${AMBITI[x.ambito]}<br>${x.ente} · ${periodo(x)}</p>
+  <p>${tipo(x)}<br>${x.ente} · ${periodo(x)}</p>
   ${x.note ? html`<p class="testo muted">Osservazioni: ${x.note}</p>` : ""}
   ${x.messaggio ? html`<p class="testo nota">${x.messaggio}</p>` : ""}
   ${x.stato === "concluso" ? html`<p>${x.attestato ? html`<a href="/formazione/${x.id}/attestato">Attestato</a>` : html`<span class="muted">Senza attestato</span>`}</p>` : ""}`;
@@ -201,7 +227,7 @@ async function paginaMia(c, { d = {}, quale = "", errore = "" } = {}) {
       </article>`)}</div>
     </section>` : ""}
     <section><h2>Corsi fatti</h2><div>${fatti.length ? fatti.map((x) => html`
-      <details class="voce"><summary><strong>${x.corso}</strong> <span class="muted">${AMBITI[x.ambito]} · ${dataCh(x.al)}</span></summary>
+      <details class="voce"><summary><strong>${x.corso}</strong> <span class="muted">${tipo(x)} · ${dataCh(x.al)}</span></summary>
         ${dettagli(x)}
         <form method="post" action="/formazione/${x.id}" enctype="multipart/form-data">
           <label>${x.attestato ? "Sostituisci l’attestato" : "Aggiungi l’attestato"} (PDF o foto, al massimo 10 MB) <input type="file" name="attestato" required accept="${ACCETTA}"></label>
@@ -337,21 +363,22 @@ async function vistaScadenze(c) {
 const persone = async (env) => (await env.DB.prepare("SELECT id, nome FROM monitori WHERE attivo = 1 ORDER BY nome COLLATE NOCASE").all()).results.map((p) => [p.id, p.nome]);
 
 async function tutti(c) {
-  const q = (k) => testo(c.url.searchParams.get(k), 20), persona = q("persona"), ambito = q("ambito"), anno = q("anno");
-  const elenco = await corsi(c.env, `(?1 = '' OR c.persona = ?1) AND (?2 = '' OR c.ambito = ?2) AND (?3 = '' OR substr(c.al, 1, 4) = ?3)
-    ORDER BY m.nome COLLATE NOCASE, c.persona, c.dal DESC`, persona, ambito, anno);
+  const q = (k) => testo(c.url.searchParams.get(k), 20), persona = q("persona"), ambito = q("ambito"), disciplina = q("disciplina"), anno = q("anno");
+  const elenco = await corsi(c.env, `(?1 = '' OR c.persona = ?1) AND (?2 = '' OR c.ambito = ?2) AND (?3 = '' OR substr(c.al, 1, 4) = ?3) AND (?4 = '' OR c.disciplina = ?4)
+    ORDER BY m.nome COLLATE NOCASE, c.persona, c.dal DESC`, persona, ambito, anno, disciplina);
   const passi = await registro(c.env, "corsi", elenco), gruppi = [...Map.groupBy(elenco, (x) => x.persona).values()];
   const anni = (await c.env.DB.prepare("SELECT DISTINCT substr(al, 1, 4) AS a FROM corsi ORDER BY a DESC").all()).results.map((r) => [r.a, r.a]);
   return html`
     <form class="filtri" method="get" action="/gestione/formazione"><input type="hidden" name="vista" value="elenco">
       <label>Persona ${scelta("persona", await persone(c.env), persona, "Tutte")}</label>
       <label>Ambito ${scelta("ambito", Object.entries(AMBITI), ambito, "Tutti")}</label>
+      <label>Disciplina ${scelta("disciplina", Object.entries(DISCIPLINE), disciplina, "Tutte")}</label>
       <label>Anno ${scelta("anno", anni, anno, "Tutti")}</label>
       <button>Mostra</button>
     </form>
     ${gruppi.length ? gruppi.map((g) => html`
     <section><h2>${g[0].nome}</h2><div>${g.map((x) => html`
-      <details class="voce"><summary><strong>${x.corso}</strong> <span class="muted">${AMBITI[x.ambito]} · ${dataCh(x.al)}</span> <span class="stato stato--${x.stato}">${stato(x)}</span></summary>${scheda(x, passi.get(x.id), false)}</details>`)}</div>
+      <details class="voce"><summary><strong>${x.corso}</strong> <span class="muted">${tipo(x)} · ${dataCh(x.al)}</span> <span class="stato stato--${x.stato}">${stato(x)}</span></summary>${scheda(x, passi.get(x.id), false)}</details>`)}</div>
     </section>`) : html`<p class="muted">Nessun corso.</p>`}`;
 }
 
@@ -408,7 +435,7 @@ async function cambia(c, id) {
     const [d, errore] = leggi(f);
     if (errore) throw new Errore(errore);
     if (x.stato === "concluso" && d.al > oggi()) throw new Errore("Il corso è concluso: la data di fine non può essere nel futuro.");
-    nuovi = { stato: x.stato, ambito: d.ambito, corso: d.corso, ente: d.ente, dal: d.dal, al: d.al }; fatto = "Dati corretti";
+    nuovi = { stato: x.stato, ambito: d.ambito, disciplina: d.disciplina, corso: d.corso, ente: d.ente, dal: d.dal, al: d.al }; fatto = "Dati corretti";
   }
   if (!(await passa(c, "corsi", x, fatto, nuovi))) throw new Errore("Il corso è già cambiato: ricarica la pagina.", 409);
   if (posta) avvisa(c, x, ...posta);

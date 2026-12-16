@@ -10,6 +10,7 @@ import {
   Errore, html, pagina, modulo, vai, testo, mail, oggi, dataCh, dataValida, franchi, centesimi, giorno,
   responsabili, passa, registro, storia, archivia, invia,
 } from "./comune.js";
+import { DISCIPLINE } from "./corsi-gs.js";
 
 export const BUDGET = 750000;           // centesimi all'anno, senza riporto
 export const DAL_ANNO = 2027;           // entrata in vigore
@@ -45,7 +46,7 @@ const domande = async (env, dove, ...valori) => (await env.DB.prepare(`${SCELTA}
 const proposto = (tipo, costo) => TIPI[tipo][1] === null ? null : Math.round(costo * TIPI[tipo][1] / 100) + (TIPI[tipo][2] || 0);
 const regola = ([, quota, fisso]) => quota === null ? "decide il comitato" : `${quota}% della quota${fisso ? ` + ${franchi(fisso)} una volta sola per il periodo biennale` : ""}`;
 const periodo = (x) => dataCh(x.dal) + (x.al === x.dal ? "" : ` – ${dataCh(x.al)}`);
-const inRitardo = (x, quando = oggi()) => quando > `${x.dal.slice(0, 4)}-${TERMINE}`;
+const inRitardo = (x, quando) => quando > `${x.dal.slice(0, 4)}-${TERMINE}`;
 
 // già impegnato sul budget di un anno
 async function impegnato(env, anno) {
@@ -71,13 +72,14 @@ async function paginaRimborsi(c, { d = {}, errore = "" } = {}) {
   // da «La mia formazione»: i dati del corso sono già scritti
   const dalCorso = c.url.searchParams.get("corso");
   if (!errore && /^\d{1,9}$/.test(dalCorso || "")) {
-    d = await c.env.DB.prepare("SELECT corso, ente, dal, al FROM corsi WHERE id = ? AND persona = ?").bind(Number(dalCorso), c.io.id).first() || {};
+    d = await c.env.DB.prepare("SELECT disciplina, corso, ente, dal, al FROM corsi WHERE id = ? AND persona = ?").bind(Number(dalCorso), c.io.id).first() || {};
+    if (d.disciplina) d.corso = `${d.corso} (${DISCIPLINE[d.disciplina]})`.slice(0, 200);
   }
   const come = html`
     <section>
       <h2>Come funziona</h2>
       <ol>
-        <li><strong>Fai domanda</strong> prima del corso, entro il 30 gennaio dell’anno in cui si svolge. Dopo serve un motivo.</li>
+        <li><strong>Fai domanda</strong> prima del corso, entro il 30 gennaio dell’anno in cui si svolge.</li>
         <li><strong>Il comitato decide</strong>, in ordine di arrivo. Se il budget dell’anno è esaurito entri in lista d’attesa, con la precedenza per l’anno dopo.</li>
         <li><strong>Concludi il corso e dai una mano alla Sezione</strong>: almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni di attività in totale.</li>
         <li><strong>Carichi l’attestato</strong> e ricevi il contributo.</li>
@@ -123,7 +125,7 @@ async function paginaRimborsi(c, { d = {}, errore = "" } = {}) {
         <label>Quota del corso in franchi <input name="costo" required inputmode="decimal" maxlength="12" placeholder="450.00" value="${d.costo}"></label>
         <label>IBAN <input name="iban" required maxlength="42" autocomplete="off" placeholder="CH…" value="${d.iban}"></label>
         <label>Intestatario del conto e indirizzo <textarea name="conto" rows="3" required maxlength="300">${d.conto}</textarea></label>
-        <label>Osservazioni (dopo il 30 gennaio: perché la domanda arriva ora) <textarea name="note" rows="3" maxlength="1000">${d.note}</textarea></label>
+        <label>Osservazioni <textarea name="note" rows="3" maxlength="1000">${d.note}</textarea></label>
         <button class="primario">Invia la domanda</button>
       </form>
       <p class="muted">L’IBAN lo vedono solo i responsabili dei rimborsi.</p>
@@ -157,8 +159,7 @@ async function chiedi(c) {
     Number(d.dal.slice(0, 4)) < DAL_ANNO ? `Il fondo vale per i corsi dal ${DAL_ANNO}.` :
     !costo ? "Controlla la quota: scrivila per esempio così: 450.00" :
     ibanErrato ? ibanErrato :
-    !d.conto ? "Serve l’intestatario del conto, con l’indirizzo." :
-    inRitardo(d) && !d.note ? "Il termine del 30 gennaio è passato: scrivi nelle osservazioni perché la domanda arriva ora." : "";
+    !d.conto ? "Serve l’intestatario del conto, con l’indirizzo." : "";
   if (errore) return paginaRimborsi(c, { d, errore });
 
   const adesso = new Date().toISOString();

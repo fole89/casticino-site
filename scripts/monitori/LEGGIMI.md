@@ -21,7 +21,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   `UPDATE monitori SET ruoli = 'super,amministrazione,materiale,formazione,rimborsi,redazione' WHERE email = '…'`.
 - **Gestione documenti** (`/gestione/documenti`): solo PDF, fino a 20 MB, con titolo e categoria. Una categoria nuova si
   crea scrivendone il nome. Sostituendo il PDF il link resta lo stesso.
-- **Acquista materiale** (`/materiale`): il capogita scrive nome, quantità e link di ogni articolo. Non c’entra con il noleggio.
+- **Acquisto materiale** (`/materiale`): il capogita scrive nome, quantità e link di ogni articolo. Non c’entra con il noleggio.
 - **Gestione comande** (`/gestione/materiale`, solo con il ruolo *Materiale*, che riceve anche l’e-mail di ogni
   comanda nuova):
   1. L’ordine al fornitore parte a fine gennaio, aprile, luglio e ottobre (`DATE` in `materiale.js`). Una comanda nuova va
@@ -43,9 +43,13 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Gestione formazione** (`/gestione/formazione`, solo con il ruolo *Formazione*, che riceve un’e-mail per ogni richiesta):
   1. **Approva**, poi si fa l’iscrizione presso l’ente e si segna **Iscrizione fatta**; si può anche segnarla subito. Ogni passaggio avvisa il capogita.
   2. A corso finito il capogita lo segna come concluso, con l’attestato; può farlo anche il responsabile.
-  3. *Scadenze*: per ogni persona e ambito (CAS, G+S, sanitario, altro) conta l’ultimo corso concluso, che per ora vale 2 anni per tutti
+  3. *Scadenze*: per ogni persona, ambito (CAS, G+S, sanitario, altro) e disciplina conta l’ultimo corso concluso, che per ora vale 2 anni per tutti,
+     fino al 31 dicembre (fatto nel 2025: fine 2027); un aggiornamento conta dall’anno in cui si fa
      (`VALIDITA_ANNI` in `formazione.js`, dove andranno le regole per tipo di corso). Non partono promemoria.
-  4. *Tutti i corsi* si filtra per persona, ambito e anno; con *Inserisci* si registra un corso al posto di qualcuno.
+  4. *Tutti i corsi* si filtra per persona, ambito, disciplina e anno; con *Inserisci* si registra un corso al posto di qualcuno.
+
+  Un corso si sceglie per ambito, disciplina (solo CAS e G+S) e corso. L’elenco dei corsi G+S è in `corsi-gs.js`, copiato a mano
+  dalla Banca dati nazionale dello sport: lì ci sono gli indirizzi per aggiornarlo. Per il CAS il nome si scrive.
 
   I corsi e gli attestati restano finché la persona è nell’elenco; le richieste non accolte o annullate si cancellano dopo 12 mesi.
 - **Rimborsi formazione** (`/rimborsi`): le domande al fondo per la formazione avanzata, secondo il regolamento in vigore dal

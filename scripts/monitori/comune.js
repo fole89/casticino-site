@@ -206,13 +206,14 @@ export function elimina(azione, domanda, altro = "") {
 // sotto il logo, come sul sito (`logo_sotto` in shared.py); il logo porta al sito senza uscire dall’area
 const CLUB = { it: "Club Alpino Svizzero", de: "Schweizer Alpen-Club", fr: "Club Alpin Suisse", en: "Swiss Alpine Club" };
 
-// voci del menu: indirizzo, nome, spiegazione per la pagina iniziale; per la gestione anche ruolo, conteggio in `conti` e cosa aspetta (uno, molti)
+// voci del menu: indirizzo, nome, spiegazione per la pagina iniziale. PERSONALI: poi il titolo intero, se è diverso dal nome, e il
+// tema sotto cui stanno nel menu (voci vicine). GESTIONE: poi ruolo, conteggio in `conti` e cosa aspetta (uno, molti)
 export const PERSONALI = [
   ["/documenti", "Documenti", "Manuali, moduli e regolamenti da consultare e scaricare."],
-  ["/materiale-gite", "Noleggio materiale", "Chiedi corde, caschi e altro materiale della sezione per le tue gite e i tuoi corsi."],
-  ["/materiale", "Acquista materiale", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande."],
+  ["/materiale-gite", "Noleggio", "Chiedi corde, caschi e altro materiale della sezione per le tue gite e i tuoi corsi.", "Noleggio materiale", "Materiale"],
+  ["/materiale", "Acquisto", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande.", "Acquisto materiale", "Materiale"],
   ["/formazione", "Formazione", "Chiedi l’iscrizione a un corso e tieni traccia di quelli fatti."],
-  ["/rimborsi", "Rimborsi formazione", "Chiedi un contributo per un corso e segui le tue domande."],
+  ["/rimborsi", "Rimborsi", "Chiedi un contributo per un corso e segui le tue domande.", "Rimborsi formazione"],
 ];
 // la gestione per temi; un tema con `unica` ha una pagina sola e nel menu porta subito lì
 const GESTIONE = [
@@ -248,7 +249,7 @@ function percorso(url, titolo, gestione) {
   const mia = PERSONALI.find(([via]) => dentro(url, via)), tema = !mia && gestione.find((t) => t.voci.some((v) => dentro(url, v.via)));
   if (!mia && !tema) return "";
   const sua = tema && tema.voci.find((v) => dentro(url, v.via));
-  const passi = [["/", "Area riservata"], ...(mia ? [[mia[0], mia[1]]] : tema.unica ? [[sua.via, tema.tema]] : [["", tema.tema], [sua.via, sua.nome]])];
+  const passi = [["/", "Area riservata"], ...(mia ? [...(mia[4] ? [["", mia[4]]] : []), [mia[0], mia[1]]] : tema.unica ? [[sua.via, tema.tema]] : [["", tema.tema], [sua.via, sua.nome]])];
   const fondo = passi.at(-1)[0];
   if (url.pathname !== fondo) passi.push(["", titolo]);
   else passi.at(-1)[0] = "";
@@ -262,9 +263,13 @@ export function pagina({ env, url, io, conti = {} }, titolo, corpo, stato = 200,
   const gestione = io ? temiGestione(io, conti) : [], attesa = gestione.reduce((s, t) => s + t.n, 0);
   const numero = (n) => n ? html` <span class="numero">${n}<span class="nascosto"> da elaborare</span></span>` : "";
   const voce = (via, testo, n) => html`<a href="${via}"${dentro(url, via) ? crudo(' aria-current="page"') : ""}>${testo}${numero(n)}</a>`;
-  const mie = () => PERSONALI.map(([via, testo]) => voce(via, testo)), sue = (t) => t.voci.map((v) => voce(v.via, t.unica ? t.tema : v.nome, v.n));
+  const sue = (t) => t.voci.map((v) => voce(v.via, t.unica ? t.tema : v.nome, v.n));
   // i temi si aprono senza JavaScript: il browser chiude da solo quello aperto con un clic fuori o con Esc
-  const temi = () => gestione.map((t, i) => t.unica ? sue(t) : html`<div class="tema"><button type="button" popovertarget="tema-${i}"${t.voci.some((v) => dentro(url, v.via)) ? crudo(' class="attivo"') : ""}>${t.tema}${numero(t.n)}</button><div class="sotto" id="tema-${i}" popover>${sue(t)}</div></div>`);
+  const apre = (t, id) => html`<div class="tema"><button type="button" popovertarget="${id}"${t.voci.some((v) => dentro(url, v.via)) ? crudo(' class="attivo"') : ""}>${t.tema}${numero(t.n)}</button><div class="sotto" id="${id}" popover>${sue(t)}</div></div>`;
+  const temi = () => gestione.map((t, i) => t.unica ? sue(t) : apre(t, `tema-${i}`));
+  // le voci personali: quelle con lo stesso tema stanno insieme; nel menu del telefono (tutte = true) si vedono già aperte
+  const miei = [...Map.groupBy(PERSONALI, (v) => v[4] || v[0]).values()].map((g) => ({ tema: g[0][4], voci: g.map(([via, nome]) => ({ via, nome })) }));
+  const mie = (tutte) => miei.map((t, i) => !t.tema ? sue(t) : tutte ? html`<p>${t.tema}</p><div class="dentro">${sue(t)}</div>` : apre(t, `mio-${i}`));
   const esci = () => html`<form class="esci" method="post" action="/esci"><span>${io.nome}</span><button>Esci</button></form>`;
   const ok = url.searchParams.get("ok") || "", fatto = stato === 200 && io && Object.hasOwn(FATTO, ok) ? FATTO[ok] : "";
   const tutta = html`<!doctype html>
@@ -283,10 +288,10 @@ export function pagina({ env, url, io, conti = {} }, titolo, corpo, stato = 200,
   <a class="marchio" href="${env.SITO}${lingua === "it" ? "" : `${lingua}/`}"><img src="${env.SITO}assets/logo-cas-stemma.webp" width="37" height="44" alt=""><span><strong>CAS Ticino</strong><small>${CLUB[lingua]}</small></span></a>
   ${pubblica ? html`<span class="qui">${nome}</span><a class="torna" href="${pubblica.dove}">${pubblica.torna}</a>`
     : io ? html`<a class="qui" href="/"${url.pathname === "/" ? crudo(' aria-current="page"') : ""}>${nome}</a>` : html`<span class="qui">${nome}</span><a class="torna torna--area" href="${env.SITO}">Torna al sito</a>`}
-  ${io ? html`<nav class="voci" aria-label="Area riservata">${mie()}</nav>
+  ${io ? html`<nav class="voci" aria-label="Area riservata">${mie(false)}</nav>
   <div class="uscita">${esci()}</div>
   <details class="menu"><summary><span class="riga-menu">Menu</span>${numero(attesa)}</summary>
-    <div class="tendina"><nav aria-label="Area riservata">${mie()}</nav>
+    <div class="tendina"><nav aria-label="Area riservata">${mie(true)}</nav>
     ${gestione.length ? html`<nav aria-label="Gestione">${gestione.map((t) => html`${t.unica ? "" : html`<p>${t.tema}</p>`}${sue(t)}`)}</nav>` : ""}
     ${esci()}</div>
   </details>` : ""}
@@ -385,6 +390,7 @@ p{margin:0 0 16px;text-wrap:pretty}
 .tendina nav{display:grid;padding:8px 0}
 .tendina nav+nav{margin-top:8px;padding-top:20px;border-top:1px solid var(--line)}
 .tendina a+p{margin-top:18px}
+.tendina .dentro{display:grid;margin-bottom:8px;padding-left:14px;border-left:1px solid var(--line-strong)}
 .tendina p{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--muted)}
 .tendina a{display:flex;align-items:center;min-height:46px;font-size:18px;font-weight:550;text-decoration:none}
 .tendina .esci{justify-content:space-between;margin-top:12px;padding-top:16px;border-top:1px solid var(--line)}
@@ -495,6 +501,15 @@ legend{padding:0 6px;font-size:15px;font-weight:700}
 .apri>summary{list-style:none}
 .apri>summary::-webkit-details-marker{display:none}
 .apri[open]>summary{background:transparent;border-color:var(--ink);color:var(--ink)}
+.corso{display:contents}
+.corso:not(:has([value=cas]:checked,[value=gs]:checked)) .c-disciplina{display:none}
+.corso:not(:has([value=gs]:checked):has([value=alpinismo]:checked)) .c-alpinismo{display:none}
+.corso:not(:has([value=gs]:checked):has([value=sci]:checked)) .c-sci{display:none}
+.corso:not(:has([value=gs]:checked):has([value=arrampicata]:checked)) .c-arrampicata{display:none}
+.corso:has([value=gs]:checked) .c-nome{display:none}
+.corso:has([value=gs]:checked):has([value=alpinismo]:checked):has(.c-alpinismo [value="*"]:checked) .c-nome,
+.corso:has([value=gs]:checked):has([value=sci]:checked):has(.c-sci [value="*"]:checked) .c-nome,
+.corso:has([value=gs]:checked):has([value=arrampicata]:checked):has(.c-arrampicata [value="*"]:checked) .c-nome{display:grid}
 .apri>form{margin-top:16px;padding:clamp(18px,2.4vw,28px);background:var(--surface)}
 .cerca{display:flex;gap:8px;margin-bottom:24px}
 .cerca label{flex:1}

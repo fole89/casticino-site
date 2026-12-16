@@ -86,8 +86,8 @@ async function paginaMateriale(c, { righe = [{}, {}, {}], note = "", errore = ""
       </article>`) : html`<p class="muted">Non hai ancora inviato comande.</p>`}
     </section>`;
   // prima le comande in corso, se ce ne sono: si torna qui per vedere a che punto sono
-  return pagina(c, "Acquista materiale", html`
-    <h1>Acquista materiale</h1>
+  return pagina(c, "Acquisto materiale", html`
+    <h1>Acquisto materiale</h1>
     ${mie.some((x) => !["consegnata", "annullata"].includes(x.stato)) ? [elenco, nuova] : [nuova, elenco]}`, errore ? 400 : 200);
 }
 

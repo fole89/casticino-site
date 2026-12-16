@@ -346,7 +346,7 @@ async function paginaIniziale(c) {
       <ul class="elenco da-fare">${fare.map(([via, n, [uno, molti]]) => html`<li><a href="${via}"><span><span class="numero">${n}</span>${n === 1 ? uno : molti}</span></a></li>`)}</ul>
     </section>` : voci.some((v) => v.attesa) ? html`<p class="lead">Niente in attesa: è tutto fatto.</p>` : ""}
     <section class="piena"><h2>Per te</h2>
-      <ul class="schede">${PERSONALI.map((v) => scheda(...v))}</ul>
+      <ul class="schede">${PERSONALI.map(([via, nome, spiega, titolo]) => scheda(via, titolo || nome, spiega))}</ul>
     </section>
     ${gestione.length ? html`
     <section class="piena"><h2>Gestione</h2>
