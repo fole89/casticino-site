@@ -378,6 +378,9 @@ async function paginaIniziale(c) {
     ["/quota", await tasseDaFare(env, io), ["Una tua gita con la quota da dichiarare", "Le tue gite con la quota da dichiarare"]],
     ...voci.map((v) => [v.via, v.n, v.attesa]),
   ].filter(([, n]) => n);
+  // qui, non nel menu, gite e formazione stanno in una colonna sola: così i temi sono al massimo quattro
+  const insieme = ["Gite", "Formazione"], uniti = insieme.every((x) => gestione.some((t) => t.tema === x));
+  const colonne = [...Map.groupBy(gestione, (t) => uniti && insieme.includes(t.tema) ? "Gite e formazione" : t.tema)].map(([tema, g]) => ({ tema, voci: g.flatMap((t) => t.voci) }));
   const scheda = (via, nome, spiega) => html`<li><a href="${via}"><strong>${nome}</strong><span>${spiega}</span></a></li>`;
   return pagina(c, "Inizio", html`
     <h1>Ciao ${io.nome.split(" ")[0]}</h1>
@@ -390,7 +393,7 @@ async function paginaIniziale(c) {
     </section>
     ${gestione.length ? html`
     <section class="piena"><h2>Gestione</h2>
-      <div class="temi">${gestione.map((t) => html`<div><h3>${t.tema}</h3><ul class="schede">${t.voci.map((v) => scheda(v.via, v.nome, v.spiega))}</ul></div>`)}</div>
+      <div class="temi">${colonne.map((t) => html`<div><h3>${t.tema}</h3><ul class="schede">${t.voci.map((v) => scheda(v.via, v.nome, v.spiega))}</ul></div>`)}</div>
     </section>` : ""}`);
 }
 
