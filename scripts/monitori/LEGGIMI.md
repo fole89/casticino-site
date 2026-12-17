@@ -173,6 +173,11 @@ Le 300 e-mail al giorno del piano gratuito di Brevo sono in comune con il nolegg
   in `wrangler.toml` e rifai `npx wrangler deploy`.
 - **Link dal sito**: è «Accedi» nel menu in alto (`MONITORI` in `scripts/redesign/shared.py`). Se cambia l’indirizzo dell’area, si aggiorna lì.
 
+## Copia dei dati e passaggio agli account della sezione
+
+`python scripts/copia.py esporta <cartella>` scarica i database dell’area e del noleggio e i file privati; `ripristina` li ricarica in database vuoti.
+Un nuovo tipo di file nell’archivio va aggiunto a `FILE` in `copia.py`, altrimenti non viene copiato. La lista per il passaggio è in `scripts/MIGRAZIONE.md`.
+
 ## Dopo il cambio di dominio (casticino.ch)
 
 In `wrangler.toml` cambia `SITO` in `https://casticino.ch/`, poi `npx wrangler deploy`.

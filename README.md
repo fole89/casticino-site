@@ -40,6 +40,8 @@ Dopo un paio di minuti il sito è raggiungibile su `https://fole89.github.io/cas
 
 ## 2. Collegare il dominio casticino.ch
 
+Il dominio si collega insieme al passaggio agli account della sezione: l’ordine completo è in `scripts/MIGRAZIONE.md`.
+
 Nel pannello di chi gestisce il DNS di casticino.ch **cambia solo i record del sito**:
 
 | Tipo  | Nome            | Valore                          |
