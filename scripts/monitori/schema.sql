@@ -180,7 +180,7 @@ CREATE INDEX IF NOT EXISTS versamenti_persona ON versamenti (persona);
 -- redazione: riga = persona (0 = chi ha tolto il proprio annuncio), si cancella dopo 12 mesi
 CREATE TABLE IF NOT EXISTS registro (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  tabella TEXT NOT NULL,             -- comande, rimborsi, corsi, tasse, versamenti, redazione
+  tabella TEXT NOT NULL,             -- comande, rimborsi, corsi, tasse, versamenti, spese, redazione
   riga INTEGER NOT NULL,
   quando TEXT NOT NULL,              -- data e ora ISO
   chi TEXT NOT NULL,                 -- nome della persona in quel momento
@@ -191,8 +191,52 @@ CREATE INDEX IF NOT EXISTS registro_riga ON registro (tabella, riga);
 -- totali per anno delle pratiche già cancellate, senza nomi: li scrive la pulizia notturna (riepilogo.js)
 CREATE TABLE IF NOT EXISTS riepilogo (
   anno INTEGER NOT NULL,
-  cosa TEXT NOT NULL,                -- comande, rimborsi
+  cosa TEXT NOT NULL,                -- comande, rimborsi, spese
   volte INTEGER NOT NULL,
   totale INTEGER NOT NULL,           -- centesimi
   PRIMARY KEY (anno, cosa)
+);
+
+-- spese dei capigita per le gite (spese.js); importi in centesimi, date AAAA-MM-GG
+CREATE TABLE IF NOT EXISTS spese (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  persona INTEGER REFERENCES monitori (id) ON DELETE SET NULL,
+  nome TEXT NOT NULL,                -- copia, se la persona viene tolta dall'elenco
+  email TEXT NOT NULL,
+  gita TEXT NOT NULL,
+  dal TEXT NOT NULL,
+  al TEXT NOT NULL,
+  km INTEGER NOT NULL DEFAULT 0,     -- in auto
+  auto INTEGER NOT NULL DEFAULT 0,   -- km per la tariffa di quel momento
+  mezzi INTEGER NOT NULL DEFAULT 0,  -- mezzi pubblici e biglietti
+  pernottamento INTEGER NOT NULL DEFAULT 0,
+  altro INTEGER NOT NULL DEFAULT 0,
+  totale INTEGER NOT NULL,
+  note TEXT NOT NULL,
+  ricevute TEXT NOT NULL DEFAULT '[]',-- JSON: nomi dei file in R2
+  iban TEXT NOT NULL,
+  conto TEXT NOT NULL,               -- intestatario e indirizzo
+  stato TEXT NOT NULL,               -- inviata, versata, rifiutata, ritirata
+  versato INTEGER,                   -- scritto dal cassiere
+  messaggio TEXT NOT NULL DEFAULT '',-- motivo del rifiuto
+  creata TEXT NOT NULL,
+  aggiornata TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS spese_stato ON spese (stato);
+CREATE INDEX IF NOT EXISTS spese_persona ON spese (persona);
+
+-- impostazioni dell'amministratore e avviso interno (impostazioni.js)
+CREATE TABLE IF NOT EXISTS impostazioni (
+  nome TEXT PRIMARY KEY,             -- promemoria_formazione (1 o 0), avviso (JSON: testo, scadenza, importante)
+  valore TEXT NOT NULL,
+  chi TEXT NOT NULL,
+  aggiornata TEXT NOT NULL
+);
+
+-- promemoria di formazione già spediti (formazione.js); si cancellano dopo la scadenza
+CREATE TABLE IF NOT EXISTS promemoria (
+  persona INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,
+  scade TEXT NOT NULL,               -- AAAA-MM-GG
+  tappa INTEGER NOT NULL,            -- giorni prima, vedi PROMEMORIA in formazione.js
+  PRIMARY KEY (persona, scade, tappa)
 );

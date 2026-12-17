@@ -1,0 +1,222 @@
+// Area riservata: spese dei capigita per le gite (auto, mezzi pubblici, pernottamento, altro). Il capogita le scrive qui con le ricevute; il cassiere
+// controlla, versa e conferma. Oggi la sezione non rimborsa queste spese: in futuro le dovrebbe coprire la quota d'iscrizione (tasse.js).
+//
+//   inviata → (versa) → versata; rifiutata: con un motivo; ritirata: dal capogita
+
+import {
+  haRuolo, Errore, html, pagina, modulo, vai, testo, mail, oggi, dataCh, dataValida, franchi, centesimi, controllaIban, giorno,
+  responsabili, passa, registro, storia, archivia, invia,
+} from "./comune.js";
+import { totali } from "./riepilogo.js";
+
+// In prova la vede solo chi ha il ruolo «cassiere», che può gestire anche le proprie spese. Come toglierla dalla prova: LEGGIMI.md
+const PROVA = true;
+const MAX_FILE = 10 * 1024 * 1024, MAX_RICEVUTE = 5;
+const TIPI_FILE = ["pdf", "jpg", "png"];
+export const CONSERVA_SPESE = 24;    // mesi
+
+const TARIFFA_KM = 60;           // centesimi al chilometro, in auto
+const MAX_KM = 5000;
+
+const VOCI = { mezzi: "Mezzi pubblici e biglietti", pernottamento: "Pernottamento e pasti", altro: "Altro" };   // anche nomi delle colonne
+const STATI = { inviata: "Da versare", versata: "Versata", rifiutata: "Non accolta", ritirata: "Ritirata" };
+
+const vede = (io) => !PROVA || haRuolo(io, "cassiere");
+const propria = (io, x) => !PROVA && x.persona === io.id;   // nessuno versa a sé stesso
+
+const SCELTA = `SELECT s.*, COALESCE(m.nome, s.nome) AS nome, COALESCE(m.email, s.email) AS email
+  FROM spese s LEFT JOIN monitori m ON m.id = s.persona`;
+const spesa = (env, id) => env.DB.prepare(`${SCELTA} WHERE s.id = ?`).bind(id).first();
+const elenco = async (env, dove, ...valori) => (await env.DB.prepare(`${SCELTA} WHERE ${dove}`).bind(...valori).all()).results;
+
+const quando = (x) => dataCh(x.dal) + (x.al === x.dal ? "" : ` – ${dataCh(x.al)}`);
+const voci = (x) => [...(x.km ? [`Auto: ${x.km} km × ${franchi(TARIFFA_KM)} = ${franchi(x.auto)}`] : []), ...Object.entries(VOCI).filter(([k]) => x[k]).map(([k, nome]) => `${nome}: ${franchi(x[k])}`)];
+const riassunto = (x) => `${x.gita}\nData: ${quando(x)}\n${voci(x).join("\n")}\nTotale: ${franchi(x.totale)}`;
+
+const avvisoProva = () => PROVA ? html`<p class="errore">In prova: per ora la sezione non rimborsa le spese delle gite.</p>` : "";
+
+// ------------------------------------------------------------------ capogita
+
+export async function spese(c) {
+  const { request, url, env, io } = c, via = url.pathname, post = request.method === "POST";
+  if (!vede(io)) throw new Errore("Pagina non trovata.", 404);
+  if (via === "/spese") return post ? chiedi(c) : paginaSpese(c);
+  const m = via.match(/^\/spese\/(\d{1,9})(?:\/ricevuta\/(\d))?$/);
+  if (!m || post === !!m[2]) throw new Errore("Pagina non trovata.", 404);
+  const x = await spesa(env, Number(m[1]));
+  // la stessa risposta se non esiste o se è di un'altra persona
+  if (!x || (x.persona !== io.id && !(m[2] && haRuolo(io, "cassiere")))) throw new Errore("Spesa non trovata.", 404);
+  if (m[2]) return invia(env, JSON.parse(x.ricevute)[Number(m[2]) - 1], `spesa-${x.id}-ricevuta-${m[2]}`);
+  if ((await modulo(c)).get("azione") !== "ritira") throw new Errore("Azione non prevista.");
+  if (x.stato !== "inviata" || !(await passa(c, "spese", x, "Ritirata", { stato: "ritirata" }))) throw new Errore("Questa richiesta non si può più ritirare.", 409);
+  return vai("/spese?ok=spesa_ritirata");
+}
+
+async function paginaSpese(c, { d = null, errore = "" } = {}) {
+  const { env, io } = c, mie = await elenco(env, "s.persona = ? ORDER BY s.id DESC", io.id);
+  // il conto dell'ultima volta, per non riscriverlo
+  d ??= mie.length ? { iban: mie[0].iban, conto: mie[0].conto } : {};
+  return pagina(c, "Spese delle gite", html`
+    <h1>Spese delle gite</h1>
+    ${avvisoProva()}
+    <p class="lead">Hai avuto spese come capogita? Scrivile qui con le ricevute: il cassiere controlla e versa sul tuo conto.</p>
+    <details class="apri"${errore || !mie.length ? html` open` : ""}><summary>Nuova richiesta</summary>
+      <form method="post" action="/spese" enctype="multipart/form-data">
+        ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
+        <label>Gita <input name="gita" required maxlength="200" value="${d.gita}"></label>
+        <div class="coppia">
+          <label>Dal <input type="date" name="dal" required max="${oggi()}" value="${d.dal}"></label>
+          <label>Al <input type="date" name="al" required max="${oggi()}" value="${d.al}"></label>
+        </div>
+        <label>Chilometri in auto, andata e ritorno (${franchi(TARIFFA_KM)} al km) <input name="km" inputmode="numeric" maxlength="4" placeholder="0" value="${d.km}"></label>
+        ${Object.entries(VOCI).map(([k, nome]) => html`
+        <label>${nome}, in franchi <input name="${k}" inputmode="decimal" maxlength="12" placeholder="0.00" value="${d[k]}"></label>`)}
+        <label>Spiegazione (tragitto, numero di notti, cos’è «altro») <textarea name="note" rows="3" required maxlength="1000">${d.note}</textarea></label>
+        <label>Ricevute (PDF o foto, al massimo ${MAX_RICEVUTE}, 10 MB l’una) <input type="file" name="ricevute" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></label>
+        <p class="muted">Per i chilometri in auto non servono.</p>
+        <label>IBAN <input name="iban" required maxlength="42" autocomplete="off" placeholder="CH…" value="${d.iban}"></label>
+        <label>Intestatario del conto e indirizzo <textarea name="conto" rows="3" required maxlength="300">${d.conto}</textarea></label>
+        <button class="primario">Invia la richiesta</button>
+        <p class="muted">L’IBAN lo vede solo il cassiere.</p>
+      </form>
+    </details>
+    <section><h2>Le mie richieste</h2><div>
+      ${mie.length ? mie.map((x) => html`
+      <article class="comanda">
+        ${testata(x, x.gita)}
+        ${corpo(x)}
+        ${x.stato === "inviata" ? html`
+        <details class="elimina"><summary>Ritira la richiesta…</summary>
+          <form method="post" action="/spese/${x.id}"><p>Ritirare la richiesta n. ${x.id}? Non si può annullare.</p><button name="azione" value="ritira">Sì, ritira</button></form>
+        </details>` : ""}
+      </article>`) : html`<p class="muted">Ancora nessuna.</p>`}</div>
+    </section>`, errore ? 400 : 200);
+}
+
+async function chiedi(c) {
+  const { env, ctx, io, url } = c, f = await modulo(c, MAX_RICEVUTE * MAX_FILE + 1e5);
+  const d = Object.fromEntries([["gita", 200], ["dal", 10], ["al", 10], ["iban", 42], ["km", 6], ...Object.keys(VOCI).map((k) => [k, 12])].map(([k, n]) => [k, testo(f.get(k), n)]));
+  d.note = testo(f.get("note"), 1000, true); d.conto = testo(f.get("conto"), 300, true);
+  const iban = d.iban.replace(/\s/g, "").toUpperCase(), importi = {}, file = f.getAll("ricevute").filter((x) => x instanceof File && x.size);
+  for (const k of Object.keys(VOCI)) importi[k] = /^[0.,]*$/.test(d[k]) ? 0 : centesimi(d[k]);   // null: non si capisce
+  const km = /^\d*$/.test(d.km) ? Number(d.km) : -1, auto = km * TARIFFA_KM;
+  const totale = Object.values(importi).reduce((s, n) => s + n, auto), sbagliata = Object.keys(VOCI).find((k) => importi[k] === null);
+  const errore =
+    !d.gita ? "Scrivi il nome della gita." :
+    !dataValida(d.dal) || !dataValida(d.al) || d.al < d.dal || d.al > oggi() ? "Controlla le date: la gita dev’essere già fatta." :
+    km < 0 || km > MAX_KM ? `I chilometri vanno scritti senza decimali, al massimo ${MAX_KM}.` :
+    sbagliata ? `Controlla l’importo di «${VOCI[sbagliata]}»: scrivilo per esempio così: 45.00` :
+    !totale ? "Scrivi i chilometri o almeno un importo." :
+    !d.note ? "Serve una breve spiegazione delle spese." :
+    file.length > MAX_RICEVUTE ? `Le ricevute possono essere al massimo ${MAX_RICEVUTE}.` :
+    !file.length && totale > auto ? "Manca la ricevuta: solo per i chilometri in auto se ne può fare a meno." :
+    controllaIban(iban) || (!d.conto ? "Serve l’intestatario del conto, con l’indirizzo." : "");
+  if (errore) return paginaSpese(c, { d, errore: file.length ? `${errore} Poi scegli di nuovo le ricevute.` : errore });
+
+  const chiavi = [], adesso = new Date().toISOString();
+  let id;
+  try {
+    for (const x of file) chiavi.push((await archivia(env, x, "spese", TIPI_FILE, MAX_FILE)).chiave);
+    ({ id } = await env.DB.prepare(
+      `INSERT INTO spese (persona, nome, email, gita, dal, al, km, auto, mezzi, pernottamento, altro, totale, note, ricevute, iban, conto, stato, creata, aggiornata)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inviata', ?, ?) RETURNING id`
+    ).bind(io.id, io.nome, io.email, d.gita, d.dal, d.al, km, auto, importi.mezzi, importi.pernottamento, importi.altro, totale, d.note, JSON.stringify(chiavi), iban, d.conto, adesso, adesso).first());
+  } catch (e) {
+    if (chiavi.length) await env.ARCHIVIO.delete(chiavi);
+    throw e;
+  }
+  const x = { ...d, ...importi, km, auto, totale };
+  ctx.waitUntil(mail(c, io.email, io.nome, `Spese gite: richiesta n. ${id} ricevuta`,
+    `Ciao ${io.nome},\n\nabbiamo ricevuto la tua richiesta n. ${id}:\n\n${riassunto(x)}\n\nTi scriviamo quando il cassiere l’ha controllata.\n\nLe tue spese: ${url.origin}/spese\n\nCAS Ticino`));
+  // nelle e-mail mai l'IBAN
+  for (const r of await responsabili(env, "cassiere")) {
+    ctx.waitUntil(mail(c, r.email, r.nome, `Spese gite: nuova richiesta n. ${id} di ${io.nome}`,
+      `${io.nome} (${io.email}) chiede il rimborso di queste spese:\n\n${riassunto(x)}\n\n${d.note}\n\nPer gestirla: ${url.origin}/gestione/spese\n\nCAS Ticino`, io.email));
+  }
+  return vai("/spese?ok=spesa_chiesta");
+}
+
+// ------------------------------------------------------------------ parti comuni alle due pagine
+
+const testata = (x, titolo) => html`
+  <p class="testa"><strong>n. ${x.id} · ${titolo}</strong><span class="stato stato--${x.stato === "inviata" ? "da_versare" : x.stato}">${STATI[x.stato]}</span></p>`;
+
+function corpo(x) {
+  const ricevute = JSON.parse(x.ricevute);
+  return html`
+    <p>${quando(x)}<br>${voci(x).map((v) => html`${v}<br>`)}Totale: <strong>${franchi(x.totale)}</strong>${x.stato === "versata" && x.versato !== x.totale ? html` · versati <strong>${franchi(x.versato)}</strong>` : ""}</p>
+    <p class="testo muted">${x.note}</p>
+    ${x.messaggio ? html`<p class="testo nota">${x.messaggio}</p>` : ""}
+    <p>${ricevute.length ? ricevute.map((_, i) => html`${i ? " · " : ""}<a href="/spese/${x.id}/ricevuta/${i + 1}">Ricevuta${ricevute.length > 1 ? ` ${i + 1}` : ""}</a>`) : html`<span class="muted">Senza ricevute</span>`}</p>`;
+}
+
+// ------------------------------------------------------------------ cassiere
+
+export async function gestioneSpese(c) {
+  const { request, url } = c, via = url.pathname.slice("/gestione/spese".length), post = request.method === "POST";
+  if (!via && !post) return paginaGestione(c);
+  const m = via.match(/^\/(\d{1,9})$/);
+  if (m && post) return cambia(c, Number(m[1]));
+  throw new Errore("Pagina non trovata.", 404);
+}
+
+async function paginaGestione(c) {
+  const { env, io } = c, aperte = await elenco(env, "s.stato = 'inviata' ORDER BY s.id");
+  const concluse = await elenco(env, "s.stato <> 'inviata' ORDER BY s.aggiornata DESC LIMIT 50"), passi = await registro(env, "spese", [...aperte, ...concluse]);
+  // solo due anni: le quote più vecchie di 24 mesi si cancellano
+  const anno = Number(oggi().slice(0, 4)), versate = await totali(env, "spese");
+  const quote = new Map((await env.DB.prepare(
+    "SELECT CAST(substr(dal, 1, 4) AS INTEGER) AS anno, SUM(importo) AS n FROM tasse WHERE versamento IN (SELECT id FROM versamenti WHERE stato = 'versato') GROUP BY 1").all()).results.map((r) => [r.anno, r.n]));
+  return pagina(c, "Gestione spese gite", html`
+    <h1>Gestione spese gite</h1>
+    ${avvisoProva()}
+    <section><h2>Quote e spese</h2>
+      <table class="totali"><thead><tr><th scope="col">Anno della gita</th><th scope="col">Quote ricevute</th><th scope="col">Spese versate</th></tr></thead><tbody>${[anno, anno - 1].map((a) => html`
+        <tr><th scope="row">${a}</th><td>${franchi(quote.get(a) || 0)}</td><td>${franchi(versate.get(a)?.totale || 0)}</td></tr>`)}</tbody></table>
+    </section>
+    <section><h2>Da versare (${aperte.length})</h2><div>
+      ${aperte.length ? aperte.map((x) => html`
+      <article class="comanda">
+        ${testata(x, x.nome)}
+        <p class="muted"><a href="mailto:${x.email}">${x.email}</a> · ricevuta il ${giorno(x.creata)}</p>
+        <p><strong>${x.gita}</strong></p>
+        ${corpo(x)}
+        ${storia(x, passi.get(x.id))}
+        ${propria(io, x) ? html`<p class="nota">È la tua richiesta: la deve gestire un’altra persona con il ruolo «Cassiere».</p>` : html`
+        <p class="testo nota">IBAN: ${x.iban.replace(/(.{4})(?=.)/g, "$1 ")}\n${x.conto}</p>
+        <form method="post" action="/gestione/spese/${x.id}">
+          <label>Importo versato in franchi <input name="versato" required inputmode="decimal" maxlength="12" value="${(x.totale / 100).toFixed(2)}"></label>
+          <button name="azione" value="versa" class="primario">Versato: avvisa</button>
+        </form>
+        <details class="elimina"><summary>Non accogliere…</summary>
+          <form method="post" action="/gestione/spese/${x.id}">
+            <label>Messaggio per il capogita <textarea name="messaggio" rows="3" required maxlength="1000"></textarea></label>
+            <p class="muted">Se manca solo qualcosa, scrivi cosa: il capogita può mandare una richiesta nuova.</p>
+            <button name="azione" value="rifiuta">Non accolta: avvisa</button>
+          </form>
+        </details>`}
+      </article>`) : html`<p class="muted">Nessuna.</p>`}</div>
+    </section>
+    ${concluse.length ? html`
+    <section><h2>Ultime concluse</h2><div>${concluse.map((x) => html`
+      <details class="voce"><summary><strong>n. ${x.id} · ${x.nome}</strong> <span class="muted">${STATI[x.stato]} · ${franchi(x.versato ?? x.totale)}</span></summary><p><strong>${x.gita}</strong></p>${corpo(x)}${storia(x, passi.get(x.id))}</details>`)}</div>
+    </section>` : ""}`);
+}
+
+async function cambia(c, id) {
+  const { env, ctx, io, url } = c, f = await modulo(c), x = await spesa(env, id), azione = f.get("azione");
+  if (!x) throw new Errore("Spesa non trovata.", 404);
+  if (!["versa", "rifiuta"].includes(azione)) throw new Errore("Azione non prevista.");
+  if (propria(io, x)) throw new Errore("È la tua richiesta: la deve gestire un’altra persona con il ruolo «Cassiere».", 403);
+  const versato = centesimi(f.get("versato")), messaggio = testo(f.get("messaggio"), 1000, true), versa = azione === "versa";
+  if (versa && !versato) throw new Errore("Controlla l’importo: scrivilo per esempio così: 45.00");
+  if (versa && versato > x.totale) throw new Errore(`La richiesta è di ${franchi(x.totale)}: non si può versare di più.`);
+  if (!versa && !messaggio) throw new Errore("Scrivi il messaggio per il capogita.");
+  const [fatto, nuovi] = versa ? [`Versati ${franchi(versato)}`, { stato: "versata", versato }] : [`Non accolta: ${messaggio}`, { stato: "rifiutata", messaggio }];
+  if (x.stato !== "inviata" || !(await passa(c, "spese", x, fatto, nuovi))) throw new Errore(`La richiesta n. ${id} è già cambiata: ricarica la pagina.`, 409);
+  const frase = versa ? `abbiamo versato ${franchi(versato)} per le spese della gita «${x.gita}» (richiesta n. ${id}). Grazie per il tuo impegno!`
+    : `la tua richiesta n. ${id} per la gita «${x.gita}» non è stata accolta.\n\n${messaggio}`;
+  ctx.waitUntil(mail(c, x.email, x.nome, `Spese gite: richiesta n. ${id} ${versa ? "versata" : "non accolta"}`,
+    `Ciao ${x.nome},\n\n${frase}\n\nLe tue spese: ${url.origin}/spese\n\nCAS Ticino`, io.email));
+  return vai("/gestione/spese?ok=spesa");
+}

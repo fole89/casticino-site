@@ -1,12 +1,13 @@
 // Area riservata: Cloudflare Worker con database D1 (persone, sessioni, schede dei documenti)
 // e archivio R2 (i PDF). Si entra con un codice spedito per e-mail, senza password. Le pagine le genera tutte
 // il Worker, senza JavaScript nel browser (tranne nei moduli della redazione). Niente di quello che sta qui dentro va nel repository.
-// Comande di materiale: materiale.js; noleggio e materiale per le gite: noleggio.js; totali per anno: riepilogo.js; corsi dei capigita: formazione.js; rimborsi formazione: rimborsi.js; quota d'iscrizione alle gite: tasse.js (con qr.js); annunci mandati dal sito: annunci.js; redazione del sito: redazione.js (con
+// Comande di materiale: materiale.js; noleggio e materiale per le gite: noleggio.js; totali per anno: riepilogo.js; corsi dei capigita: formazione.js; rimborsi formazione: rimborsi.js; quota d'iscrizione alle gite: tasse.js (con qr.js); spese dei capigita: spese.js; impostazioni e avviso interno: impostazioni.js; annunci mandati dal sito: annunci.js; redazione del sito: redazione.js (con
 // redazione-browser.js, markdown.js e github.js); parti comuni: comune.js.
 // Istruzioni per attivarlo: LEGGIMI.md nella stessa cartella; tabelle del database: schema.sql.
 //
 // Variabili (wrangler.toml › [vars]):
 //   SITO             indirizzo del sito pubblico (logo, caratteri, link)
+//   AREA             indirizzo di questo servizio (link nei promemoria notturni)
 //   MAIL_MITTENTE    mittente delle e-mail (verificato su Brevo)
 //   MAIL_MERCATINO   a chi risponde chi ha mandato un annuncio
 //   MAIL_AIUTO       a chi scrive chi non riesce a entrare (si vede nella pagina di accesso) e a chi arrivano le richieste di accesso
@@ -21,9 +22,11 @@
 
 import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./tasse.js";
 import { RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
+import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
+import { impostazioni, avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso } from "./impostazioni.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi } from "./rimborsi.js";
-import { formazione, gestioneFormazione, formazioneDaFare } from "./formazione.js";
+import { formazione, gestioneFormazione, formazioneDaFare, mandaPromemoria } from "./formazione.js";
 import { redazione, mercatino } from "./redazione.js";
 import { riceviAnnuncio, togliAnnuncio, pulisciAnnunci } from "./annunci.js";
 import { gestioneNoleggio, materialeGite, noleggiDaConfermare } from "./noleggio.js";
@@ -58,7 +61,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|formazione|rimborsi|quota|mercatino)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|formazione|rimborsi|quota|spese|avviso|impostazioni|mercatino)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|spese|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -87,15 +90,20 @@ export default {
       env.DB.prepare("DELETE FROM versamenti WHERE stato <> 'aperto' AND aggiornata < ? AND id NOT IN (SELECT versamento FROM tasse WHERE versamento IS NOT NULL)").bind(tassePrima),
     ]);
     await env.DB.prepare("DELETE FROM corsi WHERE stato IN ('rifiutata', 'annullata') AND aggiornata < ?").bind(await mesiFa(CONSERVA_CORSI)).run();
-    const [, { results }] = await env.DB.batch([
+    const spesePrima = await mesiFa(CONSERVA_SPESE);
+    const [, { results }, , { results: diSpese }] = await env.DB.batch([
       conserva(env, "rimborsi", "aggiornata < ?", rimborsiPrima),
       env.DB.prepare("DELETE FROM rimborsi WHERE stato IN ('versata', 'rifiutata', 'ritirata') AND aggiornata < ? RETURNING attestato, ricevuta").bind(rimborsiPrima),
+      conserva(env, "spese", "aggiornata < ?", spesePrima),
+      env.DB.prepare("DELETE FROM spese WHERE stato <> 'inviata' AND aggiornata < ? RETURNING ricevute").bind(spesePrima),
+      env.DB.prepare("DELETE FROM promemoria WHERE scade < ?").bind(oggi()),
     ]);
     await env.DB.prepare(
-      "DELETE FROM registro WHERE (tabella = 'comande' AND riga NOT IN (SELECT id FROM comande)) OR (tabella = 'rimborsi' AND riga NOT IN (SELECT id FROM rimborsi)) OR (tabella = 'corsi' AND riga NOT IN (SELECT id FROM corsi)) OR (tabella = 'tasse' AND riga NOT IN (SELECT id FROM tasse)) OR (tabella = 'versamenti' AND riga NOT IN (SELECT id FROM versamenti))"
+      "DELETE FROM registro WHERE (tabella = 'comande' AND riga NOT IN (SELECT id FROM comande)) OR (tabella = 'rimborsi' AND riga NOT IN (SELECT id FROM rimborsi)) OR (tabella = 'corsi' AND riga NOT IN (SELECT id FROM corsi)) OR (tabella = 'tasse' AND riga NOT IN (SELECT id FROM tasse)) OR (tabella = 'versamenti' AND riga NOT IN (SELECT id FROM versamenti)) OR (tabella = 'spese' AND riga NOT IN (SELECT id FROM spese))"
     ).run();
-    const file = results.flatMap((r) => [r.attestato, r.ricevuta]).filter(Boolean);
+    const file = [...results.flatMap((r) => [r.attestato, r.ricevuta]), ...diSpese.flatMap((r) => JSON.parse(r.ricevute))].filter(Boolean);
     if (file.length) await env.ARCHIVIO.delete(file);
+    if (acceso(await leggiImpostazioni(env), "promemoria_formazione")) await mandaPromemoria({ env, url: new URL(env.AREA) });
   },
 };
 
@@ -117,7 +125,8 @@ async function instrada(c) {
   if (!c.io) return metodo === "GET" && via === "/" ? paginaAccesso(c) : vai("/");
 
   // da qui in poi c'è una persona collegata e con l'accesso attivo
-  if (c.io.ruoli) c.conti = await daElaborare(c);
+  [c.imp, c.conti] = await Promise.all([leggiImpostazioni(env), c.io.ruoli ? daElaborare(c) : {}]);
+  c.avviso = avvisoAttivo(c.imp);
   if (via === "/" && metodo === "GET") return paginaIniziale(c);
   if (via === "/documenti" && metodo === "GET") return paginaDocumenti(c);
   if (via === "/esci" && metodo === "POST") {
@@ -152,6 +161,11 @@ async function instrada(c) {
     if (!haRuolo(c.io, "cassiere")) throw new Errore("Questa pagina è riservata al cassiere.", 403);
     return gestioneTasse(c);
   }
+  if (via === "/spese" || via.startsWith("/spese/")) return spese(c);
+  if (via === "/gestione/spese" || via.startsWith("/gestione/spese/")) {
+    if (!haRuolo(c.io, "cassiere")) throw new Errore("Questa pagina è riservata al cassiere.", 403);
+    return gestioneSpese(c);
+  }
   if (via === "/gestione/riepilogo" && metodo === "GET") {
     if (!["materiale", "rimborsi", "amministrazione"].some((r) => haRuolo(c.io, r))) throw new Errore("Questa pagina è riservata a chi gestisce.", 403);
     return paginaRiepilogo(c);
@@ -173,6 +187,8 @@ async function instrada(c) {
   }
   if (via.startsWith("/gestione/")) {
     if (!haRuolo(c.io, "amministrazione")) throw new Errore("Questa pagina è riservata all’amministrazione.", 403);
+    if (via === "/gestione/impostazioni") return impostazioni(c);
+    if (via === "/gestione/avviso") return avvisoInterno(c);
     if (via === "/gestione/persone") return metodo === "POST" ? aggiungiPersona(c) : paginaPersone(c);
     m = via.match(/^\/gestione\/persone\/richieste\/(\d+)$/);
     if (m && metodo === "POST") return decidiAccesso(c, Number(m[1]));
@@ -204,6 +220,7 @@ async function daElaborare({ env, io }) {
     `SELECT (SELECT COUNT(*) FROM comande WHERE stato = 'inviata' OR (stato = 'da_pagare' AND paga_entro < ?)) AS materiale,
             (SELECT COUNT(*) FROM rimborsi WHERE ((stato = 'da_versare' AND ?) OR (stato = 'inviata' AND ?)) AND persona IS NOT ?) AS rimborsi,
             (SELECT COUNT(*) FROM versamenti WHERE stato = 'aperto') AS tasse,
+            (SELECT COUNT(*) FROM spese WHERE stato = 'inviata') AS spese,
             (SELECT COUNT(*) FROM annunci WHERE stato = 'attesa') AS mercatino,
             (SELECT COUNT(*) FROM corsi WHERE stato IN ('inviata', 'approvata')) AS formazione,
             (SELECT COUNT(*) FROM accessi) AS accessi`

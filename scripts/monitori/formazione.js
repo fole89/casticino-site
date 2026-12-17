@@ -16,6 +16,8 @@ import { DISCIPLINE, NOMI_GS, CORSI_GS, CONTINUA } from "./corsi-gs.js";
 const VALIDITA_ANNI = 2;         // G+S, sanitario e altro
 const CAS_ANNI = 6, CAS_GIORNI = 3;   // Capogita CAS: almeno 3 giorni di aggiornamento ogni 6 anni
 const AVVISO_GIORNI = 183;       // «scade presto»
+const PROMEMORIA = [61, AVVISO_GIORNI];   // giorni prima della scadenza, dal più vicino: un'e-mail per tappa, se è acceso in Impostazioni
+const PROMEMORIA_NOTTE = 20;     // e-mail per notte: il resto la notte dopo (limiti di Brevo e di Cloudflare)
 const MAX_APERTE = 10;           // richieste in attesa per persona
 const MAX_FILE = 10 * 1024 * 1024;
 const TIPI_FILE = ["pdf", "jpg", "png"];
@@ -87,6 +89,32 @@ function senzaBase(elenco) {
 export async function formazioneDaFare(env, io) {
   const miei = await corsi(env, "c.persona = ?", io.id);
   return { concludere: miei.filter(finito).length, scadenze: scadenze(miei).filter((x) => x.come !== "valido" && !x.rinnovo).length };
+}
+
+// ------------------------------------------------------------------ promemoria (Impostazioni)
+
+export const REGOLA_PROMEMORIA = "Un’e-mail al capogita circa 6 mesi e 2 mesi prima che una qualifica scada, se non ha già chiesto un corso che la rinnova. Niente per quelle già scadute.";
+
+// chi deve ricevere il prossimo promemoria: [[qualifiche in scadenza di una persona], …], ognuna con la sua tappa
+export async function daRicordare(env) {
+  const { results } = await env.DB.prepare("SELECT persona, scade, tappa FROM promemoria").all();
+  const chiave = (x) => `${x.persona}/${x.scade}/${x.tappa}`, gia = new Set(results.map(chiave));
+  const righe = scadenze(await corsi(env, "m.attivo = 1")).filter((x) => x.come === "presto" && !x.rinnovo)
+    .map((x) => ({ ...x, tappa: PROMEMORIA.find((n) => x.scade <= piuGiorni(oggi(), n)) })).filter((x) => !gia.has(chiave(x)));
+  return [...Map.groupBy(righe, (x) => x.persona).values()];
+}
+
+// di notte: c = { env, url } con l'indirizzo dell'area
+export async function mandaPromemoria(c) {
+  const { env, url } = c, [resp] = await responsabili(env, "formazione"), fatti = [];
+  for (const righe of (await daRicordare(env)).slice(0, PROMEMORIA_NOTTE)) {
+    const { nome, email } = righe[0];
+    const partita = await mail(c, email, nome, "Formazione: una tua qualifica scade presto",
+      `Ciao ${nome},\n\nqueste qualifiche hanno bisogno di un aggiornamento:\n\n${righe.map((x) => `- ${nomeAmbito(x)}: scade il ${dataCh(x.scade)}${x.ambito === "cas" ? ` (giorni di aggiornamento fatti: ${Math.min(x.fatti, CAS_GIORNI)} su ${CAS_GIORNI})` : ""}`).join("\n")}\n\n` +
+      `Chiedi l’iscrizione a un corso, o aggiungi quello che hai già fatto: ${url.origin}/formazione\n\nCAS Ticino`, resp && resp.email).catch((e) => console.log("promemoria", e.message));
+    if (partita) fatti.push(...righe);
+  }
+  if (fatti.length) await env.DB.batch(fatti.map((x) => env.DB.prepare("INSERT INTO promemoria (persona, scade, tappa) VALUES (?, ?, ?) ON CONFLICT DO NOTHING").bind(x.persona, x.scade, x.tappa)));
 }
 
 const segnoScadenza = (x) => html`<span class="stato stato--${x.come}">${{ scaduto: "Scaduto il", presto: "Scade il", valido: "Valido fino al" }[x.come]} ${dataCh(x.scade)}</span>`;

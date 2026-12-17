@@ -4,11 +4,11 @@
 export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale", formazione: "Formazione", rimborsi: "Rimborsi", cassiere: "Cassiere", redazione: "Redattore" };
 // cosa può fare ognuno, per Gestione persone
 export const COSA_FANNO = {
-  amministrazione: "Dà gli accessi e i ruoli.",
+  amministrazione: "Dà gli accessi e i ruoli, scrive l’avviso interno e cambia le impostazioni.",
   materiale: "Gestisce il noleggio, le comande di materiale scontato e gli annunci del mercatino.",
   formazione: "Approva le richieste di corso, iscrive i capigita e segue le scadenze.",
   rimborsi: "Riporta le decisioni del comitato sui rimborsi formazione.",
-  cassiere: "Conferma le quote d’iscrizione ricevute e versa i rimborsi formazione approvati.",
+  cassiere: "Conferma le quote d’iscrizione ricevute e versa i rimborsi formazione approvati e le spese delle gite.",
   redazione: "Pubblica news, avvisi e testi dei guardiani e carica i documenti interni.",
 };
 
@@ -23,6 +23,8 @@ const FATTO = {
   domanda: "Domanda inviata: ti abbiamo mandato un riassunto per e-mail.", domanda_ritirata: "Domanda ritirata.",
   conclusa: "Richiesta di versamento inviata.", rimborso: "Domanda aggiornata.",
   noleggio: "Richiesta aggiornata.",
+  spesa_chiesta: "Richiesta inviata: ti abbiamo mandato un riassunto per e-mail.", spesa_ritirata: "Richiesta ritirata.", spesa: "Richiesta aggiornata.",
+  impostazioni: "Impostazioni salvate.", avviso: "Avviso pubblicato: si vede da subito.", avviso_tolto: "Avviso tolto.",
   gita_dichiarata: "Gita dichiarata.", versamento_annullato: "Versamento annullato: le gite sono di nuovo da versare.", versamento: "Versamento aggiornato.", gite_aggiornate: "Gite aggiornate.",
   iscrizione_chiesta: "Richiesta inviata: ti scriviamo appena c’è una risposta.", iscrizione_ritirata: "Richiesta ritirata.",
   corso_aggiunto: "Corso aggiunto.", corso_concluso: "Corso concluso.", corso_salvato: "Salvato.", corso_tolto: "Corso eliminato.", corso_inserito: "Corso inserito.",
@@ -47,9 +49,16 @@ export function haRuolo(persona, ruolo) {
 
 // ------------------------------------------------------------------ e-mail (Brevo)
 
+// true se è partita
 export async function mail({ env, url }, a, nome, oggetto, corpo, rispondiA, da = "CAS Ticino – Area riservata") {
-  if (env.SVILUPPO === "1" && ["localhost", "127.0.0.1"].includes(url.hostname)) return console.log(`e-mail a ${a}: ${oggetto}\n${corpo}\n`);
-  if (!env.BREVO_API_KEY) return console.log("e-mail non inviata: manca BREVO_API_KEY");
+  if (env.SVILUPPO === "1" && ["localhost", "127.0.0.1"].includes(url.hostname)) {
+    console.log(`e-mail a ${a}: ${oggetto}\n${corpo}\n`);
+    return true;
+  }
+  if (!env.BREVO_API_KEY) {
+    console.log("e-mail non inviata: manca BREVO_API_KEY");
+    return false;
+  }
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
@@ -62,6 +71,7 @@ export async function mail({ env, url }, a, nome, oggetto, corpo, rispondiA, da 
     }),
   });
   if (!r.ok) console.log("e-mail non inviata", r.status, await r.text());
+  return r.ok;
 }
 
 // chi ha un ruolo e riceve gli avvisi
@@ -205,6 +215,16 @@ export function centesimi(v) {
   const m = testo(v, 12).replace(/['’ ]/g, "").match(/^(\d{1,6})(?:[.,](\d{1,2}))?$/);
   return m ? Number(m[1]) * 100 + Number((m[2] || "").padEnd(2, "0")) || null : null;
 }
+// cosa non va in un IBAN senza spazi, o "" se è giusto
+export function controllaIban(s) {
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(s)) return "L’IBAN deve cominciare con due lettere e due cifre, per esempio CH93, e contenere solo lettere e cifre.";
+  if (/^(CH|LI)/.test(s) && s.length !== 21) return `Un IBAN svizzero ha 21 caratteri, spazi esclusi: qui sono ${s.length}.`;
+  if (s.length < 15 || s.length > 34) return `La lunghezza dell’IBAN non è giusta: qui sono ${s.length} caratteri.`;
+  // le due cifre dopo il paese sono di controllo (modulo 97): scoprono gli errori di battitura
+  let resto = 0;
+  for (const n of (s.slice(4) + s.slice(0, 4)).replace(/[A-Z]/g, (l) => l.charCodeAt(0) - 55)) resto = (resto * 10 + Number(n)) % 97;
+  return resto === 1 ? "" : "L’IBAN contiene un errore di battitura: le cifre di controllo non tornano. Ricopialo dalla banca o dalla carta del conto.";
+}
 export const franchi = (c) => `Fr.\u00a0${(c / 100).toFixed(2)}`;   // spazio unificatore: l’importo non va a capo da solo
 
 // ------------------------------------------------------------------ pagina
@@ -227,10 +247,11 @@ export const PERSONALI = [
   ["/materiale", "Acquisto", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande.", "Acquisto materiale", "Materiale"],
   ["/formazione", "Formazione", "Chiedi l’iscrizione a un corso e tieni traccia di quelli fatti."],
   ["/rimborsi", "Rimborsi", "Chiedi un contributo per un corso e segui le tue domande.", "Rimborsi formazione"],
-  ["/quota", "Quota d’iscrizione", "Dichiara le quote raccolte nelle tue gite e versale alla sezione."],
+  ["/quota", "Quota d’iscrizione", "Dichiara le quote raccolte nelle tue gite e versale alla sezione.", "", "Gite"],
+  ["/spese", "Spese", "Chiedi il rimborso delle spese avute come capogita.", "Spese delle gite", "Gite"],
 ];
-// le voci che la persona vede: «Quota d’iscrizione» è in prova, solo per chi ha il ruolo (PROVA in tasse.js)
-export const personali = (io) => PERSONALI.filter(([via]) => via !== "/quota" || haRuolo(io, "cassiere"));
+// le voci che la persona vede: «Quota d’iscrizione» e «Spese» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js e spese.js)
+export const personali = (io) => PERSONALI.filter(([via]) => !["/quota", "/spese"].includes(via) || haRuolo(io, "cassiere"));
 // la gestione per temi; un tema con `unica` ha una pagina sola e nel menu porta subito lì
 const GESTIONE = [
   { tema: "Materiale", voci: [
@@ -242,8 +263,9 @@ const GESTIONE = [
     ["/gestione/formazione", "Corsi", "Approva le richieste, iscrivi i capigita e segui le scadenze.", "formazione", "formazione", ["Richiesta di corso da elaborare", "Richieste di corso da elaborare"]],
     ["/gestione/rimborsi", "Rimborsi", "Budget, decisioni del comitato e versamenti.", ["rimborsi", "cassiere"], "rimborsi", ["Domanda di rimborso da elaborare", "Domande di rimborso da elaborare"]],
   ] },
-  { tema: "Quota d’iscrizione", unica: true, voci: [
+  { tema: "Gite", voci: [
     ["/gestione/quota", "Quota d’iscrizione", "Versamenti dei capigita e gite ancora da dichiarare.", "cassiere", "tasse", ["Versamento di quote d’iscrizione da controllare", "Versamenti di quote d’iscrizione da controllare"]],
+    ["/gestione/spese", "Spese", "Controlla e versa le spese dei capigita.", "cassiere", "spese", ["Richiesta di spese gite da versare", "Richieste di spese gite da versare"]],
   ] },
   { tema: "Redazione", voci: [
     ["/gestione/documenti", "Documenti interni", "Carica, sostituisci o togli i documenti dell’area riservata.", "redazione"],
@@ -251,8 +273,10 @@ const GESTIONE = [
     ["/redazione/avvisi", "Avvisi", "La barra in cima al sito e gli avvisi delle capanne.", "redazione"],
     ["/redazione/capanne", "Testi guardiani", "Foto, testo e persone di «Chi vi accoglie», per ogni capanna.", "redazione"],
   ] },
-  { tema: "Persone", unica: true, voci: [
+  { tema: "Amministrazione", voci: [
     ["/gestione/persone", "Accesso e ruoli", "Chi può entrare e con quali ruoli.", "amministrazione", "accessi", ["Richiesta di accesso da approvare", "Richieste di accesso da approvare"]],
+    ["/gestione/avviso", "Avviso interno", "La barra in cima all’area riservata.", "amministrazione"],
+    ["/gestione/impostazioni", "Impostazioni", "Accendi e spegni le e-mail automatiche.", "amministrazione"],
   ] },
 ];
 // solo i temi e le voci che la persona può aprire; n: quante cose aspettano
@@ -275,9 +299,12 @@ function percorso(url, titolo, gestione) {
   return html`<nav class="crumbs" aria-label="Percorso">${passi.map(([via, nome], i) => html`${i ? html`<span aria-hidden="true">/</span>` : ""}${via ? html`<a href="${via}">${nome}</a>` : html`<span>${nome}</span>`}`)}</nav>`;
 }
 
+// l'avviso interno (impostazioni.js): gli indirizzi https diventano link
+const barra = (a) => html`<div class="avviso${a.importante ? " avviso--importante" : ""}" role="note" aria-label="Avviso"><p class="largo testo">${a.testo.split(/(https:\/\/[^\s<>"]+[^\s<>".,;:!?)])/).map((s, i) => i % 2 ? html`<a href="${s}">${s}</a>` : s)}</p></div>`;
+
 // script e stile in più: solo per i moduli della redazione e del noleggio, gli unici con JavaScript
 // pubblica { lingua, nome, torna, dove }: pagina per chi non ha accesso (annunci.js)
-export function pagina({ env, url, io, conti = {} }, titolo, corpo, stato = 200, { script = "", stile: altro = "", pubblica } = {}) {
+export function pagina({ env, url, io, avviso, conti = {} }, titolo, corpo, stato = 200, { script = "", stile: altro = "", pubblica } = {}) {
   const nonce = script && casuale(), lingua = pubblica ? pubblica.lingua : "it", nome = pubblica ? pubblica.nome : "Area riservata";
   const gestione = io ? temiGestione(io, conti) : [], attesa = gestione.reduce((s, t) => s + t.n, 0);
   const numero = (n) => n ? html` <span class="numero">${n}<span class="nascosto"> da elaborare</span></span>` : "";
@@ -317,6 +344,7 @@ export function pagina({ env, url, io, conti = {} }, titolo, corpo, stato = 200,
 </div>
 </header>
 ${gestione.length ? html`<div class="gestione"><nav class="largo voci" aria-labelledby="gestione"><span id="gestione">Gestione</span>${temi()}</nav></div>` : ""}
+${avviso ? barra(avviso) : ""}
 <main class="largo">
 ${io ? percorso(url, titolo, gestione) : ""}
 ${fatto ? html`<p class="fatto" role="status">${fatto}</p>` : ""}
@@ -399,6 +427,10 @@ p{margin:0 0 16px;text-wrap:pretty}
 .sotto a{display:flex;justify-content:space-between;padding:0 16px}
 .sotto a:hover{background:var(--surface)}
 #gestione{margin-right:8px;font-size:14px;font-weight:600;color:var(--muted)}
+.avviso{background:var(--ink);color:#fff;font-weight:550}
+.avviso--importante{background:var(--accent-hover)}
+.avviso p{max-width:1320px;margin:0 auto;padding-block:12px}
+.avviso a:hover{color:inherit;text-decoration-thickness:2px}
 .numero{display:inline-block;min-width:22px;margin-left:6px;padding:0 7px;background:var(--accent);color:#fff;font-size:13px;font-weight:600;line-height:22px;text-align:center}
 .nascosto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .menu{display:none;margin-left:auto}

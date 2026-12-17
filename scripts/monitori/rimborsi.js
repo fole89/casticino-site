@@ -8,7 +8,7 @@
 
 import {
   haRuolo,
-  Errore, html, pagina, modulo, vai, testo, mail, oggi, dataCh, dataValida, franchi, centesimi, giorno,
+  Errore, html, pagina, modulo, vai, testo, mail, oggi, dataCh, dataValida, franchi, centesimi, controllaIban, giorno,
   responsabili, passa, registro, storia, archivia, invia,
 } from "./comune.js";
 import { DISCIPLINE } from "./corsi-gs.js";
@@ -218,17 +218,6 @@ async function cambiaMia(c, x) {
   await avvisaResponsabili(c, `Rimborso formazione: domanda n. ${x.id} da verificare`,
     `${x.nome} ha concluso il corso «${x.corso}» e chiede il versamento di ${franchi(x.contributo)}.\n\nGite: ${gite} · giorni: ${giorni}\n\n${attivita}`, ["rimborsi", "cassiere"]);
   return vai("/rimborsi?ok=conclusa");
-}
-
-// cosa non va in un IBAN senza spazi, o "" se è giusto
-function controllaIban(s) {
-  if (!/^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(s)) return "L’IBAN deve cominciare con due lettere e due cifre, per esempio CH93, e contenere solo lettere e cifre.";
-  if (/^(CH|LI)/.test(s) && s.length !== 21) return `Un IBAN svizzero ha 21 caratteri, spazi esclusi: qui sono ${s.length}.`;
-  if (s.length < 15 || s.length > 34) return `La lunghezza dell’IBAN non è giusta: qui sono ${s.length} caratteri.`;
-  // le due cifre dopo il paese sono di controllo (modulo 97): scoprono gli errori di battitura
-  let resto = 0;
-  for (const n of (s.slice(4) + s.slice(0, 4)).replace(/[A-Z]/g, (l) => l.charCodeAt(0) - 55)) resto = (resto * 10 + Number(n)) % 97;
-  return resto === 1 ? "" : "L’IBAN contiene un errore di battitura: le cifre di controllo non tornano. Ricopialo dalla banca o dalla carta del conto.";
 }
 
 // ------------------------------------------------------------------ parti comuni alle due pagine

@@ -50,7 +50,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
        non viceversa. Il corso G+S dà solo la qualifica G+S, quello CAS solo quella CAS.
      - **Sanitario e altro**: 2 anni.
 
-     Non partono promemoria.
+     I promemoria via e-mail si accendono in *Impostazioni* (sotto).
   4. *Tutti i corsi* si filtra per persona, ambito, disciplina e anno; con *Inserisci* si registra un corso al posto di qualcuno.
 
   Un corso si sceglie per ambito, disciplina (solo CAS e G+S) e corso. L’elenco dei corsi G+S è in `corsi-gs.js`, copiato a mano
@@ -78,16 +78,28 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   4. Il cassiere cerca il riferimento `RF… GITE…` sul conto e conferma. Dopo 24 mesi i dati si cancellano.
 
   Finché `PROVA` è `true` la vede solo chi ha il ruolo e si possono dichiarare anche gite future. **Per attivarla**: `PROVA = false` e `DAL` al primo
-  giorno in `tasse.js`; `personali()` in `comune.js` senza filtro; svuota le tabelle `tasse` e `versamenti`; aggiungi la quota ai quattro testi sulla
+  giorno in `tasse.js`; togli `/quota` dal filtro di `personali()` in `comune.js`; svuota le tabelle `tasse` e `versamenti`; aggiungi la quota ai quattro testi sulla
   privacy; fai confermare al cassiere intestatario e indirizzo del conto (`CONTO`).
+- **Spese delle gite** (`/spese` e `/gestione/spese`, ruolo *Cassiere*; `spese.js`), **in prova**: il capogita scrive i chilometri in auto (60 centesimi l’uno,
+  `TARIFFA_KM`), mezzi pubblici, pernottamento e pasti, altro, con le ricevute (facoltative solo per l’auto) e l’IBAN; il cassiere versa, anche meno del richiesto, o non accoglie con un
+  messaggio. In cima alla gestione si confrontano le quote ricevute e le spese versate. Dopo 24 mesi le richieste concluse si cancellano con le
+  ricevute, restano i totali. Oggi la sezione non rimborsa queste spese: mancano le regole del comitato (importi massimi, termine, chi approva).
+
+  Finché `PROVA` è `true` la vede solo il cassiere, che può versare anche le proprie. **Per attivarla**: `PROVA = false` in `spese.js` (nessuno
+  versa più a sé stesso: servono due cassieri); togli `/spese` dal filtro di `personali()` in `comune.js`; svuota la tabella `spese`; aggiungi spese, ricevute e IBAN ai
+  quattro testi sulla privacy.
+- **Impostazioni** (`/gestione/impostazioni`, ruolo *Amministratore*; `impostazioni.js`): per ora una spunta, **spenta** all’inizio, per i
+  promemoria di formazione. Accesa, di notte parte un’e-mail circa 6 mesi e 2 mesi prima che una qualifica scada (`PROMEMORIA` in `formazione.js`), se
+  la persona non ha già chiesto un corso che la rinnova; al massimo 20 per notte. La pagina dice quante persone la riceverebbero.
+- **Avviso interno** (`/gestione/avviso`, ruolo *Amministratore*; `impostazioni.js`): una barra in cima a tutte le pagine dell’area, fino all’ultimo giorno scelto. Nessuna e-mail.
 - **Mercatino** (`/gestione/mercatino`, ruolo *Materiale*): gli annunci mandati con il modulo del sito (`annunci.js`) restano
   nel database e nell’archivio finché il responsabile del materiale li approva; poi diventano un file del sito. Rifiutati e tolti si cancellano dopo 30
   giorni, i dati di quelli pubblicati dopo 12 mesi. Il controllo anti-robot passa dal servizio del noleggio (`Gestione.umano()`), che ha la chiave
   di Turnstile. Le risposte alle e-mail arrivano a `MAIL_MERCATINO` (`wrangler.toml`).
 - **Redazione** (`/redazione`, solo con il ruolo *Redattore*): news, avvisi e testi dei
   guardiani, e le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`.
-- **Menu di gestione**: per temi (`GESTIONE` in `comune.js`): Materiale, Formazione, Quota d’iscrizione, Redazione, Persone. Ognuno vede solo le voci dei suoi ruoli. I numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
-  pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Corsi: da approvare o da iscrivere. Persone: richieste di accesso. Rimborsi: da decidere o da versare, esclusa la propria domanda. Quota d’iscrizione: versamenti da controllare.
+- **Menu di gestione**: per temi (`GESTIONE` in `comune.js`): Materiale, Formazione, Gite, Redazione, Amministrazione. Ognuno vede solo le voci dei suoi ruoli. I numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
+  pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Corsi: da approvare o da iscrivere. Persone: richieste di accesso. Rimborsi: da decidere o da versare, esclusa la propria domanda. Quota d’iscrizione: versamenti da controllare. Spese: da versare.
 - **Riepilogo** (`/gestione/riepilogo`, per ora non è nel menu: si scrive l’indirizzo): totali per anno, senza nomi. Chi gestisce il materiale vede noleggi, gite, corsi e comande, chi
   gestisce i rimborsi il fondo, l’amministrazione tutto. Le pratiche eliminate a mano non contano più.
 - **Registro**: in ogni comanda e domanda, «Chi ha fatto cosa» elenca i passaggi con data, ora e nome. Lo vede solo chi

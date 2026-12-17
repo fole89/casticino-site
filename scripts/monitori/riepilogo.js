@@ -5,10 +5,11 @@
 import { html, pagina, haRuolo, franchi } from "./comune.js";
 import { BUDGET, DAL_ANNO } from "./rimborsi.js";
 
-// pratiche che contano: comande consegnate (anno dell'ordine), rimborsi versati (anno del budget)
+// pratiche che contano: comande consegnate (anno dell'ordine), rimborsi versati (anno del budget), spese delle gite versate (anno della gita; si vedono in spese.js)
 const FONTI = {
   comande: { anno: "CAST(substr(giorno, 1, 4) AS INTEGER)", importo: "totale", buone: "stato = 'consegnata'" },
   rimborsi: { anno: "anno", importo: "contributo", buone: "stato = 'versata' AND anno IS NOT NULL" },
+  spese: { anno: "CAST(substr(dal, 1, 4) AS INTEGER)", importo: "versato", buone: "stato = 'versata'" },
 };
 const MATERIALE = { noleggio: "Noleggi", gita: "Materiale per gite", giovani: "Materiale per gite e corsi giovani", corso: "Materiale per corsi" };
 
@@ -20,7 +21,7 @@ export function conserva(env, cosa, condizione, valore) {
     ON CONFLICT (anno, cosa) DO UPDATE SET volte = volte + excluded.volte, totale = totale + excluded.totale`).bind(valore);
 }
 
-async function totali(env, cosa) {
+export async function totali(env, cosa) {
   const f = FONTI[cosa];
   const { results } = await env.DB.prepare(`SELECT anno, SUM(volte) AS volte, SUM(totale) AS totale FROM (
       SELECT anno, volte, totale FROM riepilogo WHERE cosa = ?

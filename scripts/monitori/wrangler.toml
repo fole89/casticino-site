@@ -40,6 +40,7 @@ crons = ["40 2 * * *"]
 REPO = "fole89/casticino-site"                       # dove salva la redazione
 GITHUB_APP_ID = "Iv23ctXAoK5eVDdVUE0d"               # Client ID dell'applicazione GitHub della redazione (LEGGIMI.md)
 SITO = "https://fole89.github.io/casticino-site/"   # logo, caratteri e link «Torna al sito»; poi https://casticino.ch/
+AREA = "https://casticino-monitori.fole89.workers.dev/"   # questo servizio, per i link nelle e-mail che partono di notte
 MAIL_MITTENTE = "fole89@gmail.com"                  # provvisorio; deve essere un mittente verificato su Brevo
 MAIL_MERCATINO = "fole89@gmail.com"                 # a chi risponde chi ha mandato un annuncio; provvisorio, poi mercatino@casticino.ch
 MAIL_AIUTO = "fole89@gmail.com"                     # per chi non riesce a entrare e per le richieste di accesso; provvisorio, poi webmaster@casticino.ch
