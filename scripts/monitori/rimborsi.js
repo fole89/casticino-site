@@ -129,7 +129,7 @@ async function paginaRimborsi(c, { d = {}, errore = "" } = {}) {
         <label>Osservazioni <textarea name="note" rows="3" maxlength="1000">${d.note}</textarea></label>
         <button class="primario">Invia la domanda</button>
       </form>
-      <p class="muted">L’IBAN lo vedono solo i responsabili dei rimborsi.</p>
+      <p class="muted">L’IBAN lo vede solo il cassiere.</p>
     </section>`, errore ? 400 : 200);
 }
 
