@@ -1,7 +1,7 @@
 // Area riservata: parti usate da worker.js, materiale.js, rimborsi.js e redazione.js (ruoli, e-mail, modelli HTML, pagina, utilità).
 
 // ruoli oltre a quello di capogita semplice
-export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale", formazione: "Formazione", rimborsi: "Rimborsi", tasse: "Tasse gite", redazione: "Redattore" };
+export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale", formazione: "Formazione", rimborsi: "Rimborsi", cassiere: "Cassiere", redazione: "Redattore" };
 
 // messaggi dopo un'azione riuscita (?ok=…): testi fissi, mai presi dall'indirizzo
 const FATTO = {
@@ -208,17 +208,17 @@ export function elimina(azione, domanda, altro = "") {
 const CLUB = { it: "Club Alpino Svizzero", de: "Schweizer Alpen-Club", fr: "Club Alpin Suisse", en: "Swiss Alpine Club" };
 
 // voci del menu: indirizzo, nome, spiegazione per la pagina iniziale. PERSONALI: poi il titolo intero, se è diverso dal nome, e il
-// tema sotto cui stanno nel menu (voci vicine). GESTIONE: poi ruolo, conteggio in `conti` e cosa aspetta (uno, molti)
+// tema sotto cui stanno nel menu (voci vicine). GESTIONE: poi ruolo (o ruoli: ne basta uno), conteggio in `conti` e cosa aspetta (uno, molti)
 export const PERSONALI = [
   ["/documenti", "Documenti", "Manuali, moduli e regolamenti da consultare e scaricare."],
   ["/materiale-gite", "Noleggio", "Chiedi corde, caschi e altro materiale della sezione per le tue gite e i tuoi corsi.", "Noleggio materiale", "Materiale"],
   ["/materiale", "Acquisto", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande.", "Acquisto materiale", "Materiale"],
   ["/formazione", "Formazione", "Chiedi l’iscrizione a un corso e tieni traccia di quelli fatti."],
   ["/rimborsi", "Rimborsi", "Chiedi un contributo per un corso e segui le tue domande.", "Rimborsi formazione"],
-  ["/tasse", "Tasse gite", "Dichiara le tasse raccolte nelle tue gite e versale alla sezione."],
+  ["/quota", "Quota d’iscrizione", "Dichiara le quote raccolte nelle tue gite e versale alla sezione."],
 ];
-// le voci che la persona vede: «Tasse gite» è in prova, solo per chi ha il ruolo (PROVA in tasse.js)
-export const personali = (io) => PERSONALI.filter(([via]) => via !== "/tasse" || haRuolo(io, "tasse"));
+// le voci che la persona vede: «Quota d’iscrizione» è in prova, solo per chi ha il ruolo (PROVA in tasse.js)
+export const personali = (io) => PERSONALI.filter(([via]) => via !== "/quota" || haRuolo(io, "cassiere"));
 // la gestione per temi; un tema con `unica` ha una pagina sola e nel menu porta subito lì
 const GESTIONE = [
   { tema: "Materiale", voci: [
@@ -228,10 +228,10 @@ const GESTIONE = [
   ] },
   { tema: "Formazione", voci: [
     ["/gestione/formazione", "Corsi", "Approva le richieste, iscrivi i capigita e segui le scadenze.", "formazione", "formazione", ["Richiesta di corso da elaborare", "Richieste di corso da elaborare"]],
-    ["/gestione/rimborsi", "Rimborsi", "Budget, decisioni del comitato e versamenti.", "rimborsi", "rimborsi", ["Domanda di rimborso da elaborare", "Domande di rimborso da elaborare"]],
+    ["/gestione/rimborsi", "Rimborsi", "Budget, decisioni del comitato e versamenti.", ["rimborsi", "cassiere"], "rimborsi", ["Domanda di rimborso da elaborare", "Domande di rimborso da elaborare"]],
   ] },
-  { tema: "Tasse gite", unica: true, voci: [
-    ["/gestione/tasse", "Tasse gite", "Versamenti dei capigita e gite ancora da dichiarare.", "tasse", "tasse", ["Versamento di tasse gite da controllare", "Versamenti di tasse gite da controllare"]],
+  { tema: "Quota d’iscrizione", unica: true, voci: [
+    ["/gestione/quota", "Quota d’iscrizione", "Versamenti dei capigita e gite ancora da dichiarare.", "cassiere", "tasse", ["Versamento di quote d’iscrizione da controllare", "Versamenti di quote d’iscrizione da controllare"]],
   ] },
   { tema: "Redazione", voci: [
     ["/gestione/documenti", "Documenti interni", "Carica, sostituisci o togli i documenti dell’area riservata.", "amministrazione"],
@@ -245,7 +245,7 @@ const GESTIONE = [
 ];
 // solo i temi e le voci che la persona può aprire; n: quante cose aspettano
 export const temiGestione = (io, conti = {}) => GESTIONE.map(({ tema, unica, voci }) => {
-  const sue = voci.filter(([, , , ruolo]) => haRuolo(io, ruolo)).map(([via, nome, spiega, , conto, attesa]) => ({ via, nome, spiega, n: conto && conti[conto] || 0, attesa }));
+  const sue = voci.filter(([, , , ruolo]) => [ruolo].flat().some((r) => haRuolo(io, r))).map(([via, nome, spiega, , conto, attesa]) => ({ via, nome, spiega, n: conto && conti[conto] || 0, attesa }));
   return { tema, unica, voci: sue, n: sue.reduce((s, v) => s + v.n, 0) };
 }).filter((t) => t.voci.length);
 

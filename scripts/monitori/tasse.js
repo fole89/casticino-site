@@ -1,5 +1,5 @@
-// Area riservata: tassa d'iscrizione alle gite. Il capogita la incassa dai partecipanti, qui scrive quanti la devono e ogni tanto
-// versa alla sezione tutto quello che ha raccolto, con una QR-fattura sola. Il cassiere (ruolo «tasse») conferma gli arrivi.
+// Area riservata: quota d'iscrizione alle gite (nel codice «tasse»). Il capogita la incassa dai partecipanti, qui scrive quanti la devono e ogni tanto
+// versa alla sezione tutto quello che ha raccolto, con una QR-fattura sola. Il cassiere conferma gli arrivi.
 // Servono solo i numeri: mai i nomi dei partecipanti.
 //
 //   gita (tabella tasse):  attesa → (il capogita scrive quante persone) → dichiarata → entra in un versamento
@@ -10,9 +10,9 @@
 import { Errore, haRuolo, html, pagina, modulo, vai, testo, mail, oggi, piuGiorni, dataCh, franchi, giorno, passa, registro, storia } from "./comune.js";
 import { svgQr, testoQrFattura, riferimentoRf } from "./qr.js";
 
-// In prova la vede solo chi ha il ruolo «tasse» e si possono dichiarare anche gite future. Come toglierla dalla prova: LEGGIMI.md
+// In prova la vede solo chi ha il ruolo «cassiere» e si possono dichiarare anche gite future. Come toglierla dalla prova: LEGGIMI.md
 const PROVA = true;
-const DAL = "2026-01-01";            // prima gita con la tassa
+const DAL = "2026-01-01";            // prima gita con la quota
 const TARIFFA = 500;                 // centesimi per persona e giorno
 const GRUPPI = ["Attivi", "Tutti"];  // basta uno di questi: le gite solo Giovani o solo Seniori sono escluse; in quelle miste giovani e senior li toglie il capogita dal numero
 const TIPI_ESCLUSI = ["COR", "SOC", "EVE", "CUL"];   // corsi, soccorso, eventi, cultura
@@ -23,7 +23,7 @@ export const CONSERVA_TASSE = 24;    // mesi
 const CONTO = { iban: "CH09 0076 4128 9526 1200 6", nome: "Club Alpino Svizzero Sezione Ticino", via: "Casella postale", numero: "112", cap: "6998", luogo: "Monteggio 2" };
 const STATI = { aperto: "Da versare", versato: "Ricevuto", annullato: "Annullato" };
 
-const vede = (io) => !PROVA || haRuolo(io, "tasse");
+const vede = (io) => !PROVA || haRuolo(io, "cassiere");
 
 const giorni = (x) => Math.round((Date.parse(x.al || x.dal) - Date.parse(x.dal)) / 864e5) + 1;
 const fatta = (x) => PROVA || (x.al || x.dal) <= oggi();
@@ -76,7 +76,7 @@ export async function tasseDaFare(env, io) {
 }
 
 export async function tasse(c) {
-  const { request, url, io } = c, via = url.pathname.slice("/tasse".length), post = request.method === "POST";
+  const { request, url, io } = c, via = url.pathname.slice("/quota".length), post = request.method === "POST";
   if (!vede(io)) throw new Errore("Pagina non trovata.", 404);
   let m;
   if (!via && !post) return paginaTasse(c);
@@ -86,13 +86,13 @@ export async function tasse(c) {
   throw new Errore("Pagina non trovata.", 404);
 }
 
-const avvisoProva = () => PROVA ? html`<p class="errore">In prova: la tassa non è ancora in vigore. Non incassare e non versare niente.</p>` : "";
+const avvisoProva = () => PROVA ? html`<p class="errore">In prova: la quota non è ancora in vigore. Non incassare e non versare niente.</p>` : "";
 
 function moduloGita(x) {
   const gia = x.stato === "dichiarata";
   return html`
-    <form method="post" action="/tasse/gita/${x.id}">
-      <label>Quante persone devono la tassa? <input type="number" name="partecipanti" required min="0" max="${MAX_PERSONE}" inputmode="numeric" value="${gia ? x.partecipanti : x.iscritti || ""}"></label>
+    <form method="post" action="/quota/gita/${x.id}">
+      <label>Quante persone devono la quota? <input type="number" name="partecipanti" required min="0" max="${MAX_PERSONE}" inputmode="numeric" value="${gia ? x.partecipanti : x.iscritti || ""}"></label>
       <p class="muted">${gia ? "" : `Iscritti su Droptour: ${x.iscritti}. `}Conta anche chi si è iscritto e non è venuto. Non contare te, l’eventuale co-capogita, i giovani e i senior. Se la gita non si è fatta scrivi 0.</p>
       <button class="${gia ? "" : "primario"}">${gia ? "Correggi" : "Salva"}</button>
     </form>`;
@@ -107,10 +107,10 @@ async function paginaTasse(c) {
   const chiuse = mie.filter((x) => x.stato === "dichiarata" && !pronte.includes(x)).reverse();
   const versamenti = (await env.DB.prepare("SELECT * FROM versamenti WHERE persona = ? AND stato <> 'annullato' ORDER BY id DESC").bind(io.id).all()).results;
   const scadenza = pronte.filter((x) => x.importo).map(termine).sort()[0];
-  return pagina(c, "Tasse gite", html`
-    <h1>Tasse gite</h1>
+  return pagina(c, "Quota d’iscrizione", html`
+    <h1>Quota d’iscrizione</h1>
     ${avvisoProva()}
-    <p class="lead">Ogni partecipante paga ${franchi(TARIFFA)} al giorno: li incassi tu e li versi alla sezione una volta per stagione. Capogita, co-capogita, giovani e senior non pagano.</p>
+    <p class="lead">Ogni partecipante paga ${franchi(TARIFFA)} al giorno di gita: li incassi tu e li versi alla sezione una volta per stagione. Capogita, co-capogita, giovani e senior non pagano.</p>
     <section><h2>Gite da dichiarare</h2>
       ${attesa.length ? attesa.map((x) => html`
       <article class="comanda">
@@ -120,7 +120,7 @@ async function paginaTasse(c) {
       </article>`) : html`<p class="muted">Nessuna.</p>`}
       ${altre.length ? html`
       <details class="apri apri--secondo"><summary>Non trovi la tua gita?</summary>
-        <form method="get" action="/tasse"><label>Gita <select name="gita">${altre.map((x) => html`<option value="${x.id}">${dataCh(x.dal)} · ${x.titolo}</option>`)}</select></label><button>Mostra</button></form>
+        <form method="get" action="/quota"><label>Gita <select name="gita">${altre.map((x) => html`<option value="${x.id}">${dataCh(x.dal)} · ${x.titolo}</option>`)}</select></label><button>Mostra</button></form>
       </details>` : ""}
     </section>
     <section><h2>Da versare</h2>
@@ -128,11 +128,11 @@ async function paginaTasse(c) {
       <details class="voce"><summary><strong>${x.titolo}</strong> <span class="muted">${quando(x)} · ${x.importo ? `${dettaglio(x)} = ${franchi(x.importo)}` : "niente da versare"}</span></summary>${moduloGita(x)}</details>`)}
       ${scadenza ? html`
       <p class="data">Totale: <strong>${franchi(somma(pronte))}</strong>, da versare entro il <strong>${dataCh(scadenza)}</strong>. Puoi aspettare la fine della stagione e versare tutto insieme.</p>
-      <form method="post" action="/tasse/versa"><button class="primario">Prepara il versamento</button></form>` : html`<p class="muted">Niente da versare.</p>`}
+      <form method="post" action="/quota/versa"><button class="primario">Prepara il versamento</button></form>` : html`<p class="muted">Niente da versare.</p>`}
     </section>
     ${versamenti.length ? html`
     <section><h2>Versamenti</h2>
-      <ul class="elenco">${versamenti.map((v) => html`<li><a href="/tasse/${v.id}">n. ${v.id}, ${franchi(v.importo)}</a> <span class="muted">${giorno(v.creata)}</span> ${etichetta(v)}</li>`)}</ul>
+      <ul class="elenco">${versamenti.map((v) => html`<li><a href="/quota/${v.id}">n. ${v.id}, ${franchi(v.importo)}</a> <span class="muted">${giorno(v.creata)}</span> ${etichetta(v)}</li>`)}</ul>
     </section>` : ""}
     ${chiuse.length ? html`
     <section><h2>Gite dichiarate</h2>
@@ -151,7 +151,7 @@ async function dichiara(c, id) {
   if (!(await passa(c, "tasse", x, `${persone(partecipanti)}: ${franchi(importo)}`, { stato: "dichiarata", partecipanti, importo, persona: io.id, nome: io.nome }, ["versamento IS NULL"]))) {
     throw new Errore("Questa gita è già in un versamento o è appena cambiata: ricarica la pagina.", 409);
   }
-  return vai("/tasse?ok=gita_dichiarata");
+  return vai("/quota?ok=gita_dichiarata");
 }
 
 // tutte le gite dichiarate e non ancora versate, in un versamento solo; nello stesso colpo, così un doppio clic non ne fa due
@@ -165,7 +165,7 @@ async function versa(c) {
   ]);
   const { id } = r[2].results[0];
   if (!id) throw new Errore("Non c’è niente da versare.", 409);
-  return vai(`/tasse/${id}`);
+  return vai(`/quota/${id}`);
 }
 
 const versamento = (env, id) => env.DB.prepare("SELECT * FROM versamenti WHERE id = ?").bind(id).first();
@@ -183,7 +183,7 @@ async function paginaVersamento(c, id) {
       <p>${etichetta(v)}</p>
       ${v.stato === "aperto" ? html`
       <p>Inquadra il codice con l’app della tua banca: importo e riferimento sono già compilati. Se sei sul telefono, copia i dati qui sotto.</p>
-      <div>${svgQr(testoQrFattura(CONTO, v.importo, rf, `Tasse gite, versamento ${id}`))}</div>
+      <div>${svgQr(testoQrFattura(CONTO, v.importo, rf, `Quota d'iscrizione gite, versamento ${id}`))}</div>
       <table><tbody>
         <tr><th scope="row">IBAN</th><td>${CONTO.iban}</td></tr>
         <tr><th scope="row">A favore di</th><td>${CONTO.nome}<br>${CONTO.via} ${CONTO.numero}<br>${CONTO.cap} ${CONTO.luogo}</td></tr>
@@ -195,7 +195,7 @@ async function paginaVersamento(c, id) {
     <section><h2>Gite comprese</h2>${righe.length ? elencoGite(righe) : html`<p class="muted">Nessuna.</p>`}</section>
     ${v.stato === "aperto" ? html`
     <details class="elimina"><summary>Devi correggere qualcosa?</summary>
-      <form method="post" action="/tasse/${id}"><p>Annulla il versamento solo se non hai ancora pagato: le gite tornano tra quelle da versare e le puoi correggere.</p><button>Annulla il versamento</button></form>
+      <form method="post" action="/quota/${id}"><p>Annulla il versamento solo se non hai ancora pagato: le gite tornano tra quelle da versare e le puoi correggere.</p><button>Annulla il versamento</button></form>
     </details>` : ""}`);
 }
 
@@ -209,17 +209,17 @@ async function ritira(c, id) {
   const v = await versamento(c.env, id);
   if (!v || v.persona !== c.io.id) throw new Errore("Versamento non trovato.", 404);
   await annulla(c, v);
-  return vai("/tasse?ok=versamento_annullato");
+  return vai("/quota?ok=versamento_annullato");
 }
 
 // ------------------------------------------------------------------ cassiere
 
 export async function gestioneTasse(c) {
-  const { request, url } = c, via = url.pathname.slice("/gestione/tasse".length), post = request.method === "POST";
+  const { request, url } = c, via = url.pathname.slice("/gestione/quota".length), post = request.method === "POST";
   if (!via && !post) return paginaGestione(c);
   if (via === "/aggiorna" && post) {
     await copiaGite(c.env);
-    return vai("/gestione/tasse?ok=gite_aggiornate");
+    return vai("/gestione/quota?ok=gite_aggiornate");
   }
   const m = via.match(/^\/(\d+)$/);
   if (m && post) return cambia(c, Number(m[1]));
@@ -238,23 +238,23 @@ async function paginaGestione(c) {
   const corpo = (v) => html`
     <p class="muted"><a href="mailto:${v.email}">${v.email}</a> · preparato il ${giorno(v.creata)}<br>Riferimento ${riferimento(v)}</p>
     ${elencoGite(sue.get(v.id) || [])}${storia(v, passi.get(v.id), "Preparato")}`;
-  return pagina(c, "Gestione tasse gite", html`
-    <h1>Gestione tasse gite</h1>
+  return pagina(c, "Gestione quota d’iscrizione", html`
+    <h1>Gestione quota d’iscrizione</h1>
     ${avvisoProva()}
     <section><h2>Stagioni</h2>
       ${stagioni.length ? html`
       <table class="totali"><thead><tr><th scope="col">Da versare entro</th><th scope="col">Gite</th><th scope="col">Dichiarato</th><th scope="col">Ricevuto</th></tr></thead><tbody>${stagioni.map(([entro, x]) => html`
         <tr><th scope="row">${dataCh(entro)}</th><td>${x.length}</td><td>${franchi(somma(x))}</td><td>${franchi(somma(x.filter((y) => ricevuti.has(y.versamento))))}</td></tr>`)}</tbody></table>` : html`<p class="muted">Ancora nessuna gita.</p>`}
-      <form method="post" action="/gestione/tasse/aggiorna"><button>Aggiorna le gite dal programma</button></form>
+      <form method="post" action="/gestione/quota/aggiorna"><button>Aggiorna le gite dal programma</button></form>
     </section>
     <section><h2>Versamenti da controllare (${aperti.length})</h2>
       ${aperti.length ? aperti.map((v) => html`
       <article class="comanda">
         <p class="testa"><strong>n. ${v.id} · ${v.nome}</strong><span>${franchi(v.importo)}</span></p>
         ${corpo(v)}
-        <form method="post" action="/gestione/tasse/${v.id}"><button name="azione" value="ricevuto" class="primario">Ricevuto sul conto</button></form>
+        <form method="post" action="/gestione/quota/${v.id}"><button name="azione" value="ricevuto" class="primario">Ricevuto sul conto</button></form>
         <details class="elimina"><summary>Annulla…</summary>
-          <form method="post" action="/gestione/tasse/${v.id}"><p>Solo se i soldi non sono arrivati: le gite tornano da versare e il capogita riceve un’e-mail.</p><button name="azione" value="annulla">Sì, annulla</button></form>
+          <form method="post" action="/gestione/quota/${v.id}"><p>Solo se i soldi non sono arrivati: le gite tornano da versare e il capogita riceve un’e-mail.</p><button name="azione" value="annulla">Sì, annulla</button></form>
         </details>
       </article>`) : html`<p class="muted">Nessuno.</p>`}
     </section>
@@ -275,7 +275,7 @@ async function cambia(c, id) {
   const frase = azione === "annulla" ? "è stato annullato. Le gite sono di nuovo tra quelle da versare: controllale e prepara un versamento nuovo."
     : `di ${franchi(v.importo)} è arrivato sul conto della sezione. Grazie!`;
   const a = await env.DB.prepare("SELECT nome, email FROM monitori WHERE id = ?").bind(v.persona).first() || v;
-  ctx.waitUntil(mail(c, a.email, a.nome, `Tasse gite: versamento n. ${id} ${azione === "annulla" ? "annullato" : "ricevuto"}`,
-    `Ciao ${a.nome},\n\nil tuo versamento n. ${id} ${frase}\n\nLe tue tasse: ${url.origin}/tasse\n\nCAS Ticino`, io.email));
-  return vai("/gestione/tasse?ok=versamento");
+  ctx.waitUntil(mail(c, a.email, a.nome, `Quota d’iscrizione: versamento n. ${id} ${azione === "annulla" ? "annullato" : "ricevuto"}`,
+    `Ciao ${a.nome},\n\nil tuo versamento n. ${id} ${frase}\n\nLe tue quote: ${url.origin}/quota\n\nCAS Ticino`, io.email));
+  return vai("/gestione/quota?ok=versamento");
 }

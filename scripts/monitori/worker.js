@@ -1,7 +1,7 @@
 // Area riservata: Cloudflare Worker con database D1 (persone, sessioni, schede dei documenti)
 // e archivio R2 (i PDF). Si entra con un codice spedito per e-mail, senza password. Le pagine le genera tutte
 // il Worker, senza JavaScript nel browser (tranne nei moduli della redazione). Niente di quello che sta qui dentro va nel repository.
-// Comande di materiale: materiale.js; noleggio e materiale per le gite: noleggio.js; totali per anno: riepilogo.js; corsi dei capigita: formazione.js; rimborsi formazione: rimborsi.js; tasse delle gite: tasse.js (con qr.js); annunci mandati dal sito: annunci.js; redazione del sito: redazione.js (con
+// Comande di materiale: materiale.js; noleggio e materiale per le gite: noleggio.js; totali per anno: riepilogo.js; corsi dei capigita: formazione.js; rimborsi formazione: rimborsi.js; quota d'iscrizione alle gite: tasse.js (con qr.js); annunci mandati dal sito: annunci.js; redazione del sito: redazione.js (con
 // redazione-browser.js, markdown.js e github.js); parti comuni: comune.js.
 // Istruzioni per attivarlo: LEGGIMI.md nella stessa cartella; tabelle del database: schema.sql.
 //
@@ -58,7 +58,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|formazione|rimborsi|tasse|mercatino)|documenti|materiale-gite|materiale|formazione|rimborsi|tasse|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|formazione|rimborsi|quota|mercatino)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -144,12 +144,12 @@ async function instrada(c) {
   }
   if (via === "/rimborsi" || via.startsWith("/rimborsi/")) return rimborsi(c);
   if (via === "/gestione/rimborsi" || via.startsWith("/gestione/rimborsi/")) {
-    if (!haRuolo(c.io, "rimborsi")) throw new Errore("Questa pagina è riservata ai responsabili dei rimborsi.", 403);
+    if (!["rimborsi", "cassiere"].some((r) => haRuolo(c.io, r))) throw new Errore("Questa pagina è riservata ai responsabili dei rimborsi e al cassiere.", 403);
     return gestioneRimborsi(c);
   }
-  if (via === "/tasse" || via.startsWith("/tasse/")) return tasse(c);
-  if (via === "/gestione/tasse" || via.startsWith("/gestione/tasse/")) {
-    if (!haRuolo(c.io, "tasse")) throw new Errore("Questa pagina è riservata al cassiere.", 403);
+  if (via === "/quota" || via.startsWith("/quota/")) return tasse(c);
+  if (via === "/gestione/quota" || via.startsWith("/gestione/quota/")) {
+    if (!haRuolo(c.io, "cassiere")) throw new Errore("Questa pagina è riservata al cassiere.", 403);
     return gestioneTasse(c);
   }
   if (via === "/gestione/riepilogo" && metodo === "GET") {
@@ -188,17 +188,17 @@ async function chiSono({ request, env }) {
 }
 
 // numeri nel menu di gestione: solo quello che aspetta un'azione di chi gestisce
-// (comande da accettare o col pagamento scaduto; noleggi da confermare; corsi da approvare o da iscrivere; annunci e accessi da approvare; domande da decidere o versare, esclusa la propria)
+// (comande da accettare o col pagamento scaduto; noleggi da confermare; corsi da approvare o da iscrivere; annunci e accessi da approvare; domande da decidere o versare, esclusa la propria: per il cassiere solo da versare)
 async function daElaborare({ env, io }) {
   const noleggio = haRuolo(io, "materiale") ? noleggiDaConfermare(env) : 0;
   const conti = await env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM comande WHERE stato = 'inviata' OR (stato = 'da_pagare' AND paga_entro < ?)) AS materiale,
-            (SELECT COUNT(*) FROM rimborsi WHERE stato IN ('inviata', 'da_versare') AND persona IS NOT ?) AS rimborsi,
+            (SELECT COUNT(*) FROM rimborsi WHERE (stato = 'da_versare' OR (stato = 'inviata' AND ?)) AND persona IS NOT ?) AS rimborsi,
             (SELECT COUNT(*) FROM versamenti WHERE stato = 'aperto') AS tasse,
             (SELECT COUNT(*) FROM annunci WHERE stato = 'attesa') AS mercatino,
             (SELECT COUNT(*) FROM corsi WHERE stato IN ('inviata', 'approvata')) AS formazione,
             (SELECT COUNT(*) FROM accessi) AS accessi`
-  ).bind(oggi(), io.id).first();
+  ).bind(oggi(), haRuolo(io, "rimborsi") ? 1 : 0, io.id).first();
   return { ...conti, noleggio: await noleggio };
 }
 
@@ -349,7 +349,7 @@ async function paginaIniziale(c) {
     ["/rimborsi", mie.concludere, ["Il tuo corso è finito: chiedi il versamento", "I tuoi corsi finiti: chiedi il versamento"]],
     ["/formazione", corsi.concludere, ["Il tuo corso è finito: segnalo come concluso", "I tuoi corsi finiti: segnali come conclusi"]],
     ["/formazione", corsi.scadenze, ["Un tuo corso è scaduto o scade presto: serve un aggiornamento", "I tuoi corsi scaduti o in scadenza: serve un aggiornamento"]],
-    ["/tasse", await tasseDaFare(env, io), ["Una tua gita con la tassa da dichiarare", "Le tue gite con la tassa da dichiarare"]],
+    ["/quota", await tasseDaFare(env, io), ["Una tua gita con la quota da dichiarare", "Le tue gite con la quota da dichiarare"]],
     ...voci.map((v) => [v.via, v.n, v.attesa]),
   ].filter(([, n]) => n);
   const scheda = (via, nome, spiega) => html`<li><a href="${via}"><strong>${nome}</strong><span>${spiega}</span></a></li>`;

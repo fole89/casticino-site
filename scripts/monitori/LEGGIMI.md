@@ -60,25 +60,25 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Rimborsi formazione** (`/rimborsi`): le domande al fondo per la formazione avanzata, secondo il regolamento in vigore dal
   1.1.2027. Percentuali, budget, termine e minimi di attività sono all’inizio di `rimborsi.js`: se cambia il regolamento, si
   aggiornano lì.
-- **Gestione rimborsi** (`/gestione/rimborsi`, solo con il ruolo *Rimborsi*):
+- **Gestione rimborsi** (`/gestione/rimborsi`, ruolo *Rimborsi*; il *Cassiere* vede solo le domande da versare e versate):
   1. *Elenco per la seduta*: le domande da decidere, prima la lista d’attesa e poi in ordine di arrivo, senza IBAN.
   2. Dopo la seduta si riporta la decisione: **Approvata** (contributo, data della seduta, anno del budget), **lista d’attesa**
      o **Non accolta**. Non si può superare il budget di 7500 franchi all’anno.
   3. Quando il corso è concluso e ci sono almeno 4 gite e 10 giorni di attività, il capogita carica l’attestato.
-  4. Si controlla e si fa il versamento, poi **Versato**. Se manca qualcosa si rimanda la domanda con un messaggio.
+  4. Si controlla e si fa il versamento, poi **Versato**: lo fa il cassiere, o chi ha il ruolo *Rimborsi*. Se manca qualcosa si rimanda la domanda con un messaggio.
 
   Nessuno può decidere o versare la propria domanda: servono almeno due persone con questo ruolo. L’IBAN non compare mai
   nelle e-mail. Le domande concluse si cancellano dopo 24 mesi, con attestati e ricevute.
-- **Tasse gite** (`/tasse` e `/gestione/tasse`, ruolo *Tasse gite*; `tasse.js`, QR-fattura in `qr.js`), **in prova**: la tassa
-  d’iscrizione, 5 franchi al giorno per partecipante (capogita e co-capogita esclusi), prevista dal 2028.
+- **Quota d’iscrizione** (`/quota` e `/gestione/quota`, ruolo *Cassiere*; nel codice e nel database «tasse»: `tasse.js`, QR-fattura in `qr.js`), **in prova**: la quota
+  d’iscrizione alle gite, 5 franchi al giorno per partecipante (capogita e co-capogita esclusi), prevista dal 2028.
   1. Ogni notte si copiano le gite dal programma del sito, perché Droptour toglie quelle passate. Contano quelle per *Attivi* o *Tutti*;
      non corsi, soccorso, eventi, cultura e gite solo Giovani o solo Seniori (`GRUPPI` e `TIPI_ESCLUSI`).
-  2. Il capogita scrive quante persone devono la tassa (proposti gli iscritti di Droptour). Nelle gite miste toglie lui giovani e senior. Solo il numero, mai i nomi.
+  2. Il capogita scrive quante persone devono la quota (proposti gli iscritti di Droptour). Nelle gite miste toglie lui giovani e senior. Solo il numero, mai i nomi.
   3. Quando vuole, di solito a fine stagione (31.5 e 30.11), versa tutto insieme con una QR-fattura sul conto della sezione.
   4. Il cassiere cerca il riferimento `RF… GITE…` sul conto e conferma. Dopo 24 mesi i dati si cancellano.
 
   Finché `PROVA` è `true` la vede solo chi ha il ruolo e si possono dichiarare anche gite future. **Per attivarla**: `PROVA = false` e `DAL` al primo
-  giorno in `tasse.js`; `personali()` in `comune.js` senza filtro; svuota le tabelle `tasse` e `versamenti`; aggiungi la tassa ai quattro testi sulla
+  giorno in `tasse.js`; `personali()` in `comune.js` senza filtro; svuota le tabelle `tasse` e `versamenti`; aggiungi la quota ai quattro testi sulla
   privacy; fai confermare al cassiere intestatario e indirizzo del conto (`CONTO`).
 - **Mercatino** (`/gestione/mercatino`, ruolo *Redattore*): gli annunci mandati con il modulo del sito (`annunci.js`) restano
   nel database e nell’archivio finché un redattore li approva; poi diventano un file del sito. Rifiutati e tolti si cancellano dopo 30
@@ -86,8 +86,8 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   di Turnstile. Le risposte alle e-mail arrivano a `MAIL_MERCATINO` (`wrangler.toml`).
 - **Redazione** (`/redazione`, solo con il ruolo *Redattore*): news, avvisi e testi dei
   guardiani, e le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`.
-- **Menu di gestione**: per temi (`GESTIONE` in `comune.js`): Materiale, Formazione, Tasse gite, Redazione, Persone. Ognuno vede solo le voci dei suoi ruoli. I numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
-  pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Corsi: da approvare o da iscrivere. Persone: richieste di accesso. Rimborsi: da decidere o da versare, esclusa la propria domanda. Tasse gite: versamenti da controllare.
+- **Menu di gestione**: per temi (`GESTIONE` in `comune.js`): Materiale, Formazione, Quota d’iscrizione, Redazione, Persone. Ognuno vede solo le voci dei suoi ruoli. I numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
+  pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Corsi: da approvare o da iscrivere. Persone: richieste di accesso. Rimborsi: da decidere o da versare, esclusa la propria domanda. Quota d’iscrizione: versamenti da controllare.
 - **Riepilogo** (`/gestione/riepilogo`, per ora non è nel menu: si scrive l’indirizzo): totali per anno, senza nomi. Chi gestisce il materiale vede noleggi, gite, corsi e comande, chi
   gestisce i rimborsi il fondo, l’amministrazione tutto. Le pratiche eliminate a mano non contano più.
 - **Registro**: in ogni comanda e domanda, «Chi ha fatto cosa» elenca i passaggi con data, ora e nome. Lo vede solo chi
@@ -121,7 +121,7 @@ npx wrangler d1 execute casticino-monitori --remote --command "INSERT INTO monit
 npx wrangler deploy
 npx wrangler secret put BREVO_API_KEY
 ```
-Poi entra e, in *Gestione persone*, dai i ruoli *Materiale*, *Formazione* e *Rimborsi* a chi se ne occupa.
+Poi entra e, in *Gestione persone*, dai i ruoli *Materiale*, *Formazione*, *Rimborsi* e *Cassiere* a chi se ne occupa.
 
 ### Collegare la redazione
 
