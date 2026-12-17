@@ -26,6 +26,7 @@ import { CONSERVA_PROGRAMMA, paginaMieGite, paginaCapigita } from "./programma.j
 import { RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
 import { pagamenti } from "./pagamenti.js";
+import { calendario, calendarioIcs } from "./calendario.js";
 import { impostazioni, avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso } from "./impostazioni.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi, PROPRIE } from "./rimborsi.js";
@@ -64,7 +65,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|formazione|rimborsi|quota|spese|pagamenti|capigita|avviso|impostazioni|mercatino)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|spese|gite|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|formazione|rimborsi|quota|spese|pagamenti|capigita|avviso|impostazioni|mercatino)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|spese|gite|calendario|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -120,6 +121,10 @@ async function instrada(c) {
   // i moduli arrivano solo da queste pagine: un altro sito non può inviarli al posto di chi è collegato
   if (metodo === "POST" && request.headers.get("Origin") !== url.origin) throw new Errore("Richiesta non valida: ricarica la pagina e riprova.", 403);
 
+  // il calendario personale: si legge senza accesso, con l'indirizzo segreto (calendario.js)
+  const ics = metodo === "GET" && via.match(/^\/calendario\/([0-9a-f]{64})\.ics$/);
+  if (ics) return calendarioIcs(c, ics[1]);
+
   const annuncio = via.match(/^\/annuncio\/([0-9a-f]{64})$/);
   if (annuncio) return togliAnnuncio(c, annuncio[1]);
 
@@ -174,6 +179,7 @@ async function instrada(c) {
     return gestioneSpese(c);
   }
   if (via === "/gite" && metodo === "GET") return paginaMieGite(c);
+  if (via === "/calendario") return calendario(c);
   if (via === "/gestione/capigita" && metodo === "GET") {
     if (!["amministrazione", "formazione", "rimborsi"].some((r) => haRuolo(c.io, r))) throw new Errore("Questa pagina è riservata a chi gestisce.", 403);
     return paginaCapigita(c);

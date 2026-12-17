@@ -91,6 +91,11 @@ export async function formazioneDaFare(env, io) {
   return { concludere: miei.filter(finito).length, scadenze: scadenze(miei).filter((x) => x.come !== "valido" && !x.rinnovo).length };
 }
 
+// per il calendario personale (calendario.js): le qualifiche con la data in cui scadono
+export async function mieScadenze(env, io) {
+  return scadenze(await corsi(env, "c.persona = ?", io.id)).map((x) => ({ titolo: nomeAmbito(x), scade: x.scade, rinnovo: !!x.rinnovo }));
+}
+
 // ------------------------------------------------------------------ promemoria (Impostazioni)
 
 export const REGOLA_PROMEMORIA = "Un’e-mail al capogita circa 6 mesi e 2 mesi prima che una qualifica scada, se non ha già chiesto un corso che la rinnova. Niente per quelle già scadute.";

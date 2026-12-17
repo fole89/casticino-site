@@ -5,6 +5,7 @@
 
 import { Errore, html, crudo, pagina, modulo, vai, testo, leggiEmail, dataCh, dataValida, oggi, piuGiorni, ora, elimina } from "./comune.js";
 import { SCRIPT } from "./noleggio-browser.js";
+import { mieGite, gitaProgramma, quandoGita } from "./programma.js";
 
 const VISTE = { attesa: "Da confermare", corso: "Confermate e fuori", concluse: "Concluse" };
 const STATI = {
@@ -292,7 +293,7 @@ async function inserisci(c) {
 
 export async function materialeGite(c) {
   const { request, url, env, io } = c, via = url.pathname, post = request.method === "POST";
-  if (via === "/materiale-gite") return post ? chiedi(c) : paginaGite(c);
+  if (via === "/materiale-gite") return post ? chiedi(c) : paginaGite(c, { d: await daGita(c) || daIndirizzo(c) });
   const m = via.match(/^\/materiale-gite\/(\d+)$/);
   if (!m || !post) throw new Errore("Pagina non trovata.", 404);
   const r = await env.NOLEGGIO.ritira(Number(m[1]), io.id, io.nome);
@@ -300,8 +301,18 @@ export async function materialeGite(c) {
   return vai("/materiale-gite?ok=materiale_ritirato");
 }
 
+// ?gita=<numero Droptour>: date, nome e tipologia vengono dal programma (programma.js)
+async function daGita({ env, url }) {
+  const id = url.searchParams.get("gita"), g = /^\d{1,9}$/.test(id || "") && await gitaProgramma(env, Number(id));
+  if (!g || g.annullata) return null;
+  const soloGiovani = g.gruppi.includes("Giovani") && !g.gruppi.some((x) => ["Attivi", "Tutti"].includes(x));
+  return { ...VUOTO, dal: g.dal, al: g.al || g.dal, attivita: g.titolo, tipo: soloGiovani ? "giovani" : g.sigla === "COR" ? "corso" : "gita" };
+}
+
 async function paginaGite(c, { d = daIndirizzo(c), errore = "" } = {}) {
-  const [p, mie] = await Promise.all([periodoScelto(c, d), c.env.NOLEGGIO.mie(c.io.id)]), via = "/materiale-gite", avviso = errore || p.errore;
+  // le proprie gite che si possono ancora prenotare: da una settimana a tre mesi da oggi (PREAVVISO e ANTICIPO nel servizio)
+  const [p, mie, prossime] = await Promise.all([periodoScelto(c, d), c.env.NOLEGGIO.mie(c.io.id), mieGite(c.env, c.io, piuGiorni(oggi(), 7), piuGiorni(oggi(), 90))]);
+  const via = "/materiale-gite", avviso = errore || p.errore;
   const nuova = p.liberi ? html`
     <form method="post" action="${via}" class="a-passi" data-giorni="${p.liberi.giorni}">
       ${sezioneQuando(d, via)}
@@ -316,8 +327,13 @@ async function paginaGite(c, { d = daIndirizzo(c), errore = "" } = {}) {
       </div></section>
     </form>` : html`
     <section><h2>Nuova richiesta</h2>
-      <p>Scegli le date, dal ritiro alla riconsegna, da una settimana a tre mesi prima: vedi subito cosa è libero. Il ritiro è al magazzino di Manno.</p>
+      ${prossime.length ? html`
+      <p>Per una tua gita del programma: date e nome si compilano da soli.</p>
+      <ul class="elenco">${[...prossime].reverse().map((g) => html`<li><span class="lungo"><strong>${g.titolo}</strong><br><span class="muted">${quandoGita(g)}</span></span> <a href="${via}?gita=${g.id}">Scegli il materiale</a></li>`)}</ul>
+      <p>Altrimenti scegli le date, dal ritiro alla riconsegna, da una settimana a tre mesi prima: vedi subito cosa è libero.</p>`
+      : html`<p>Scegli le date, dal ritiro alla riconsegna, da una settimana a tre mesi prima: vedi subito cosa è libero.</p>`}
       ${passoDate(via, d, piuGiorni(oggi(), 7))}
+      <p class="muted">Il ritiro è al magazzino di Manno.</p>
     </section>`;
   const elenco = html`
     <section><h2>Le mie richieste</h2>

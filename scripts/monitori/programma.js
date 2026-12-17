@@ -28,9 +28,15 @@ export async function copiaProgramma(env) {
 
 const leggi = (x) => ({ ...x, gruppi: JSON.parse(x.gruppi), capigita: JSON.parse(x.capigita), giorni: giorniGita(x) });
 
-// le gite già fatte (iniziate entro oggi) guidate dalla persona, dal giorno `da`; le più recenti prima
-export async function mieGite(env, io, da) {
-  const { results } = await env.DB.prepare("SELECT * FROM programma WHERE annullata = 0 AND dal >= ? AND dal <= ? ORDER BY dal DESC, id DESC").bind(da, oggi()).all();
+// le gite non annullate guidate dalla persona che cominciano tra `da` e `a` (di solito oggi: quelle già fatte); le più recenti prima
+export async function mieGite(env, io, da, a = oggi()) {
+  const { results } = await env.DB.prepare("SELECT * FROM programma WHERE annullata = 0 AND dal >= ? AND dal <= ? ORDER BY dal DESC, id DESC").bind(da, a).all();
+  return results.map(leggi).filter((x) => guidata(io, x.capigita));
+}
+
+// tutte le gite della persona dal giorno `da`, anche future e annullate (calendario.js)
+export async function gitePersona(env, io, da) {
+  const { results } = await env.DB.prepare("SELECT * FROM programma WHERE dal >= ? ORDER BY dal, id").bind(da).all();
   return results.map(leggi).filter((x) => guidata(io, x.capigita));
 }
 
@@ -63,7 +69,8 @@ export async function paginaMieGite(c) {
         x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal > oggi() ? "in programma" : ""}</span></li>`)}</ul>
     </section>`;
     }) : html`<p class="muted">Nel programma non c’è nessuna gita con il tuo nome come capogita o co-capogita.</p>`}
-    <p class="muted">Le gite arrivano dal programma di Droptour, con i nomi dei capigita; l’archivio comincia il ${ARCHIVIO_DAL}. Se ne manca una, controlla su Droptour che ci sia il tuo nome.</p>`);
+    <p class="muted">Le gite arrivano dal programma di Droptour, con i nomi dei capigita; l’archivio comincia il ${ARCHIVIO_DAL}. Se ne manca una, controlla su Droptour che ci sia il tuo nome.</p>
+    <p><a href="/calendario">Mettile nel calendario del telefono</a></p>`);
 }
 
 // per chi gestisce: gite e giorni di ogni capogita in un anno

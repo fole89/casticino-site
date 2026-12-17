@@ -261,3 +261,10 @@ CREATE TABLE IF NOT EXISTS solleciti (
   chiave TEXT PRIMARY KEY,           -- attestato/<domanda>/<tappa>, quota/<persona>/<termine>, ferme/<persona>/<giorno>
   quando TEXT NOT NULL
 );
+
+-- calendario personale (calendario.js): l'indirizzo segreto di ognuno; senza riga il calendario è spento
+CREATE TABLE IF NOT EXISTS calendari (
+  persona INTEGER PRIMARY KEY REFERENCES monitori (id) ON DELETE CASCADE,
+  gettone TEXT NOT NULL UNIQUE,      -- 64 cifre esadecimali, nell'indirizzo /calendario/<gettone>.ics
+  creato TEXT NOT NULL
+);
