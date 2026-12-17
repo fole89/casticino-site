@@ -1,0 +1,104 @@
+// Proposte di gite, nel browser. proposte.js mette la funzione nella pagina così com'è: non può usare niente che stia fuori da lei.
+// - Modulo: la difficoltà mostra solo la scala della tipologia scelta; gli asterischi seguono i campi obbligatori; la data fine
+//   parte dalla data d'inizio (come gita_form.html di cas-calendario). Senza JavaScript si vedono tutte le scale e controlla il servizio.
+// - Calendario: vista dell'anno (due mesi per riga) e del mese, con le gite come barre su più giorni, come calendario.js di
+//   cas-calendario senza la proiezione (quella resta là). Senza JavaScript resta l'elenco delle gite.
+
+function browser() {
+  const nodo = (tag, classe, testo) => { const e = document.createElement(tag); if (classe) e.className = classe; if (testo !== undefined) e.textContent = testo; return e; };
+
+  // ------------------------------------------------ modulo
+  const form = document.getElementById("proposta");
+  if (form) {
+    const tipo = form.elements.tipologia, dif = form.elements.difficolta, scale = JSON.parse(dif.dataset.scale), vecchia = dif.dataset.valore;
+    const obbligo = (nome, si) => { form.elements[nome].required = si; const s = form.querySelector(`[data-obbligo="${nome}"]`); if (s) s.hidden = !si; };
+    const aggiorna = (tieni) => {
+      const a = scale[tipo.value] || [], serve = !!tipo.value && tipo.value !== "EVE";
+      const prima = tieni ? vecchia : dif.value;
+      dif.replaceChildren(new Option(a.length ? "Scegli…" : "Non prevista", ""));
+      a.forEach((x) => dif.add(new Option(x, x)));
+      dif.disabled = !a.length;
+      if (a.includes(prima)) dif.value = prima;
+      obbligo("difficolta", serve && !!a.length);
+      for (const n of ["condizione", "numero_partecipanti", "descrizione"]) obbligo(n, serve);
+    };
+    tipo.addEventListener("change", () => aggiorna(false));
+    aggiorna(true);
+    const inizio = form.elements.data_inizio, fine = form.elements.data_fine;
+    const sincro = () => { if (!inizio.value) return; fine.min = inizio.value; if (!fine.value || fine.value < inizio.value) fine.value = inizio.value; };
+    inizio.addEventListener("change", sincro);
+    if (inizio.value) fine.min = inizio.value;
+  }
+
+  // ------------------------------------------------ calendario
+  const dove = document.getElementById("calendario"), datiNodo = document.getElementById("dati-calendario");
+  if (!dove || !datiNodo) return;
+  const { anno, colori, gite } = JSON.parse(datiNodo.textContent);
+  const MESI = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
+  const SETT = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
+  const titolo = document.getElementById("titolo-calendario"), indietro = document.getElementById("indietro");
+  const iso = (d) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+  const piu = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const leggi = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const capi = (t) => t.capogita + (t.co ? ` + ${t.co}` : "");
+  let mese = null;
+
+  const limiti = (m) => {
+    const primo = new Date(anno, m, 1), ultimo = new Date(anno, m + 1, 0);
+    const inizio = piu(primo, -((primo.getDay() + 6) % 7)), fine = piu(ultimo, 6 - (ultimo.getDay() + 6) % 7);
+    return { inizio, settimane: Math.round(((fine - inizio) / 864e5 + 1) / 7) };
+  };
+  // pezzi di gita dentro una settimana (e dentro il mese, se dato): colonna e larghezza
+  const pezzi = (ws, we, ms, me) => gite.map((t) => {
+    let a = iso(ws) > t.dal ? iso(ws) : t.dal, b = iso(we) < t.fine ? iso(we) : t.fine;
+    if (ms && ms > a) a = ms;
+    if (me && me < b) b = me;
+    if (b <= a) return null;
+    const sx = leggi(a), larghezza = Math.round((leggi(b) - sx) / 864e5);
+    return larghezza > 0 ? { t, col: Math.round((sx - ws) / 864e5) + 1, larghezza } : null;
+  }).filter(Boolean);
+  // ogni pezzo nella prima corsia libera
+  const corsie = (lista) => {
+    const occupate = [];
+    return lista.map((p) => {
+      let c = 0;
+      while (occupate[c] && occupate[c].some((q) => p.col < q.fine && p.col + p.larghezza > q.inizio)) c++;
+      (occupate[c] ||= []).push({ inizio: p.col, fine: p.col + p.larghezza });
+      return { ...p, corsia: c + 1 };
+    });
+  };
+  const barra = (p) => {
+    const a = nodo("a", "barra");
+    a.href = p.t.url; a.title = `${p.t.nome} — ${capi(p.t)}`;
+    a.style.background = colori[p.t.tipo] || "#537c70";
+    a.style.gridColumn = `${p.col} / span ${p.larghezza}`; a.style.gridRow = String(p.corsia);
+    a.append(nodo("span", "", p.t.nome), nodo("span", "", capi(p.t)));
+    return a;
+  };
+  const meseCarta = (m, grande) => {
+    const carta = nodo("section", grande ? "mese mese--grande" : "mese"), h = nodo("h3");
+    if (grande) h.textContent = `${MESI[m]} ${anno}`;
+    else { const b = nodo("button", "", MESI[m]); b.type = "button"; b.onclick = () => { mese = m; disegna(); }; h.append(b); }
+    carta.append(h);
+    const nomi = nodo("div", "sett-nomi"); SETT.forEach((x) => nomi.append(nodo("span", "", x))); carta.append(nomi);
+    const { inizio, settimane } = limiti(m), ms = iso(new Date(anno, m, 1)), me = iso(new Date(anno, m + 1, 1));
+    for (let w = 0; w < settimane; w++) {
+      const ws = piu(inizio, w * 7), we = piu(ws, 7), giorni = nodo("div", "giorni");
+      for (let i = 0; i < 7; i++) { const d = piu(ws, i); giorni.append(nodo("span", d.getMonth() === m ? "" : "fuori", String(d.getDate()))); }
+      carta.append(giorni);
+      const lista = corsie(pezzi(ws, we, grande ? null : ms, grande ? null : me));
+      if (lista.length) { const b = nodo("div", "barre"); lista.forEach((p) => b.append(barra(p))); carta.append(b); }
+    }
+    return carta;
+  };
+  function disegna() {
+    titolo.textContent = mese === null ? `Calendario ${anno}` : `${MESI[mese]} ${anno}`;
+    indietro.hidden = mese === null;
+    if (mese === null) { const g = nodo("div", "anno"); for (let m = 0; m < 12; m++) g.append(meseCarta(m, false)); dove.replaceChildren(g); }
+    else dove.replaceChildren(meseCarta(mese, true));
+  }
+  indietro.onclick = () => { mese = null; disegna(); };
+  disegna();
+}
+
+export const SCRIPT = `(${browser})();`;

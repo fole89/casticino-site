@@ -5,6 +5,10 @@ import { Errore, html, crudo, pagina, modulo, vai, testo, oggi, piuGiorni, dataC
 import { daRicordare, REGOLA_PROMEMORIA } from "./formazione.js";
 import { REGOLA_SOLLECITI } from "./solleciti.js";
 
+// le spunte: nome nella tabella, titolo, spiegazione
+const PROPOSTE = "Accesa, i capigita vedono «Programma e proposte»: il calendario del prossimo programma e il modulo per proporre le loro gite, " +
+  "che vanno nel database di cas-calendario (anno e chiusura dell’inserimento si impostano là). Spenta, la voce sparisce.";
+
 const MAX_AVVISO = 500;
 const AVVISO_PROPOSTO = 14;      // giorni: l'ultimo giorno proposto per un avviso nuovo
 
@@ -26,11 +30,11 @@ const ultima = (r) => r ? html`<p class="muted">Ultima modifica: ${r.chi}, ${gio
 // ------------------------------------------------------------------ impostazioni
 
 export async function impostazioni(c) {
-  const { request, env, imp } = c, nome = "promemoria_formazione", pratiche = "promemoria_pratiche";
+  const { request, env, imp } = c, nome = "promemoria_formazione", pratiche = "promemoria_pratiche", proposte = "proposte_gite";
   if (request.method === "POST") {
     const f = await modulo(c);
     // si salva solo quello che è cambiato, così «Ultima modifica» resta giusta per ognuna
-    for (const k of [nome, pratiche]) {
+    for (const k of [nome, pratiche, proposte]) {
       const v = f.get(k) === "1" ? "1" : "0";
       if (v !== (acceso(imp, k) ? "1" : "0")) await salva(c, k, v);
     }
@@ -47,6 +51,9 @@ export async function impostazioni(c) {
         ${ultima(imp[nome])}
         <label class="spunta"><input type="checkbox" name="${pratiche}" value="1"${acceso(imp, pratiche) ? crudo(" checked") : ""}> <span>Promemoria per le pratiche in sospeso<small>${REGOLA_SOLLECITI}</small></span></label>
         ${ultima(imp[pratiche])}
+        <h2>Funzioni</h2>
+        <label class="spunta"><input type="checkbox" name="${proposte}" value="1"${acceso(imp, proposte) ? crudo(" checked") : ""}> <span>Programma gite e proposte<small>${PROPOSTE}${env.NEON_URL ? "" : " Manca il segreto NEON_URL: per ora non funzionerebbe."}</small></span></label>
+        ${ultima(imp[proposte])}
         <button class="primario">Salva</button>
       </form>
     </section>`);

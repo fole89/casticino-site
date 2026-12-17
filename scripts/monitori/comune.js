@@ -26,6 +26,7 @@ const FATTO = {
   spesa_chiesta: "Richiesta inviata: ti abbiamo mandato un riassunto per e-mail.", spesa_ritirata: "Richiesta ritirata.", spesa: "Richiesta aggiornata.",
   pagamenti: "Segnati come versati: ogni capogita riceve la sua e-mail.", pagamenti_parte: "Alcuni pagamenti erano già cambiati nel frattempo: controlla l’elenco.",
   calendario: "Calendario pronto: aggiungilo con uno dei pulsanti.", calendario_tolto: "Calendario spento: l’indirizzo non funziona più.",
+  proposta_inviata: "Gita inserita nel programma. Grazie!", proposta_salvata: "Modifiche salvate.", proposta_eliminata: "Gita eliminata dal programma.",
   impostazioni: "Impostazioni salvate.", avviso: "Avviso pubblicato: si vede da subito.", avviso_tolto: "Avviso tolto.",
   gita_dichiarata: "Gita dichiarata.", versamento_annullato: "Versamento annullato: le gite sono di nuovo da versare.", versamento: "Versamento aggiornato.", gite_aggiornate: "Gite aggiornate.",
   iscrizione_chiesta: "Richiesta inviata: ti scriviamo appena c’è una risposta.", iscrizione_ritirata: "Richiesta ritirata.",
@@ -247,6 +248,7 @@ export const PERSONALI = [
   ["/documenti", "Documenti", "Manuali, moduli e regolamenti da consultare e scaricare."],
   ["/materiale-gite", "Noleggio", "Chiedi corde, caschi e altro materiale della sezione per le tue gite e i tuoi corsi.", "Noleggio materiale", "Materiale"],
   ["/materiale", "Acquisto", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande.", "Acquisto materiale", "Materiale"],
+  ["/proposte", "Programma e proposte", "Il calendario del prossimo programma: vedi cosa c’è già e proponi le tue gite.", "Programma gite e proposte", "Gite"],
   ["/gite", "Le mie gite", "Le gite che guidi, come capogita o co-capogita, anno per anno.", "", "Gite"],
   ["/calendario", "Calendario", "Le tue gite e le tue scadenze nel calendario del telefono.", "Il mio calendario", "Gite"],
   ["/quota", "Quota d’iscrizione", "Dichiara le quote raccolte nelle tue gite e versale alla sezione.", "", "Gite"],
@@ -255,8 +257,10 @@ export const PERSONALI = [
   ["/rimborsi", "Rimborsi", "Chiedi un contributo per un corso e segui le tue domande.", "Rimborsi formazione", "Formazione"],
 ];
 // le voci che la persona vede: «Quota d’iscrizione» e «Spese» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js e spese.js)
-export const personali = (io) => PERSONALI.filter(([via]) =>
-  via === "/quota" ? haRuolo(io, "cassiere") : via === "/spese" ? ["rimborsi", "cassiere"].some((r) => haRuolo(io, r)) : true);
+// «Programma e proposte» solo con la spunta accesa in Impostazioni (proposte.js)
+export const personali = (io, imp = {}) => PERSONALI.filter(([via]) =>
+  via === "/quota" ? haRuolo(io, "cassiere") : via === "/spese" ? ["rimborsi", "cassiere"].some((r) => haRuolo(io, r))
+    : via === "/proposte" ? !!imp.proposte_gite && imp.proposte_gite.valore === "1" : true);
 // la gestione per temi; un tema con `unica` ha una pagina sola e nel menu porta subito lì
 const GESTIONE = [
   { tema: "Materiale", voci: [
@@ -311,7 +315,7 @@ const barra = (a) => html`<div class="avviso${a.importante ? " avviso--important
 
 // script e stile in più: solo per i moduli della redazione e del noleggio, gli unici con JavaScript
 // pubblica { lingua, nome, torna, dove }: pagina per chi non ha accesso (annunci.js)
-export function pagina({ env, url, io, avviso, conti = {}, fare = [] }, titolo, corpo, stato = 200, { script = "", stile: altro = "", pubblica } = {}) {
+export function pagina({ env, url, io, avviso, conti = {}, fare = [], imp = {} }, titolo, corpo, stato = 200, { script = "", stile: altro = "", pubblica } = {}) {
   const nonce = script && casuale(), lingua = pubblica ? pubblica.lingua : "it", nome = pubblica ? pubblica.nome : "Area riservata";
   // fare: le cose che aspettano la persona stessa (mieDaFare() in worker.js), contate sulla loro voce del menu
   const mieN = (via) => fare.reduce((s, [v, n]) => s + (v === via ? n : 0), 0);
@@ -323,7 +327,7 @@ export function pagina({ env, url, io, avviso, conti = {}, fare = [] }, titolo, 
   const apre = (t, id) => html`<div class="tema"><button type="button" popovertarget="${id}"${t.voci.some((v) => dentro(url, v.via)) ? crudo(' class="attivo"') : ""}>${t.tema}${numero(t.n)}</button><div class="sotto" id="${id}" popover>${sue(t)}</div></div>`;
   const temi = () => gestione.map((t, i) => t.unica ? sue(t) : apre(t, `tema-${i}`));
   // le voci personali: quelle con lo stesso tema stanno insieme; nel menu del telefono (tutte = true) si vedono già aperte
-  const miei = [...Map.groupBy(io ? personali(io) : [], (v) => v[4] || v[0]).values()].map((g) => {
+  const miei = [...Map.groupBy(io ? personali(io, imp) : [], (v) => v[4] || v[0]).values()].map((g) => {
     const voci = g.map(([via, nome]) => ({ via, nome, n: mieN(via) }));
     return { tema: g[0][4], voci, n: voci.reduce((s, v) => s + v.n, 0) };
   });

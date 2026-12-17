@@ -27,6 +27,7 @@ import { RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, crud
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
 import { pagamenti } from "./pagamenti.js";
 import { calendario, calendarioIcs } from "./calendario.js";
+import { proposte } from "./proposte.js";
 import { impostazioni, avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso } from "./impostazioni.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi, PROPRIE } from "./rimborsi.js";
@@ -65,7 +66,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|formazione|rimborsi|quota|spese|pagamenti|capigita|avviso|impostazioni|mercatino)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|spese|gite|calendario|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|formazione|rimborsi|quota|spese|pagamenti|capigita|avviso|impostazioni|mercatino)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|spese|gite|calendario|proposte|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -180,6 +181,7 @@ async function instrada(c) {
   }
   if (via === "/gite" && metodo === "GET") return paginaMieGite(c);
   if (via === "/calendario") return calendario(c);
+  if (via === "/proposte" || via.startsWith("/proposte/")) return proposte(c);
   if (via === "/gestione/capigita" && metodo === "GET") {
     if (!["amministrazione", "formazione", "rimborsi"].some((r) => haRuolo(c.io, r))) throw new Errore("Questa pagina è riservata a chi gestisce.", 403);
     return paginaCapigita(c);
@@ -414,7 +416,7 @@ async function paginaIniziale(c) {
       <ul class="elenco da-fare">${fare.map(([via, n, [uno, molti]]) => html`<li><a href="${via}"><span><span class="numero">${n}</span>${n === 1 ? uno : molti}</span></a></li>`)}</ul>
     </section>` : voci.some((v) => v.attesa) ? html`<p class="lead">Niente in attesa: è tutto fatto.</p>` : ""}
     <section class="piena"><h2>Per te</h2>
-      <ul class="schede">${personali(io).map(([via, nome, spiega, titolo]) => scheda(via, titolo || nome, spiega))}</ul>
+      <ul class="schede">${personali(io, c.imp).map(([via, nome, spiega, titolo]) => scheda(via, titolo || nome, spiega))}</ul>
     </section>
     ${gestione.length ? html`
     <section class="piena"><h2>Gestione</h2>
