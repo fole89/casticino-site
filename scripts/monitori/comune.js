@@ -5,11 +5,11 @@ export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale"
 // cosa può fare ognuno, per Gestione persone
 export const COSA_FANNO = {
   amministrazione: "Dà gli accessi e i ruoli.",
-  materiale: "Gestisce il noleggio e le comande di materiale scontato.",
+  materiale: "Gestisce il noleggio, le comande di materiale scontato e gli annunci del mercatino.",
   formazione: "Approva le richieste di corso, iscrive i capigita e segue le scadenze.",
   rimborsi: "Riporta le decisioni del comitato sui rimborsi formazione.",
   cassiere: "Conferma le quote d’iscrizione ricevute e versa i rimborsi formazione approvati.",
-  redazione: "Pubblica news, avvisi e testi dei guardiani, carica i documenti interni, approva gli annunci del mercatino.",
+  redazione: "Pubblica news, avvisi e testi dei guardiani e carica i documenti interni.",
 };
 
 // messaggi dopo un'azione riuscita (?ok=…): testi fissi, mai presi dall'indirizzo
@@ -37,6 +37,9 @@ export class Errore extends Error {
 // «super»: ha tutti i ruoli, anche quelli futuri, e nessuno glieli può togliere (cambiaPersona() in worker.js). Non è in
 // RUOLI, quindi non compare nelle pagine e non si può dare da lì: solo dal database, vedi LEGGIMI.md
 export const eSuper = (persona) => persona.ruoli.split(",").includes("super");
+
+// chi può pubblicare sul sito: news e testi il redattore, annunci del mercatino il materiale. Le sue sessioni durano meno (worker.js)
+export const pubblicaSulSito = (persona) => haRuolo(persona, "redazione") || haRuolo(persona, "materiale");
 
 export function haRuolo(persona, ruolo) {
   return eSuper(persona) || persona.ruoli.split(",").includes(ruolo);
@@ -233,7 +236,7 @@ const GESTIONE = [
   { tema: "Materiale", voci: [
     ["/gestione/materiale", "Comande", "Accetta le comande, conferma i pagamenti e prepara gli ordini.", "materiale", "materiale", ["Comanda di materiale da elaborare", "Comande di materiale da elaborare"]],
     ["/gestione/noleggio", "Noleggio", "Richieste dei soci e per le gite, calendario, quantità e prezzi.", "materiale", "noleggio", ["Richiesta di materiale da confermare", "Richieste di materiale da confermare"]],
-    ["/gestione/mercatino", "Mercatino", "Approva gli annunci ricevuti e gestisci quelli sul sito.", "redazione", "mercatino", ["Annuncio del mercatino da approvare", "Annunci del mercatino da approvare"]],
+    ["/gestione/mercatino", "Mercatino", "Approva gli annunci ricevuti e gestisci quelli sul sito.", "materiale", "mercatino", ["Annuncio del mercatino da approvare", "Annunci del mercatino da approvare"]],
   ] },
   { tema: "Formazione", voci: [
     ["/gestione/formazione", "Corsi", "Approva le richieste, iscrivi i capigita e segui le scadenze.", "formazione", "formazione", ["Richiesta di corso da elaborare", "Richieste di corso da elaborare"]],

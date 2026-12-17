@@ -1,4 +1,4 @@
-// Area riservata: redazione del sito. Chi ha il ruolo «redazione» scrive news, annunci del mercatino, avvisi e testi dei
+// Area riservata: redazione del sito. Chi ha il ruolo «redazione» (per gli annunci del mercatino «materiale») scrive news, annunci, avvisi e testi dei
 // guardiani; ogni «Pubblica» è un commit nel repository (github.js), poi .github/workflows/news.yml prepara foto e PDF,
 // traduce avvisi e guardiani, rigenera le pagine e le mette online. Guida per chi scrive: REDAZIONE.md.
 //   /redazione/news, /gestione/mercatino             elenco; …/nuova e …/<nome del file> modulo
@@ -72,7 +72,7 @@ export async function redazione(c) {
   throw new Errore("Pagina non trovata.", 404);
 }
 
-// il mercatino ha una voce sua nel menu, con lo stesso ruolo e gli stessi moduli della redazione
+// il mercatino ha una voce sua nel menu e il ruolo «materiale», ma gli stessi moduli della redazione
 export async function mercatino(c) {
   const [voce, id, foto] = c.url.pathname.split("/").slice(3);
   if (voce === "ricevuti" && /^\d{1,9}$/.test(id || "")) return ricevuto(c, Number(id), foto);

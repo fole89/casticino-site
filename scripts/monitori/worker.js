@@ -20,7 +20,7 @@
 //   GITHUB_PROVA     un finto GitHub su localhost, al posto di quello vero
 
 import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./tasse.js";
-import { RUOLI, COSA_FANNO, Errore, haRuolo, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
+import { RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi } from "./rimborsi.js";
 import { formazione, gestioneFormazione, formazioneDaFare } from "./formazione.js";
@@ -34,7 +34,7 @@ const CODICE_MINUTI = 10;        // validità del codice
 const CODICE_TENTATIVI = 5;      // codici sbagliati prima di doverne chiedere uno nuovo
 const CODICI_ORA = 5;            // codici all'ora per lo stesso indirizzo e-mail
 const SESSIONE_GIORNI = 30;      // poi si rientra con un nuovo codice
-const SESSIONE_REDAZIONE = 7;    // idem per chi ha il ruolo di redattore: può pubblicare sul sito
+const SESSIONE_REDAZIONE = 7;    // idem per chi può pubblicare sul sito: redattori e materiale (mercatino)
 const CONSERVA_COMANDE = 12;     // mesi: poi le comande concluse si cancellano
 const CONSERVA_RIMBORSI = 24;    // mesi: idem per i rimborsi, con attestati e ricevute
 const CONSERVA_CORSI = 12;       // mesi: richieste di corso non accolte o annullate; i corsi fatti restano finché la persona è nell'elenco
@@ -157,9 +157,13 @@ async function instrada(c) {
     return paginaRiepilogo(c);
   }
   const annunci = via === "/gestione/mercatino" || via.startsWith("/gestione/mercatino/");
-  if (annunci || via === "/redazione" || via.startsWith("/redazione/")) {
+  if (annunci) {
+    if (!haRuolo(c.io, "materiale")) throw new Errore("Questa pagina è riservata al responsabile del materiale.", 403);
+    return mercatino(c);
+  }
+  if (via === "/redazione" || via.startsWith("/redazione/")) {
     if (!haRuolo(c.io, "redazione")) throw new Errore("Questa pagina è riservata ai redattori del sito.", 403);
-    return annunci ? mercatino(c) : redazione(c);
+    return redazione(c);
   }
   m = via.match(/^\/gestione\/documenti(?:\/(\d+))?$/);
   if (m) {
@@ -260,7 +264,7 @@ async function verifica(c) {
   const usato = await env.DB.prepare("UPDATE codici SET usato = 1 WHERE id = ? AND usato = 0").bind(id).run();
   if (!usato.meta.changes) return paginaCodice(c, "Il codice è già stato usato: chiedine uno nuovo.", 400);
 
-  const sessione = casuale(), giorni = haRuolo(persona, "redazione") ? SESSIONE_REDAZIONE : SESSIONE_GIORNI;
+  const sessione = casuale(), giorni = pubblicaSulSito(persona) ? SESSIONE_REDAZIONE : SESSIONE_GIORNI;
   await env.DB.prepare("INSERT INTO sessioni (id, monitore, scade) VALUES (?, ?, ?)")
     .bind(await impronta(sessione), persona.id, adesso + giorni * 24 * ORA).run();
   return vai("/", [biscotto("sessione", sessione, giorni * 86400), biscotto("accesso", "", 0)]);
@@ -580,8 +584,8 @@ async function cambiaPersona(c, id) {
   const doppia = await env.DB.prepare("SELECT 1 FROM monitori WHERE email = ? AND id <> ?").bind(email, id).first();
   if (doppia) throw new Errore("Questo indirizzo e-mail è già di un’altra persona.", 409);
   const salva = env.DB.prepare("UPDATE monitori SET nome = ?, email = ?, ruoli = ?, attivo = ? WHERE id = ?").bind(nome, email, ruoli, attivo ? 1 : 0, id);
-  // accesso tolto o indirizzo cambiato: fuori da tutti i dispositivi. Nuovo redattore: si accorciano le sessioni aperte
+  // accesso tolto o indirizzo cambiato: fuori da tutti i dispositivi. Da ora può pubblicare sul sito: si accorciano le sessioni aperte
   const accorcia = env.DB.prepare("UPDATE sessioni SET scade = MIN(scade, ?) WHERE monitore = ?").bind(Date.now() + SESSIONE_REDAZIONE * 24 * ORA, id);
-  await env.DB.batch(!attivo || email !== p.email ? [salva, esci] : haRuolo({ ruoli }, "redazione") && !haRuolo(p, "redazione") ? [salva, accorcia] : [salva]);
+  await env.DB.batch(!attivo || email !== p.email ? [salva, esci] : pubblicaSulSito({ ruoli }) && !pubblicaSulSito(p) ? [salva, accorcia] : [salva]);
   return vai("/gestione/persone?ok=salvata");
 }

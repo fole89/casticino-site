@@ -1,5 +1,5 @@
 // Mercatino, annunci mandati dal sito (assets/mercatino.js): arrivano qui senza accesso, restano privati (database e
-// archivio R2) finché un redattore li approva in /gestione/mercatino (redazione.js), poi diventano un file del sito.
+// archivio R2) finché il responsabile del materiale li approva in /gestione/mercatino (redazione.js), poi diventano un file del sito.
 //
 //   attesa → pubblicato → tolto        (chi l'ha mandato lo toglie con il link personale ricevuto per e-mail)
 //   attesa → rifiutato
@@ -75,7 +75,7 @@ async function ricevi(c) {
   ).bind(...campi.map((k) => a[k]), JSON.stringify(chiavi), adesso, adesso).first();
 
   scriviAutore(c, a, "ricevuto");
-  for (const r of await responsabili(env, "redazione")) {
+  for (const r of await responsabili(env, "materiale")) {
     ctx.waitUntil(mail(c, r.email, r.nome, `Mercatino: nuovo annuncio da approvare`,
       `È arrivato un annuncio per il mercatino:\n\n${a.tipo}: ${a.titolo}\n${a.prezzo ? `Prezzo: ${a.prezzo}\n` : ""}${a.luogo ? `Luogo: ${a.luogo}\n` : ""}\n${a.testo}\n\n` +
       `Foto: ${foto.length}\nNome: ${a.nome}\n\nPer controllarlo e pubblicarlo: ${url.origin}/gestione/mercatino/ricevuti/${id}`));
@@ -174,7 +174,7 @@ export async function togliAnnuncio(c, gettone) {
 
 // ------------------------------------------------------------------ approvato o rifiutato (redazione.js)
 
-// mette da parte l'annuncio per chi lo sta pubblicando: un doppio clic o due redattori insieme non lo pubblicano due volte
+// mette da parte l'annuncio per chi lo sta pubblicando: un doppio clic o due persone insieme non lo pubblicano due volte
 export async function prenota(env, x, versione) {
   const adesso = new Date().toISOString();
   const { meta } = await env.DB.prepare("UPDATE annunci SET aggiornata = ? WHERE id = ? AND stato = 'attesa' AND aggiornata = ?").bind(adesso, x.id, versione).run();

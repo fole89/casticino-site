@@ -8,7 +8,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 ## Come funziona
 
 - **Accesso**: il capogita scrive la sua e-mail e riceve un codice di 8 cifre, valido 10 minuti e per 5 tentativi. Resta
-  collegato 30 giorni su quel dispositivo, 7 se ha il ruolo di redattore. Chi non è nell’elenco vede la stessa pagina, ma non riceve nulla.
+  collegato 30 giorni su quel dispositivo, 7 se può pubblicare sul sito (*Redattore* o *Materiale*). Chi non è nell’elenco vede la stessa pagina, ma non riceve nulla.
   Ogni indirizzo può chiedere al massimo 5 codici all’ora.
 - **Richiesta di accesso** (`/richiesta`, dalla pagina di login): chi non è nell’elenco scrive nome, e-mail e di cosa si occupa. Arriva
   un’e-mail a `MAIL_AIUTO` e la richiesta compare in *Gestione persone*: «Approva e avvisa» aggiunge la persona, senza ruoli, e le scrive;
@@ -80,8 +80,8 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   Finché `PROVA` è `true` la vede solo chi ha il ruolo e si possono dichiarare anche gite future. **Per attivarla**: `PROVA = false` e `DAL` al primo
   giorno in `tasse.js`; `personali()` in `comune.js` senza filtro; svuota le tabelle `tasse` e `versamenti`; aggiungi la quota ai quattro testi sulla
   privacy; fai confermare al cassiere intestatario e indirizzo del conto (`CONTO`).
-- **Mercatino** (`/gestione/mercatino`, ruolo *Redattore*): gli annunci mandati con il modulo del sito (`annunci.js`) restano
-  nel database e nell’archivio finché un redattore li approva; poi diventano un file del sito. Rifiutati e tolti si cancellano dopo 30
+- **Mercatino** (`/gestione/mercatino`, ruolo *Materiale*): gli annunci mandati con il modulo del sito (`annunci.js`) restano
+  nel database e nell’archivio finché il responsabile del materiale li approva; poi diventano un file del sito. Rifiutati e tolti si cancellano dopo 30
   giorni, i dati di quelli pubblicati dopo 12 mesi. Il controllo anti-robot passa dal servizio del noleggio (`Gestione.umano()`), che ha la chiave
   di Turnstile. Le risposte alle e-mail arrivano a `MAIL_MERCATINO` (`wrangler.toml`).
 - **Redazione** (`/redazione`, solo con il ruolo *Redattore*): news, avvisi e testi dei
