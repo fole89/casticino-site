@@ -40,7 +40,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   l’inserimento a mano, il calendario, le quantità a magazzino e i prezzi. I dati stanno nel servizio del noleggio, come funziona è nel `LEGGIMI.md` di `scripts/noleggio`, che va pubblicato prima di questo.
 - **Formazione** (`/formazione`, `formazione.js`): il capogita chiede l’iscrizione a un corso, aggiunge quelli già fatti (anche senza attestato) e
   vede quando deve aggiornarsi. «Chiedi il rimborso» apre la domanda al fondo con i dati del corso già scritti.
-- **Gestione formazione** (`/gestione/formazione`, solo con il ruolo *Formazione*, che riceve un’e-mail per ogni richiesta):
+- **Gestione corsi** (`/gestione/formazione`, solo con il ruolo *Formazione*, che riceve un’e-mail per ogni richiesta):
   1. **Approva**, poi si fa l’iscrizione presso l’ente e si segna **Iscrizione fatta**; si può anche segnarla subito. Ogni passaggio avvisa il capogita.
   2. A corso finito il capogita lo segna come concluso, con l’attestato; può farlo anche il responsabile.
   3. *Scadenze*: le qualifiche di ognuno (*Capogita G+S* estivo, invernale e arrampicata; *Capogita CAS*, anche escursionismo e senior), calcolate

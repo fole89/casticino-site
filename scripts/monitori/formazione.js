@@ -371,8 +371,8 @@ export async function gestioneFormazione(c) {
 
 async function mostra(c, vista, opzioni = {}) {
   if (!Object.hasOwn(VISTE, vista)) throw new Errore("Pagina non trovata.", 404);
-  return pagina(c, "Gestione formazione", html`
-    <h1>Gestione formazione</h1>
+  return pagina(c, "Gestione corsi", html`
+    <h1>Gestione corsi</h1>
     <nav class="sezioni" aria-label="Formazione">${Object.entries(VISTE).map(([k, [nome]]) => html`
       <a href="/gestione/formazione${k ? `?vista=${k}` : ""}"${k === vista ? crudo(' aria-current="page"') : ""}>${nome}</a>`)}</nav>
     ${await VISTE[vista][1](c, opzioni)}`, opzioni.errore ? 400 : 200);
