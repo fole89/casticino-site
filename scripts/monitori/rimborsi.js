@@ -257,7 +257,7 @@ const annoOggi = () => Math.max(DAL_ANNO, Number(oggi().slice(0, 4)));
 
 const decide = (io) => haRuolo(io, "rimborsi");
 const PAGAMENTO = ["da_versare", "versata"];   // quello che vede il cassiere
-const altri = (x) => `È la tua domanda: la deve gestire un’altra persona con il ruolo «${x.stato === "da_versare" ? "Cassiere" : "Rimborsi"}».`;
+const altri = (x) => `È la tua domanda: la deve gestire un’altra persona con il ruolo «${x.stato === "da_versare" ? "Cassiere" : "Rimborsi e spese"}».`;
 
 async function budget(env) {
   const anni = [annoOggi(), annoOggi() + 1];
@@ -322,7 +322,7 @@ async function cambia(c, id) {
   const da = { approva: ["inviata", "lista"], lista: ["inviata"], rifiuta: ["inviata", "lista", "approvata"], rimanda: ["da_versare"], versa: ["da_versare"] };
   if (!Object.hasOwn(da, azione)) throw new Errore("Azione non prevista.");
   if (azione === "versa" && !haRuolo(c.io, "cassiere")) throw new Errore("Il versamento lo conferma il cassiere.", 403);
-  if (!decide(c.io) && !["versa", "rimanda"].includes(azione)) throw new Errore("Questa decisione spetta a chi ha il ruolo «Rimborsi».", 403);
+  if (!decide(c.io) && !["versa", "rimanda"].includes(azione)) throw new Errore("Questa decisione spetta a chi ha il ruolo «Rimborsi e spese».", 403);
   if (!da[azione].includes(x.stato)) throw new Errore(`La domanda n. ${id} è già cambiata: ora è «${STATI[x.stato]}».`, 409);
 
   const contributo = centesimi(f.get("contributo")), messaggio = testo(f.get("messaggio"), 1000, true);

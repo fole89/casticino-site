@@ -163,7 +163,7 @@ async function instrada(c) {
   }
   if (via === "/spese" || via.startsWith("/spese/")) return spese(c);
   if (via === "/gestione/spese" || via.startsWith("/gestione/spese/")) {
-    if (!haRuolo(c.io, "cassiere")) throw new Errore("Questa pagina è riservata al cassiere.", 403);
+    if (!["rimborsi", "cassiere"].some((r) => haRuolo(c.io, r))) throw new Errore("Questa pagina è riservata ai responsabili di rimborsi e spese e al cassiere.", 403);
     return gestioneSpese(c);
   }
   if (via === "/gestione/riepilogo" && metodo === "GET") {
@@ -213,18 +213,18 @@ async function chiSono({ request, env }) {
 }
 
 // numeri nel menu di gestione: solo quello che aspetta un'azione di chi gestisce
-// (comande da accettare o col pagamento scaduto; noleggi da confermare; corsi da approvare o da iscrivere; annunci e accessi da approvare; domande da decidere, o da versare per il cassiere, esclusa la propria)
+// (comande da accettare o col pagamento scaduto; noleggi da confermare; corsi da approvare o da iscrivere; annunci e accessi da approvare; domande da decidere, o da versare per il cassiere, esclusa la propria; spese da approvare, o da versare per il cassiere)
 async function daElaborare({ env, io }) {
   const noleggio = haRuolo(io, "materiale") ? noleggiDaConfermare(env) : 0;
   const conti = await env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM comande WHERE stato = 'inviata' OR (stato = 'da_pagare' AND paga_entro < ?)) AS materiale,
             (SELECT COUNT(*) FROM rimborsi WHERE ((stato = 'da_versare' AND ?) OR (stato = 'inviata' AND ?)) AND persona IS NOT ?) AS rimborsi,
             (SELECT COUNT(*) FROM versamenti WHERE stato = 'aperto') AS tasse,
-            (SELECT COUNT(*) FROM spese WHERE stato = 'inviata') AS spese,
+            (SELECT COUNT(*) FROM spese WHERE (stato = 'inviata' AND ?) OR (stato = 'approvata' AND ?)) AS spese,
             (SELECT COUNT(*) FROM annunci WHERE stato = 'attesa') AS mercatino,
             (SELECT COUNT(*) FROM corsi WHERE stato IN ('inviata', 'approvata')) AS formazione,
             (SELECT COUNT(*) FROM accessi) AS accessi`
-  ).bind(oggi(), haRuolo(io, "cassiere") ? 1 : 0, haRuolo(io, "rimborsi") ? 1 : 0, io.id).first();
+  ).bind(oggi(), haRuolo(io, "cassiere") ? 1 : 0, haRuolo(io, "rimborsi") ? 1 : 0, io.id, haRuolo(io, "rimborsi") ? 1 : 0, haRuolo(io, "cassiere") ? 1 : 0).first();
   return { ...conti, noleggio: await noleggio };
 }
 

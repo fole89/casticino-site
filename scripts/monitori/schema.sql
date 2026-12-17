@@ -216,8 +216,8 @@ CREATE TABLE IF NOT EXISTS spese (
   ricevute TEXT NOT NULL DEFAULT '[]',-- JSON: nomi dei file in R2
   iban TEXT NOT NULL,
   conto TEXT NOT NULL,               -- intestatario e indirizzo
-  stato TEXT NOT NULL,               -- inviata, versata, rifiutata, ritirata
-  versato INTEGER,                   -- scritto dal cassiere
+  stato TEXT NOT NULL,               -- inviata, approvata, versata, rifiutata, ritirata
+  versato INTEGER,                   -- importo riconosciuto all'approvazione, poi versato dal cassiere
   messaggio TEXT NOT NULL DEFAULT '',-- motivo del rifiuto
   creata TEXT NOT NULL,
   aggiornata TEXT NOT NULL

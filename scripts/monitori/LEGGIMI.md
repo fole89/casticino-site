@@ -60,14 +60,14 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Rimborsi formazione** (`/rimborsi`): le domande al fondo per la formazione avanzata, secondo il regolamento in vigore dal
   1.1.2027. Percentuali, budget, termine e minimi di attività sono all’inizio di `rimborsi.js`: se cambia il regolamento, si
   aggiornano lì.
-- **Gestione rimborsi** (`/gestione/rimborsi`, ruolo *Rimborsi*; il *Cassiere* vede solo le domande da versare e versate):
+- **Gestione rimborsi** (`/gestione/rimborsi`, ruolo *Rimborsi e spese*; il *Cassiere* vede solo le domande da versare e versate):
   1. *Elenco per la seduta*: le domande da decidere, prima la lista d’attesa e poi in ordine di arrivo, senza IBAN.
   2. Dopo la seduta si riporta la decisione: **Approvata** (contributo, data della seduta, anno del budget), **lista d’attesa**
      o **Non accolta**. Non si può superare il budget di 7500 franchi all’anno.
   3. Quando il corso è concluso e ci sono almeno 4 gite e 10 giorni di attività, il capogita carica l’attestato.
   4. Si controlla e si fa il versamento, poi **Versato**: lo fa solo il cassiere. Se manca qualcosa si rimanda la domanda con un messaggio.
 
-  Nessuno può decidere o versare la propria domanda: servono almeno due persone con il ruolo *Rimborsi* e due con *Cassiere*. L’IBAN non compare mai
+  Nessuno può decidere o versare la propria domanda: servono almeno due persone con il ruolo *Rimborsi e spese* e due con *Cassiere*. L’IBAN non compare mai
   nelle e-mail. Le domande concluse si cancellano dopo 24 mesi, con attestati e ricevute.
 - **Quota d’iscrizione** (`/quota` e `/gestione/quota`, ruolo *Cassiere*; nel codice e nel database «tasse»: `tasse.js`, QR-fattura in `qr.js`), **in prova**: la quota
   d’iscrizione alle gite, 5 franchi al giorno per partecipante (capogita e co-capogita esclusi), prevista dal 2028.
@@ -80,13 +80,13 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   Finché `PROVA` è `true` la vede solo chi ha il ruolo e si possono dichiarare anche gite future. **Per attivarla**: `PROVA = false` e `DAL` al primo
   giorno in `tasse.js`; togli `/quota` dal filtro di `personali()` in `comune.js`; svuota le tabelle `tasse` e `versamenti`; aggiungi la quota ai quattro testi sulla
   privacy; fai confermare al cassiere intestatario e indirizzo del conto (`CONTO`).
-- **Spese delle gite** (`/spese` e `/gestione/spese`, ruolo *Cassiere*; `spese.js`), **in prova**: il capogita scrive i chilometri in auto (15 centesimi l’uno, calcolati sull’auto piena,
-  `TARIFFA_KM`), mezzi pubblici, pernottamento e pasti, altro, con le ricevute (facoltative solo per l’auto) e l’IBAN; il cassiere versa, anche meno del richiesto, o non accoglie con un
-  messaggio. In cima alla gestione si confrontano le quote ricevute e le spese versate. Dopo 24 mesi le richieste concluse si cancellano con le
+- **Spese delle gite** (`/spese` e `/gestione/spese`, ruoli *Rimborsi e spese* e *Cassiere*; `spese.js`), **in prova**: il capogita scrive i chilometri in auto (15 centesimi l’uno, calcolati sull’auto piena,
+  `TARIFFA_KM`), mezzi pubblici, pernottamento e pasti, altro, con le ricevute (facoltative solo per l’auto) e l’IBAN. Chi ha il ruolo *Rimborsi e spese* la approva, anche
+  per meno del richiesto e con un messaggio, o non la accoglie; il cassiere vede l’IBAN, versa l’importo approvato e conferma. Il capogita riceve un’e-mail a ogni passaggio. In cima alla gestione si confrontano le quote ricevute e le spese versate. Dopo 24 mesi le richieste concluse si cancellano con le
   ricevute, restano i totali. Oggi la sezione non rimborsa queste spese: mancano le regole del comitato (importi massimi, termine, chi approva).
 
-  Finché `PROVA` è `true` la vede solo il cassiere, che può versare anche le proprie. **Per attivarla**: `PROVA = false` in `spese.js` (nessuno
-  versa più a sé stesso: servono due cassieri); togli `/spese` dal filtro di `personali()` in `comune.js`; svuota la tabella `spese`; aggiungi spese, ricevute e IBAN ai
+  Finché `PROVA` è `true` la vede solo chi ha uno dei due ruoli, che può gestire anche le proprie. **Per attivarla**: `PROVA = false` in `spese.js` (nessuno
+  approva o versa più a sé stesso: servono due persone per ruolo); togli `/spese` dal filtro di `personali()` in `comune.js`; svuota la tabella `spese`; aggiungi spese, ricevute e IBAN ai
   quattro testi sulla privacy.
 - **Impostazioni** (`/gestione/impostazioni`, ruolo *Amministratore*; `impostazioni.js`): per ora una spunta, **spenta** all’inizio, per i
   promemoria di formazione. Accesa, di notte parte un’e-mail circa 6 mesi e 2 mesi prima che una qualifica scada (`PROMEMORIA` in `formazione.js`), se
@@ -99,7 +99,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Redazione** (`/redazione`, solo con il ruolo *Redattore*): news, avvisi e testi dei
   guardiani, e le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`.
 - **Menu di gestione**: per temi (`GESTIONE` in `comune.js`): Materiale, Gite, Formazione, Redazione, Amministrazione. Ognuno vede solo le voci dei suoi ruoli. I numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
-  pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Corsi: da approvare o da iscrivere. Persone: richieste di accesso. Rimborsi: da decidere o da versare, esclusa la propria domanda. Quota d’iscrizione: versamenti da controllare. Spese: da versare.
+  pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Corsi: da approvare o da iscrivere. Persone: richieste di accesso. Rimborsi: da decidere o da versare, esclusa la propria domanda. Quota d’iscrizione: versamenti da controllare. Spese: da approvare, o da versare per il cassiere.
 - **Riepilogo** (`/gestione/riepilogo`, per ora non è nel menu: si scrive l’indirizzo): totali per anno, senza nomi. Chi gestisce il materiale vede noleggi, gite, corsi e comande, chi
   gestisce i rimborsi il fondo, l’amministrazione tutto. Le pratiche eliminate a mano non contano più.
 - **Registro**: in ogni comanda e domanda, «Chi ha fatto cosa» elenca i passaggi con data, ora e nome. Lo vede solo chi
@@ -133,7 +133,7 @@ npx wrangler d1 execute casticino-monitori --remote --command "INSERT INTO monit
 npx wrangler deploy
 npx wrangler secret put BREVO_API_KEY
 ```
-Poi entra e, in *Gestione persone*, dai i ruoli *Materiale*, *Formazione*, *Rimborsi* e *Cassiere* a chi se ne occupa.
+Poi entra e, in *Gestione persone*, dai i ruoli *Materiale*, *Formazione*, *Rimborsi e spese* e *Cassiere* a chi se ne occupa.
 
 ### Collegare la redazione
 

@@ -1,14 +1,14 @@
 // Area riservata: parti usate da worker.js, materiale.js, rimborsi.js e redazione.js (ruoli, e-mail, modelli HTML, pagina, utilità).
 
 // ruoli oltre a quello di capogita semplice
-export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale", formazione: "Formazione", rimborsi: "Rimborsi", cassiere: "Cassiere", redazione: "Redattore" };
+export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale", formazione: "Formazione", rimborsi: "Rimborsi e spese", cassiere: "Cassiere", redazione: "Redattore" };
 // cosa può fare ognuno, per Gestione persone
 export const COSA_FANNO = {
   amministrazione: "Dà gli accessi e i ruoli, scrive l’avviso interno e cambia le impostazioni.",
   materiale: "Gestisce il noleggio, le comande di materiale scontato e gli annunci del mercatino.",
   formazione: "Approva le richieste di corso, iscrive i capigita e segue le scadenze.",
-  rimborsi: "Riporta le decisioni del comitato sui rimborsi formazione.",
-  cassiere: "Conferma le quote d’iscrizione ricevute e versa i rimborsi formazione approvati e le spese delle gite.",
+  rimborsi: "Riporta le decisioni del comitato sui rimborsi formazione e approva le spese dei capigita.",
+  cassiere: "Conferma le quote d’iscrizione ricevute e versa i rimborsi formazione e le spese delle gite approvati.",
   redazione: "Pubblica news, avvisi e testi dei guardiani e carica i documenti interni.",
 };
 
@@ -251,7 +251,8 @@ export const PERSONALI = [
   ["/rimborsi", "Rimborsi", "Chiedi un contributo per un corso e segui le tue domande.", "Rimborsi formazione"],
 ];
 // le voci che la persona vede: «Quota d’iscrizione» e «Spese» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js e spese.js)
-export const personali = (io) => PERSONALI.filter(([via]) => !["/quota", "/spese"].includes(via) || haRuolo(io, "cassiere"));
+export const personali = (io) => PERSONALI.filter(([via]) =>
+  via === "/quota" ? haRuolo(io, "cassiere") : via === "/spese" ? ["rimborsi", "cassiere"].some((r) => haRuolo(io, r)) : true);
 // la gestione per temi; un tema con `unica` ha una pagina sola e nel menu porta subito lì
 const GESTIONE = [
   { tema: "Materiale", voci: [
@@ -261,7 +262,7 @@ const GESTIONE = [
   ] },
   { tema: "Gite", voci: [
     ["/gestione/quota", "Quota d’iscrizione", "Versamenti dei capigita e gite ancora da dichiarare.", "cassiere", "tasse", ["Versamento di quote d’iscrizione da controllare", "Versamenti di quote d’iscrizione da controllare"]],
-    ["/gestione/spese", "Spese", "Controlla e versa le spese dei capigita.", "cassiere", "spese", ["Richiesta di spese gite da versare", "Richieste di spese gite da versare"]],
+    ["/gestione/spese", "Spese", "Approva e versa le spese dei capigita.", ["rimborsi", "cassiere"], "spese", ["Richiesta di spese gite da elaborare", "Richieste di spese gite da elaborare"]],
   ] },
   { tema: "Formazione", voci: [
     ["/gestione/formazione", "Corsi", "Approva le richieste, iscrivi i capigita e segui le scadenze.", "formazione", "formazione", ["Richiesta di corso da elaborare", "Richieste di corso da elaborare"]],
