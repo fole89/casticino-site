@@ -64,7 +64,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   1. *Elenco per la seduta*: le domande da decidere, prima la lista d’attesa e poi in ordine di arrivo, senza IBAN.
   2. Dopo la seduta si riporta la decisione: **Approvata** (contributo, data della seduta, anno del budget), **lista d’attesa**
      o **Non accolta**. Non si può superare il budget di 7500 franchi all’anno.
-  3. Finito il corso, il capogita carica l’attestato (nella pagina iniziale e nel menu lo vede tra le cose da fare). Le attività per la Sezione le segna a parte, anche un po’ alla volta durante l’anno: spunta le sue gite del programma dal 1° gennaio dell’anno del corso (archivio `programma`, vedi sotto; i giorni si contano da soli) e aggiunge in numeri e a parole quelle fuori programma; quando ci sono l’attestato e almeno 4 gite e 10 giorni, chiede il versamento.
+  3. Finito il corso, il capogita carica l’attestato (nella pagina iniziale e nel menu lo vede tra le cose da fare). Le attività per la Sezione le segna a parte, anche un po’ alla volta durante l’anno: spunta le sue gite del programma, come capogita o co-capogita, dal 1° gennaio dell’anno del corso a oggi (archivio `programma`, vedi sotto; i giorni si contano da soli). Le attività fuori programma non contano; quando ci sono l’attestato e almeno 4 gite e 10 giorni, chiede il versamento.
   4. Chi ha il ruolo *Rimborsi e spese* verifica attestato, gite e giorni: **Verificata** la passa al cassiere; se manca qualcosa la rimanda al capogita con un messaggio.
   5. Il cassiere fa il versamento, poi **Versato**.
 

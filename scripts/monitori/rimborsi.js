@@ -88,7 +88,7 @@ async function paginaRimborsi(c, { d = {}, errore = "" } = {}) {
         <li><strong>Fai domanda</strong> prima del corso, entro il 30 gennaio dell’anno in cui si svolge.</li>
         <li><strong>Il comitato decide</strong>, in ordine di arrivo. Se il budget dell’anno è esaurito entri in lista d’attesa, con la precedenza per l’anno dopo.</li>
         <li><strong>Carichi l’attestato</strong> appena finito il corso.</li>
-        <li><strong>Dai una mano alla Sezione</strong>: segni le attività durante l’anno e, raggiunte almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni in totale, chiedi il versamento: il responsabile verifica, poi il cassiere ti versa il contributo.</li>
+        <li><strong>Dai una mano alla Sezione</strong>: spunti nel programma le gite che guidi, come capogita o co-capogita, dall’anno del corso in poi e, raggiunte almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni in totale, chiedi il versamento: il responsabile verifica, poi il cassiere ti versa il contributo.</li>
       </ol>
       <details class="voce"><summary><strong>Quanto paga il fondo</strong></summary>
         <table><tbody>
@@ -149,7 +149,7 @@ function concludi(x, programma) {
       </form>`;
   const gite = x.gite ?? 0, giorni = x.giorni ?? 0, bastano = gite >= MIN_GITE && giorni >= MIN_GIORNI;
   // le gite già scelte restano anche se nel frattempo non sono più nel programma
-  const fatte = JSON.parse(x.programma), scelte = new Set(fatte.map((g) => g.id));
+  const fatte = JSON.parse(x.programma).filter((g) => g.dal >= `${x.dal.slice(0, 4)}-01-01`), scelte = new Set(fatte.map((g) => g.id));
   const proposte = [...programma, ...fatte.filter((g) => !programma.some((p) => p.id === g.id))].sort((p, q) => q.dal.localeCompare(p.dal));
   return html`
     <div class="passo">
@@ -161,19 +161,14 @@ function concludi(x, programma) {
     </div>
     <div class="passo">
       <h3>2. Attività per la Sezione</h3>
-      <p>Servono almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni in totale: finora <strong>${gite} gite, ${giorni} giorni</strong>. Aggiornale quando vuoi durante l’anno.</p>
+      <p>Servono almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni in totale: finora <strong>${gite} gite, ${giorni} giorni</strong>. Spunta le gite man mano, durante l’anno.</p>
       <form method="post" action="/rimborsi/${x.id}">
-        <fieldset class="scegli"><legend>Le tue gite nel programma, dal 1.1.${x.dal.slice(0, 4)}</legend>
+        <fieldset class="scegli"><legend>Le tue gite nel programma, dal 1.1.${x.dal.slice(0, 4)} a oggi</legend>
           ${proposte.length ? proposte.map((g) => html`
           <label class="spunta"><input type="checkbox" name="gita" value="${g.id}"${scelte.has(g.id) ? crudo(" checked") : ""}> <span>${g.titolo}<small>${quandoGita(g)} · ${g.giorni === 1 ? "1 giorno" : `${g.giorni} giorni`}</small></span></label>`)
-          : html`<p class="muted">Nel programma non c’è ancora nessuna gita fatta con il tuo nome come capogita.</p>`}
+          : html`<p class="muted">Nel programma non c’è ancora nessuna gita fatta dal 1.1.${x.dal.slice(0, 4)} con il tuo nome come capogita o co-capogita.</p>`}
         </fieldset>
-        <p class="muted">Le gite arrivano dal programma di Droptour, con il nome del capogita. Se ne manca una, scrivila qui sotto.</p>
-        <div class="coppia">
-          <label>Altre gite o attività, fuori programma <input type="number" name="altre_gite" min="0" max="200" inputmode="numeric" value="${x.altre_gite ?? 0}"></label>
-          <label>Giorni di queste attività <input type="number" name="altri_giorni" min="0" max="366" inputmode="numeric" value="${x.altri_giorni ?? 0}"></label>
-        </div>
-        <label>Quali, con le date <textarea name="attivita" rows="4" maxlength="3000">${x.attivita}</textarea></label>
+        <p class="muted">Contano solo le gite del programma di Droptour dall’anno del corso in poi, come capogita o co-capogita. Se ne manca una, controlla su Droptour che ci sia il tuo nome.</p>
         <button name="azione" value="attivita"${x.attestato ? "" : html` class="primario"`}>Salva</button>
         ${x.attestato ? html`<button name="azione" value="concludi" class="primario">Salva e chiedi il versamento</button>` : ""}
       </form>
@@ -210,9 +205,8 @@ async function chiedi(c) {
   return vai("/rimborsi?ok=domanda");
 }
 
-// le attività come testo: le gite del programma, poi quelle fuori programma
-const attivitaTesto = (x) => [...JSON.parse(x.programma).map((g) => `- ${quandoGita(g)}: ${g.titolo} (${g.giorni === 1 ? "1 giorno" : `${g.giorni} giorni`})`),
-  ...(x.altre_gite || x.altri_giorni ? [`Fuori programma: ${x.altre_gite} gite, ${x.altri_giorni} giorni${x.attivita ? `\n${x.attivita}` : ""}`] : [])].join("\n");
+// le attività come testo: le gite del programma scelte
+const attivitaTesto = (x) => JSON.parse(x.programma).map((g) => `- ${quandoGita(g)}: ${g.titolo} (${g.giorni === 1 ? "1 giorno" : `${g.giorni} giorni`})`).join("\n");
 
 const riassunto = (x) => `${x.corso}\n${TIPI[x.tipo][0]}\nEnte: ${x.ente}\nData: ${periodo(x)}\nQuota: ${franchi(x.costo)}`;
 
@@ -254,23 +248,20 @@ async function cambiaMia(c, x) {
     return vai("/rimborsi?ok=attestato");
   }
 
-  const [altre_gite, altri_giorni] = ["altre_gite", "altri_giorni"].map((k) => /^\d{0,3}$/.test(f.get(k) || "") ? Number(f.get(k) || 0) : -1), attivita = testo(f.get("attivita"), 3000, true);
-  if (altre_gite < 0 || altri_giorni < 0 || altre_gite > 200 || altri_giorni > 366) throw new Errore("Controlla il numero di gite e di giorni fuori programma.");
-  if (altre_gite && !altri_giorni) throw new Errore("Scrivi anche quanti giorni sono durate le attività fuori programma.");
-  if ((altre_gite || altri_giorni) && !attivita) throw new Errore("Scrivi quali attività fuori programma hai fatto, con le date.");
-  // si possono scegliere solo le proprie gite del programma, o quelle già scelte prima; dell'elenco si tiene una copia
-  const prima = JSON.parse(x.programma), possibili = [...await mieGite(env, c.io, `${x.dal.slice(0, 4)}-01-01`), ...prima];
+  // contano solo le proprie gite del programma (capogita o co-capogita) dal 1° gennaio dell'anno del corso, niente fuori programma;
+  // restano valide quelle già scelte prima; dell'elenco si tiene una copia
+  const da = `${x.dal.slice(0, 4)}-01-01`, prima = JSON.parse(x.programma).filter((g) => g.dal >= da), possibili = [...await mieGite(env, c.io, da), ...prima];
   const ids = new Set(f.getAll("gita").map(Number));
   const programma = [...new Map(possibili.filter((g) => ids.has(g.id)).map((g) => [g.id, { id: g.id, titolo: g.titolo, dal: g.dal, al: g.al, giorni: g.giorni }])).values()]
     .sort((p, q) => p.dal.localeCompare(q.dal));
-  const gite = programma.length + altre_gite, giorni = programma.reduce((s, g) => s + g.giorni, 0) + altri_giorni;
-  const campi = { programma: JSON.stringify(programma), altre_gite, altri_giorni, gite, giorni, attivita };
+  const gite = programma.length, giorni = programma.reduce((s, g) => s + g.giorni, 0);
+  const campi = { programma: JSON.stringify(programma), gite, giorni };
   if (azione === "attivita") {
     if (!(await passa(c, "rimborsi", x, `Attività: ${gite} gite, ${giorni} giorni`, campi))) throw new Errore("La domanda è già cambiata: ricarica la pagina.", 409);
     return vai("/rimborsi?ok=attivita");
   }
   if (!x.attestato) throw new Errore("Prima carica l’attestato del corso.");
-  if (gite < MIN_GITE || giorni < MIN_GIORNI) throw new Errore(`Per il versamento servono almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni in totale: ora sono ${gite} gite e ${giorni} giorni. Salva le attività e torna quando li hai raggiunti; per un caso particolare scrivi al responsabile.`);
+  if (gite < MIN_GITE || giorni < MIN_GIORNI) throw new Errore(`Per il versamento servono almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni in totale: ora sono ${gite} gite e ${giorni} giorni. Salva le gite e torna quando li hai raggiunti; per un caso particolare scrivi al responsabile.`);
   if (!(await passa(c, "rimborsi", x, `Versamento chiesto: ${gite} gite, ${giorni} giorni`, { ...campi, stato: "verifica", messaggio: "" }))) {
     throw new Errore("La domanda è già cambiata: ricarica la pagina.", 409);
   }
@@ -295,7 +286,7 @@ function corpo(x, conCorso = false) {
     ${x.contributo !== null && x.seduta ? html`<p>Contributo${x.stato === "versata" ? " versato" : ""}: <strong>${franchi(x.contributo)}</strong> · comitato del ${dataCh(x.seduta)}, budget ${x.anno}</p>` : ""}
     ${x.note ? html`<p class="testo muted">Osservazioni: ${x.note}</p>` : ""}
     ${x.messaggio ? html`<p class="testo nota">${x.messaggio}</p>` : ""}
-    ${(x.stato !== "approvata" || conCorso) && x.gite !== null ? html`<p class="testo">Gite: ${x.gite} · giorni: ${x.giorni}\n${attivitaTesto(x)}</p>` : ""}
+    ${(x.stato !== "approvata" || conCorso) && x.gite ? html`<p class="testo">Gite: ${x.gite} · giorni: ${x.giorni}\n${attivitaTesto(x)}</p>` : ""}
     ${(x.stato !== "approvata" || conCorso) && x.attestato ? html`<p><a href="/rimborsi/${x.id}/attestato">Attestato</a>${x.ricevuta ? html` · <a href="/rimborsi/${x.id}/ricevuta">Ricevuta</a>` : ""}</p>` : ""}`;
 }
 
@@ -315,7 +306,7 @@ const daDecidere = (env) => domande(env, "r.stato IN ('inviata', 'lista') ORDER 
 const annoOggi = () => Math.max(DAL_ANNO, Number(oggi().slice(0, 4)));
 
 // solo per le prove: true lascia decidere e versare anche le proprie domande. Dopo le prove va rimesso a false
-export const PROPRIE = true;
+export const PROPRIE = false;
 const propria = (io, x) => !PROPRIE && x.persona === io.id;   // nessuno decide o versa a sé stesso
 
 const decide = (io) => haRuolo(io, "rimborsi");

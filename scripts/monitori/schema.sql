@@ -88,12 +88,9 @@ CREATE TABLE IF NOT EXISTS rimborsi (
   anno INTEGER,                      -- budget su cui pesa
   seduta TEXT,                       -- data della decisione
   messaggio TEXT NOT NULL DEFAULT '',
-  gite INTEGER,                      -- totali: gite del programma scelte + quelle fuori programma
+  gite INTEGER,                      -- totali delle gite del programma scelte
   giorni INTEGER,
   programma TEXT NOT NULL DEFAULT '[]',-- JSON: copia delle gite del programma scelte (id, titolo, dal, al, giorni)
-  altre_gite INTEGER,                -- fuori programma
-  altri_giorni INTEGER,
-  attivita TEXT NOT NULL DEFAULT '',
   attestato TEXT,                    -- nomi dei file in R2
   ricevuta TEXT,
   creata TEXT NOT NULL,
