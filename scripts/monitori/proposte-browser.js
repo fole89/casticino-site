@@ -1,7 +1,7 @@
 // Proposte di gite, nel browser. proposte.js mette la funzione nella pagina così com'è: non può usare niente che stia fuori da lei.
 // - Modulo: la difficoltà mostra solo la scala della tipologia scelta; gli asterischi seguono i campi obbligatori; la data fine
 //   parte dalla data d'inizio (come gita_form.html di cas-calendario). Senza JavaScript si vedono tutte le scale e controlla il servizio.
-// - Calendario: vista dell'anno (due mesi per riga) e del mese, con le gite come barre su più giorni, come calendario.js di
+// - Calendario: i dodici mesi uno sotto l'altro, a tutta larghezza, con le gite come barre su più giorni, come calendario.js di
 //   cas-calendario senza la proiezione (quella resta là). Senza JavaScript resta l'elenco delle gite.
 
 function browser() {
@@ -36,12 +36,10 @@ function browser() {
   const { anno, colori, gite } = JSON.parse(datiNodo.textContent);
   const MESI = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
   const SETT = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
-  const titolo = document.getElementById("titolo-calendario"), indietro = document.getElementById("indietro");
   const iso = (d) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
   const piu = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const leggi = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
   const capi = (t) => t.capogita + (t.co ? ` + ${t.co}` : "");
-  let mese = null;
 
   const limiti = (m) => {
     const primo = new Date(anno, m, 1), ultimo = new Date(anno, m + 1, 0);
@@ -75,30 +73,24 @@ function browser() {
     a.append(nodo("span", "", p.t.nome), nodo("span", "", capi(p.t)));
     return a;
   };
-  const meseCarta = (m, grande) => {
-    const carta = nodo("div", grande ? "mese mese--grande" : "mese"), h = nodo("h3");
-    if (grande) h.textContent = `${MESI[m]} ${anno}`;
-    else { const b = nodo("button", "", MESI[m]); b.type = "button"; b.onclick = () => { mese = m; disegna(); }; h.append(b); }
-    carta.append(h);
+  // un mese per riga, a tutta larghezza; le barre si fermano ai bordi del mese
+  const meseCarta = (m) => {
+    const carta = nodo("div", "mese"), ms = iso(new Date(anno, m, 1)), me = iso(new Date(anno, m + 1, 1));
+    carta.append(nodo("h3", "", `${MESI[m]} ${anno}`));
     const nomi = nodo("div", "sett-nomi"); SETT.forEach((x) => nomi.append(nodo("span", "", x))); carta.append(nomi);
-    const { inizio, settimane } = limiti(m), ms = iso(new Date(anno, m, 1)), me = iso(new Date(anno, m + 1, 1));
+    const { inizio, settimane } = limiti(m);
     for (let w = 0; w < settimane; w++) {
       const ws = piu(inizio, w * 7), we = piu(ws, 7), giorni = nodo("div", "giorni");
       for (let i = 0; i < 7; i++) { const d = piu(ws, i); giorni.append(nodo("span", d.getMonth() === m ? "" : "fuori", String(d.getDate()))); }
       carta.append(giorni);
-      const lista = corsie(pezzi(ws, we, grande ? null : ms, grande ? null : me));
+      const lista = corsie(pezzi(ws, we, ms, me));
       if (lista.length) { const b = nodo("div", "barre"); lista.forEach((p) => b.append(barra(p))); carta.append(b); }
     }
     return carta;
   };
-  function disegna() {
-    titolo.textContent = mese === null ? `Calendario ${anno}` : `${MESI[mese]} ${anno}`;
-    indietro.hidden = mese === null;
-    if (mese === null) { const g = nodo("div", "anno"); for (let m = 0; m < 12; m++) g.append(meseCarta(m, false)); dove.replaceChildren(g); }
-    else dove.replaceChildren(meseCarta(mese, true));
-  }
-  indietro.onclick = () => { mese = null; disegna(); };
-  disegna();
+  const anni = nodo("div", "anno");
+  for (let m = 0; m < 12; m++) anni.append(meseCarta(m));
+  dove.replaceChildren(anni);
 }
 
 export const SCRIPT = `(${browser})();`;
