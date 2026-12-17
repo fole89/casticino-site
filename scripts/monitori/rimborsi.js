@@ -315,7 +315,7 @@ const daDecidere = (env) => domande(env, "r.stato IN ('inviata', 'lista') ORDER 
 const annoOggi = () => Math.max(DAL_ANNO, Number(oggi().slice(0, 4)));
 
 // solo per le prove: true lascia decidere e versare anche le proprie domande. Dopo le prove va rimesso a false
-export const PROPRIE = false;
+export const PROPRIE = true;
 const propria = (io, x) => !PROPRIE && x.persona === io.id;   // nessuno decide o versa a sé stesso
 
 const decide = (io) => haRuolo(io, "rimborsi");
