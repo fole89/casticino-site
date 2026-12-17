@@ -21,7 +21,7 @@ const FATTO = {
   ordinata: "Comanda inviata: ti abbiamo mandato un riassunto per e-mail.", ritirata: "Comanda ritirata.",
   comanda: "Comanda aggiornata.",
   domanda: "Domanda inviata: ti abbiamo mandato un riassunto per e-mail.", domanda_ritirata: "Domanda ritirata.",
-  conclusa: "Richiesta di versamento inviata.", rimborso: "Domanda aggiornata.",
+  conclusa: "Richiesta di versamento inviata.", rimborso: "Domanda aggiornata.", attestato: "Attestato caricato.", attivita: "Attività salvate.",
   noleggio: "Richiesta aggiornata.",
   spesa_chiesta: "Richiesta inviata: ti abbiamo mandato un riassunto per e-mail.", spesa_ritirata: "Richiesta ritirata.", spesa: "Richiesta aggiornata.",
   impostazioni: "Impostazioni salvate.", avviso: "Avviso pubblicato: si vede da subito.", avviso_tolto: "Avviso tolto.",
@@ -633,6 +633,9 @@ li+li{margin-top:6px}
 .comanda{margin-bottom:16px;padding:clamp(18px,2.2vw,26px) clamp(18px,2.2vw,26px) 8px;border:1px solid var(--line-strong)}
 .comanda>form{margin-bottom:20px}
 .comanda ul{margin:0 0 16px;padding-left:20px}
+.passo{margin-bottom:16px;padding-top:12px;border-top:1px solid var(--line)}
+.passo h3{margin:0 0 6px;font-size:17px;font-weight:650}
+.passo form{margin-bottom:12px}
 .testa{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;margin:0 0 4px}
 .testa strong{font-size:19px;font-weight:650;line-height:1.25;letter-spacing:-.015em}
 .stato{padding:3px 10px;background:var(--surface-2);font-size:14px;font-weight:600;line-height:1.5}

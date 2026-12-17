@@ -366,12 +366,12 @@ async function mieDaFare({ env, io }) {
   const [mie, corsi, quote] = await Promise.all([env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM comande WHERE monitore = ?1 AND stato = 'da_pagare') AS pagare,
             (SELECT COUNT(*) FROM comande WHERE monitore = ?1 AND stato = 'arrivata') AS ritirare,
-            (SELECT COUNT(*) FROM rimborsi WHERE persona = ?1 AND stato = 'approvata' AND al <= ?2) AS concludere`
+            (SELECT COUNT(*) FROM rimborsi WHERE persona = ?1 AND stato = 'approvata' AND al <= ?2 AND attestato IS NULL) AS concludere`
   ).bind(io.id, oggi()).first(), formazioneDaFare(env, io), tasseDaFare(env, io)]);
   return [
     ["/materiale", mie.pagare, ["La tua comanda è da pagare", "Le tue comande da pagare"]],
     ["/materiale", mie.ritirare, ["La tua comanda è arrivata: da ritirare", "Le tue comande arrivate, da ritirare"]],
-    ["/rimborsi", mie.concludere, ["Il tuo corso è finito: carica l’attestato e chiedi il versamento", "I tuoi corsi finiti: carica gli attestati e chiedi il versamento"]],
+    ["/rimborsi", mie.concludere, ["Il tuo corso è finito: carica l’attestato", "I tuoi corsi finiti: carica gli attestati"]],
     ["/formazione", corsi.concludere, ["Il tuo corso è finito: segnalo come concluso", "I tuoi corsi finiti: segnali come conclusi"]],
     ["/formazione", corsi.scadenze, ["Un tuo corso è scaduto o scade presto: serve un aggiornamento", "I tuoi corsi scaduti o in scadenza: serve un aggiornamento"]],
     ["/quota", quote, ["Quota d’iscrizione da dichiarare per una tua gita", "Quota d’iscrizione da dichiarare per le tue gite"]],

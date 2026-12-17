@@ -9,7 +9,7 @@
 
 import {
   haRuolo,
-  Errore, html, pagina, modulo, vai, testo, mail, oggi, dataCh, dataValida, franchi, centesimi, controllaIban, giorno,
+  Errore, html, pagina, modulo, vai, testo, mail, oggi, piuGiorni, dataCh, dataValida, franchi, centesimi, controllaIban, giorno,
   responsabili, passa, registro, storia, archivia, invia,
 } from "./comune.js";
 import { DISCIPLINE } from "./corsi-gs.js";
@@ -83,8 +83,8 @@ async function paginaRimborsi(c, { d = {}, errore = "" } = {}) {
       <ol>
         <li><strong>Fai domanda</strong> prima del corso, entro il 30 gennaio dell’anno in cui si svolge.</li>
         <li><strong>Il comitato decide</strong>, in ordine di arrivo. Se il budget dell’anno è esaurito entri in lista d’attesa, con la precedenza per l’anno dopo.</li>
-        <li><strong>Concludi il corso e dai una mano alla Sezione</strong>: almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni di attività in totale.</li>
-        <li><strong>Carichi l’attestato</strong>: il responsabile verifica corso e attività, poi il cassiere ti versa il contributo.</li>
+        <li><strong>Carichi l’attestato</strong> appena finito il corso.</li>
+        <li><strong>Dai una mano alla Sezione</strong>: segni le attività durante l’anno e, raggiunte almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni in totale, chiedi il versamento: il responsabile verifica, poi il cassiere ti versa il contributo.</li>
       </ol>
       <details class="voce"><summary><strong>Quanto paga il fondo</strong></summary>
         <table><tbody>
@@ -134,19 +134,38 @@ async function paginaRimborsi(c, { d = {}, errore = "" } = {}) {
     </section>`, errore ? 400 : 200);
 }
 
+// dopo l'approvazione, due parti separate: l'attestato appena finito il corso, le attività quando ci sono (spesso durante l'anno)
 function concludi(x) {
+  const file = (nome, etichetta, obbligo) => html`<label>${etichetta} <input type="file" name="${nome}"${obbligo ? html` required` : ""} accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></label>`;
+  const caricaAttestato = html`
+      <form method="post" action="/rimborsi/${x.id}" enctype="multipart/form-data">
+        ${file("attestato", "Attestato del corso (PDF o foto, al massimo 10 MB)", true)}
+        ${file("ricevuta", "Ricevuta della quota (facoltativa)", false)}
+        <button name="azione" value="attestato" class="primario">${x.attestato ? "Sostituisci" : "Carica l’attestato"}</button>
+      </form>`;
+  const gite = x.gite ?? 0, giorni = x.giorni ?? 0, bastano = gite >= MIN_GITE && giorni >= MIN_GIORNI;
   return html`
-    <form method="post" action="/rimborsi/${x.id}" enctype="multipart/form-data">
-      <p><strong>Corso concluso?</strong> Servono almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni di attività per la Sezione, gite comprese.</p>
-      <div class="coppia">
-        <label>Gite organizzate <input type="number" name="gite" required min="0" max="200" inputmode="numeric" value="${x.gite}"></label>
-        <label>Giorni in totale <input type="number" name="giorni" required min="0" max="366" inputmode="numeric" value="${x.giorni}"></label>
-      </div>
-      <label>Quali attività, con le date <textarea name="attivita" rows="5" required maxlength="3000">${x.attivita}</textarea></label>
-      <label>Attestato del corso (PDF o foto, al massimo 10 MB) <input type="file" name="attestato" required accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></label>
-      <label>Ricevuta della quota (facoltativa) <input type="file" name="ricevuta" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></label>
-      <button name="azione" value="concludi" class="primario">Chiedi il versamento</button>
-    </form>`;
+    <div class="passo">
+      <h3>1. Attestato del corso</h3>
+      ${x.al > oggi() ? html`<p class="muted">Lo carichi quando il corso è finito, dal ${dataCh(piuGiorni(x.al, 1))}.</p>`
+        : x.attestato ? html`<p>Caricato: <a href="/rimborsi/${x.id}/attestato">Attestato</a>${x.ricevuta ? html` · <a href="/rimborsi/${x.id}/ricevuta">Ricevuta</a>` : ""}</p>
+      <details class="elimina"><summary>Sostituisci…</summary>${caricaAttestato}</details>`
+        : caricaAttestato}
+    </div>
+    <div class="passo">
+      <h3>2. Attività per la Sezione</h3>
+      <p>Servono almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni in totale, gite comprese: finora <strong>${gite} gite, ${giorni} giorni</strong>. Aggiornale quando vuoi durante l’anno.</p>
+      <form method="post" action="/rimborsi/${x.id}">
+        <div class="coppia">
+          <label>Gite organizzate <input type="number" name="gite" required min="0" max="200" inputmode="numeric" value="${gite}"></label>
+          <label>Giorni in totale <input type="number" name="giorni" required min="0" max="366" inputmode="numeric" value="${giorni}"></label>
+        </div>
+        <label>Quali attività, con le date <textarea name="attivita" rows="5" maxlength="3000">${x.attivita}</textarea></label>
+        <button name="azione" value="attivita"${x.attestato ? "" : html` class="primario"`}>Salva</button>
+        ${x.attestato ? html`<button name="azione" value="concludi" class="primario">Salva e chiedi il versamento</button>` : ""}
+      </form>
+      ${!x.attestato ? html`<p class="muted">Il versamento lo chiedi quando ci sono l’attestato e le attività.</p>` : !bastano ? html`<p class="muted">Il versamento lo chiedi quando hai raggiunto il minimo.</p>` : ""}
+    </div>`;
 }
 
 async function chiedi(c) {
@@ -197,24 +216,38 @@ async function cambiaMia(c, x) {
     if (x.stato === "approvata") await avvisaResponsabili(c, `Rimborso formazione: domanda n. ${x.id} ritirata`, `${x.nome} ha ritirato la domanda n. ${x.id}, già approvata: il suo contributo torna nel budget.`);
     return vai("/rimborsi?ok=domanda_ritirata");
   }
-  if (f.get("azione") !== "concludi") throw new Errore("Azione non prevista.");
+  const azione = f.get("azione");
+  if (!["attestato", "attivita", "concludi"].includes(azione)) throw new Errore("Azione non prevista.");
   if (x.stato !== "approvata") throw new Errore(`La domanda è «${STATI[x.stato]}».`, 409);
-  if (x.al > oggi()) throw new Errore(`Il corso finisce il ${dataCh(x.al)}: torna quando è concluso.`);
-  const [gite, giorni] = ["gite", "giorni"].map((k) => /^\d{1,3}$/.test(f.get(k)) ? Number(f.get(k)) : -1), attivita = testo(f.get("attivita"), 3000, true);
-  if (gite < MIN_GITE || giorni < MIN_GIORNI) throw new Errore(`Per il versamento servono almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni in totale. Torna quando li hai raggiunti; per un caso particolare scrivi al responsabile.`);
-  if (!attivita) throw new Errore("Scrivi quali attività hai fatto, con le date.");
 
-  const attestato = await archivia(env, f.get("attestato"), "rimborsi", TIPI_FILE, MAX_FILE);
-  if (!attestato) throw new Errore("Manca l’attestato del corso.");
-  let ricevuta = null, fatto = false;
-  try {
-    ricevuta = await archivia(env, f.get("ricevuta"), "rimborsi", TIPI_FILE, MAX_FILE);
-    fatto = await passa(c, "rimborsi", x, `Versamento chiesto: ${gite} gite, ${giorni} giorni`, { stato: "verifica", gite, giorni, attivita, attestato: attestato.chiave, ricevuta: ricevuta ? ricevuta.chiave : x.ricevuta, messaggio: "" });
-    if (!fatto) throw new Errore("La domanda è già cambiata: ricarica la pagina.", 409);
-  } finally {
-    // restano solo i file in uso: i nuovi se è andata bene, altrimenti quelli di prima
-    const via = fatto ? [x.attestato, ricevuta && x.ricevuta] : [attestato.chiave, ricevuta && ricevuta.chiave];
-    if (via.some(Boolean)) await env.ARCHIVIO.delete(via.filter(Boolean));
+  if (azione === "attestato") {
+    if (x.al > oggi()) throw new Errore(`Il corso finisce il ${dataCh(x.al)}: l’attestato lo carichi quando è concluso.`);
+    const attestato = await archivia(env, f.get("attestato"), "rimborsi", TIPI_FILE, MAX_FILE);
+    if (!attestato) throw new Errore("Manca l’attestato del corso.");
+    let ricevuta = null, fatto = false;
+    try {
+      ricevuta = await archivia(env, f.get("ricevuta"), "rimborsi", TIPI_FILE, MAX_FILE);
+      fatto = await passa(c, "rimborsi", x, x.attestato ? "Attestato sostituito" : "Attestato caricato", { attestato: attestato.chiave, ricevuta: ricevuta ? ricevuta.chiave : x.ricevuta });
+      if (!fatto) throw new Errore("La domanda è già cambiata: ricarica la pagina.", 409);
+    } finally {
+      // restano solo i file in uso: i nuovi se è andata bene, altrimenti quelli di prima
+      const via = fatto ? [x.attestato, ricevuta && x.ricevuta] : [attestato.chiave, ricevuta && ricevuta.chiave];
+      if (via.some(Boolean)) await env.ARCHIVIO.delete(via.filter(Boolean));
+    }
+    return vai("/rimborsi?ok=attestato");
+  }
+
+  const [gite, giorni] = ["gite", "giorni"].map((k) => /^\d{1,3}$/.test(f.get(k)) ? Number(f.get(k)) : -1), attivita = testo(f.get("attivita"), 3000, true);
+  if (gite < 0 || giorni < 0 || gite > 200 || giorni > 366) throw new Errore("Controlla il numero di gite e di giorni.");
+  if (azione === "attivita") {
+    if (!(await passa(c, "rimborsi", x, `Attività: ${gite} gite, ${giorni} giorni`, { gite, giorni, attivita }))) throw new Errore("La domanda è già cambiata: ricarica la pagina.", 409);
+    return vai("/rimborsi?ok=attivita");
+  }
+  if (!x.attestato) throw new Errore("Prima carica l’attestato del corso.");
+  if (gite < MIN_GITE || giorni < MIN_GIORNI) throw new Errore(`Per il versamento servono almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni in totale. Salva le attività e torna quando li hai raggiunti; per un caso particolare scrivi al responsabile.`);
+  if (!attivita) throw new Errore("Scrivi quali attività hai fatto, con le date.");
+  if (!(await passa(c, "rimborsi", x, `Versamento chiesto: ${gite} gite, ${giorni} giorni`, { stato: "verifica", gite, giorni, attivita, messaggio: "" }))) {
+    throw new Errore("La domanda è già cambiata: ricarica la pagina.", 409);
   }
   await avvisaResponsabili(c, `Rimborso formazione: domanda n. ${x.id} da verificare`,
     `${x.nome} ha concluso il corso «${x.corso}» e chiede il versamento di ${franchi(x.contributo)}: controlla l’attestato e le attività.\n\nGite: ${gite} · giorni: ${giorni}\n\n${attivita}`);
@@ -237,8 +270,8 @@ function corpo(x, conCorso = false) {
     ${x.contributo !== null && x.seduta ? html`<p>Contributo${x.stato === "versata" ? " versato" : ""}: <strong>${franchi(x.contributo)}</strong> · comitato del ${dataCh(x.seduta)}, budget ${x.anno}</p>` : ""}
     ${x.note ? html`<p class="testo muted">Osservazioni: ${x.note}</p>` : ""}
     ${x.messaggio ? html`<p class="testo nota">${x.messaggio}</p>` : ""}
-    ${x.attestato && x.stato !== "approvata" ? html`<p class="testo">Gite: ${x.gite} · giorni: ${x.giorni}\n${x.attivita}</p>
-    <p><a href="/rimborsi/${x.id}/attestato">Attestato</a>${x.ricevuta ? html` · <a href="/rimborsi/${x.id}/ricevuta">Ricevuta</a>` : ""}</p>` : ""}`;
+    ${(x.stato !== "approvata" || conCorso) && x.gite !== null ? html`<p class="testo">Gite: ${x.gite} · giorni: ${x.giorni}${x.attivita ? `\n${x.attivita}` : ""}</p>` : ""}
+    ${(x.stato !== "approvata" || conCorso) && x.attestato ? html`<p><a href="/rimborsi/${x.id}/attestato">Attestato</a>${x.ricevuta ? html` · <a href="/rimborsi/${x.id}/ricevuta">Ricevuta</a>` : ""}</p>` : ""}`;
 }
 
 // ------------------------------------------------------------------ responsabile
@@ -349,7 +382,7 @@ async function cambia(c, id) {
     condizione = [`(SELECT COALESCE(SUM(contributo), 0) FROM rimborsi WHERE anno = ? AND stato IN ${IMPEGNATE}) + ? <= ?`, anno, contributo, BUDGET];
     fatto = `Approvata: ${franchi(contributo)}, seduta del ${dataCh(seduta)}, budget ${anno}`; oggetto = "approvata";
     frase = `il comitato ha approvato la tua domanda n. ${id} per «${x.corso}».\n\nContributo: ${franchi(contributo)}\n\n` +
-      `Lo versiamo quando hai concluso il corso e raggiunto almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni di attività per la Sezione. A quel punto carica l’attestato qui sotto.`;
+      `Alla fine del corso carica l’attestato; poi, quando hai raggiunto almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni di attività per la Sezione, chiedi il versamento.`;
   } else if (azione === "lista") {
     nuovi = { stato: "lista" }; fatto = "Messa in lista d’attesa"; oggetto = "in lista d’attesa";
     frase = `il budget di quest’anno per la formazione è esaurito. La tua domanda n. ${id} per «${x.corso}» è in lista d’attesa, con la precedenza per l’anno prossimo.`;
@@ -361,7 +394,7 @@ async function cambia(c, id) {
     frase = `abbiamo verificato l’attestato e le attività della domanda n. ${id} per «${x.corso}». Il cassiere ti verserà ${franchi(x.contributo)} sul conto indicato.`;
   } else if (azione === "rimanda") {
     nuovi = { stato: "approvata", messaggio }; fatto = `Da completare: ${messaggio}`; oggetto = "da completare";
-    frase = `per versare il contributo della domanda n. ${id} manca ancora qualcosa:\n\n${messaggio}\n\nCompleta i dati e invia di nuovo la richiesta di versamento, con l’attestato.`;
+    frase = `per versare il contributo della domanda n. ${id} manca ancora qualcosa:\n\n${messaggio}\n\nCorreggi quello che manca e chiedi di nuovo il versamento.`;
   } else {
     if (contributo > x.contributo) throw new Errore(`Il comitato ha approvato ${franchi(x.contributo)}: non si può versare di più.`);
     nuovi = { stato: "versata", contributo }; fatto = `Versati ${franchi(contributo)}`; oggetto = "contributo versato";
