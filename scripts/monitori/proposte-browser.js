@@ -66,7 +66,7 @@ function browser() {
     });
   };
   const barra = (p) => {
-    const a = nodo("a", "barra");
+    const a = nodo("a", "pg-barra");
     a.href = p.t.url; a.title = `${p.t.nome} — ${capi(p.t)}`;
     a.style.background = colori[p.t.tipo] || "#537c70";
     a.style.gridColumn = `${p.col} / span ${p.larghezza}`; a.style.gridRow = String(p.corsia);
@@ -75,20 +75,20 @@ function browser() {
   };
   // un mese per riga, a tutta larghezza; le barre si fermano ai bordi del mese
   const meseCarta = (m) => {
-    const carta = nodo("div", "mese"), ms = iso(new Date(anno, m, 1)), me = iso(new Date(anno, m + 1, 1));
+    const carta = nodo("div", "pg-mese"), ms = iso(new Date(anno, m, 1)), me = iso(new Date(anno, m + 1, 1));
     carta.append(nodo("h3", "", `${MESI[m]} ${anno}`));
-    const nomi = nodo("div", "sett-nomi"); SETT.forEach((x) => nomi.append(nodo("span", "", x))); carta.append(nomi);
+    const nomi = nodo("div", "pg-sett-nomi"); SETT.forEach((x) => nomi.append(nodo("span", "", x))); carta.append(nomi);
     const { inizio, settimane } = limiti(m);
     for (let w = 0; w < settimane; w++) {
-      const ws = piu(inizio, w * 7), we = piu(ws, 7), giorni = nodo("div", "giorni");
-      for (let i = 0; i < 7; i++) { const d = piu(ws, i); giorni.append(nodo("span", d.getMonth() === m ? "" : "fuori", String(d.getDate()))); }
+      const ws = piu(inizio, w * 7), we = piu(ws, 7), giorni = nodo("div", "pg-giorni");
+      for (let i = 0; i < 7; i++) { const d = piu(ws, i); giorni.append(nodo("span", d.getMonth() === m ? "" : "pg-fuori", String(d.getDate()))); }
       carta.append(giorni);
       const lista = corsie(pezzi(ws, we, ms, me));
-      if (lista.length) { const b = nodo("div", "barre"); lista.forEach((p) => b.append(barra(p))); carta.append(b); }
+      if (lista.length) { const b = nodo("div", "pg-barre"); lista.forEach((p) => b.append(barra(p))); carta.append(b); }
     }
     return carta;
   };
-  const anni = nodo("div", "anno");
+  const anni = nodo("div", "pg-anno");
   for (let m = 0; m < 12; m++) anni.append(meseCarta(m));
   dove.replaceChildren(anni);
 }

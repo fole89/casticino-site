@@ -100,7 +100,7 @@ async function paginaProgramma(c) {
         : html`<p class="muted">Non hai ancora proposto gite da qui.</p>`}
     </section>
     <section class="piena programma"><h2 id="titolo-calendario">Calendario ${s.anno}</h2>
-      <div class="legenda">${Object.entries(TIPOLOGIE).map(([k, [nome, colore]]) => html`<span><i style="background:${colore}"></i>${k} · ${nome}</span>`)}</div>
+      <div class="pg-legenda">${Object.entries(TIPOLOGIE).map(([k, [nome, colore]]) => html`<span><i style="background:${colore}"></i>${k} · ${nome}</span>`)}</div>
       <div id="calendario">
         ${delAnno.length ? html`<ul class="elenco">${delAnno.map((r) => html`<li><span class="lungo"><a href="/proposte/${r.id}"><strong>${r.titolo}</strong></a><br><span class="muted">${periodo(r)} · ${r.tipologia} · ${capi(r)}</span></span></li>`)}</ul>`
           : html`<p class="muted">Ancora nessuna gita per il ${s.anno}.</p>`}
@@ -227,21 +227,21 @@ async function elimina(c, id) {
 
 // calendario: come calendario.css di cas-calendario, con i colori dell'area
 const STILE = `
-.legenda{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.legenda span{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid var(--line);font-size:12px}
-.legenda i{width:10px;height:10px;display:inline-block}
-.anno{display:grid;gap:28px}
-.mese{min-width:0}
-.mese h3{margin:0 0 10px;font-size:22px}
-.sett-nomi,.giorni,.barre{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.sett-nomi span{padding:6px 8px;font-size:13px;font-weight:650;color:var(--muted);background:var(--surface)}
-.giorni span{min-height:30px;padding:5px 8px;font-size:14px;font-weight:650;line-height:1.3;border-top:1px solid var(--line);border-left:1px solid var(--line)}
-.giorni span:last-child{border-right:1px solid var(--line)}
-.giorni span.fuori{color:transparent}
-.barre{grid-auto-rows:auto;padding:3px 0 6px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
-.mese>:last-child{border-bottom:1px solid var(--line)}
-.barra{display:flex;flex-direction:column;justify-content:center;min-width:0;margin:2px 3px;padding:5px 9px;color:#fff;text-decoration:none;font-size:13px;font-weight:650;line-height:1.3;overflow:hidden}
-.barra:hover{filter:brightness(.88);color:#fff}
-.barra span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.barra span+span{font-weight:450;opacity:.92}
+.pg-legenda{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.pg-legenda span{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid var(--line);font-size:12px}
+.pg-legenda i{width:10px;height:10px;display:inline-block}
+.pg-anno{display:grid;gap:28px}
+.pg-mese{min-width:0}
+.pg-mese h3{margin:0 0 10px;font-size:22px}
+.pg-sett-nomi,.pg-giorni,.pg-barre{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.pg-sett-nomi span{padding:6px 8px;font-size:13px;font-weight:650;color:var(--muted);background:var(--surface)}
+.pg-giorni span{min-height:30px;padding:5px 8px;font-size:14px;font-weight:650;line-height:1.3;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.pg-giorni span:last-child{border-right:1px solid var(--line)}
+.pg-giorni span.pg-fuori{color:transparent}
+.pg-barre{grid-auto-rows:auto;padding:3px 0 6px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.pg-mese>:last-child{border-bottom:1px solid var(--line)}
+.pg-barra{display:flex;flex-direction:column;justify-content:center;min-width:0;margin:2px 3px;padding:5px 9px;color:#fff;text-decoration:none;font-size:13px;font-weight:650;line-height:1.3;overflow:hidden}
+.pg-barra:hover{filter:brightness(.88);color:#fff}
+.pg-barra span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg-barra span+span{font-weight:450;opacity:.92}
 `;
