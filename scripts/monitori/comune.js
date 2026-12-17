@@ -2,6 +2,15 @@
 
 // ruoli oltre a quello di capogita semplice
 export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale", formazione: "Formazione", rimborsi: "Rimborsi", cassiere: "Cassiere", redazione: "Redattore" };
+// cosa può fare ognuno, per Gestione persone
+export const COSA_FANNO = {
+  amministrazione: "Dà gli accessi e i ruoli.",
+  materiale: "Gestisce il noleggio e le comande di materiale scontato.",
+  formazione: "Approva le richieste di corso, iscrive i capigita e segue le scadenze.",
+  rimborsi: "Riporta le decisioni del comitato sui rimborsi formazione.",
+  cassiere: "Conferma le quote d’iscrizione ricevute e versa i rimborsi formazione approvati.",
+  redazione: "Pubblica news, avvisi e testi dei guardiani, carica i documenti interni, approva gli annunci del mercatino.",
+};
 
 // messaggi dopo un'azione riuscita (?ok=…): testi fissi, mai presi dall'indirizzo
 const FATTO = {
@@ -234,7 +243,7 @@ const GESTIONE = [
     ["/gestione/quota", "Quota d’iscrizione", "Versamenti dei capigita e gite ancora da dichiarare.", "cassiere", "tasse", ["Versamento di quote d’iscrizione da controllare", "Versamenti di quote d’iscrizione da controllare"]],
   ] },
   { tema: "Redazione", voci: [
-    ["/gestione/documenti", "Documenti interni", "Carica, sostituisci o togli i documenti dell’area riservata.", "amministrazione"],
+    ["/gestione/documenti", "Documenti interni", "Carica, sostituisci o togli i documenti dell’area riservata.", "redazione"],
     ["/redazione/news", "News", "Scrivi e correggi le news del sito.", "redazione"],
     ["/redazione/avvisi", "Avvisi", "La barra in cima al sito e gli avvisi delle capanne.", "redazione"],
     ["/redazione/capanne", "Testi guardiani", "Foto, testo e persone di «Chi vi accoglie», per ogni capanna.", "redazione"],
@@ -506,6 +515,7 @@ textarea{resize:vertical}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(239,28,36,.18)}
 .codice{font-size:26px;letter-spacing:.12em}
 .spunta{display:flex;align-items:center;gap:10px}
+.spunta small{display:block;font-size:14px;font-weight:400;line-height:1.4;color:var(--muted)}
 .spunta input{flex:none;width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--accent)}
 .spunta:has(:disabled),input:disabled{color:var(--muted);cursor:not-allowed}
 input:disabled{background:var(--surface);opacity:1}

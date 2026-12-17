@@ -18,8 +18,8 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   L’ultimo amministratore non si può togliere: conviene averne almeno due.
   Chi ha nel database anche il ruolo `super` ha sempre tutti i ruoli: nelle pagine appare come un normale amministratore, ma
   nessuno può modificarlo né eliminarlo, nemmeno lui stesso. Nome, e-mail e ruoli si cambiano solo dal database; il ruolo si dà scrivendo tutti i ruoli (servono per gli avvisi via e-mail):
-  `UPDATE monitori SET ruoli = 'super,amministrazione,materiale,formazione,rimborsi,redazione' WHERE email = '…'`.
-- **Gestione documenti** (`/gestione/documenti`): solo PDF, fino a 20 MB, con titolo e categoria. Una categoria nuova si
+  `UPDATE monitori SET ruoli = 'super,amministrazione,materiale,formazione,rimborsi,cassiere,redazione' WHERE email = '…'`.
+- **Gestione documenti** (`/gestione/documenti`, ruolo *Redattore*): solo PDF, fino a 20 MB, con titolo e categoria. Una categoria nuova si
   crea scrivendone il nome. Sostituendo il PDF il link resta lo stesso.
 - **Acquisto materiale** (`/materiale`): il capogita scrive nome, quantità e link di ogni articolo. Non c’entra con il noleggio.
 - **Gestione comande** (`/gestione/materiale`, solo con il ruolo *Materiale*, che riceve anche l’e-mail di ogni
@@ -65,9 +65,9 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   2. Dopo la seduta si riporta la decisione: **Approvata** (contributo, data della seduta, anno del budget), **lista d’attesa**
      o **Non accolta**. Non si può superare il budget di 7500 franchi all’anno.
   3. Quando il corso è concluso e ci sono almeno 4 gite e 10 giorni di attività, il capogita carica l’attestato.
-  4. Si controlla e si fa il versamento, poi **Versato**: lo fa il cassiere, o chi ha il ruolo *Rimborsi*. Se manca qualcosa si rimanda la domanda con un messaggio.
+  4. Si controlla e si fa il versamento, poi **Versato**: lo fa solo il cassiere. Se manca qualcosa si rimanda la domanda con un messaggio.
 
-  Nessuno può decidere o versare la propria domanda: servono almeno due persone con questo ruolo. L’IBAN non compare mai
+  Nessuno può decidere o versare la propria domanda: servono almeno due persone con il ruolo *Rimborsi* e due con *Cassiere*. L’IBAN non compare mai
   nelle e-mail. Le domande concluse si cancellano dopo 24 mesi, con attestati e ricevute.
 - **Quota d’iscrizione** (`/quota` e `/gestione/quota`, ruolo *Cassiere*; nel codice e nel database «tasse»: `tasse.js`, QR-fattura in `qr.js`), **in prova**: la quota
   d’iscrizione alle gite, 5 franchi al giorno per partecipante (capogita e co-capogita esclusi), prevista dal 2028.

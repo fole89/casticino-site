@@ -1,7 +1,7 @@
 // Area riservata: contributi del fondo di promozione della formazione avanzata, secondo il regolamento del 25.8.2026
 // (in vigore dal 1.1.2027). Percentuali, importi e termini sono qui sotto: se cambia il regolamento, si aggiornano qui.
 // Il comitato decide in seduta; chi ha il ruolo «rimborsi» riporta qui la decisione. Il cassiere vede solo le domande da versare
-// e quelle versate, e conferma il versamento (lo può fare anche chi ha il ruolo «rimborsi»).
+// e quelle versate, e solo lui conferma il versamento.
 //
 //   inviata → (approva: contributo, anno, seduta) → approvata → (il capogita dimostra corso e attività) → da_versare → (versa) → versata
 //   inviata → lista (budget dell'anno esaurito) → approvata; rifiutata: con un motivo; ritirata: dal capogita
@@ -268,7 +268,7 @@ const annoOggi = () => Math.max(DAL_ANNO, Number(oggi().slice(0, 4)));
 
 const decide = (io) => haRuolo(io, "rimborsi");
 const PAGAMENTO = ["da_versare", "versata"];   // quello che vede il cassiere
-const altri = (x) => `È la tua domanda: la deve gestire un’altra persona con il ruolo «Rimborsi»${x.stato === "da_versare" ? " o «Cassiere»" : ""}.`;
+const altri = (x) => `È la tua domanda: la deve gestire un’altra persona con il ruolo «${x.stato === "da_versare" ? "Cassiere" : "Rimborsi"}».`;
 
 async function budget(env) {
   const anni = [annoOggi(), annoOggi() + 1];
@@ -312,7 +312,7 @@ function scheda(x, io, passi) {
         <label>Seduta del comitato <input type="date" name="seduta" required max="${oggi()}"></label>
         ${bottone("approva", "Approvata dal comitato: avvisa")}`) : ""}
       ${x.stato === "inviata" ? modulo(bottone("lista", "Budget esaurito: metti in lista d’attesa e avvisa", "")) : ""}
-      ${x.stato === "da_versare" ? html`
+      ${x.stato === "da_versare" && haRuolo(io, "cassiere") ? html`
         <p class="testo nota">IBAN: ${x.iban.replace(/(.{4})(?=.)/g, "$1 ")}\n${x.conto}</p>
         ${modulo(html`
         <label>Importo versato in franchi <input name="contributo" required inputmode="decimal" maxlength="12" value="${(x.contributo / 100).toFixed(2)}"></label>
@@ -332,6 +332,7 @@ async function cambia(c, id) {
   if (x.persona === c.io.id) throw new Errore(altri(x), 403);
   const da = { approva: ["inviata", "lista"], lista: ["inviata"], rifiuta: ["inviata", "lista", "approvata"], rimanda: ["da_versare"], versa: ["da_versare"] };
   if (!Object.hasOwn(da, azione)) throw new Errore("Azione non prevista.");
+  if (azione === "versa" && !haRuolo(c.io, "cassiere")) throw new Errore("Il versamento lo conferma il cassiere.", 403);
   if (!decide(c.io) && !["versa", "rimanda"].includes(azione)) throw new Errore("Questa decisione spetta a chi ha il ruolo «Rimborsi».", 403);
   if (!da[azione].includes(x.stato)) throw new Errore(`La domanda n. ${id} è già cambiata: ora è «${STATI[x.stato]}».`, 409);
 

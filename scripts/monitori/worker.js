@@ -20,7 +20,7 @@
 //   GITHUB_PROVA     un finto GitHub su localhost, al posto di quello vero
 
 import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./tasse.js";
-import { RUOLI, Errore, haRuolo, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
+import { RUOLI, COSA_FANNO, Errore, haRuolo, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi } from "./rimborsi.js";
 import { formazione, gestioneFormazione, formazioneDaFare } from "./formazione.js";
@@ -161,14 +161,19 @@ async function instrada(c) {
     if (!haRuolo(c.io, "redazione")) throw new Errore("Questa pagina è riservata ai redattori del sito.", 403);
     return annunci ? mercatino(c) : redazione(c);
   }
+  m = via.match(/^\/gestione\/documenti(?:\/(\d+))?$/);
+  if (m) {
+    if (!haRuolo(c.io, "redazione")) throw new Errore("Questa pagina è riservata ai redattori.", 403);
+    if (m[1]) { if (metodo === "POST") return cambiaDocumento(c, Number(m[1])); }
+    else return metodo === "POST" ? caricaDocumento(c) : paginaGestioneDocumenti(c);
+  }
   if (via.startsWith("/gestione/")) {
     if (!haRuolo(c.io, "amministrazione")) throw new Errore("Questa pagina è riservata all’amministrazione.", 403);
     if (via === "/gestione/persone") return metodo === "POST" ? aggiungiPersona(c) : paginaPersone(c);
-    if (via === "/gestione/documenti") return metodo === "POST" ? caricaDocumento(c) : paginaGestioneDocumenti(c);
     m = via.match(/^\/gestione\/persone\/richieste\/(\d+)$/);
     if (m && metodo === "POST") return decidiAccesso(c, Number(m[1]));
-    m = via.match(/^\/gestione\/(persone|documenti)\/(\d+)$/);
-    if (m && metodo === "POST") return (m[1] === "persone" ? cambiaPersona : cambiaDocumento)(c, Number(m[2]));
+    m = via.match(/^\/gestione\/persone\/(\d+)$/);
+    if (m && metodo === "POST") return cambiaPersona(c, Number(m[1]));
   }
   throw new Errore("Pagina non trovata.", 404);
 }
@@ -188,17 +193,17 @@ async function chiSono({ request, env }) {
 }
 
 // numeri nel menu di gestione: solo quello che aspetta un'azione di chi gestisce
-// (comande da accettare o col pagamento scaduto; noleggi da confermare; corsi da approvare o da iscrivere; annunci e accessi da approvare; domande da decidere o versare, esclusa la propria: per il cassiere solo da versare)
+// (comande da accettare o col pagamento scaduto; noleggi da confermare; corsi da approvare o da iscrivere; annunci e accessi da approvare; domande da decidere, o da versare per il cassiere, esclusa la propria)
 async function daElaborare({ env, io }) {
   const noleggio = haRuolo(io, "materiale") ? noleggiDaConfermare(env) : 0;
   const conti = await env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM comande WHERE stato = 'inviata' OR (stato = 'da_pagare' AND paga_entro < ?)) AS materiale,
-            (SELECT COUNT(*) FROM rimborsi WHERE (stato = 'da_versare' OR (stato = 'inviata' AND ?)) AND persona IS NOT ?) AS rimborsi,
+            (SELECT COUNT(*) FROM rimborsi WHERE ((stato = 'da_versare' AND ?) OR (stato = 'inviata' AND ?)) AND persona IS NOT ?) AS rimborsi,
             (SELECT COUNT(*) FROM versamenti WHERE stato = 'aperto') AS tasse,
             (SELECT COUNT(*) FROM annunci WHERE stato = 'attesa') AS mercatino,
             (SELECT COUNT(*) FROM corsi WHERE stato IN ('inviata', 'approvata')) AS formazione,
             (SELECT COUNT(*) FROM accessi) AS accessi`
-  ).bind(oggi(), haRuolo(io, "rimborsi") ? 1 : 0, io.id).first();
+  ).bind(oggi(), haRuolo(io, "cassiere") ? 1 : 0, haRuolo(io, "rimborsi") ? 1 : 0, io.id).first();
   return { ...conti, noleggio: await noleggio };
 }
 
@@ -496,7 +501,7 @@ async function paginaPersone(c) {
       <h2>Chi ha un ruolo</h2>
       <ul class="elenco">${Object.entries(RUOLI).map(([k, nome]) => {
         const chi = results.filter((p) => p.attivo && haRuolo(p, k)).map((p) => p.nome);
-        return html`<li><strong>${nome}</strong> <span${chi.length ? "" : crudo(' class="muted"')}>${chi.join(", ") || "Nessuno"}</span></li>`;
+        return html`<li><span class="lungo"><strong>${nome}</strong><br><span class="muted">${COSA_FANNO[k]}</span></span> <span${chi.length ? "" : crudo(' class="muted"')}>${chi.join(", ") || "Nessuno"}</span></li>`;
       })}</ul>
     </section>
     <section>
@@ -513,7 +518,7 @@ async function paginaPersone(c) {
           <label>E-mail <input type="email" name="email" required maxlength="200" value="${p.email}"${blocco(p)}></label>
           <label class="spunta"><input type="checkbox" name="attivo" value="1"${p.attivo ? crudo(" checked") : ""}${blocco(p)}> Può entrare nell’area riservata</label>
           ${Object.entries(RUOLI).map(([k, nome]) => html`
-          <label class="spunta"><input type="checkbox" name="ruoli" value="${k}"${haRuolo(p, k) ? crudo(" checked") : ""}${blocco(p)}> ${nome}</label>`)}
+          <label class="spunta"><input type="checkbox" name="ruoli" value="${k}"${haRuolo(p, k) ? crudo(" checked") : ""}${blocco(p)}> <span>${nome}<small>${COSA_FANNO[k]}</small></span></label>`)}
           ${ferma(p) ? "" : html`<button name="azione" value="salva" class="primario">Salva</button>`}
         </form>
         ${ferma(p) ? "" : elimina(`/gestione/persone/${p.id}`, "Eliminare la persona dall’elenco, con i corsi e gli attestati della sua formazione? Non si può annullare.")}
