@@ -21,7 +21,7 @@ const GIORNI_PRIMA = PROVA ? 60 : 2; // quanto prima si copia una gita
 const MAX_PERSONE = 200;
 export const CONSERVA_TASSE = 24;    // mesi
 // il conto della sezione (IBAN in scripts/redesign/comune.py) e il recapito postale
-const CONTO = { iban: "CH09 0076 4128 9526 1200 6", nome: "Club Alpino Svizzero Sezione Ticino", via: "Casella postale", numero: "112", cap: "6998", luogo: "Monteggio 2" };
+export const CONTO = { iban: "CH09 0076 4128 9526 1200 6", nome: "Club Alpino Svizzero Sezione Ticino", via: "Casella postale", numero: "112", cap: "6998", luogo: "Monteggio 2" };
 const STATI = { aperto: "Da versare", versato: "Ricevuto", annullato: "Annullato" };
 
 export const vede = (io) => !PROVA || haRuolo(io, "cassiere");

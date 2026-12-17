@@ -22,9 +22,10 @@
 
 import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./tasse.js";
 import { mandaSolleciti, CONSERVA_SOLLECITI } from "./solleciti.js";
-import { CONSERVA_PROGRAMMA } from "./programma.js";
+import { CONSERVA_PROGRAMMA, paginaMieGite, paginaCapigita } from "./programma.js";
 import { RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
+import { pagamenti } from "./pagamenti.js";
 import { impostazioni, avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso } from "./impostazioni.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi, PROPRIE } from "./rimborsi.js";
@@ -63,7 +64,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|formazione|rimborsi|quota|spese|avviso|impostazioni|mercatino)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|spese|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|formazione|rimborsi|quota|spese|pagamenti|capigita|avviso|impostazioni|mercatino)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|spese|gite|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -171,6 +172,15 @@ async function instrada(c) {
   if (via === "/gestione/spese" || via.startsWith("/gestione/spese/")) {
     if (!["rimborsi", "cassiere"].some((r) => haRuolo(c.io, r))) throw new Errore("Questa pagina è riservata ai responsabili di rimborsi e spese e al cassiere.", 403);
     return gestioneSpese(c);
+  }
+  if (via === "/gite" && metodo === "GET") return paginaMieGite(c);
+  if (via === "/gestione/capigita" && metodo === "GET") {
+    if (!["amministrazione", "formazione", "rimborsi"].some((r) => haRuolo(c.io, r))) throw new Errore("Questa pagina è riservata a chi gestisce.", 403);
+    return paginaCapigita(c);
+  }
+  if (via === "/gestione/pagamenti") {
+    if (!haRuolo(c.io, "cassiere")) throw new Errore("Questa pagina è riservata al cassiere.", 403);
+    return pagamenti(c);
   }
   if (via === "/gestione/riepilogo" && metodo === "GET") {
     if (!["materiale", "rimborsi", "amministrazione"].some((r) => haRuolo(c.io, r))) throw new Errore("Questa pagina è riservata a chi gestisce.", 403);
@@ -498,6 +508,10 @@ async function cambiaDocumento(c, id) {
 
 // ------------------------------------------------------------------ persone
 
+// ruoli che toccano i soldi: nessuno gestisce le proprie pratiche (spese.js, rimborsi.js), quindi servono almeno due persone
+const IN_DUE = ["rimborsi", "cassiere"];
+const pocheDue = (persone) => IN_DUE.filter((k) => persone.filter((p) => p.attivo && haRuolo(p, k)).length < 2).map((k) => RUOLI[k]);
+
 async function paginaPersone(c) {
   const { results } = await c.env.DB.prepare("SELECT * FROM monitori ORDER BY attivo DESC, nome COLLATE NOCASE").all();
   const attivi = results.filter((p) => p.attivo).length;
@@ -532,6 +546,7 @@ async function paginaPersone(c) {
     </section>` : ""}
     <section>
       <h2>Chi ha un ruolo</h2>
+      ${pocheDue(results).map((nome) => html`<p class="errore">«${nome}»: serve almeno una seconda persona. Nessuno gestisce le proprie pratiche di soldi, quindi quelle di chi ha questo ruolo resterebbero bloccate.</p>`)}
       <ul class="elenco">${Object.entries(RUOLI).map(([k, nome]) => {
         const chi = results.filter((p) => p.attivo && haRuolo(p, k)).map((p) => p.nome);
         return html`<li><span class="lungo"><strong>${nome}</strong><br><span class="muted">${COSA_FANNO[k]}</span></span> <span${chi.length ? "" : crudo(' class="muted"')}>${chi.join(", ") || "Nessuno"}</span></li>`;

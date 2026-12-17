@@ -89,6 +89,13 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   Finché `PROVA` è `true` la vede solo chi ha uno dei due ruoli, che può gestire anche le proprie. **Per attivarla**: `PROVA = false` in `spese.js` (nessuno
   approva o versa più a sé stesso: servono due persone per ruolo); togli `/spese` dal filtro di `personali()` in `comune.js`; svuota la tabella `spese`; aggiungi spese, ricevute e IBAN ai
   quattro testi sulla privacy.
+- **Pagamenti** (`/gestione/pagamenti`, ruolo *Cassiere*; `pagamenti.js`): le spese gite approvate e i rimborsi formazione da versare, insieme. Il cassiere sceglie
+  quali e scarica un file pain.001 (ISO 20022, SPS 2022) da caricare nell’e-banking della sezione: dal conto `CONTO` di `tasse.js`, banca presa dall’IBAN, intestatario = prima riga
+  di «Intestatario del conto e indirizzo», nessun indirizzo. Solo conti CH/LI: quelli esteri si pagano a mano. Il file non cambia lo stato (nel registro resta «Nel file per l’e-banking»);
+  dopo il pagamento «Segna come versati» fa come «Versato» nelle singole pratiche, e-mail comprese. Mai le proprie pratiche. Provare il primo file con la banca prima di usarlo davvero.
+- **Le mie gite** (`/gite`, tutti) e **Capigita** (`/gestione/capigita`, ruoli *Amministratore*, *Formazione*, *Rimborsi e spese*; `programma.js`): dall’archivio del programma, le gite
+  guidate come capogita o co-capogita anno per anno, e per chi gestisce una tabella per anno con gite e giorni di ogni capogita. Contano le gite fatte e non annullate.
+- **Ruoli in due**: in Gestione persone un avviso rosso se *Cassiere* o *Rimborsi e spese* hanno meno di due persone (`IN_DUE` in `worker.js`).
 - **Archivio del programma** (`programma.js`, tabella `programma`): ogni notte si copiano tutte le gite di `data/gite.json` del sito, di tutti i gruppi, con i nomi dei capigita, perché Droptour toglie
   quelle passate. Lo usano i rimborsi (attività), le spese e la quota d’iscrizione; il capogita è riconosciuto dal nome, senza badare ad accenti e ordine. Dopo 30 mesi le gite si cancellano.
   Anche il pulsante «Aggiorna le gite dal programma» della quota lo aggiorna.

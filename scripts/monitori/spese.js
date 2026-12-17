@@ -246,6 +246,22 @@ async function paginaGestione(c) {
     </section>` : ""}`);
 }
 
+// approvata → versata, con l'e-mail al capogita; anche dalla pagina dei pagamenti (pagamenti.js). false: è già cambiata
+export async function versaSpesa(c, x) {
+  if (x.stato !== "approvata" || !(await passa(c, "spese", x, `Versati ${franchi(x.versato)}`, { stato: "versata" }))) return false;
+  c.ctx.waitUntil(mail(c, x.email, x.nome, `Spese gite: richiesta n. ${x.id} versata`,
+    `Ciao ${x.nome},
+
+abbiamo versato ${franchi(x.versato)} per le spese della gita «${x.gita}» (richiesta n. ${x.id}). Grazie per il tuo impegno!
+
+Le tue spese: ${c.url.origin}/spese
+
+CAS Ticino`, c.io.email));
+  return true;
+}
+export const speseDaVersare = (env) => elenco(env, "s.stato = 'approvata' ORDER BY s.id");
+export const spesaPropria = (io, x) => propria(io, x);
+
 async function cambia(c, id) {
   const { env, ctx, io, url } = c, f = await modulo(c), x = await spesa(env, id), azione = f.get("azione");
   if (!x) throw new Errore("Spesa non trovata.", 404);
@@ -257,13 +273,15 @@ async function cambia(c, id) {
   if (azione === "approva" && !importo) throw new Errore("Controlla l’importo: scrivilo per esempio così: 45.00");
   if (azione === "approva" && importo > x.totale) throw new Errore(`La richiesta è di ${franchi(x.totale)}: non si può riconoscere di più.`);
   if (azione === "rifiuta" && !messaggio) throw new Errore("Scrivi il messaggio per il capogita.");
+  if (azione === "versa") {
+    if (!(await versaSpesa(c, x))) throw new Errore(`La richiesta n. ${id} è già cambiata: ricarica la pagina.`, 409);
+    return vai("/gestione/spese?ok=spesa");
+  }
   const [fatto, nuovi, frase, oggetto] = {
     approva: [`Approvata: ${franchi(importo)}${messaggio ? ` (${messaggio})` : ""}`, { stato: "approvata", versato: importo, messaggio },
       `la tua richiesta n. ${id} per la gita «${x.gita}» è stata approvata: ${franchi(importo)}${importo < x.totale ? ` su ${franchi(x.totale)}` : ""}.${messaggio ? `\n\n${messaggio}` : ""}\n\nIl cassiere te li verserà sul conto indicato.`, "approvata"],
     rifiuta: [`Non accolta: ${messaggio}`, { stato: "rifiutata", messaggio },
       `la tua richiesta n. ${id} per la gita «${x.gita}» non è stata accolta.\n\n${messaggio}`, "non accolta"],
-    versa: [`Versati ${franchi(x.versato)}`, { stato: "versata" },
-      `abbiamo versato ${franchi(x.versato)} per le spese della gita «${x.gita}» (richiesta n. ${id}). Grazie per il tuo impegno!`, "versata"],
   }[azione];
   if (!(await passa(c, "spese", x, fatto, nuovi))) throw new Errore(`La richiesta n. ${id} è già cambiata: ricarica la pagina.`, 409);
   ctx.waitUntil(mail(c, x.email, x.nome, `Spese gite: richiesta n. ${id} ${oggetto}`,

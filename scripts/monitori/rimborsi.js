@@ -413,8 +413,8 @@ async function cambia(c, id) {
     frase = `per versare il contributo della domanda n. ${id} manca ancora qualcosa:\n\n${messaggio}\n\nCorreggi quello che manca e chiedi di nuovo il versamento.`;
   } else {
     if (contributo > x.contributo) throw new Errore(`Il comitato ha approvato ${franchi(x.contributo)}: non si può versare di più.`);
-    nuovi = { stato: "versata", contributo }; fatto = `Versati ${franchi(contributo)}`; oggetto = "contributo versato";
-    frase = `abbiamo versato il contributo di ${franchi(contributo)} per «${x.corso}» (domanda n. ${id}). Grazie per il tuo impegno!`;
+    if (!(await versaRimborso(c, x, contributo))) throw new Errore("La domanda è cambiata nel frattempo: ricarica la pagina.", 409);
+    return vai("/gestione/rimborsi?ok=rimborso");
   }
   if (!(await passa(c, "rimborsi", x, fatto, nuovi, condizione))) throw new Errore("La domanda o il budget sono cambiati nel frattempo: ricarica la pagina.", 409);
   c.ctx.waitUntil(mail(c, x.email, x.nome, `Rimborso formazione: domanda n. ${id} ${oggetto}`,
@@ -423,6 +423,22 @@ async function cambia(c, id) {
     `${c.io.nome} ha verificato la domanda n. ${id} di ${x.nome} per «${x.corso}»: da versare ${franchi(x.contributo)}.`, ["cassiere"]);
   return vai("/gestione/rimborsi?ok=rimborso");
 }
+
+// da_versare → versata, con l'e-mail al capogita; anche dalla pagina dei pagamenti (pagamenti.js). false: è già cambiata
+export async function versaRimborso(c, x, contributo = x.contributo) {
+  if (x.stato !== "da_versare" || !(await passa(c, "rimborsi", x, `Versati ${franchi(contributo)}`, { stato: "versata", contributo }))) return false;
+  c.ctx.waitUntil(mail(c, x.email, x.nome, `Rimborso formazione: domanda n. ${x.id} contributo versato`,
+    `Ciao ${x.nome},
+
+abbiamo versato il contributo di ${franchi(contributo)} per «${x.corso}» (domanda n. ${x.id}). Grazie per il tuo impegno!
+
+Le tue domande: ${c.url.origin}/rimborsi
+
+CAS Ticino`, c.io.email));
+  return true;
+}
+export const rimborsiDaVersare = (env) => domande(env, "r.stato = 'da_versare' ORDER BY r.id");
+export const rimborsoPropria = (io, x) => propria(io, x);
 
 // da proiettare o stampare in seduta: niente IBAN, niente indirizzi
 async function paginaComitato(c) {
