@@ -245,10 +245,10 @@ export const PERSONALI = [
   ["/documenti", "Documenti", "Manuali, moduli e regolamenti da consultare e scaricare."],
   ["/materiale-gite", "Noleggio", "Chiedi corde, caschi e altro materiale della sezione per le tue gite e i tuoi corsi.", "Noleggio materiale", "Materiale"],
   ["/materiale", "Acquisto", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande.", "Acquisto materiale", "Materiale"],
-  ["/formazione", "Formazione", "Chiedi l’iscrizione a un corso e tieni traccia di quelli fatti."],
-  ["/rimborsi", "Rimborsi", "Chiedi un contributo per un corso e segui le tue domande.", "Rimborsi formazione"],
   ["/quota", "Quota d’iscrizione", "Dichiara le quote raccolte nelle tue gite e versale alla sezione.", "", "Gite"],
   ["/spese", "Spese", "Chiedi il rimborso delle spese avute come capogita.", "Spese delle gite", "Gite"],
+  ["/formazione", "Formazione", "Chiedi l’iscrizione a un corso e tieni traccia di quelli fatti."],
+  ["/rimborsi", "Rimborsi", "Chiedi un contributo per un corso e segui le tue domande.", "Rimborsi formazione"],
 ];
 // le voci che la persona vede: «Quota d’iscrizione» e «Spese» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js e spese.js)
 export const personali = (io) => PERSONALI.filter(([via]) => !["/quota", "/spese"].includes(via) || haRuolo(io, "cassiere"));
@@ -259,13 +259,13 @@ const GESTIONE = [
     ["/gestione/noleggio", "Noleggio", "Richieste dei soci e per le gite, calendario, quantità e prezzi.", "materiale", "noleggio", ["Richiesta di materiale da confermare", "Richieste di materiale da confermare"]],
     ["/gestione/mercatino", "Mercatino", "Approva gli annunci ricevuti e gestisci quelli sul sito.", "materiale", "mercatino", ["Annuncio del mercatino da approvare", "Annunci del mercatino da approvare"]],
   ] },
-  { tema: "Formazione", voci: [
-    ["/gestione/formazione", "Corsi", "Approva le richieste, iscrivi i capigita e segui le scadenze.", "formazione", "formazione", ["Richiesta di corso da elaborare", "Richieste di corso da elaborare"]],
-    ["/gestione/rimborsi", "Rimborsi", "Budget, decisioni del comitato e versamenti.", ["rimborsi", "cassiere"], "rimborsi", ["Domanda di rimborso da elaborare", "Domande di rimborso da elaborare"]],
-  ] },
   { tema: "Gite", voci: [
     ["/gestione/quota", "Quota d’iscrizione", "Versamenti dei capigita e gite ancora da dichiarare.", "cassiere", "tasse", ["Versamento di quote d’iscrizione da controllare", "Versamenti di quote d’iscrizione da controllare"]],
     ["/gestione/spese", "Spese", "Controlla e versa le spese dei capigita.", "cassiere", "spese", ["Richiesta di spese gite da versare", "Richieste di spese gite da versare"]],
+  ] },
+  { tema: "Formazione", voci: [
+    ["/gestione/formazione", "Corsi", "Approva le richieste, iscrivi i capigita e segui le scadenze.", "formazione", "formazione", ["Richiesta di corso da elaborare", "Richieste di corso da elaborare"]],
+    ["/gestione/rimborsi", "Rimborsi", "Budget, decisioni del comitato e versamenti.", ["rimborsi", "cassiere"], "rimborsi", ["Domanda di rimborso da elaborare", "Domande di rimborso da elaborare"]],
   ] },
   { tema: "Redazione", voci: [
     ["/gestione/documenti", "Documenti interni", "Carica, sostituisci o togli i documenti dell’area riservata.", "redazione"],

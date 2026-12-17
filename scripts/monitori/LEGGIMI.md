@@ -80,7 +80,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   Finché `PROVA` è `true` la vede solo chi ha il ruolo e si possono dichiarare anche gite future. **Per attivarla**: `PROVA = false` e `DAL` al primo
   giorno in `tasse.js`; togli `/quota` dal filtro di `personali()` in `comune.js`; svuota le tabelle `tasse` e `versamenti`; aggiungi la quota ai quattro testi sulla
   privacy; fai confermare al cassiere intestatario e indirizzo del conto (`CONTO`).
-- **Spese delle gite** (`/spese` e `/gestione/spese`, ruolo *Cassiere*; `spese.js`), **in prova**: il capogita scrive i chilometri in auto (60 centesimi l’uno,
+- **Spese delle gite** (`/spese` e `/gestione/spese`, ruolo *Cassiere*; `spese.js`), **in prova**: il capogita scrive i chilometri in auto (15 centesimi l’uno, calcolati sull’auto piena,
   `TARIFFA_KM`), mezzi pubblici, pernottamento e pasti, altro, con le ricevute (facoltative solo per l’auto) e l’IBAN; il cassiere versa, anche meno del richiesto, o non accoglie con un
   messaggio. In cima alla gestione si confrontano le quote ricevute e le spese versate. Dopo 24 mesi le richieste concluse si cancellano con le
   ricevute, restano i totali. Oggi la sezione non rimborsa queste spese: mancano le regole del comitato (importi massimi, termine, chi approva).
@@ -98,7 +98,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   di Turnstile. Le risposte alle e-mail arrivano a `MAIL_MERCATINO` (`wrangler.toml`).
 - **Redazione** (`/redazione`, solo con il ruolo *Redattore*): news, avvisi e testi dei
   guardiani, e le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`.
-- **Menu di gestione**: per temi (`GESTIONE` in `comune.js`): Materiale, Formazione, Gite, Redazione, Amministrazione. Ognuno vede solo le voci dei suoi ruoli. I numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
+- **Menu di gestione**: per temi (`GESTIONE` in `comune.js`): Materiale, Gite, Formazione, Redazione, Amministrazione. Ognuno vede solo le voci dei suoi ruoli. I numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
   pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Corsi: da approvare o da iscrivere. Persone: richieste di accesso. Rimborsi: da decidere o da versare, esclusa la propria domanda. Quota d’iscrizione: versamenti da controllare. Spese: da versare.
 - **Riepilogo** (`/gestione/riepilogo`, per ora non è nel menu: si scrive l’indirizzo): totali per anno, senza nomi. Chi gestisce il materiale vede noleggi, gite, corsi e comande, chi
   gestisce i rimborsi il fondo, l’amministrazione tutto. Le pratiche eliminate a mano non contano più.

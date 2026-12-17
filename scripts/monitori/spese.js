@@ -15,7 +15,7 @@ const MAX_FILE = 10 * 1024 * 1024, MAX_RICEVUTE = 5;
 const TIPI_FILE = ["pdf", "jpg", "png"];
 export const CONSERVA_SPESE = 24;    // mesi
 
-const TARIFFA_KM = 60;           // centesimi al chilometro, in auto
+const TARIFFA_KM = 15;           // centesimi al chilometro per il capogita: si calcola l'auto piena
 const MAX_KM = 5000;
 
 const VOCI = { mezzi: "Mezzi pubblici e biglietti", pernottamento: "Pernottamento e pasti", altro: "Altro" };   // anche nomi delle colonne
@@ -30,7 +30,7 @@ const spesa = (env, id) => env.DB.prepare(`${SCELTA} WHERE s.id = ?`).bind(id).f
 const elenco = async (env, dove, ...valori) => (await env.DB.prepare(`${SCELTA} WHERE ${dove}`).bind(...valori).all()).results;
 
 const quando = (x) => dataCh(x.dal) + (x.al === x.dal ? "" : ` – ${dataCh(x.al)}`);
-const voci = (x) => [...(x.km ? [`Auto: ${x.km} km × ${franchi(TARIFFA_KM)} = ${franchi(x.auto)}`] : []), ...Object.entries(VOCI).filter(([k]) => x[k]).map(([k, nome]) => `${nome}: ${franchi(x[k])}`)];
+const voci = (x) => [...(x.km ? [`Auto: ${x.km} km × ${franchi(x.auto / x.km)} = ${franchi(x.auto)}`] : []), ...Object.entries(VOCI).filter(([k]) => x[k]).map(([k, nome]) => `${nome}: ${franchi(x[k])}`)];
 const riassunto = (x) => `${x.gita}\nData: ${quando(x)}\n${voci(x).join("\n")}\nTotale: ${franchi(x.totale)}`;
 
 const avvisoProva = () => PROVA ? html`<p class="errore">In prova: per ora la sezione non rimborsa le spese delle gite.</p>` : "";
@@ -68,7 +68,7 @@ async function paginaSpese(c, { d = null, errore = "" } = {}) {
           <label>Dal <input type="date" name="dal" required max="${oggi()}" value="${d.dal}"></label>
           <label>Al <input type="date" name="al" required max="${oggi()}" value="${d.al}"></label>
         </div>
-        <label>Chilometri in auto, andata e ritorno (${franchi(TARIFFA_KM)} al km) <input name="km" inputmode="numeric" maxlength="4" placeholder="0" value="${d.km}"></label>
+        <label>Chilometri in auto, andata e ritorno (${franchi(TARIFFA_KM)} al km, calcolato sull’auto piena) <input name="km" inputmode="numeric" maxlength="4" placeholder="0" value="${d.km}"></label>
         ${Object.entries(VOCI).map(([k, nome]) => html`
         <label>${nome}, in franchi <input name="${k}" inputmode="decimal" maxlength="12" placeholder="0.00" value="${d[k]}"></label>`)}
         <label>Spiegazione (tragitto, numero di notti, cos’è «altro») <textarea name="note" rows="3" required maxlength="1000">${d.note}</textarea></label>
