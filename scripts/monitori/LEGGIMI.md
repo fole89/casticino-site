@@ -68,7 +68,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   4. Chi ha il ruolo *Rimborsi e spese* verifica attestato, gite e giorni: **Verificata** la passa al cassiere; se manca qualcosa la rimanda al capogita con un messaggio.
   5. Il cassiere fa il versamento, poi **Versato**.
 
-  Nessuno può decidere o versare la propria domanda: servono almeno due persone con il ruolo *Rimborsi e spese* e due con *Cassiere*. Per le prove `PROPRIE = true` in `rimborsi.js` lo permette: va rimesso a `false` prima di usarli davvero. L’IBAN non compare mai
+  Nessuno può decidere o versare la propria domanda: servono almeno due persone con il ruolo *Rimborsi e spese* e due con *Cassiere*. Per le prove `PROPRIE = true` in `rimborsi.js` lo permette: poi va rimesso a `false`. L’IBAN non compare mai
   nelle e-mail. Le domande concluse si cancellano dopo 24 mesi, con attestati e ricevute.
 - **Quota d’iscrizione** (`/quota` e `/gestione/quota`, ruolo *Cassiere*; nel codice e nel database «tasse»: `tasse.js`, QR-fattura in `qr.js`), **in prova**: la quota
   d’iscrizione alle gite, 5 franchi al giorno per partecipante (capogita e co-capogita esclusi), prevista dal 2028.
