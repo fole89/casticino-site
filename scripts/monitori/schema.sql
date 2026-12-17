@@ -145,11 +145,42 @@ CREATE TABLE IF NOT EXISTS annunci (
 CREATE INDEX IF NOT EXISTS annunci_stato ON annunci (stato);
 CREATE INDEX IF NOT EXISTS annunci_gettone ON annunci (gettone);
 
+-- tasse d'iscrizione alle gite (tasse.js): una riga per gita, copiata dal programma perché Droptour toglie quelle passate
+CREATE TABLE IF NOT EXISTS tasse (
+  id INTEGER PRIMARY KEY,            -- numero Droptour della gita
+  titolo TEXT NOT NULL,
+  dal TEXT NOT NULL,
+  al TEXT NOT NULL DEFAULT '',       -- vuoto: un giorno solo
+  capigita TEXT NOT NULL,            -- JSON: nomi
+  iscritti INTEGER NOT NULL DEFAULT 0,-- secondo Droptour, solo come proposta
+  stato TEXT NOT NULL,               -- attesa, dichiarata
+  partecipanti INTEGER,              -- chi deve la tassa, scritto dal capogita: solo il numero
+  importo INTEGER NOT NULL DEFAULT 0,-- centesimi
+  persona INTEGER REFERENCES monitori (id) ON DELETE SET NULL,-- chi ha dichiarato e versa
+  nome TEXT NOT NULL DEFAULT '',
+  versamento INTEGER,                -- vuoto: ancora da versare
+  creata TEXT NOT NULL,
+  aggiornata TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS tasse_versamento ON tasse (versamento);
+
+CREATE TABLE IF NOT EXISTS versamenti (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,-- fa parte del riferimento di pagamento: non si riusa
+  persona INTEGER REFERENCES monitori (id) ON DELETE SET NULL,
+  nome TEXT NOT NULL,                -- copia, se la persona viene tolta dall'elenco
+  email TEXT NOT NULL,
+  importo INTEGER NOT NULL,          -- centesimi
+  stato TEXT NOT NULL,               -- aperto, versato, annullato
+  creata TEXT NOT NULL,
+  aggiornata TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS versamenti_persona ON versamenti (persona);
+
 -- chi ha fatto cosa: si scrive soltanto. Comande, rimborsi e corsi: si cancella con la riga a cui si riferisce;
 -- redazione: riga = persona (0 = chi ha tolto il proprio annuncio), si cancella dopo 12 mesi
 CREATE TABLE IF NOT EXISTS registro (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  tabella TEXT NOT NULL,             -- comande, rimborsi, corsi, redazione
+  tabella TEXT NOT NULL,             -- comande, rimborsi, corsi, tasse, versamenti, redazione
   riga INTEGER NOT NULL,
   quando TEXT NOT NULL,              -- data e ora ISO
   chi TEXT NOT NULL,                 -- nome della persona in quel momento

@@ -1,7 +1,7 @@
 // Area riservata: parti usate da worker.js, materiale.js, rimborsi.js e redazione.js (ruoli, e-mail, modelli HTML, pagina, utilità).
 
 // ruoli oltre a quello di capogita semplice
-export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale", formazione: "Formazione", rimborsi: "Rimborsi", redazione: "Redattore" };
+export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale", formazione: "Formazione", rimborsi: "Rimborsi", tasse: "Tasse gite", redazione: "Redattore" };
 
 // messaggi dopo un'azione riuscita (?ok=…): testi fissi, mai presi dall'indirizzo
 const FATTO = {
@@ -14,6 +14,7 @@ const FATTO = {
   domanda: "Domanda inviata: ti abbiamo mandato un riassunto per e-mail.", domanda_ritirata: "Domanda ritirata.",
   conclusa: "Richiesta di versamento inviata.", rimborso: "Domanda aggiornata.",
   noleggio: "Richiesta aggiornata.",
+  gita_dichiarata: "Gita dichiarata.", versamento_annullato: "Versamento annullato: le gite sono di nuovo da versare.", versamento: "Versamento aggiornato.", gite_aggiornate: "Gite aggiornate.",
   iscrizione_chiesta: "Richiesta inviata: ti scriviamo appena c’è una risposta.", iscrizione_ritirata: "Richiesta ritirata.",
   corso_aggiunto: "Corso aggiunto.", corso_concluso: "Corso concluso.", corso_salvato: "Salvato.", corso_tolto: "Corso eliminato.", corso_inserito: "Corso inserito.",
   pubblicata: "Pubblicato: è sul sito in uno o due minuti.", rifiutato: "Annuncio rifiutato: abbiamo avvisato chi l’ha mandato.", tolta_dal_sito: "Tolto: sparisce dal sito in uno o due minuti.",
@@ -214,7 +215,10 @@ export const PERSONALI = [
   ["/materiale", "Acquisto", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande.", "Acquisto materiale", "Materiale"],
   ["/formazione", "Formazione", "Chiedi l’iscrizione a un corso e tieni traccia di quelli fatti."],
   ["/rimborsi", "Rimborsi", "Chiedi un contributo per un corso e segui le tue domande.", "Rimborsi formazione"],
+  ["/tasse", "Tasse gite", "Dichiara le tasse raccolte nelle tue gite e versale alla sezione."],
 ];
+// le voci che la persona vede: «Tasse gite» è in prova, solo per chi ha il ruolo (PROVA in tasse.js)
+export const personali = (io) => PERSONALI.filter(([via]) => via !== "/tasse" || haRuolo(io, "tasse"));
 // la gestione per temi; un tema con `unica` ha una pagina sola e nel menu porta subito lì
 const GESTIONE = [
   { tema: "Materiale", voci: [
@@ -225,6 +229,9 @@ const GESTIONE = [
   { tema: "Formazione", voci: [
     ["/gestione/formazione", "Corsi", "Approva le richieste, iscrivi i capigita e segui le scadenze.", "formazione", "formazione", ["Richiesta di corso da elaborare", "Richieste di corso da elaborare"]],
     ["/gestione/rimborsi", "Rimborsi", "Budget, decisioni del comitato e versamenti.", "rimborsi", "rimborsi", ["Domanda di rimborso da elaborare", "Domande di rimborso da elaborare"]],
+  ] },
+  { tema: "Tasse gite", unica: true, voci: [
+    ["/gestione/tasse", "Tasse gite", "Versamenti dei capigita e gite ancora da dichiarare.", "tasse", "tasse", ["Versamento di tasse gite da controllare", "Versamenti di tasse gite da controllare"]],
   ] },
   { tema: "Redazione", voci: [
     ["/gestione/documenti", "Documenti interni", "Carica, sostituisci o togli i documenti dell’area riservata.", "amministrazione"],
@@ -268,7 +275,7 @@ export function pagina({ env, url, io, conti = {} }, titolo, corpo, stato = 200,
   const apre = (t, id) => html`<div class="tema"><button type="button" popovertarget="${id}"${t.voci.some((v) => dentro(url, v.via)) ? crudo(' class="attivo"') : ""}>${t.tema}${numero(t.n)}</button><div class="sotto" id="${id}" popover>${sue(t)}</div></div>`;
   const temi = () => gestione.map((t, i) => t.unica ? sue(t) : apre(t, `tema-${i}`));
   // le voci personali: quelle con lo stesso tema stanno insieme; nel menu del telefono (tutte = true) si vedono già aperte
-  const miei = [...Map.groupBy(PERSONALI, (v) => v[4] || v[0]).values()].map((g) => ({ tema: g[0][4], voci: g.map(([via, nome]) => ({ via, nome })) }));
+  const miei = [...Map.groupBy(io ? personali(io) : [], (v) => v[4] || v[0]).values()].map((g) => ({ tema: g[0][4], voci: g.map(([via, nome]) => ({ via, nome })) }));
   const mie = (tutte) => miei.map((t, i) => !t.tema ? sue(t) : tutte ? html`<p>${t.tema}</p><div class="dentro">${sue(t)}</div>` : apre(t, `mio-${i}`));
   const esci = () => html`<form class="esci" method="post" action="/esci"><span>${io.nome}</span><button>Esci</button></form>`;
   const ok = url.searchParams.get("ok") || "", fatto = stato === 200 && io && Object.hasOwn(FATTO, ok) ? FATTO[ok] : "";
@@ -592,5 +599,6 @@ table{width:100%;margin-bottom:16px;border-collapse:collapse;font-size:16px}
 th,td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{overflow-wrap:normal;font-size:14px;color:var(--muted)}
 .scorre{overflow-x:auto}
+.qr{display:block;width:min(100%,300px);height:auto;margin-bottom:24px;border:1px solid var(--line)}
 .scorre table{min-width:640px}
 `;

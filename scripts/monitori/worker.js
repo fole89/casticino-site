@@ -1,7 +1,7 @@
 // Area riservata: Cloudflare Worker con database D1 (persone, sessioni, schede dei documenti)
 // e archivio R2 (i PDF). Si entra con un codice spedito per e-mail, senza password. Le pagine le genera tutte
 // il Worker, senza JavaScript nel browser (tranne nei moduli della redazione). Niente di quello che sta qui dentro va nel repository.
-// Comande di materiale: materiale.js; noleggio e materiale per le gite: noleggio.js; totali per anno: riepilogo.js; corsi dei capigita: formazione.js; rimborsi formazione: rimborsi.js; annunci mandati dal sito: annunci.js; redazione del sito: redazione.js (con
+// Comande di materiale: materiale.js; noleggio e materiale per le gite: noleggio.js; totali per anno: riepilogo.js; corsi dei capigita: formazione.js; rimborsi formazione: rimborsi.js; tasse delle gite: tasse.js (con qr.js); annunci mandati dal sito: annunci.js; redazione del sito: redazione.js (con
 // redazione-browser.js, markdown.js e github.js); parti comuni: comune.js.
 // Istruzioni per attivarlo: LEGGIMI.md nella stessa cartella; tabelle del database: schema.sql.
 //
@@ -19,7 +19,8 @@
 //   SVILUPPO=1       scrive le e-mail nel terminale invece di spedirle (vale solo su localhost)
 //   GITHUB_PROVA     un finto GitHub su localhost, al posto di quello vero
 
-import { RUOLI, Errore, haRuolo, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, PERSONALI, protetta } from "./comune.js";
+import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./tasse.js";
+import { RUOLI, Errore, haRuolo, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi } from "./rimborsi.js";
 import { formazione, gestioneFormazione, formazioneDaFare } from "./formazione.js";
@@ -57,7 +58,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|formazione|rimborsi|mercatino)|documenti|materiale-gite|materiale|formazione|rimborsi|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|formazione|rimborsi|tasse|mercatino)|documenti|materiale-gite|materiale|formazione|rimborsi|tasse|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -79,13 +80,19 @@ export default {
       env.DB.prepare("DELETE FROM comande WHERE stato IN ('consegnata', 'annullata') AND aggiornata < ?").bind(comandePrima),
     ]);
     await pulisciAnnunci(env);
+    await copiaGite(env).catch((e) => console.log("tasse", e.message));
+    const tassePrima = await mesiFa(CONSERVA_TASSE);
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM tasse WHERE dal < ? AND (versamento IS NULL OR versamento IN (SELECT id FROM versamenti WHERE stato = 'versato'))").bind(tassePrima),
+      env.DB.prepare("DELETE FROM versamenti WHERE stato <> 'aperto' AND aggiornata < ? AND id NOT IN (SELECT versamento FROM tasse WHERE versamento IS NOT NULL)").bind(tassePrima),
+    ]);
     await env.DB.prepare("DELETE FROM corsi WHERE stato IN ('rifiutata', 'annullata') AND aggiornata < ?").bind(await mesiFa(CONSERVA_CORSI)).run();
     const [, { results }] = await env.DB.batch([
       conserva(env, "rimborsi", "aggiornata < ?", rimborsiPrima),
       env.DB.prepare("DELETE FROM rimborsi WHERE stato IN ('versata', 'rifiutata', 'ritirata') AND aggiornata < ? RETURNING attestato, ricevuta").bind(rimborsiPrima),
     ]);
     await env.DB.prepare(
-      "DELETE FROM registro WHERE (tabella = 'comande' AND riga NOT IN (SELECT id FROM comande)) OR (tabella = 'rimborsi' AND riga NOT IN (SELECT id FROM rimborsi)) OR (tabella = 'corsi' AND riga NOT IN (SELECT id FROM corsi))"
+      "DELETE FROM registro WHERE (tabella = 'comande' AND riga NOT IN (SELECT id FROM comande)) OR (tabella = 'rimborsi' AND riga NOT IN (SELECT id FROM rimborsi)) OR (tabella = 'corsi' AND riga NOT IN (SELECT id FROM corsi)) OR (tabella = 'tasse' AND riga NOT IN (SELECT id FROM tasse)) OR (tabella = 'versamenti' AND riga NOT IN (SELECT id FROM versamenti))"
     ).run();
     const file = results.flatMap((r) => [r.attestato, r.ricevuta]).filter(Boolean);
     if (file.length) await env.ARCHIVIO.delete(file);
@@ -140,6 +147,11 @@ async function instrada(c) {
     if (!haRuolo(c.io, "rimborsi")) throw new Errore("Questa pagina è riservata ai responsabili dei rimborsi.", 403);
     return gestioneRimborsi(c);
   }
+  if (via === "/tasse" || via.startsWith("/tasse/")) return tasse(c);
+  if (via === "/gestione/tasse" || via.startsWith("/gestione/tasse/")) {
+    if (!haRuolo(c.io, "tasse")) throw new Errore("Questa pagina è riservata al cassiere.", 403);
+    return gestioneTasse(c);
+  }
   if (via === "/gestione/riepilogo" && metodo === "GET") {
     if (!["materiale", "rimborsi", "amministrazione"].some((r) => haRuolo(c.io, r))) throw new Errore("Questa pagina è riservata a chi gestisce.", 403);
     return paginaRiepilogo(c);
@@ -182,6 +194,7 @@ async function daElaborare({ env, io }) {
   const conti = await env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM comande WHERE stato = 'inviata' OR (stato = 'da_pagare' AND paga_entro < ?)) AS materiale,
             (SELECT COUNT(*) FROM rimborsi WHERE stato IN ('inviata', 'da_versare') AND persona IS NOT ?) AS rimborsi,
+            (SELECT COUNT(*) FROM versamenti WHERE stato = 'aperto') AS tasse,
             (SELECT COUNT(*) FROM annunci WHERE stato = 'attesa') AS mercatino,
             (SELECT COUNT(*) FROM corsi WHERE stato IN ('inviata', 'approvata')) AS formazione,
             (SELECT COUNT(*) FROM accessi) AS accessi`
@@ -336,6 +349,7 @@ async function paginaIniziale(c) {
     ["/rimborsi", mie.concludere, ["Il tuo corso è finito: chiedi il versamento", "I tuoi corsi finiti: chiedi il versamento"]],
     ["/formazione", corsi.concludere, ["Il tuo corso è finito: segnalo come concluso", "I tuoi corsi finiti: segnali come conclusi"]],
     ["/formazione", corsi.scadenze, ["Un tuo corso è scaduto o scade presto: serve un aggiornamento", "I tuoi corsi scaduti o in scadenza: serve un aggiornamento"]],
+    ["/tasse", await tasseDaFare(env, io), ["Una tua gita con la tassa da dichiarare", "Le tue gite con la tassa da dichiarare"]],
     ...voci.map((v) => [v.via, v.n, v.attesa]),
   ].filter(([, n]) => n);
   const scheda = (via, nome, spiega) => html`<li><a href="${via}"><strong>${nome}</strong><span>${spiega}</span></a></li>`;
@@ -346,7 +360,7 @@ async function paginaIniziale(c) {
       <ul class="elenco da-fare">${fare.map(([via, n, [uno, molti]]) => html`<li><a href="${via}"><span><span class="numero">${n}</span>${n === 1 ? uno : molti}</span></a></li>`)}</ul>
     </section>` : voci.some((v) => v.attesa) ? html`<p class="lead">Niente in attesa: è tutto fatto.</p>` : ""}
     <section class="piena"><h2>Per te</h2>
-      <ul class="schede">${PERSONALI.map(([via, nome, spiega, titolo]) => scheda(via, titolo || nome, spiega))}</ul>
+      <ul class="schede">${personali(io).map(([via, nome, spiega, titolo]) => scheda(via, titolo || nome, spiega))}</ul>
     </section>
     ${gestione.length ? html`
     <section class="piena"><h2>Gestione</h2>
