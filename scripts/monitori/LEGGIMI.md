@@ -100,7 +100,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   dalla pagina; il gettone sta in chiaro nella tabella `calendari` perché la pagina possa mostrarlo di nuovo.
 - **Noleggio per le gite dal programma**: in `/materiale-gite` il capogita vede le sue gite da una settimana a tre mesi da oggi; scegliendone una, date, nome e tipologia
   (corso per i COR, giovani per le gite solo Giovani, altrimenti gita) si compilano da soli (`?gita=<numero Droptour>`).
-- **Programma e proposte** (`/proposte`, tutti, solo con la spunta *Programma gite e proposte* in Impostazioni; `proposte.js`, `proposte-browser.js`, `neon.js`): il calendario del
+- **Proposte programma** (`/proposte`, voce del menu a sé, tutti, solo con la spunta *Programma gite e proposte* in Impostazioni; `proposte.js`, `proposte-browser.js`, `neon.js`): il calendario del
   prossimo programma e il modulo per proporre le gite, sullo stesso database di **cas-calendario** (github.com/fole89/cas-calendario: app Flask su Render, Postgres su Neon), che resta
   per la proiezione alla serata capigita, le impostazioni (anno, chiusura dell’inserimento) e l’export Excel. L’area legge e scrive con l’interfaccia HTTP di Neon; la stringa di
   connessione è il segreto `NEON_URL` (`npx wrangler secret put NEON_URL`). Le gite inserite qui hanno `autore = area:<numero della persona>`: le modifica o elimina solo chi le ha

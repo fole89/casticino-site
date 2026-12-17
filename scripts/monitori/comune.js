@@ -248,16 +248,16 @@ export const PERSONALI = [
   ["/documenti", "Documenti", "Manuali, moduli e regolamenti da consultare e scaricare."],
   ["/materiale-gite", "Noleggio", "Chiedi corde, caschi e altro materiale della sezione per le tue gite e i tuoi corsi.", "Noleggio materiale", "Materiale"],
   ["/materiale", "Acquisto", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande.", "Acquisto materiale", "Materiale"],
-  ["/proposte", "Programma e proposte", "Il calendario del prossimo programma: vedi cosa c’è già e proponi le tue gite.", "Programma gite e proposte", "Gite"],
   ["/gite", "Le mie gite", "Le gite che guidi, come capogita o co-capogita, anno per anno.", "", "Gite"],
   ["/calendario", "Calendario", "Le tue gite e le tue scadenze nel calendario del telefono.", "Il mio calendario", "Gite"],
   ["/quota", "Quota d’iscrizione", "Dichiara le quote raccolte nelle tue gite e versale alla sezione.", "", "Gite"],
   ["/spese", "Spese", "Chiedi il rimborso delle spese avute come capogita.", "Spese delle gite", "Gite"],
+  ["/proposte", "Proposte programma", "Il calendario del prossimo programma: vedi cosa c’è già e proponi le tue gite."],
   ["/formazione", "Corsi", "Chiedi l’iscrizione a un corso e tieni traccia di quelli fatti.", "La mia formazione", "Formazione"],
   ["/rimborsi", "Rimborsi", "Chiedi un contributo per un corso e segui le tue domande.", "Rimborsi formazione", "Formazione"],
 ];
 // le voci che la persona vede: «Quota d’iscrizione» e «Spese» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js e spese.js)
-// «Programma e proposte» solo con la spunta accesa in Impostazioni (proposte.js)
+// «Proposte programma» solo con la spunta accesa in Impostazioni (proposte.js)
 export const personali = (io, imp = {}) => PERSONALI.filter(([via]) =>
   via === "/quota" ? haRuolo(io, "cassiere") : via === "/spese" ? ["rimborsi", "cassiere"].some((r) => haRuolo(io, r))
     : via === "/proposte" ? !!imp.proposte_gite && imp.proposte_gite.valore === "1" : true);

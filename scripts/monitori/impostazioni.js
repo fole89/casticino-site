@@ -6,7 +6,7 @@ import { daRicordare, REGOLA_PROMEMORIA } from "./formazione.js";
 import { REGOLA_SOLLECITI } from "./solleciti.js";
 
 // le spunte: nome nella tabella, titolo, spiegazione
-const PROPOSTE = "Accesa, i capigita vedono «Programma e proposte»: il calendario del prossimo programma e il modulo per proporre le loro gite, " +
+const PROPOSTE = "Accesa, i capigita vedono «Proposte programma»: il calendario del prossimo programma e il modulo per proporre le loro gite, " +
   "che vanno nel database di cas-calendario (anno e chiusura dell’inserimento si impostano là). Spenta, la voce sparisce.";
 
 const MAX_AVVISO = 500;

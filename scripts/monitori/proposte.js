@@ -56,7 +56,6 @@ async function impostazioni(env) {
   const chiusura = d.chiusura || "";
   return { anno: Number(d.anno) || new Date().getFullYear(), chiusura, aperto: !chiusura || adessoLocale() < chiusura };
 }
-const chiusuraTesto = (s) => `${dataCh(s.chiusura.slice(0, 10))} alle ${s.chiusura.slice(11, 16)}`;
 
 const leggiGita = (r) => r && { ...r, id: Number(r.id), gruppi: JSON.parse(r.gruppi || "[]") };
 const gita = async (env, id) => leggiGita((await neon(env, "SELECT * FROM gite WHERE id = ?", [id]))[0]);
@@ -91,8 +90,6 @@ async function paginaProgramma(c) {
   return pagina(c, `Programma gite ${s.anno}`, html`
     <h1>Programma gite ${s.anno}</h1>
     <p class="lead">Le gite proposte per il programma ${s.anno}: vedi dove sono già previsti corsi e altre gite, poi proponi le tue.</p>
-    <p class="data">${s.aperto ? (s.chiusura ? `Inserimento aperto fino al ${chiusuraTesto(s)}.` : "Inserimento aperto.") : `Inserimento chiuso${s.chiusura ? ` dal ${chiusuraTesto(s)}` : ""}.`}
-      ${delAnno.length === 1 ? "1 gita" : `${delAnno.length} gite`} nel calendario.</p>
     ${s.aperto ? html`<p><a class="bottone" href="/proposte/nuova">Proponi una gita</a></p>` : ""}
     <section><h2>Le mie proposte</h2>
       ${mie.length ? html`<ul class="elenco">${mie.map((r) => html`<li><span class="lungo"><a href="/proposte/${r.id}"><strong>${r.titolo}</strong></a><br>
