@@ -508,8 +508,9 @@ async function cambiaDocumento(c, id) {
 
 // ------------------------------------------------------------------ persone
 
-// ruoli che toccano i soldi: nessuno gestisce le proprie pratiche (spese.js, rimborsi.js), quindi servono almeno due persone
-const IN_DUE = ["rimborsi", "cassiere"];
+// nessuno approva le proprie pratiche (spese.js, rimborsi.js), quindi per questi ruoli servono almeno due persone. Il cassiere no:
+// fa solo il cassiere e non chiede rimborsi
+const IN_DUE = ["rimborsi"];
 const pocheDue = (persone) => IN_DUE.filter((k) => persone.filter((p) => p.attivo && haRuolo(p, k)).length < 2).map((k) => RUOLI[k]);
 
 async function paginaPersone(c) {
@@ -546,7 +547,7 @@ async function paginaPersone(c) {
     </section>` : ""}
     <section>
       <h2>Chi ha un ruolo</h2>
-      ${pocheDue(results).map((nome) => html`<p class="errore">«${nome}»: serve almeno una seconda persona. Nessuno gestisce le proprie pratiche di soldi, quindi quelle di chi ha questo ruolo resterebbero bloccate.</p>`)}
+      ${pocheDue(results).map((nome) => html`<p class="errore">«${nome}»: serve almeno una seconda persona. Nessuno approva le proprie spese o i propri rimborsi, quindi quelli di chi ha questo ruolo resterebbero bloccati.</p>`)}
       <ul class="elenco">${Object.entries(RUOLI).map(([k, nome]) => {
         const chi = results.filter((p) => p.attivo && haRuolo(p, k)).map((p) => p.nome);
         return html`<li><span class="lungo"><strong>${nome}</strong><br><span class="muted">${COSA_FANNO[k]}</span></span> <span${chi.length ? "" : crudo(' class="muted"')}>${chi.join(", ") || "Nessuno"}</span></li>`;

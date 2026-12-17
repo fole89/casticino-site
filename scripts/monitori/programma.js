@@ -54,7 +54,7 @@ export async function paginaMieGite(c) {
   const anni = [...Map.groupBy(mie, (x) => x.dal.slice(0, 4))];
   return pagina(c, "Le mie gite", html`
     <h1>Le mie gite</h1>
-    <p class="lead">Le gite del programma che guidi, come capogita o co-capogita. Contano quelle già fatte e non annullate.</p>
+    <p class="lead">Le gite del programma che guidi, come capogita o co-capogita.</p>
     ${anni.length ? anni.map(([anno, righe]) => {
       const n = conta(righe);
       return html`

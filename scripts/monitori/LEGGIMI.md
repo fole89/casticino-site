@@ -95,7 +95,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   dopo il pagamento «Segna come versati» fa come «Versato» nelle singole pratiche, e-mail comprese. Mai le proprie pratiche. Provare il primo file con la banca prima di usarlo davvero.
 - **Le mie gite** (`/gite`, tutti) e **Capigita** (`/gestione/capigita`, ruoli *Amministratore*, *Formazione*, *Rimborsi e spese*; `programma.js`): dall’archivio del programma, le gite
   guidate come capogita o co-capogita anno per anno, e per chi gestisce una tabella per anno con gite e giorni di ogni capogita. Contano le gite fatte e non annullate.
-- **Ruoli in due**: in Gestione persone un avviso rosso se *Cassiere* o *Rimborsi e spese* hanno meno di due persone (`IN_DUE` in `worker.js`).
+- **Ruoli in due**: in Gestione persone un avviso rosso se *Rimborsi e spese* ha meno di due persone (`IN_DUE` in `worker.js`). Il cassiere può essere uno solo: fa solo il cassiere.
 - **Archivio del programma** (`programma.js`, tabella `programma`): ogni notte si copiano tutte le gite di `data/gite.json` del sito, di tutti i gruppi, con i nomi dei capigita, perché Droptour toglie
   quelle passate. Lo usano i rimborsi (attività), le spese e la quota d’iscrizione; il capogita è riconosciuto dal nome, senza badare ad accenti e ordine. Dopo 30 mesi le gite si cancellano.
   Anche il pulsante «Aggiorna le gite dal programma» della quota lo aggiorna.
