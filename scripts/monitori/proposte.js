@@ -99,7 +99,7 @@ async function paginaProgramma(c) {
         <span class="muted">${periodo(r)} · ${TIPOLOGIE[r.tipologia]?.[0] || r.tipologia}</span></span>${s.aperto ? html` <a href="/proposte/${r.id}/modifica">Modifica</a>` : ""}</li>`)}</ul>`
         : html`<p class="muted">Non hai ancora proposto gite da qui.</p>`}
     </section>
-    <section class="programma"><h2 id="titolo-calendario">Calendario ${s.anno}</h2>
+    <section class="piena programma"><h2 id="titolo-calendario">Calendario ${s.anno}</h2>
       <div class="legenda">${Object.entries(TIPOLOGIE).map(([k, [nome, colore]]) => html`<span><i style="background:${colore}"></i>${k} · ${nome}</span>`)}</div>
       <p><button type="button" id="indietro" hidden>Anno intero</button></p>
       <div id="calendario">
@@ -231,20 +231,20 @@ const STILE = `
 .legenda{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .legenda span{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid var(--line);font-size:12px}
 .legenda i{width:10px;height:10px;display:inline-block}
-.anno{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
-@media (max-width:760px){.anno{grid-template-columns:1fr}}
-.mese{border:1px solid var(--line);padding:10px;min-width:0}
-.mese h3{margin:0 0 6px;font-size:17px}
+.anno{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+@media (max-width:900px){.anno{grid-template-columns:1fr}}
+.mese{border:1px solid var(--line);padding:12px;min-width:0}
+.mese h3{margin:0 0 8px;font-size:18px}
 .mese h3 button{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:650;cursor:pointer}
 .sett-nomi,.giorni,.barre{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .sett-nomi span{text-align:center;font-size:11px;font-weight:650;color:var(--muted);padding-bottom:4px}
-.giorni span{height:19px;padding:2px 4px;font-size:10px;font-weight:650;background:var(--surface);border:1px solid var(--bg)}
+.giorni span{height:22px;padding:3px 5px;font-size:12px;font-weight:650;line-height:1.3;background:var(--surface);border:1px solid var(--bg)}
 .giorni span.fuori{background:none;color:transparent}
-.barre{padding:1px 0;margin-bottom:1px;border-bottom:1px solid var(--line)}
-.barra{display:flex;flex-direction:column;justify-content:center;min-width:0;margin:1px;padding:2px 5px;color:#fff;text-decoration:none;font-size:11px;font-weight:650;line-height:1.2;overflow:hidden}
+.barre{grid-auto-rows:auto;padding:2px 0 4px;margin-bottom:2px;border-bottom:1px solid var(--line)}
+.barra{display:flex;flex-direction:column;justify-content:center;min-width:0;margin:1px;padding:3px 6px;color:#fff;text-decoration:none;font-size:12px;font-weight:650;line-height:1.25;overflow:hidden}
 .barra:hover{filter:brightness(.88);color:#fff}
 .barra span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .barra span+span{font-weight:450;opacity:.92}
-.mese--grande .giorni span{height:auto;min-height:28px;font-size:13px}
-.mese--grande .barra{font-size:12px;padding:4px 8px}
+.mese--grande .giorni span{height:auto;min-height:32px;font-size:14px}
+.mese--grande .barra{font-size:13px;padding:5px 9px;margin:2px}
 `;

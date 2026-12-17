@@ -76,7 +76,7 @@ function browser() {
     return a;
   };
   const meseCarta = (m, grande) => {
-    const carta = nodo("section", grande ? "mese mese--grande" : "mese"), h = nodo("h3");
+    const carta = nodo("div", grande ? "mese mese--grande" : "mese"), h = nodo("h3");
     if (grande) h.textContent = `${MESI[m]} ${anno}`;
     else { const b = nodo("button", "", MESI[m]); b.type = "button"; b.onclick = () => { mese = m; disegna(); }; h.append(b); }
     carta.append(h);
