@@ -64,7 +64,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   1. *Elenco per la seduta*: le domande da decidere, prima la lista d’attesa e poi in ordine di arrivo, senza IBAN.
   2. Dopo la seduta si riporta la decisione: **Approvata** (contributo, data della seduta, anno del budget), **lista d’attesa**
      o **Non accolta**. Non si può superare il budget di 7500 franchi all’anno.
-  3. Finito il corso, il capogita carica l’attestato (nella pagina iniziale e nel menu lo vede tra le cose da fare). Le attività per la Sezione le segna a parte, anche un po’ alla volta durante l’anno; quando ci sono l’attestato e almeno 4 gite e 10 giorni, chiede il versamento.
+  3. Finito il corso, il capogita carica l’attestato (nella pagina iniziale e nel menu lo vede tra le cose da fare). Le attività per la Sezione le segna a parte, anche un po’ alla volta durante l’anno: spunta le sue gite del programma dal 1° gennaio dell’anno del corso (archivio `programma`, vedi sotto; i giorni si contano da soli) e aggiunge in numeri e a parole quelle fuori programma; quando ci sono l’attestato e almeno 4 gite e 10 giorni, chiede il versamento.
   4. Chi ha il ruolo *Rimborsi e spese* verifica attestato, gite e giorni: **Verificata** la passa al cassiere; se manca qualcosa la rimanda al capogita con un messaggio.
   5. Il cassiere fa il versamento, poi **Versato**.
 
@@ -81,7 +81,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   Finché `PROVA` è `true` la vede solo chi ha il ruolo e si possono dichiarare anche gite future. **Per attivarla**: `PROVA = false` e `DAL` al primo
   giorno in `tasse.js`; togli `/quota` dal filtro di `personali()` in `comune.js`; svuota le tabelle `tasse` e `versamenti`; aggiungi la quota ai quattro testi sulla
   privacy; fai confermare al cassiere intestatario e indirizzo del conto (`CONTO`).
-- **Spese delle gite** (`/spese` e `/gestione/spese`, ruoli *Rimborsi e spese* e *Cassiere*; `spese.js`), **in prova**: il capogita scrive i chilometri in auto (15 centesimi l’uno, calcolati sull’auto piena,
+- **Spese delle gite** (`/spese` e `/gestione/spese`, ruoli *Rimborsi e spese* e *Cassiere*; `spese.js`), **in prova**: il capogita sceglie la gita tra le sue dell’ultimo anno nel programma (o ne scrive una fuori programma; chi gestisce vede anche la quota d’iscrizione di quella gita) e scrive i chilometri in auto (15 centesimi l’uno, calcolati sull’auto piena,
   `TARIFFA_KM`), mezzi pubblici, pernottamento e pasti, altro, con le ricevute (facoltative solo per l’auto) e l’IBAN. Chi ha il ruolo *Rimborsi e spese* la approva, anche
   per meno del richiesto e con un messaggio, o non la accoglie; il cassiere vede l’IBAN, versa l’importo approvato e conferma. Il capogita riceve un’e-mail a ogni passaggio. In cima alla gestione si confrontano le quote ricevute e le spese versate. Dopo 24 mesi le richieste concluse si cancellano con le
   ricevute, restano i totali. Oggi la sezione non rimborsa queste spese: mancano le regole del comitato (importi massimi, termine, chi approva).
@@ -89,7 +89,13 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   Finché `PROVA` è `true` la vede solo chi ha uno dei due ruoli, che può gestire anche le proprie. **Per attivarla**: `PROVA = false` in `spese.js` (nessuno
   approva o versa più a sé stesso: servono due persone per ruolo); togli `/spese` dal filtro di `personali()` in `comune.js`; svuota la tabella `spese`; aggiungi spese, ricevute e IBAN ai
   quattro testi sulla privacy.
-- **Impostazioni** (`/gestione/impostazioni`, ruolo *Amministratore*; `impostazioni.js`): per ora una spunta, **spenta** all’inizio, per i
+- **Archivio del programma** (`programma.js`, tabella `programma`): ogni notte si copiano tutte le gite di `data/gite.json` del sito, di tutti i gruppi, con i nomi dei capigita, perché Droptour toglie
+  quelle passate. Lo usano i rimborsi (attività), le spese e la quota d’iscrizione; il capogita è riconosciuto dal nome, senza badare ad accenti e ordine. Dopo 30 mesi le gite si cancellano.
+  Anche il pulsante «Aggiorna le gite dal programma» della quota lo aggiorna.
+- **Impostazioni** (`/gestione/impostazioni`, ruolo *Amministratore*; `impostazioni.js`): due spunte, **spente** all’inizio. La seconda accende i promemoria sulle pratiche
+  in sospeso (`solleciti.js`, testo in `REGOLA_SOLLECITI`): al capogita per l’attestato di un rimborso approvato (14 giorni e 2 mesi dopo la fine del corso) e per le quote
+  d’iscrizione da dichiarare o versare (14 giorni prima del termine di stagione); il lunedì, a chi gestisce, un’e-mail sola con le pratiche ferme da più di 7 giorni. Ogni promemoria
+  parte una volta sola (tabella `solleciti`), al massimo 40 a notte. La prima spunta è per i
   promemoria di formazione. Accesa, di notte parte un’e-mail circa 6 mesi e 2 mesi prima che una qualifica scada (`PROMEMORIA` in `formazione.js`), se
   la persona non ha già chiesto un corso che la rinnova; al massimo 20 per notte. La pagina dice quante persone la riceverebbero.
 - **Avviso interno** (`/gestione/avviso`, ruolo *Amministratore*; `impostazioni.js`): una barra in cima a tutte le pagine dell’area, fino all’ultimo giorno scelto. Nessuna e-mail.

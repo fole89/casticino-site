@@ -21,6 +21,8 @@
 //   GITHUB_PROVA     un finto GitHub su localhost, al posto di quello vero
 
 import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./tasse.js";
+import { mandaSolleciti, CONSERVA_SOLLECITI } from "./solleciti.js";
+import { CONSERVA_PROGRAMMA } from "./programma.js";
 import { RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
 import { impostazioni, avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso } from "./impostazioni.js";
@@ -103,7 +105,11 @@ export default {
     ).run();
     const file = [...results.flatMap((r) => [r.attestato, r.ricevuta]), ...diSpese.flatMap((r) => JSON.parse(r.ricevute))].filter(Boolean);
     if (file.length) await env.ARCHIVIO.delete(file);
-    if (acceso(await leggiImpostazioni(env), "promemoria_formazione")) await mandaPromemoria({ env, url: new URL(env.AREA) });
+    await env.DB.prepare("DELETE FROM solleciti WHERE quando < ?").bind(await mesiFa(CONSERVA_SOLLECITI)).run();
+    await env.DB.prepare("DELETE FROM programma WHERE dal < date('now', ?)").bind(`-${CONSERVA_PROGRAMMA} months`).run();
+    const imp = await leggiImpostazioni(env);
+    if (acceso(imp, "promemoria_formazione")) await mandaPromemoria({ env, url: new URL(env.AREA) });
+    if (acceso(imp, "promemoria_pratiche")) await mandaSolleciti(env).catch((e) => console.log("solleciti", e.message));
   },
 };
 

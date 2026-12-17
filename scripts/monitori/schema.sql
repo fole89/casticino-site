@@ -88,8 +88,11 @@ CREATE TABLE IF NOT EXISTS rimborsi (
   anno INTEGER,                      -- budget su cui pesa
   seduta TEXT,                       -- data della decisione
   messaggio TEXT NOT NULL DEFAULT '',
-  gite INTEGER,
+  gite INTEGER,                      -- totali: gite del programma scelte + quelle fuori programma
   giorni INTEGER,
+  programma TEXT NOT NULL DEFAULT '[]',-- JSON: copia delle gite del programma scelte (id, titolo, dal, al, giorni)
+  altre_gite INTEGER,                -- fuori programma
+  altri_giorni INTEGER,
   attivita TEXT NOT NULL DEFAULT '',
   attestato TEXT,                    -- nomi dei file in R2
   ricevuta TEXT,
@@ -203,6 +206,7 @@ CREATE TABLE IF NOT EXISTS spese (
   persona INTEGER REFERENCES monitori (id) ON DELETE SET NULL,
   nome TEXT NOT NULL,                -- copia, se la persona viene tolta dall'elenco
   email TEXT NOT NULL,
+  gita_id INTEGER,                   -- numero Droptour, se la gita è nel programma (programma)
   gita TEXT NOT NULL,
   dal TEXT NOT NULL,
   al TEXT NOT NULL,
@@ -227,7 +231,7 @@ CREATE INDEX IF NOT EXISTS spese_persona ON spese (persona);
 
 -- impostazioni dell'amministratore e avviso interno (impostazioni.js)
 CREATE TABLE IF NOT EXISTS impostazioni (
-  nome TEXT PRIMARY KEY,             -- promemoria_formazione (1 o 0), avviso (JSON: testo, scadenza, importante)
+  nome TEXT PRIMARY KEY,             -- promemoria_formazione e promemoria_pratiche (1 o 0), avviso (JSON: testo, scadenza, importante)
   valore TEXT NOT NULL,
   chi TEXT NOT NULL,
   aggiornata TEXT NOT NULL
@@ -239,4 +243,24 @@ CREATE TABLE IF NOT EXISTS promemoria (
   scade TEXT NOT NULL,               -- AAAA-MM-GG
   tappa INTEGER NOT NULL,            -- giorni prima, vedi PROMEMORIA in formazione.js
   PRIMARY KEY (persona, scade, tappa)
+);
+
+-- archivio del programma gite, tutti i gruppi (programma.js): Droptour toglie le gite passate; si cancellano dopo 30 mesi
+CREATE TABLE IF NOT EXISTS programma (
+  id INTEGER PRIMARY KEY,            -- numero Droptour
+  titolo TEXT NOT NULL,
+  dal TEXT NOT NULL,
+  al TEXT NOT NULL DEFAULT '',       -- vuoto: un giorno solo
+  sigla TEXT NOT NULL DEFAULT '',    -- tipo di gita (ESC, SA, COR…)
+  gruppi TEXT NOT NULL DEFAULT '[]', -- JSON
+  capigita TEXT NOT NULL DEFAULT '[]',-- JSON: nomi
+  annullata INTEGER NOT NULL DEFAULT 0,
+  aggiornata TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS programma_dal ON programma (dal);
+
+-- promemoria sulle pratiche già spediti (solleciti.js): uno per chiave; si cancellano dopo 24 mesi
+CREATE TABLE IF NOT EXISTS solleciti (
+  chiave TEXT PRIMARY KEY,           -- attestato/<domanda>/<tappa>, quota/<persona>/<termine>, ferme/<persona>/<giorno>
+  quando TEXT NOT NULL
 );

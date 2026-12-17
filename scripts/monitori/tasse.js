@@ -5,10 +5,11 @@
 //   gita (tabella tasse):  attesa → (il capogita scrive quante persone) → dichiarata → entra in un versamento
 //   versamento:            aperto → (il cassiere vede i soldi sul conto) → versato; annullato: le gite tornano da versare
 //
-// Le gite vengono da data/gite.json del sito (Droptour). Droptour toglie quelle passate: copiaGite() le conserva qui ogni notte.
+// Le gite vengono da data/gite.json del sito (Droptour), attraverso l'archivio del programma (programma.js): copiaGite() copia qui ogni notte quelle soggette.
 
 import { Errore, haRuolo, html, pagina, modulo, vai, testo, mail, oggi, piuGiorni, dataCh, franchi, giorno, passa, registro, storia } from "./comune.js";
 import { svgQr, testoQrFattura, riferimentoRf } from "./qr.js";
+import { copiaProgramma, guidata } from "./programma.js";
 
 // In prova la vede solo chi ha il ruolo «cassiere» e si possono dichiarare anche gite future. Come toglierla dalla prova: LEGGIMI.md
 const PROVA = true;
@@ -23,10 +24,10 @@ export const CONSERVA_TASSE = 24;    // mesi
 const CONTO = { iban: "CH09 0076 4128 9526 1200 6", nome: "Club Alpino Svizzero Sezione Ticino", via: "Casella postale", numero: "112", cap: "6998", luogo: "Monteggio 2" };
 const STATI = { aperto: "Da versare", versato: "Ricevuto", annullato: "Annullato" };
 
-const vede = (io) => !PROVA || haRuolo(io, "cassiere");
+export const vede = (io) => !PROVA || haRuolo(io, "cassiere");
 
 const giorni = (x) => Math.round((Date.parse(x.al || x.dal) - Date.parse(x.dal)) / 864e5) + 1;
-const fatta = (x) => PROVA || (x.al || x.dal) <= oggi();
+export const fatta = (x) => PROVA || (x.al || x.dal) <= oggi();
 const quando = (x) => x.al && x.al !== x.dal ? `${dataCh(x.dal)} – ${dataCh(x.al)}` : dataCh(x.dal);
 const persone = (n) => n === 1 ? "1 persona" : `${n} persone`;
 const quantiGiorni = (n) => n === 1 ? "1 giorno" : `${n} giorni`;
@@ -35,16 +36,14 @@ const somma = (righe) => righe.reduce((s, x) => s + x.importo, 0);
 const dettaglio = (x) => `${persone(x.partecipanti)} × ${quantiGiorni(giorni(x))} × ${franchi(TARIFFA)}`;
 
 // una volta per stagione: gite invernali (novembre–aprile) entro fine maggio, estive (maggio–ottobre) entro fine novembre
-function termine(x) {
+export function termine(x) {
   const [anno, mese] = x.dal.split("-").map(Number);
   return mese <= 4 ? `${anno}-05-31` : mese <= 10 ? `${anno}-11-30` : `${anno + 1}-05-31`;
 }
 
-// i nomi di Droptour e quelli dell'area possono avere accenti o ordine diversi
-const chiave = (nome) => nome.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^a-z]+/).filter(Boolean).sort().join(" ");
-const mia = (io, x) => x.persona === io.id || x.capigita.some((n) => chiave(n) === chiave(io.nome));
+export const mia = (io, x) => x.persona === io.id || guidata(io, x.capigita);
 
-async function gite(env, dove = "1", ...valori) {
+export async function gite(env, dove = "1", ...valori) {
   const { results } = await env.DB.prepare(`SELECT * FROM tasse WHERE ${dove} ORDER BY dal, id`).bind(...valori).all();
   return results.map((x) => ({ ...x, capigita: JSON.parse(x.capigita) }));
 }
@@ -52,10 +51,8 @@ async function gite(env, dove = "1", ...valori) {
 // ------------------------------------------------------------------ copia del programma, ogni notte
 
 export async function copiaGite(env) {
-  const r = await fetch(`${env.SITO}data/gite.json`);
-  if (!r.ok) throw new Errore("Il programma delle gite non risponde: riprova più tardi.", 502);
   const limite = piuGiorni(oggi(), GIORNI_PRIMA);
-  const soggette = (await r.json()).gite.filter((g) => /^\d+$/.test(g.id) && g.dal >= DAL && g.dal <= limite
+  const soggette = (await copiaProgramma(env)).filter((g) => /^\d+$/.test(g.id) && g.dal >= DAL && g.dal <= limite
     && !TIPI_ESCLUSI.includes(g.sigla) && g.gruppi.some((x) => GRUPPI.includes(x)));
   const adesso = new Date().toISOString(), dati = (annullate) => JSON.stringify(soggette.filter((g) => (g.stato === "annullata") === annullate));
   // quello che il capogita ha già dichiarato non si tocca più

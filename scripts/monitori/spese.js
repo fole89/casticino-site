@@ -5,10 +5,11 @@
 //   inviata → (approva, con l'importo riconosciuto) → approvata → (versa) → versata; rifiutata: con un motivo, prima dell'approvazione; ritirata: dal capogita
 
 import {
-  haRuolo, Errore, html, pagina, modulo, vai, testo, mail, oggi, dataCh, dataValida, franchi, centesimi, controllaIban, giorno,
+  haRuolo, Errore, html, crudo, pagina, modulo, vai, testo, mail, oggi, piuGiorni, dataCh, dataValida, franchi, centesimi, controllaIban, giorno,
   responsabili, passa, registro, storia, archivia, invia,
 } from "./comune.js";
 import { totali } from "./riepilogo.js";
+import { mieGite, gitaProgramma } from "./programma.js";
 
 // In prova la vede solo chi ha il ruolo «Rimborsi e spese» o «Cassiere», e si possono gestire anche le proprie spese. Come toglierla dalla prova: LEGGIMI.md
 const PROVA = true;
@@ -18,6 +19,7 @@ export const CONSERVA_SPESE = 24;    // mesi
 
 const TARIFFA_KM = 15;           // centesimi al chilometro per il capogita: si calcola l'auto piena
 const MAX_KM = 5000;
+const GITE_GIORNI = 365;          // quanto indietro si propongono le gite del programma
 
 const VOCI = { mezzi: "Mezzi pubblici e biglietti", pernottamento: "Pernottamento e pasti", altro: "Altro" };   // anche nomi delle colonne
 const STATI = { inviata: "Da approvare", approvata: "Da versare", versata: "Versata", rifiutata: "Non accolta", ritirata: "Ritirata" };
@@ -58,6 +60,7 @@ export async function spese(c) {
 
 async function paginaSpese(c, { d = null, errore = "" } = {}) {
   const { env, io } = c, mie = await elenco(env, "s.persona = ? ORDER BY s.id DESC", io.id);
+  const programma = await mieGite(env, io, piuGiorni(oggi(), -GITE_GIORNI)), altra = !programma.length || (d && d.gita_id === "");
   // il conto dell'ultima volta, per non riscriverlo
   d ??= mie.length ? { iban: mie[0].iban, conto: mie[0].conto } : {};
   return pagina(c, "Spese delle gite", html`
@@ -67,11 +70,17 @@ async function paginaSpese(c, { d = null, errore = "" } = {}) {
     <details class="apri"${errore || !mie.length ? html` open` : ""}><summary>Nuova richiesta</summary>
       <form method="post" action="/spese" enctype="multipart/form-data">
         ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
-        <label>Gita <input name="gita" required maxlength="200" value="${d.gita}"></label>
-        <div class="coppia">
-          <label>Dal <input type="date" name="dal" required max="${oggi()}" value="${d.dal}"></label>
-          <label>Al <input type="date" name="al" required max="${oggi()}" value="${d.al}"></label>
-        </div>
+        ${programma.length ? html`
+        <label>Gita <select name="gita_id"><option value="">Altra gita o attività, non nel programma</option>${programma.map((g) => html`
+          <option value="${g.id}"${String(d.gita_id ?? programma[0].id) === String(g.id) ? crudo(" selected") : ""}>${dataCh(g.dal)} · ${g.titolo}</option>`)}</select></label>
+        <p class="muted">Le tue gite dell’ultimo anno nel programma di Droptour. Se non c’è, scegli «Altra gita» e scrivila qui sotto.</p>` : ""}
+        <details class="apri apri--secondo"${altra ? crudo(" open") : ""}><summary>${programma.length ? "Altra gita o attività" : "La gita"}</summary>
+          <label>Nome della gita o dell’attività <input name="gita" maxlength="200" value="${d.gita}"></label>
+          <div class="coppia">
+            <label>Dal <input type="date" name="dal" max="${oggi()}" value="${d.dal}"></label>
+            <label>Al <input type="date" name="al" max="${oggi()}" value="${d.al}"></label>
+          </div>
+        </details>
         <label>Chilometri in auto, andata e ritorno (${franchi(TARIFFA_KM)} al km, calcolato sull’auto piena) <input name="km" inputmode="numeric" maxlength="4" placeholder="0" value="${d.km}"></label>
         ${Object.entries(VOCI).map(([k, nome]) => html`
         <label>${nome}, in franchi <input name="${k}" inputmode="decimal" maxlength="12" placeholder="0.00" value="${d[k]}"></label>`)}
@@ -99,14 +108,18 @@ async function paginaSpese(c, { d = null, errore = "" } = {}) {
 
 async function chiedi(c) {
   const { env, ctx, io, url } = c, f = await modulo(c, MAX_RICEVUTE * MAX_FILE + 1e5);
-  const d = Object.fromEntries([["gita", 200], ["dal", 10], ["al", 10], ["iban", 42], ["km", 6], ...Object.keys(VOCI).map((k) => [k, 12])].map(([k, n]) => [k, testo(f.get(k), n)]));
+  const d = Object.fromEntries([["gita_id", 9], ["gita", 200], ["dal", 10], ["al", 10], ["iban", 42], ["km", 6], ...Object.keys(VOCI).map((k) => [k, 12])].map(([k, n]) => [k, testo(f.get(k), n)]));
+  // una gita del programma: nome e date vengono da lì
+  const gita = /^\d{1,9}$/.test(d.gita_id) ? await gitaProgramma(env, Number(d.gita_id)) : null;
+  if (gita && !gita.annullata && gita.dal <= oggi()) Object.assign(d, { gita: gita.titolo, dal: gita.dal, al: gita.al || gita.dal });
   d.note = testo(f.get("note"), 1000, true); d.conto = testo(f.get("conto"), 300, true);
   const iban = d.iban.replace(/\s/g, "").toUpperCase(), importi = {}, file = f.getAll("ricevute").filter((x) => x instanceof File && x.size);
   for (const k of Object.keys(VOCI)) importi[k] = /^[0.,]*$/.test(d[k]) ? 0 : centesimi(d[k]);   // null: non si capisce
   const km = /^\d*$/.test(d.km) ? Number(d.km) : -1, auto = km * TARIFFA_KM;
   const totale = Object.values(importi).reduce((s, n) => s + n, auto), sbagliata = Object.keys(VOCI).find((k) => importi[k] === null);
   const errore =
-    !d.gita ? "Scrivi il nome della gita." :
+    d.gita_id && (!gita || gita.annullata || gita.dal > oggi()) ? "Questa gita non è nel programma o non si è ancora fatta: scegline un’altra." :
+    !d.gita ? "Scegli la gita, o scrivi il nome di quella fuori programma." :
     !dataValida(d.dal) || !dataValida(d.al) || d.al < d.dal || d.al > oggi() ? "Controlla le date: la gita dev’essere già fatta." :
     km < 0 || km > MAX_KM ? `I chilometri vanno scritti senza decimali, al massimo ${MAX_KM}.` :
     sbagliata ? `Controlla l’importo di «${VOCI[sbagliata]}»: scrivilo per esempio così: 45.00` :
@@ -122,9 +135,9 @@ async function chiedi(c) {
   try {
     for (const x of file) chiavi.push((await archivia(env, x, "spese", TIPI_FILE, MAX_FILE)).chiave);
     ({ id } = await env.DB.prepare(
-      `INSERT INTO spese (persona, nome, email, gita, dal, al, km, auto, mezzi, pernottamento, altro, totale, note, ricevute, iban, conto, stato, creata, aggiornata)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inviata', ?, ?) RETURNING id`
-    ).bind(io.id, io.nome, io.email, d.gita, d.dal, d.al, km, auto, importi.mezzi, importi.pernottamento, importi.altro, totale, d.note, JSON.stringify(chiavi), iban, d.conto, adesso, adesso).first());
+      `INSERT INTO spese (persona, nome, email, gita_id, gita, dal, al, km, auto, mezzi, pernottamento, altro, totale, note, ricevute, iban, conto, stato, creata, aggiornata)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inviata', ?, ?) RETURNING id`
+    ).bind(io.id, io.nome, io.email, gita ? gita.id : null, d.gita, d.dal, d.al, km, auto, importi.mezzi, importi.pernottamento, importi.altro, totale, d.note, JSON.stringify(chiavi), iban, d.conto, adesso, adesso).first());
   } catch (e) {
     if (chiavi.length) await env.ARCHIVIO.delete(chiavi);
     throw e;
@@ -169,6 +182,17 @@ async function paginaGestione(c) {
   const [inviate, approvate] = await Promise.all(["inviata", "approvata"].map((stato) => elenco(env, "s.stato = ? ORDER BY s.id", stato)));
   const concluse = await elenco(env, "s.stato NOT IN ('inviata', 'approvata') ORDER BY s.aggiornata DESC LIMIT 50");
   const passi = await registro(env, "spese", [...inviate, ...approvate, ...concluse]);
+  // per le gite del programma: la quota d'iscrizione incassata (tasse.js)
+  const ids = [...new Set([...inviate, ...approvate].map((x) => x.gita_id).filter(Boolean))];
+  const quote_gite = new Map(ids.length ? (await env.DB.prepare(
+    `SELECT t.id, t.stato, t.partecipanti, t.importo, v.stato AS versamento FROM tasse t LEFT JOIN versamenti v ON v.id = t.versamento WHERE t.id IN (${ids.map(() => "?").join(", ")})`
+  ).bind(...ids).all()).results.map((r) => [r.id, r]) : []);
+  const quotaGita = (x) => {
+    if (!x.gita_id) return html`<p class="muted">Gita fuori programma</p>`;
+    const q = quote_gite.get(x.gita_id);
+    return html`<p class="muted">Quota d’iscrizione di questa gita: ${!q ? "non prevista" : q.stato === "attesa" ? "non ancora dichiarata"
+      : `${q.partecipanti === 1 ? "1 persona" : `${q.partecipanti} persone`}, ${franchi(q.importo)}${q.versamento === "versato" ? ", ricevuta" : ", non ancora ricevuta"}`}</p>`;
+  };
   // solo due anni: le quote più vecchie di 24 mesi si cancellano
   const anno = Number(oggi().slice(0, 4)), versate = await totali(env, "spese");
   const quote = new Map((await env.DB.prepare(
@@ -178,6 +202,7 @@ async function paginaGestione(c) {
         ${testata(x, x.nome)}
         <p class="muted"><a href="mailto:${x.email}">${x.email}</a> · ricevuta il ${giorno(x.creata)}</p>
         <p><strong>${x.gita}</strong></p>
+        ${quotaGita(x)}
         ${corpo(x)}
         ${storia(x, passi.get(x.id))}
         ${azioni}

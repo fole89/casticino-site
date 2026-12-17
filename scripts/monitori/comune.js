@@ -558,6 +558,9 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);
 .spunta{display:flex;align-items:center;gap:10px}
 .spunta small{display:block;font-size:14px;font-weight:400;line-height:1.4;color:var(--muted)}
 .spunta input{flex:none;width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--accent)}
+.scegli{margin:0 0 8px;padding:0;border:0}
+.scegli legend{margin-bottom:10px;padding:0;font-weight:600}
+.scegli .spunta{margin-bottom:12px;align-items:flex-start}
 .spunta:has(:disabled),input:disabled{color:var(--muted);cursor:not-allowed}
 input:disabled{background:var(--surface);opacity:1}
 button,.bottone,.apri>summary{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:1.5px solid var(--line-strong);border-radius:0;background:transparent;color:var(--ink);font:600 15px/1.2 var(--font);text-decoration:none;cursor:pointer;transition:background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),transform .2s var(--ease)}

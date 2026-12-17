@@ -3,6 +3,7 @@
 
 import { Errore, html, crudo, pagina, modulo, vai, testo, oggi, piuGiorni, dataCh, dataValida, giorno } from "./comune.js";
 import { daRicordare, REGOLA_PROMEMORIA } from "./formazione.js";
+import { REGOLA_SOLLECITI } from "./solleciti.js";
 
 const MAX_AVVISO = 500;
 const AVVISO_PROPOSTO = 14;      // giorni: l'ultimo giorno proposto per un avviso nuovo
@@ -25,9 +26,14 @@ const ultima = (r) => r ? html`<p class="muted">Ultima modifica: ${r.chi}, ${gio
 // ------------------------------------------------------------------ impostazioni
 
 export async function impostazioni(c) {
-  const { request, env, imp } = c, nome = "promemoria_formazione";
+  const { request, env, imp } = c, nome = "promemoria_formazione", pratiche = "promemoria_pratiche";
   if (request.method === "POST") {
-    await salva(c, nome, (await modulo(c)).get(nome) === "1" ? "1" : "0");
+    const f = await modulo(c);
+    // si salva solo quello che è cambiato, così «Ultima modifica» resta giusta per ognuna
+    for (const k of [nome, pratiche]) {
+      const v = f.get(k) === "1" ? "1" : "0";
+      if (v !== (acceso(imp, k) ? "1" : "0")) await salva(c, k, v);
+    }
     return vai("/gestione/impostazioni?ok=impostazioni");
   }
   const si = acceso(imp, nome), n = (await daRicordare(env)).length;
@@ -38,9 +44,11 @@ export async function impostazioni(c) {
       <form method="post" action="/gestione/impostazioni">
         <label class="spunta"><input type="checkbox" name="${nome}" value="1"${si ? crudo(" checked") : ""}> <span>Promemoria per le scadenze di formazione<small>${REGOLA_PROMEMORIA}</small></span></label>
         <p class="nota">${!n ? "In questo momento non c’è nessun promemoria da mandare." : si ? `In partenza da stanotte: ${quanti}.` : `Se li attivi adesso, da stanotte partono per ${quanti}.`}</p>
+        ${ultima(imp[nome])}
+        <label class="spunta"><input type="checkbox" name="${pratiche}" value="1"${acceso(imp, pratiche) ? crudo(" checked") : ""}> <span>Promemoria per le pratiche in sospeso<small>${REGOLA_SOLLECITI}</small></span></label>
+        ${ultima(imp[pratiche])}
         <button class="primario">Salva</button>
       </form>
-      ${ultima(imp[nome])}
     </section>`);
 }
 
