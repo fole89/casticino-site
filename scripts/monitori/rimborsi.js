@@ -33,7 +33,7 @@ const TIPI = {
   altro: ["Altro o caso particolare", null],
 };
 const STATI = {
-  inviata: "In attesa del comitato", lista: "In lista d’attesa", approvata: "Approvata", da_versare: "Da verificare e versare",
+  inviata: "In attesa del comitato", lista: "In lista d’attesa", approvata: "Approvata", da_versare: "Da versare",
   versata: "Versata", rifiutata: "Non accolta", ritirata: "Ritirata",
 };
 const IMPEGNATE = "('approvata', 'da_versare', 'versata')";   // stati che occupano il budget
@@ -282,9 +282,9 @@ async function paginaGestione(c) {
     <h1>Gestione rimborsi</h1>
     <p>Le domande di rimborso per la formazione: corsi e attività sostenuti dal fondo della sezione.</p>
     <section><h2>Budget</h2>${await budget(env)}</section>
-    ${gruppo("Da decidere in comitato", decidere, decidere.length ? html`<p><a href="/gestione/rimborsi/comitato">Elenco per la seduta</a>, senza IBAN</p>` : "")}
-    ${gruppo("Da verificare e versare", aperte.filter((x) => x.stato === "da_versare"))}
-    ${gruppo("Approvate, corso o attività in corso", aperte.filter((x) => x.stato === "approvata"))}
+    ${gruppo("Da approvare", decidere, decidere.length ? html`<p><a href="/gestione/rimborsi/comitato">Elenco per la seduta</a>, senza IBAN</p>` : "")}
+    ${gruppo("Da versare", aperte.filter((x) => x.stato === "da_versare"))}
+    ${gruppo("Approvate", aperte.filter((x) => x.stato === "approvata"))}
     ${concluse.length ? html`<section><h2>Ultime concluse</h2>${concluse.map((x) => html`<details class="voce"><summary><strong>n. ${x.id} · ${x.nome}</strong> <span class="muted">${STATI[x.stato]}</span></summary>${corpo(x, true)}${storia(x, passi.get(x.id))}</details>`)}</section>` : ""}`);
 }
 

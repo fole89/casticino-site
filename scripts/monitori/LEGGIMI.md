@@ -34,7 +34,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 
   Fino alla conferma compresa si può spostare una comanda alla data seguente o annullarla. Ogni passaggio, tranne la
   consegna, manda un’e-mail al capogita. Le comande concluse si cancellano dopo 12 mesi (di notte).
-- **Noleggio materiale** (`/materiale-gite`): il capogita sceglie le date, vede il materiale libero (corde comprese) e manda la richiesta;
+- **Noleggio materiale** (`/materiale-gite`): il capogita sceglie le date, vede il materiale libero e manda la richiesta;
   la può ritirare finché il materiale non è uscito.
 - **Gestione noleggio** (`/gestione/noleggio`, stesso ruolo *Materiale*): le richieste dei soci dal sito e quelle dei capigita,
   l’inserimento a mano, il calendario, le quantità a magazzino e i prezzi. I dati stanno nel servizio del noleggio, come funziona è nel `LEGGIMI.md` di `scripts/noleggio`, che va pubblicato prima di questo.
