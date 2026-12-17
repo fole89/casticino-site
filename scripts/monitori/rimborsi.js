@@ -255,6 +255,10 @@ export async function gestioneRimborsi(c) {
 const daDecidere = (env) => domande(env, "r.stato IN ('inviata', 'lista') ORDER BY r.stato = 'lista' DESC, r.id");
 const annoOggi = () => Math.max(DAL_ANNO, Number(oggi().slice(0, 4)));
 
+// solo per le prove: true lascia decidere e versare anche le proprie domande. Rimetterlo a false prima di usarlo davvero
+export const PROPRIE = true;
+const propria = (io, x) => !PROPRIE && x.persona === io.id;   // nessuno decide o versa a sé stesso
+
 const decide = (io) => haRuolo(io, "rimborsi");
 const PAGAMENTO = ["da_versare", "versata"];   // quello che vede il cassiere
 const altri = (x) => `È la tua domanda: la deve gestire un’altra persona con il ruolo «${x.stato === "da_versare" ? "Cassiere" : "Rimborsi e spese"}».`;
@@ -286,7 +290,7 @@ async function paginaGestione(c) {
 function scheda(x, io, passi) {
   const modulo = (contenuto) => html`<form method="post" action="/gestione/rimborsi/${x.id}">${contenuto}</form>`;
   const bottone = (azione, nome, classe = "primario") => html`<button name="azione" value="${azione}" class="${classe}">${nome}</button>`;
-  const c = proposto(x.tipo, x.costo), mia = x.persona === io.id;
+  const c = proposto(x.tipo, x.costo), mia = propria(io, x);
   return html`
     <article class="comanda">
       ${testata(x, true)}
@@ -317,8 +321,7 @@ function scheda(x, io, passi) {
 async function cambia(c, id) {
   const { env } = c, f = await modulo(c), x = await domanda(env, id), azione = f.get("azione");
   if (!x) throw new Errore("Domanda non trovata.", 404);
-  // nessuno decide o versa a sé stesso
-  if (x.persona === c.io.id) throw new Errore(altri(x), 403);
+  if (propria(c.io, x)) throw new Errore(altri(x), 403);
   const da = { approva: ["inviata", "lista"], lista: ["inviata"], rifiuta: ["inviata", "lista", "approvata"], rimanda: ["da_versare"], versa: ["da_versare"] };
   if (!Object.hasOwn(da, azione)) throw new Errore("Azione non prevista.");
   if (azione === "versa" && !haRuolo(c.io, "cassiere")) throw new Errore("Il versamento lo conferma il cassiere.", 403);

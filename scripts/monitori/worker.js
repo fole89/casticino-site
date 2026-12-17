@@ -25,7 +25,7 @@ import { RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, crud
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
 import { impostazioni, avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso } from "./impostazioni.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
-import { rimborsi, gestioneRimborsi } from "./rimborsi.js";
+import { rimborsi, gestioneRimborsi, PROPRIE } from "./rimborsi.js";
 import { formazione, gestioneFormazione, formazioneDaFare, mandaPromemoria } from "./formazione.js";
 import { redazione, mercatino } from "./redazione.js";
 import { riceviAnnuncio, togliAnnuncio, pulisciAnnunci } from "./annunci.js";
@@ -224,7 +224,7 @@ async function daElaborare({ env, io }) {
             (SELECT COUNT(*) FROM annunci WHERE stato = 'attesa') AS mercatino,
             (SELECT COUNT(*) FROM corsi WHERE stato IN ('inviata', 'approvata')) AS formazione,
             (SELECT COUNT(*) FROM accessi) AS accessi`
-  ).bind(oggi(), haRuolo(io, "cassiere") ? 1 : 0, haRuolo(io, "rimborsi") ? 1 : 0, io.id, haRuolo(io, "rimborsi") ? 1 : 0, haRuolo(io, "cassiere") ? 1 : 0).first();
+  ).bind(oggi(), haRuolo(io, "cassiere") ? 1 : 0, haRuolo(io, "rimborsi") ? 1 : 0, PROPRIE ? -1 : io.id, haRuolo(io, "rimborsi") ? 1 : 0, haRuolo(io, "cassiere") ? 1 : 0).first();
   return { ...conti, noleggio: await noleggio };
 }
 
