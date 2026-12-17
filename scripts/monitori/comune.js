@@ -305,9 +305,11 @@ const barra = (a) => html`<div class="avviso${a.importante ? " avviso--important
 
 // script e stile in più: solo per i moduli della redazione e del noleggio, gli unici con JavaScript
 // pubblica { lingua, nome, torna, dove }: pagina per chi non ha accesso (annunci.js)
-export function pagina({ env, url, io, avviso, conti = {} }, titolo, corpo, stato = 200, { script = "", stile: altro = "", pubblica } = {}) {
+export function pagina({ env, url, io, avviso, conti = {}, fare = [] }, titolo, corpo, stato = 200, { script = "", stile: altro = "", pubblica } = {}) {
   const nonce = script && casuale(), lingua = pubblica ? pubblica.lingua : "it", nome = pubblica ? pubblica.nome : "Area riservata";
-  const gestione = io ? temiGestione(io, conti) : [], attesa = gestione.reduce((s, t) => s + t.n, 0);
+  // fare: le cose che aspettano la persona stessa (mieDaFare() in worker.js), contate sulla loro voce del menu
+  const mieN = (via) => fare.reduce((s, [v, n]) => s + (v === via ? n : 0), 0);
+  const gestione = io ? temiGestione(io, conti) : [], attesa = gestione.reduce((s, t) => s + t.n, 0) + fare.reduce((s, [, n]) => s + n, 0);
   const numero = (n) => n ? html` <span class="numero">${n}<span class="nascosto"> da elaborare</span></span>` : "";
   const voce = (via, testo, n) => html`<a href="${via}"${dentro(url, via) ? crudo(' aria-current="page"') : ""}>${testo}${numero(n)}</a>`;
   const sue = (t) => t.voci.map((v) => voce(v.via, t.unica ? t.tema : v.nome, v.n));
@@ -315,7 +317,10 @@ export function pagina({ env, url, io, avviso, conti = {} }, titolo, corpo, stat
   const apre = (t, id) => html`<div class="tema"><button type="button" popovertarget="${id}"${t.voci.some((v) => dentro(url, v.via)) ? crudo(' class="attivo"') : ""}>${t.tema}${numero(t.n)}</button><div class="sotto" id="${id}" popover>${sue(t)}</div></div>`;
   const temi = () => gestione.map((t, i) => t.unica ? sue(t) : apre(t, `tema-${i}`));
   // le voci personali: quelle con lo stesso tema stanno insieme; nel menu del telefono (tutte = true) si vedono già aperte
-  const miei = [...Map.groupBy(io ? personali(io) : [], (v) => v[4] || v[0]).values()].map((g) => ({ tema: g[0][4], voci: g.map(([via, nome]) => ({ via, nome })) }));
+  const miei = [...Map.groupBy(io ? personali(io) : [], (v) => v[4] || v[0]).values()].map((g) => {
+    const voci = g.map(([via, nome]) => ({ via, nome, n: mieN(via) }));
+    return { tema: g[0][4], voci, n: voci.reduce((s, v) => s + v.n, 0) };
+  });
   const mie = (tutte) => miei.map((t, i) => !t.tema ? sue(t) : tutte ? html`<p>${t.tema}</p><div class="dentro">${sue(t)}</div>` : apre(t, `mio-${i}`));
   const esci = () => html`<form class="esci" method="post" action="/esci"><span>${io.nome}</span><button>Esci</button></form>`;
   const ok = url.searchParams.get("ok") || "", fatto = stato === 200 && io && Object.hasOwn(FATTO, ok) ? FATTO[ok] : "";

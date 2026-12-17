@@ -64,8 +64,9 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   1. *Elenco per la seduta*: le domande da decidere, prima la lista d’attesa e poi in ordine di arrivo, senza IBAN.
   2. Dopo la seduta si riporta la decisione: **Approvata** (contributo, data della seduta, anno del budget), **lista d’attesa**
      o **Non accolta**. Non si può superare il budget di 7500 franchi all’anno.
-  3. Quando il corso è concluso e ci sono almeno 4 gite e 10 giorni di attività, il capogita carica l’attestato.
-  4. Si controlla e si fa il versamento, poi **Versato**: lo fa solo il cassiere. Se manca qualcosa si rimanda la domanda con un messaggio.
+  3. Quando il corso è concluso e ci sono almeno 4 gite e 10 giorni di attività, il capogita carica l’attestato (nella pagina iniziale e nel menu lo vede tra le cose da fare).
+  4. Chi ha il ruolo *Rimborsi e spese* verifica attestato, gite e giorni: **Verificata** la passa al cassiere; se manca qualcosa la rimanda al capogita con un messaggio.
+  5. Il cassiere fa il versamento, poi **Versato**.
 
   Nessuno può decidere o versare la propria domanda: servono almeno due persone con il ruolo *Rimborsi e spese* e due con *Cassiere*. Per le prove `PROPRIE = true` in `rimborsi.js` lo permette: va rimesso a `false` prima di usarli davvero. L’IBAN non compare mai
   nelle e-mail. Le domande concluse si cancellano dopo 24 mesi, con attestati e ricevute.
@@ -98,8 +99,9 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   di Turnstile. Le risposte alle e-mail arrivano a `MAIL_MERCATINO` (`wrangler.toml`).
 - **Redazione** (`/redazione`, solo con il ruolo *Redattore*): news, avvisi e testi dei
   guardiani, e le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`.
+- **Da fare**: nella pagina iniziale le cose che aspettano la persona (comande da pagare o ritirare, corsi finiti, rimborsi da concludere, quote da dichiarare) e quelle di gestione; le stesse personali hanno il numero anche sulla loro voce del menu (`mieDaFare()` in `worker.js`).
 - **Menu di gestione**: per temi (`GESTIONE` in `comune.js`): Materiale, Gite, Formazione, Redazione, Amministrazione. Ognuno vede solo le voci dei suoi ruoli. I numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
-  pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Corsi: da approvare o da iscrivere. Persone: richieste di accesso. Rimborsi: da decidere o da versare, esclusa la propria domanda. Quota d’iscrizione: versamenti da controllare. Spese: da approvare, o da versare per il cassiere.
+  pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Corsi: da approvare o da iscrivere. Persone: richieste di accesso. Rimborsi: da decidere o da verificare, o da versare per il cassiere, esclusa la propria domanda. Quota d’iscrizione: versamenti da controllare. Spese: da approvare, o da versare per il cassiere.
 - **Riepilogo** (`/gestione/riepilogo`, per ora non è nel menu: si scrive l’indirizzo): totali per anno, senza nomi. Chi gestisce il materiale vede noleggi, gite, corsi e comande, chi
   gestisce i rimborsi il fondo, l’amministrazione tutto. Le pratiche eliminate a mano non contano più.
 - **Registro**: in ogni comanda e domanda, «Chi ha fatto cosa» elenca i passaggi con data, ora e nome. Lo vede solo chi

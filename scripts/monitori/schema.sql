@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS rimborsi (
   iban TEXT NOT NULL,
   conto TEXT NOT NULL,               -- intestatario e indirizzo
   note TEXT NOT NULL DEFAULT '',
-  stato TEXT NOT NULL,               -- inviata, lista, approvata, da_versare, versata, rifiutata, ritirata
+  stato TEXT NOT NULL,               -- inviata, lista, approvata, verifica, da_versare, versata, rifiutata, ritirata
   contributo INTEGER,                -- deciso dal comitato
   anno INTEGER,                      -- budget su cui pesa
   seduta TEXT,                       -- data della decisione

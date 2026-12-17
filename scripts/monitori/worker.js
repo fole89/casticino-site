@@ -125,7 +125,7 @@ async function instrada(c) {
   if (!c.io) return metodo === "GET" && via === "/" ? paginaAccesso(c) : vai("/");
 
   // da qui in poi c'è una persona collegata e con l'accesso attivo
-  [c.imp, c.conti] = await Promise.all([leggiImpostazioni(env), c.io.ruoli ? daElaborare(c) : {}]);
+  [c.imp, c.conti, c.fare] = await Promise.all([leggiImpostazioni(env), c.io.ruoli ? daElaborare(c) : {}, mieDaFare(c)]);
   c.avviso = avvisoAttivo(c.imp);
   if (via === "/" && metodo === "GET") return paginaIniziale(c);
   if (via === "/documenti" && metodo === "GET") return paginaDocumenti(c);
@@ -218,7 +218,7 @@ async function daElaborare({ env, io }) {
   const noleggio = haRuolo(io, "materiale") ? noleggiDaConfermare(env) : 0;
   const conti = await env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM comande WHERE stato = 'inviata' OR (stato = 'da_pagare' AND paga_entro < ?)) AS materiale,
-            (SELECT COUNT(*) FROM rimborsi WHERE ((stato = 'da_versare' AND ?) OR (stato = 'inviata' AND ?)) AND persona IS NOT ?) AS rimborsi,
+            (SELECT COUNT(*) FROM rimborsi WHERE ((stato = 'da_versare' AND ?) OR (stato IN ('inviata', 'verifica') AND ?)) AND persona IS NOT ?) AS rimborsi,
             (SELECT COUNT(*) FROM versamenti WHERE stato = 'aperto') AS tasse,
             (SELECT COUNT(*) FROM spese WHERE (stato = 'inviata' AND ?) OR (stato = 'approvata' AND ?)) AS spese,
             (SELECT COUNT(*) FROM annunci WHERE stato = 'attesa') AS mercatino,
@@ -361,23 +361,26 @@ async function chiediAccesso(c) {
 
 // ------------------------------------------------------------------ pagina iniziale
 
-async function paginaIniziale(c) {
-  const { env, io, conti } = c, gestione = temiGestione(io, conti), voci = gestione.flatMap((t) => t.voci);
-  const mie = await env.DB.prepare(
+// le cose che aspettano la persona stessa: [voce del menu, quante, [testo per una, per più]]. Per «Da fare» e per i numeri sulle voci personali del menu
+async function mieDaFare({ env, io }) {
+  const [mie, corsi, quote] = await Promise.all([env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM comande WHERE monitore = ?1 AND stato = 'da_pagare') AS pagare,
             (SELECT COUNT(*) FROM comande WHERE monitore = ?1 AND stato = 'arrivata') AS ritirare,
             (SELECT COUNT(*) FROM rimborsi WHERE persona = ?1 AND stato = 'approvata' AND al <= ?2) AS concludere`
-  ).bind(io.id, oggi()).first();
-  const corsi = await formazioneDaFare(env, io);
-  const fare = [
+  ).bind(io.id, oggi()).first(), formazioneDaFare(env, io), tasseDaFare(env, io)]);
+  return [
     ["/materiale", mie.pagare, ["La tua comanda è da pagare", "Le tue comande da pagare"]],
     ["/materiale", mie.ritirare, ["La tua comanda è arrivata: da ritirare", "Le tue comande arrivate, da ritirare"]],
-    ["/rimborsi", mie.concludere, ["Il tuo corso è finito: chiedi il versamento", "I tuoi corsi finiti: chiedi il versamento"]],
+    ["/rimborsi", mie.concludere, ["Il tuo corso è finito: carica l’attestato e chiedi il versamento", "I tuoi corsi finiti: carica gli attestati e chiedi il versamento"]],
     ["/formazione", corsi.concludere, ["Il tuo corso è finito: segnalo come concluso", "I tuoi corsi finiti: segnali come conclusi"]],
     ["/formazione", corsi.scadenze, ["Un tuo corso è scaduto o scade presto: serve un aggiornamento", "I tuoi corsi scaduti o in scadenza: serve un aggiornamento"]],
-    ["/quota", await tasseDaFare(env, io), ["Quota d’iscrizione da dichiarare per una tua gita", "Quota d’iscrizione da dichiarare per le tue gite"]],
-    ...voci.map((v) => [v.via, v.n, v.attesa]),
+    ["/quota", quote, ["Quota d’iscrizione da dichiarare per una tua gita", "Quota d’iscrizione da dichiarare per le tue gite"]],
   ].filter(([, n]) => n);
+}
+
+async function paginaIniziale(c) {
+  const { io, conti } = c, gestione = temiGestione(io, conti), voci = gestione.flatMap((t) => t.voci);
+  const fare = [...c.fare, ...voci.map((v) => [v.via, v.n, v.attesa])].filter(([, n]) => n);
   // qui, non nel menu, gite e formazione stanno in una colonna sola: così i temi sono al massimo quattro
   const insieme = ["Gite", "Formazione"], uniti = insieme.every((x) => gestione.some((t) => t.tema === x));
   const colonne = [...Map.groupBy(gestione, (t) => uniti && insieme.includes(t.tema) ? "Gite e formazione" : t.tema)].map(([tema, g]) => ({ tema, voci: g.flatMap((t) => t.voci) }));

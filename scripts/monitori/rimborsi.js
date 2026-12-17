@@ -1,9 +1,10 @@
 // Area riservata: contributi del fondo di promozione della formazione avanzata, secondo il regolamento del 25.8.2026
 // (in vigore dal 1.1.2027). Percentuali, importi e termini sono qui sotto: se cambia il regolamento, si aggiornano qui.
-// Il comitato decide in seduta; chi ha il ruolo «rimborsi» riporta qui la decisione. Il cassiere vede solo le domande da versare
-// e quelle versate, e solo lui conferma il versamento.
+// Il comitato decide in seduta; chi ha il ruolo «rimborsi» riporta qui la decisione e poi verifica attestato e attività. Il cassiere
+// vede solo le domande da versare e quelle versate, e solo lui conferma il versamento.
 //
-//   inviata → (approva: contributo, anno, seduta) → approvata → (il capogita dimostra corso e attività) → da_versare → (versa) → versata
+//   inviata → (approva: contributo, anno, seduta) → approvata → (il capogita carica attestato e attività) → verifica
+//     → (convalida, ruolo «rimborsi») → da_versare → (versa, cassiere) → versata; dalla verifica si può rimandare ad approvata con un messaggio
 //   inviata → lista (budget dell'anno esaurito) → approvata; rifiutata: con un motivo; ritirata: dal capogita
 
 import {
@@ -34,10 +35,10 @@ const TIPI = {
   altro: ["Altro o caso particolare", null],
 };
 const STATI = {
-  inviata: "In attesa del comitato", lista: "In lista d’attesa", approvata: "Approvata", da_versare: "Da versare",
+  inviata: "In attesa del comitato", lista: "In lista d’attesa", approvata: "Approvata", verifica: "In verifica", da_versare: "Da versare",
   versata: "Versata", rifiutata: "Non accolta", ritirata: "Ritirata",
 };
-const IMPEGNATE = "('approvata', 'da_versare', 'versata')";   // stati che occupano il budget
+const IMPEGNATE = "('approvata', 'verifica', 'da_versare', 'versata')";   // stati che occupano il budget
 
 const SCELTA = `SELECT r.*, COALESCE(m.nome, r.nome) AS nome, COALESCE(m.email, r.email) AS email
   FROM rimborsi r LEFT JOIN monitori m ON m.id = r.persona`;
@@ -83,7 +84,7 @@ async function paginaRimborsi(c, { d = {}, errore = "" } = {}) {
         <li><strong>Fai domanda</strong> prima del corso, entro il 30 gennaio dell’anno in cui si svolge.</li>
         <li><strong>Il comitato decide</strong>, in ordine di arrivo. Se il budget dell’anno è esaurito entri in lista d’attesa, con la precedenza per l’anno dopo.</li>
         <li><strong>Concludi il corso e dai una mano alla Sezione</strong>: almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni di attività in totale.</li>
-        <li><strong>Carichi l’attestato</strong> e ricevi il contributo.</li>
+        <li><strong>Carichi l’attestato</strong>: il responsabile verifica corso e attività, poi il cassiere ti versa il contributo.</li>
       </ol>
       <details class="voce"><summary><strong>Quanto paga il fondo</strong></summary>
         <table><tbody>
@@ -208,7 +209,7 @@ async function cambiaMia(c, x) {
   let ricevuta = null, fatto = false;
   try {
     ricevuta = await archivia(env, f.get("ricevuta"), "rimborsi", TIPI_FILE, MAX_FILE);
-    fatto = await passa(c, "rimborsi", x, `Versamento chiesto: ${gite} gite, ${giorni} giorni`, { stato: "da_versare", gite, giorni, attivita, attestato: attestato.chiave, ricevuta: ricevuta ? ricevuta.chiave : x.ricevuta, messaggio: "" });
+    fatto = await passa(c, "rimborsi", x, `Versamento chiesto: ${gite} gite, ${giorni} giorni`, { stato: "verifica", gite, giorni, attivita, attestato: attestato.chiave, ricevuta: ricevuta ? ricevuta.chiave : x.ricevuta, messaggio: "" });
     if (!fatto) throw new Errore("La domanda è già cambiata: ricarica la pagina.", 409);
   } finally {
     // restano solo i file in uso: i nuovi se è andata bene, altrimenti quelli di prima
@@ -216,7 +217,7 @@ async function cambiaMia(c, x) {
     if (via.some(Boolean)) await env.ARCHIVIO.delete(via.filter(Boolean));
   }
   await avvisaResponsabili(c, `Rimborso formazione: domanda n. ${x.id} da verificare`,
-    `${x.nome} ha concluso il corso «${x.corso}» e chiede il versamento di ${franchi(x.contributo)}.\n\nGite: ${gite} · giorni: ${giorni}\n\n${attivita}`, ["rimborsi", "cassiere"]);
+    `${x.nome} ha concluso il corso «${x.corso}» e chiede il versamento di ${franchi(x.contributo)}: controlla l’attestato e le attività.\n\nGite: ${gite} · giorni: ${giorni}\n\n${attivita}`);
   return vai("/rimborsi?ok=conclusa");
 }
 
@@ -273,7 +274,7 @@ async function budget(env) {
 
 async function paginaGestione(c) {
   const { env, io } = c, tutto = decide(io), decidere = tutto ? await daDecidere(env) : [];
-  const aperte = await domande(env, "r.stato IN ('approvata', 'da_versare') ORDER BY r.id");
+  const aperte = await domande(env, "r.stato IN ('approvata', 'verifica', 'da_versare') ORDER BY r.id");
   const concluse = await domande(env, `r.stato IN (${tutto ? "'versata', 'rifiutata', 'ritirata'" : "'versata'"}) ORDER BY r.aggiornata DESC LIMIT 50`);
   const passi = await registro(env, "rimborsi", [...decidere, ...aperte, ...concluse]);
   const gruppo = (titolo, elenco, sotto = "") => html`<section><h2>${titolo} (${elenco.length})</h2>${elenco.length ? sotto : html`<p class="muted">Nessuna.</p>`}${elenco.map((x) => scheda(x, io, passi.get(x.id)))}</section>`;
@@ -282,6 +283,7 @@ async function paginaGestione(c) {
     <p>Le domande di rimborso per la formazione: corsi e attività sostenuti dal fondo della sezione.</p>
     <section><h2>Budget</h2>${await budget(env)}</section>
     ${tutto ? gruppo("Da approvare", decidere, decidere.length ? html`<p><a href="/gestione/rimborsi/comitato">Elenco per la seduta</a>, senza IBAN</p>` : "") : ""}
+    ${tutto ? gruppo("Da verificare", aperte.filter((x) => x.stato === "verifica")) : ""}
     ${gruppo("Da versare", aperte.filter((x) => x.stato === "da_versare"))}
     ${tutto ? gruppo("Approvate", aperte.filter((x) => x.stato === "approvata")) : ""}
     ${concluse.length ? html`<section><h2>Ultime concluse</h2>${concluse.map((x) => html`<details class="voce"><summary><strong>n. ${x.id} · ${x.nome}</strong> <span class="muted">${STATI[x.stato]}</span></summary>${corpo(x, true)}${storia(x, passi.get(x.id))}</details>`)}</section>` : ""}`);
@@ -310,11 +312,15 @@ function scheda(x, io, passi) {
         ${modulo(html`
         <label>Importo versato in franchi <input name="contributo" required inputmode="decimal" maxlength="12" value="${(x.contributo / 100).toFixed(2)}"></label>
         ${bottone("versa", "Versato: avvisa")}`)}` : ""}
-      <details class="elimina"><summary>${x.stato === "da_versare" ? "Manca qualcosa…" : "Non accogliere…"}</summary>
+      ${x.stato === "verifica" && decide(io) ? modulo(html`
+        <p>Controlla l’attestato e che gite e giorni bastino (almeno ${MIN_GITE} e ${MIN_GIORNI}).</p>
+        ${bottone("convalida", "Verificata: passa al cassiere")}`) : ""}
+      ${x.stato !== "da_versare" && decide(io) ? html`
+      <details class="elimina"><summary>${x.stato === "verifica" ? "Manca qualcosa…" : "Non accogliere…"}</summary>
         ${modulo(html`
         <label>Messaggio per il capogita <textarea name="messaggio" rows="3" required maxlength="1000"></textarea></label>
-        ${x.stato === "da_versare" ? bottone("rimanda", "Chiedi di completare e avvisa", "") : bottone("rifiuta", "Non accolta: avvisa", "")}`)}
-      </details>`}
+        ${x.stato === "verifica" ? bottone("rimanda", "Chiedi di completare e avvisa", "") : bottone("rifiuta", "Non accolta: avvisa", "")}`)}
+      </details>` : ""}`}
     </article>`;
 }
 
@@ -322,10 +328,9 @@ async function cambia(c, id) {
   const { env } = c, f = await modulo(c), x = await domanda(env, id), azione = f.get("azione");
   if (!x) throw new Errore("Domanda non trovata.", 404);
   if (propria(c.io, x)) throw new Errore(altri(x), 403);
-  const da = { approva: ["inviata", "lista"], lista: ["inviata"], rifiuta: ["inviata", "lista", "approvata"], rimanda: ["da_versare"], versa: ["da_versare"] };
+  const da = { approva: ["inviata", "lista"], lista: ["inviata"], rifiuta: ["inviata", "lista", "approvata"], rimanda: ["verifica"], convalida: ["verifica"], versa: ["da_versare"] };
   if (!Object.hasOwn(da, azione)) throw new Errore("Azione non prevista.");
-  if (azione === "versa" && !haRuolo(c.io, "cassiere")) throw new Errore("Il versamento lo conferma il cassiere.", 403);
-  if (!decide(c.io) && !["versa", "rimanda"].includes(azione)) throw new Errore("Questa decisione spetta a chi ha il ruolo «Rimborsi e spese».", 403);
+  if (azione === "versa" ? !haRuolo(c.io, "cassiere") : !decide(c.io)) throw new Errore(azione === "versa" ? "Il versamento lo conferma il cassiere." : "Questa decisione spetta a chi ha il ruolo «Rimborsi e spese».", 403);
   if (!da[azione].includes(x.stato)) throw new Errore(`La domanda n. ${id} è già cambiata: ora è «${STATI[x.stato]}».`, 409);
 
   const contributo = centesimi(f.get("contributo")), messaggio = testo(f.get("messaggio"), 1000, true);
@@ -351,6 +356,9 @@ async function cambia(c, id) {
   } else if (azione === "rifiuta") {
     nuovi = { stato: "rifiutata", messaggio }; fatto = `Non accolta: ${messaggio}`; oggetto = "non accolta";
     frase = `la tua domanda n. ${id} per «${x.corso}» non è stata accolta.\n\n${messaggio}`;
+  } else if (azione === "convalida") {
+    nuovi = { stato: "da_versare", messaggio: "" }; fatto = `Verificata: ${x.gite} gite, ${x.giorni} giorni`; oggetto = "verificata";
+    frase = `abbiamo verificato l’attestato e le attività della domanda n. ${id} per «${x.corso}». Il cassiere ti verserà ${franchi(x.contributo)} sul conto indicato.`;
   } else if (azione === "rimanda") {
     nuovi = { stato: "approvata", messaggio }; fatto = `Da completare: ${messaggio}`; oggetto = "da completare";
     frase = `per versare il contributo della domanda n. ${id} manca ancora qualcosa:\n\n${messaggio}\n\nCompleta i dati e invia di nuovo la richiesta di versamento, con l’attestato.`;
@@ -362,6 +370,8 @@ async function cambia(c, id) {
   if (!(await passa(c, "rimborsi", x, fatto, nuovi, condizione))) throw new Errore("La domanda o il budget sono cambiati nel frattempo: ricarica la pagina.", 409);
   c.ctx.waitUntil(mail(c, x.email, x.nome, `Rimborso formazione: domanda n. ${id} ${oggetto}`,
     `Ciao ${x.nome},\n\n${frase}\n\nLe tue domande: ${c.url.origin}/rimborsi\n\nCAS Ticino`, c.io.email));
+  if (azione === "convalida") await avvisaResponsabili(c, `Rimborso formazione: domanda n. ${id} da versare`,
+    `${c.io.nome} ha verificato la domanda n. ${id} di ${x.nome} per «${x.corso}»: da versare ${franchi(x.contributo)}.`, ["cassiere"]);
   return vai("/gestione/rimborsi?ok=rimborso");
 }
 
