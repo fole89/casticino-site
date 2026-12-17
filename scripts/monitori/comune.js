@@ -256,8 +256,8 @@ export const personali = (io) => PERSONALI.filter(([via]) =>
 // la gestione per temi; un tema con `unica` ha una pagina sola e nel menu porta subito lì
 const GESTIONE = [
   { tema: "Materiale", voci: [
-    ["/gestione/materiale", "Comande", "Accetta le comande, conferma i pagamenti e prepara gli ordini.", "materiale", "materiale", ["Comanda di materiale da elaborare", "Comande di materiale da elaborare"]],
     ["/gestione/noleggio", "Noleggio", "Richieste dei soci e per le gite, calendario, quantità e prezzi.", "materiale", "noleggio", ["Richiesta di materiale da confermare", "Richieste di materiale da confermare"]],
+    ["/gestione/materiale", "Comande", "Accetta le comande, conferma i pagamenti e prepara gli ordini.", "materiale", "materiale", ["Comanda di materiale da elaborare", "Comande di materiale da elaborare"]],
     ["/gestione/mercatino", "Mercatino", "Approva gli annunci ricevuti e gestisci quelli sul sito.", "materiale", "mercatino", ["Annuncio del mercatino da approvare", "Annunci del mercatino da approvare"]],
   ] },
   { tema: "Gite", voci: [
