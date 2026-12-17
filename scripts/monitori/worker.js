@@ -375,7 +375,7 @@ async function paginaIniziale(c) {
     ["/rimborsi", mie.concludere, ["Il tuo corso è finito: chiedi il versamento", "I tuoi corsi finiti: chiedi il versamento"]],
     ["/formazione", corsi.concludere, ["Il tuo corso è finito: segnalo come concluso", "I tuoi corsi finiti: segnali come conclusi"]],
     ["/formazione", corsi.scadenze, ["Un tuo corso è scaduto o scade presto: serve un aggiornamento", "I tuoi corsi scaduti o in scadenza: serve un aggiornamento"]],
-    ["/quota", await tasseDaFare(env, io), ["Una tua gita con la quota da dichiarare", "Le tue gite con la quota da dichiarare"]],
+    ["/quota", await tasseDaFare(env, io), ["Quota d’iscrizione da dichiarare per una tua gita", "Quota d’iscrizione da dichiarare per le tue gite"]],
     ...voci.map((v) => [v.via, v.n, v.attesa]),
   ].filter(([, n]) => n);
   // qui, non nel menu, gite e formazione stanno in una colonna sola: così i temi sono al massimo quattro
