@@ -52,13 +52,13 @@
       "nome": "Michele Foletti",
       "ruolo": "Responsabile materiale",
       "traduzioni": {
-        "ruolo_de": "fac18ac915cd:818819de1950",
-        "ruolo_fr": "fac18ac915cd:18a896796dc4",
-        "ruolo_en": "fac18ac915cd:ffc5e7ff411e"
+        "ruolo_de": "4871b31313d1:e24f420f0e7b",
+        "ruolo_fr": "4871b31313d1:57caaceb75d3",
+        "ruolo_en": "4871b31313d1:616359d1483c"
       },
-      "ruolo_de": "Verantwortlicher Materiallager",
-      "ruolo_fr": "Responsable du dépôt de matériel",
-      "ruolo_en": "Equipment store manager",
+      "ruolo_de": "Materialverantwortlicher",
+      "ruolo_fr": "Responsable du matériel",
+      "ruolo_en": "Equipment Manager",
       "foto": "assets/img/persone/sport-di-montagna/michele-foletti.webp"
     },
     {
