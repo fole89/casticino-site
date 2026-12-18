@@ -114,7 +114,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Archivio del programma** (`programma.js`, tabella `programma`): ogni notte si copiano tutte le gite di `data/gite.json` del sito, di tutti i gruppi, con i nomi dei capigita, perché Droptour toglie
   quelle passate. Lo usano i rimborsi (attività), le spese e la quota d’iscrizione; il capogita è riconosciuto dal nome, senza badare ad accenti e ordine. Dopo 30 mesi le gite si cancellano.
   Anche il pulsante «Aggiorna le gite dal programma» della quota lo aggiorna.
-- **Impostazioni** (`/gestione/impostazioni`, ruolo *Amministratore*; `impostazioni.js`): due spunte, **spente** all’inizio. La seconda accende i promemoria sulle pratiche
+- **Impostazioni dell’area** (`/gestione/impostazioni`, sotto Amministrazione, da non confondere con le «Impostazioni» personali di `/impostazioni`; ruolo *Amministratore*; `impostazioni.js`): due spunte, **spente** all’inizio. La seconda accende i promemoria sulle pratiche
   in sospeso (`solleciti.js`, testo in `REGOLA_SOLLECITI`): al capogita per l’attestato di un rimborso approvato (14 giorni e 2 mesi dopo la fine del corso) e per le quote
   d’iscrizione da dichiarare o versare (14 giorni prima del termine di stagione); il lunedì, a chi gestisce, un’e-mail sola con le pratiche ferme da più di 7 giorni. Ogni promemoria
   parte una volta sola (tabella `solleciti`), al massimo 40 a notte. La prima spunta è per i

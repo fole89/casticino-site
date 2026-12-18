@@ -42,20 +42,22 @@ export async function impostazioni(c) {
   }
   const si = acceso(imp, nome), n = (await daRicordare(env)).length;
   const quanti = n === 1 ? "1 persona" : `${n} persone`;
-  return pagina(c, "Impostazioni", html`
-    <h1>Impostazioni</h1>
+  // due sezioni con il titolo a sinistra, un modulo solo: le caselle di «Funzioni» e «Salva» gli appartengono con form="impostazioni"
+  return pagina(c, "Impostazioni dell’area", html`
+    <h1>Impostazioni dell’area</h1>
     <section><h2>E-mail automatiche</h2>
-      <form method="post" action="/gestione/impostazioni">
+      <form method="post" action="/gestione/impostazioni" id="impostazioni">
         <label class="spunta"><input type="checkbox" name="${nome}" value="1"${si ? crudo(" checked") : ""}> <span>Promemoria per le scadenze di formazione<small>${REGOLA_PROMEMORIA}</small></span></label>
         <p class="nota">${!n ? "In questo momento non c’è nessun promemoria da mandare." : si ? `In partenza da stanotte: ${quanti}.` : `Se li attivi adesso, da stanotte partono per ${quanti}.`}</p>
         ${ultima(imp[nome])}
         <label class="spunta"><input type="checkbox" name="${pratiche}" value="1"${acceso(imp, pratiche) ? crudo(" checked") : ""}> <span>Promemoria per le pratiche in sospeso<small>${REGOLA_SOLLECITI}</small></span></label>
         ${ultima(imp[pratiche])}
-        <h2>Funzioni</h2>
-        <label class="spunta"><input type="checkbox" name="${proposte}" value="1"${acceso(imp, proposte) ? crudo(" checked") : ""}> <span>Programma gite e proposte<small>${PROPOSTE}${env.NEON_URL ? "" : " Manca il segreto NEON_URL: per ora non funzionerebbe."}</small></span></label>
-        ${ultima(imp[proposte])}
-        <button class="primario">Salva</button>
       </form>
+    </section>
+    <section><h2>Funzioni</h2>
+      <label class="spunta"><input type="checkbox" name="${proposte}" value="1" form="impostazioni"${acceso(imp, proposte) ? crudo(" checked") : ""}> <span>Programma gite e proposte<small>${PROPOSTE}${env.NEON_URL ? "" : " Manca il segreto NEON_URL: per ora non funzionerebbe."}</small></span></label>
+      ${ultima(imp[proposte])}
+      <button class="primario" form="impostazioni">Salva</button>
     </section>`);
 }
 

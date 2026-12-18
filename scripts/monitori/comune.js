@@ -285,7 +285,7 @@ export const PERSONALI = [
   ["/impostazioni", "Impostazioni", "Scegli quali e-mail ricevere e metti le tue gite e scadenze nel calendario del telefono.", "Le mie impostazioni"],
 ];
 // le voci che la persona vede: «Quota d’iscrizione» e «Spese» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js e spese.js)
-// «Proposte programma» solo con la spunta accesa in Impostazioni (proposte.js)
+// «Proposte programma» solo con la spunta accesa in Impostazioni dell’area (proposte.js)
 export const personali = (io, imp = {}) => PERSONALI.filter(([via]) =>
   via === "/quota" ? haRuolo(io, "cassiere") : via === "/spese" ? ["rimborsi", "cassiere"].some((r) => haRuolo(io, r))
     : via === "/proposte" ? !!imp.proposte_gite && imp.proposte_gite.valore === "1" : true);
@@ -315,7 +315,7 @@ const GESTIONE = [
     ["/gestione/persone", "Accesso e ruoli", "Chi può entrare e con quali ruoli.", "amministrazione", "accessi", ["Richiesta di accesso da approvare", "Richieste di accesso da approvare"]],
     ["/gestione/persone-sito", "Persone sul sito", "Comitato, dicasteri e capigita sulle pagine del sito: nomi, ruoli e foto.", "amministrazione"],
     ["/gestione/avviso", "Avviso interno", "La barra in cima all’area riservata.", "amministrazione"],
-    ["/gestione/impostazioni", "Impostazioni", "Accendi e spegni le e-mail automatiche.", "amministrazione"],
+    ["/gestione/impostazioni", "Impostazioni dell’area", "Accendi e spegni le e-mail automatiche e le funzioni dell’area.", "amministrazione"],
     ["/gestione/pagamenti", "Pagamenti", "Spese e rimborsi da versare, in un file per l’e-banking.", "cassiere"],
   ] },
 ];
