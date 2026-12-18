@@ -2,6 +2,7 @@
 // GitHub installata solo lì. La chiave resta nel Worker: il browser non parla mai con GitHub.
 
 import { Errore } from "./comune.js";
+import { cartellaDemo, leggiDemo, salvaDemo } from "./demo.js";
 
 const RAMO = "main";
 // la redazione cambia solo questi file, qualunque cosa le si chieda
@@ -19,6 +20,7 @@ const CARICATI = /^(assets\/img\/(news|mercatino|guardiani|persone\/caricate)\/[
 
 // nomi dei file di una cartella
 export async function cartella(env, percorso) {
+  if (env.DEMO === "1") return cartellaDemo(env, percorso);   // area di prova: i file stanno in D1
   const x = await leggi(await github(env, `/repos/${env.REPO}/git/trees/${RAMO}:${encodeURIComponent(percorso)}`));
   return x.tree.filter((v) => v.type === "blob").map((v) => v.path);
 }
@@ -26,6 +28,7 @@ export async function cartella(env, percorso) {
 // più file JSON in una richiesta sola (GraphQL): [{ sha, dati }], null se il file non c'è
 export async function leggiFile(env, percorsi, versione = RAMO) {
   if (!percorsi.length) return [];
+  if (env.DEMO === "1") return leggiDemo(env, percorsi);
   const [owner, name] = env.REPO.split("/");
   const query = `query($owner:String!,$name:String!,${percorsi.map((_, i) => `$e${i}:String!`)}){repository(owner:$owner,name:$name){${
     percorsi.map((_, i) => `f${i}:object(expression:$e${i}){...on Blob{oid text}}`).join(" ")}}}`;
@@ -50,6 +53,7 @@ export async function salva(env, { percorso, sha, testo, caricati = [], messaggi
   if (!PERCORSI.some((p) => p.test(percorso)) || !caricati.every((f) => CARICATI.test(f.percorso))) {
     throw new Errore("Questo file non si può cambiare dalla redazione.", 403);
   }
+  if (env.DEMO === "1") return salvaDemo(env, { percorso, sha, testo }, Cambiato);
   const repo = `/repos/${env.REPO}`, invia = (via, dati) => github(env, repo + via, { method: "POST", body: JSON.stringify(dati) });
   const file = { mode: "100644", type: "blob" }, tree = [];
   for (const f of caricati) {

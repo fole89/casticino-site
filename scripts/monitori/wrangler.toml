@@ -44,3 +44,44 @@ AREA = "https://casticino-monitori.fole89.workers.dev/"   # questo servizio, per
 MAIL_MITTENTE = "fole89@gmail.com"                  # provvisorio; deve essere un mittente verificato su Brevo
 MAIL_MERCATINO = "fole89@gmail.com"                 # a chi risponde chi ha mandato un annuncio; provvisorio, poi mercatino@casticino.ch
 MAIL_AIUTO = "fole89@gmail.com"                     # per chi non riesce a entrare e per le richieste di accesso; provvisorio, poi webmaster@casticino.ch
+
+# Area di prova (demo.js): «npx wrangler deploy --env demo», dopo il noleggio di prova. Persone e dati inventati, si entra senza codice,
+# nessuna e-mail (Posta inviata), la redazione non scrive su GitHub. Ogni notte si riparte da capo. Database e archivio suoi.
+[env.demo]
+name = "casticino-demo"
+
+[[env.demo.d1_databases]]
+binding = "DB"
+database_name = "casticino-demo"
+database_id = "07c8db23-4d42-4835-85e9-de982cd489f6"
+
+[[env.demo.r2_buckets]]
+binding = "ARCHIVIO"
+bucket_name = "casticino-demo"
+
+[[env.demo.services]]
+binding = "NOLEGGIO"
+service = "casticino-noleggio-demo"
+entrypoint = "Gestione"
+
+[[env.demo.ratelimits]]
+name = "LIMITE_ACCESSO"
+namespace_id = "2002"
+simple = { limit = 30, period = 60 }
+
+[[env.demo.ratelimits]]
+name = "LIMITE_ANNUNCI"
+namespace_id = "2003"
+simple = { limit = 5, period = 60 }
+
+[env.demo.triggers]
+crons = ["10 3 * * *"]
+
+[env.demo.vars]
+DEMO = "1"
+REPO = "fole89/casticino-site"
+SITO = "https://fole89.github.io/casticino-site/"
+AREA = "https://casticino-demo.fole89.workers.dev/"
+MAIL_MITTENTE = "prova@esempio.ch"
+MAIL_MERCATINO = "prova@esempio.ch"
+MAIL_AIUTO = "prova@esempio.ch"

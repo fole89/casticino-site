@@ -38,6 +38,7 @@ import { redazione, mercatino, personeSito } from "./redazione.js";
 import { riceviAnnuncio, togliAnnuncio, pulisciAnnunci } from "./annunci.js";
 import { gestioneNoleggio, materialeGite, noleggiDaConfermare } from "./noleggio.js";
 import { paginaRiepilogo, conserva } from "./riepilogo.js";
+import { instradaDemo, paginaPosta, azzera } from "./demo.js";
 
 const ORA = 3600e3;
 const CODICE_MINUTI = 10;        // validità del codice
@@ -78,6 +79,7 @@ export default {
   },
 
   async scheduled(event, env) {
+    if (env.DEMO === "1") return azzera(env);   // area di prova: ogni notte si riparte da capo
     const adesso = Date.now(), mesiFa = async (n) => (await env.DB.prepare("SELECT datetime('now', ?) AS d").bind(`-${n} months`).first()).d;
     const comandePrima = await mesiFa(CONSERVA_COMANDE), rimborsiPrima = await mesiFa(CONSERVA_RIMBORSI);
     // di quello che si cancella restano i totali dell'anno (conserva())
@@ -134,6 +136,12 @@ async function instrada(c) {
 
   c.io = await chiSono(c);
 
+  // area di prova: si entra scegliendo una persona, senza codice (demo.js)
+  if (env.DEMO === "1") {
+    const r = await instradaDemo(c);
+    if (r) return r;
+  }
+
   // senza accesso: solo le pagine del login
   if (via === "/accedi" && metodo === "POST") return accedi(c);
   if (via === "/codice") return c.io ? vai("/") : metodo === "POST" ? verifica(c) : paginaCodice(c);
@@ -143,6 +151,7 @@ async function instrada(c) {
   // da qui in poi c'è una persona collegata e con l'accesso attivo
   [c.imp, c.conti, c.fare] = await Promise.all([leggiImpostazioni(env), c.io.ruoli ? daElaborare(c) : {}, mieDaFare(c)]);
   c.avviso = avvisoAttivo(c.imp);
+  if (env.DEMO === "1" && via === "/demo/posta" && metodo === "GET") return paginaPosta(c);
   if (via === "/" && metodo === "GET") return paginaIniziale(c);
   if (via === "/documenti" && metodo === "GET") return paginaDocumenti(c);
   if (via === "/esci" && metodo === "POST") {

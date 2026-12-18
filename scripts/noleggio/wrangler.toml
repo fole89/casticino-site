@@ -21,3 +21,21 @@ GESTIONE = "https://casticino-monitori.fole89.workers.dev/gestione/noleggio"   #
 
 # Per provare in locale (npx wrangler dev): .dev.vars con TURNSTILE_SECRET (chiave di prova) e
 # le variabili sopra con l'indirizzo locale, es. INVENTARIO_URL = "http://localhost:8000/data/noleggio-inventario.json"
+
+# Noleggio di prova, usato solo dall'area di prova (scripts/monitori/demo.js): «npx wrangler deploy --env demo».
+# Database suo, nessuna e-mail (finiscono nella tabella «posta»), nessuna richiesta dal sito; lo azzera ogni notte l'area di prova.
+[env.demo]
+name = "casticino-noleggio-demo"
+
+[[env.demo.d1_databases]]
+binding = "DB"
+database_name = "casticino-noleggio-demo"
+database_id = "2db5f253-3c98-4d4b-8c65-41bdb8755580"
+
+[env.demo.vars]
+DEMO = "1"
+ALLOWED_ORIGINS = ""
+INVENTARIO_URL = "https://fole89.github.io/casticino-site/data/noleggio-inventario.json"
+MAIL_GESTORE = "materiale@esempio.ch"
+MAIL_MITTENTE = ""
+GESTIONE = "https://casticino-demo.fole89.workers.dev/gestione/noleggio"

@@ -1,0 +1,293 @@
+// Area di prova (wrangler.toml › [env.demo], variabile DEMO = "1"): la stessa area riservata con persone e dati inventati,
+// per mostrarla al comitato e ai capigita. Si entra scegliendo una persona, senza codice; le e-mail non partono ma finiscono
+// nella tabella «posta» (Posta inviata, /demo/posta, con quelle del noleggio di prova); la redazione scrive nella tabella
+// «demo_file» invece che su GitHub (github.js). Ogni notte, e con «Riparti da capo», azzera() cancella tutto e rimette i dati di partenza.
+// Niente di vero qui dentro: solo i file pubblici del sito (avvisi, guardiani, persone, capigita) sono copiati dal sito.
+
+import { DEMO_PERSONE, Errore, html, pagina, modulo, vai, biscotto, casuale, impronta, oggi, piuGiorni, ora, haRuolo } from "./comune.js";
+
+const ORA = 3600e3;
+const SESSIONE_ORE = 12;
+
+export const demo = (env) => env.DEMO === "1";
+
+// ------------------------------------------------------------------ pagine
+
+// ingresso, cambio di persona e «Riparti da capo»; null = la pagina la fa worker.js
+export async function instradaDemo(c) {
+  const { url, request, env } = c, via = url.pathname, post = request.method === "POST";
+  if (via === "/demo/entra" && post) return entra(c);
+  if (["/accedi", "/codice", "/richiesta"].includes(via)) return vai("/");
+  if (!c.io) {
+    if (via === "/" && !post) return ingresso(c);
+    return vai("/");
+  }
+  if (via === "/demo/azzera" && post) {
+    if (!haRuolo(c.io, "amministrazione")) throw new Errore("Può ripartire da capo solo chi ha il ruolo di amministratore.", 403);
+    await azzera(env);
+    return vai("/", [biscotto("sessione", "", 0)]);
+  }
+  return null;
+}
+
+async function ingresso(c) {
+  // la prima volta il database è vuoto: si riempie da solo
+  if (!(await c.env.DB.prepare("SELECT 1 FROM monitori LIMIT 1").first())) await azzera(c.env);
+  return pagina(c, "Area di prova", html`
+    <h1>Area di prova</h1>
+    <p class="lead">Qui puoi provare tutta l’area riservata senza paura di sbagliare: persone e dati sono inventati, le e-mail non partono davvero e ogni notte si riparte da capo.</p>
+    <section class="piena"><h2>Con chi vuoi entrare?</h2>
+      <ul class="schede">${DEMO_PERSONE.map((p) => html`<li><form method="post" action="/demo/entra"><input type="hidden" name="persona" value="${p.id}">
+        <button class="scheda-demo"><strong>${p.nome}</strong><span>${p.chi}</span></button></form></li>`)}</ul>
+      <p class="muted">Puoi cambiare persona in ogni momento dalla barra gialla in cima alla pagina.</p>
+    </section>`);
+}
+
+async function entra(c) {
+  const { env } = c, id = Number((await modulo(c)).get("persona"));
+  if (!DEMO_PERSONE.some((p) => p.id === id)) throw new Errore("Scegli una delle persone.");
+  if (!(await env.DB.prepare("SELECT 1 FROM monitori WHERE id = ?").bind(id).first())) await azzera(env);
+  if (c.io) await env.DB.prepare("DELETE FROM sessioni WHERE id = ?").bind(c.io.sessione).run();
+  const sessione = casuale();
+  await env.DB.prepare("INSERT INTO sessioni (id, monitore, scade) VALUES (?, ?, ?)").bind(await impronta(sessione), id, Date.now() + SESSIONE_ORE * ORA).run();
+  return vai("/", [biscotto("sessione", sessione, SESSIONE_ORE * 3600)]);
+}
+
+// dopo le impostazioni e i numeri del menu (worker.js), come le altre pagine
+export async function paginaPosta(c) {
+  const { env } = c;
+  await tabelle(env);
+  const [mie, noleggio] = await Promise.all([
+    env.DB.prepare("SELECT * FROM posta ORDER BY quando DESC LIMIT 100").all().then((x) => x.results),
+    env.NOLEGGIO.postaDemo().catch(() => []),
+  ]);
+  const tutte = [...mie.map((x) => ({ ...x, da: "Area riservata" })), ...noleggio.map((x) => ({ ...x, da: "Noleggio materiale" }))]
+    .sort((a, b) => b.quando.localeCompare(a.quando)).slice(0, 100);
+  return pagina(c, "Posta inviata", html`
+    <h1>Posta inviata</h1>
+    <p>Le e-mail che l’area avrebbe spedito: qui non partono, ma puoi leggere cosa riceverebbe ognuno. Le più recenti in cima.</p>
+    ${tutte.length ? html`<section class="piena">${tutte.map((x) => html`<details class="voce"><summary><strong>${x.oggetto}</strong>
+      <span class="muted">a ${x.nome || x.a} · ${ora(x.quando)} · ${x.da}</span></summary><p class="testo">${x.corpo}</p></details>`)}</section>`
+      : html`<p class="muted">Ancora nessuna e-mail: prova a mandare una richiesta o a confermarne una.</p>`}`);
+}
+
+// ------------------------------------------------------------------ e-mail e finto GitHub
+
+// le stesse tabelle le crea anche mail() in comune.js, che scrive in «posta»
+async function tabelle(env) {
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS posta (id INTEGER PRIMARY KEY AUTOINCREMENT, quando TEXT NOT NULL, a TEXT NOT NULL, nome TEXT NOT NULL, oggetto TEXT NOT NULL, corpo TEXT NOT NULL)"),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS demo_file (percorso TEXT PRIMARY KEY, sha TEXT NOT NULL, testo TEXT NOT NULL)"),
+  ]);
+}
+
+export async function cartellaDemo(env, percorso) {
+  await tabelle(env);
+  const { results } = await env.DB.prepare("SELECT percorso FROM demo_file WHERE percorso LIKE ?").bind(`${percorso}/%`).all();
+  return results.map((r) => r.percorso.slice(percorso.length + 1)).filter((n) => !n.includes("/"));
+}
+
+export async function leggiDemo(env, percorsi) {
+  if (!percorsi.length) return [];
+  await tabelle(env);
+  const { results } = await env.DB.prepare(`SELECT * FROM demo_file WHERE percorso IN (${percorsi.map(() => "?").join(",")})`).bind(...percorsi).all();
+  const per = new Map(results.map((r) => [r.percorso, r]));
+  return percorsi.map((p) => per.has(p) ? { sha: per.get(p).sha, dati: JSON.parse(per.get(p).testo) } : null);
+}
+
+// come salva() di github.js: si ferma se il file è cambiato nel frattempo; foto e PDF caricati non si tengono
+export async function salvaDemo(env, { percorso, sha, testo }, Cambiato) {
+  const [attuale] = await leggiDemo(env, [percorso]);
+  if ((attuale && attuale.sha) !== sha) throw new Cambiato();
+  if (testo === null) await env.DB.prepare("DELETE FROM demo_file WHERE percorso = ?").bind(percorso).run();
+  else await env.DB.prepare("INSERT INTO demo_file (percorso, sha, testo) VALUES (?, ?, ?) ON CONFLICT (percorso) DO UPDATE SET sha = excluded.sha, testo = excluded.testo")
+    .bind(percorso, casuale().slice(0, 40), testo).run();
+  return {};
+}
+
+// ------------------------------------------------------------------ dati di partenza
+
+const TABELLE = ["sessioni", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "idee", "proposte", "programma",
+  "tasse", "versamenti", "spese", "rimborsi", "corsi", "comande", "annunci", "documenti", "impostazioni", "posta", "demo_file", "monitori"];
+
+const riga = (env, tabella, o) => env.DB.prepare(`INSERT INTO ${tabella} (${Object.keys(o).join(", ")}) VALUES (${Object.keys(o).map(() => "?").join(", ")})`)
+  .bind(...Object.values(o).map((v) => v !== null && typeof v === "object" ? JSON.stringify(v) : v));
+
+// cancella tutto e rimette i dati di partenza, con le date spostate su oggi
+export async function azzera(env) {
+  await tabelle(env);
+  await env.DB.batch([...TABELLE.map((t) => env.DB.prepare(`DELETE FROM ${t}`)), env.DB.prepare("DELETE FROM sqlite_sequence")]);
+  const listati = await env.ARCHIVIO.list();
+  if (listati.objects.length) await env.ARCHIVIO.delete(listati.objects.map((o) => o.key));
+
+  const g = (n) => piuGiorni(oggi(), n), ts = (n) => `${g(n)}T09:00:00.000Z`, adesso = new Date().toISOString(), anno = Number(oggi().slice(0, 4));
+  const P = Object.fromEntries(PERSONE.map((p) => [p.id, p]));
+  const chi = (id) => ({ nome: P[id].nome, email: P[id].email });
+  const righe = [];
+
+  for (const p of PERSONE) righe.push(riga(env, "monitori", { id: p.id, nome: p.nome, email: p.email, ruoli: p.ruoli, attivo: 1, creato: ts(-400) }));
+
+  // archivio del programma: gite passate e future, con i capigita inventati
+  const GITE = [
+    [900101, "Pizzo Centrale", -150, -150, "SA", ["Attivi"], [1, 9]], [900102, "Traversata del Basodino", -120, -119, "SA", ["Attivi"], [1]],
+    [900103, "Cascate di ghiaccio in Val Bedretto", -95, -95, "CASC", ["Attivi"], [10]], [900104, "Poncione di Braga", -60, -60, "ESC", ["Attivi", "Senior"], [1, 11]],
+    [900105, "Corso valanghe base", -45, -44, "COR", ["Tutti"], [9, 12]], [900106, "Pizzo Tambò", -30, -30, "SA", ["Attivi"], [1]],
+    [900107, "Ferrata del Monte San Salvatore", -20, -20, "FER", ["Giovani"], [12]], [900108, "Piz Medel", -8, -8, "SA", ["Attivi"], [1, 10]],
+    [900109, "Pizzo Rotondo", 12, 13, "SA", ["Attivi"], [1]], [900110, "Racchette al Lucomagno", 20, 20, "RA", ["Senior"], [11]],
+    [900111, "Haute Route Ticino", 45, 48, "SA", ["Attivi"], [1, 9]], [900112, "Arrampicata a Ponte Brolla", 70, 70, "ARR", ["Giovani"], [12]],
+  ];
+  for (const [id, titolo, dal, al, sigla, gruppi, capi] of GITE) righe.push(riga(env, "programma", {
+    id, titolo, dal: g(dal), al: dal === al ? "" : g(al), sigla, gruppi, capigita: capi.map((x) => P[x].nome), annullata: 0, aggiornata: adesso }));
+
+  // comande di materiale: una per stato, sulla prossima data d'ordine
+  const giorno = prossimaData(g(14));
+  const petzl = (nome, q, x) => ({ nome, quantita: q, link: `https://www.petzl.com/CH/it/Sport/${x}` });
+  const comande = [
+    [1, "inviata", [petzl("Casco Meteor", 1, "Caschi/METEOR"), petzl("Imbracatura Sitta", 1, "Imbracature/SITTA")], {}],
+    [9, "da_pagare", [petzl("Piccozza Summit Evo", 1, "Piccozze/SUMMIT-EVO")], { totale: 15930, pagamento: "IBAN CH93 0076 2011 6238 5295 7, intestato a Marco Verdi (dato di prova)", paga_entro: g(10) }],
+    [10, "confermata", [petzl("Frontale Swift RL", 2, "Lampade-frontali/SWIFT-RL")], { totale: 19800 }],
+    [11, "arrivata", [petzl("Ramponi Vasak", 1, "Ramponi/VASAK")], { totale: 14250, messaggio: "Lo trovi in sede giovedì sera dalle 20, chiedi di Marco." }],
+    [12, "consegnata", [petzl("Discensore Reverso", 3, "Assicuratori/REVERSO")], { totale: 8970 }],
+  ];
+  for (const [id, stato, r, extra] of comande) righe.push(riga(env, "comande", {
+    monitore: id, ...chi(id), giorno: stato === "consegnata" ? g(-40) : giorno, stato, righe: r, note: id === 1 ? "Casco taglia 2, se possibile rosso." : "", ...extra, creata: ts(-20), aggiornata: ts(-3) }));
+
+  // rimborsi della formazione
+  const conto = (id) => `${P[id].nome}, Via Cantonale 1, 6500 Bellinzona`;
+  righe.push(
+    riga(env, "rimborsi", { persona: 1, ...chi(1), tipo: "sanitario", corso: "Primo soccorso in montagna", ente: "Associazione svizzera dei samaritani", dal: g(30), al: g(31), costo: 42000,
+      iban: "CH9300762011623852957", conto: conto(1), stato: "inviata", gite: 5, giorni: 7, programma: [], creata: ts(-4), aggiornata: ts(-4) }),
+    riga(env, "rimborsi", { persona: 9, ...chi(9), tipo: "superiore", corso: "Capogita 2 sci alpinismo", ente: "Club Alpino Svizzero", dal: g(60), al: g(66), costo: 135000,
+      iban: "CH9300762011623852957", conto: conto(9), stato: "approvata", contributo: 94500, anno, seduta: g(-10), gite: 6, giorni: 9, programma: [], creata: ts(-40), aggiornata: ts(-10) }),
+    riga(env, "rimborsi", { persona: 10, ...chi(10), tipo: "agg_gs", corso: "Formazione continua G+S Alpinismo", ente: "Gioventù+Sport", dal: g(-50), al: g(-49), costo: 30000,
+      iban: "CH9300762011623852957", conto: conto(10), stato: "da_versare", contributo: 12000, anno, seduta: g(-70), gite: 4, giorni: 10, programma: [], attestato: null, creata: ts(-90), aggiornata: ts(-5) }),
+    riga(env, "rimborsi", { persona: 11, ...chi(11), tipo: "agg_sanitario", corso: "Aggiornamento BLS-AED", ente: "Croce Verde", dal: g(-120), al: g(-120), costo: 18000,
+      iban: "CH9300762011623852957", conto: conto(11), stato: "versata", contributo: 3600, anno, seduta: g(-150), gite: 5, giorni: 11, programma: [], creata: ts(-160), aggiornata: ts(-100) }),
+  );
+
+  // corsi: Laura ha un G+S che scade a fine anno e un CAS ancora valido; gli altri chiedono di essere iscritti
+  const corso = (persona, ambito, disciplina, nome, dal, al, stato, origine, agg = 0) => riga(env, "corsi", {
+    persona, ambito, disciplina, aggiornamento: agg, corso: nome, ente: "", dal: g(dal), al: g(al), note: "", stato, origine, creata: ts(dal - 30), aggiornata: ts(Math.min(al, -1)) });
+  righe.push(
+    corso(1, "gs", "sci", "Monitore G+S sci-escursionismo", -1060, -1055, "concluso", "dichiarata"),
+    corso(1, "cas", "alpinismo", "Capogita estivo CAS", -1500, -1494, "concluso", "dichiarata"),
+    corso(9, "gs", "alpinismo", "Formazione continua 1 alpinismo", 40, 41, "inviata", "richiesta", 1),
+    corso(10, "cas", "sci", "Capogita invernale CAS", 75, 81, "approvata", "richiesta"),
+    corso(12, "gs", "arrampicata", "Monitore G+S arrampicata sportiva", 25, 30, "iscritto", "richiesta"),
+  );
+
+  // quota d'iscrizione: due gite di Laura da dichiarare, una di Luca già dichiarata e da versare
+  const tassa = (id, persone) => { const x = GITE.find((y) => y[0] === id); return { id, titolo: x[1], dal: g(x[2]), al: x[2] === x[3] ? "" : g(x[3]), capigita: x[6].map((k) => P[k].nome), iscritti: persone, creata: adesso, aggiornata: adesso }; };
+  righe.push(
+    riga(env, "tasse", { ...tassa(900106, 8), stato: "attesa" }),
+    riga(env, "tasse", { ...tassa(900108, 6), stato: "attesa" }),
+    riga(env, "versamenti", { id: 1, persona: 9, ...chi(9), importo: 5000, stato: "aperto", creata: ts(-6), aggiornata: ts(-6) }),
+    riga(env, "tasse", { ...tassa(900105, 10), stato: "dichiarata", partecipanti: 10, importo: 5000, persona: 9, nome: P[9].nome, versamento: 1 }),
+  );
+
+  // spese delle gite
+  righe.push(
+    riga(env, "spese", { persona: 1, ...chi(1), gita_id: 900108, gita: "Piz Medel", dal: g(-8), al: g(-8), km: 180, auto: 2700, mezzi: 0, pernottamento: 0, altro: 1200, totale: 3900,
+      note: "Ricognizione del percorso il giorno prima.", ricevute: [], iban: "CH9300762011623852957", conto: conto(1), stato: "inviata", creata: ts(-5), aggiornata: ts(-5) }),
+    riga(env, "spese", { persona: 10, ...chi(10), gita_id: 900103, gita: "Cascate di ghiaccio in Val Bedretto", dal: g(-95), al: g(-95), km: 0, auto: 0, mezzi: 4600, pernottamento: 0, altro: 0, totale: 4600,
+      note: "Treno e AutoPostale.", ricevute: [], iban: "CH9300762011623852957", conto: conto(10), stato: "approvata", versato: 4600, creata: ts(-90), aggiornata: ts(-60) }),
+  );
+
+  // proposte per il prossimo programma, con l'inserimento aperto
+  // le proposte si raccolgono in autunno: da novembre in poi sono già per l'anno dopo il prossimo
+  const prossimo = anno + (Number(oggi().slice(5, 7)) >= 11 ? 2 : 1), d = (m, gg) => `${prossimo}-${String(m).padStart(2, "0")}-${String(gg).padStart(2, "0")}`;
+  const PROPOSTE = [
+    ["Pizzo Campo Tencia", 1, 9, [1, 18], [1, 18], "SA", ["Attivi"], "AD", "2"], ["Corso valanghe", 9, 12, [1, 10], [1, 11], "COR", ["Tutti"], "", ""],
+    ["Cima di Gana Bianca", 10, 0, [2, 8], [2, 8], "SA", ["Attivi"], "PD", "2"], ["Racchette in Val Bavona", 11, 0, [2, 15], [2, 15], "RA", ["Senior"], "", "1"],
+    ["Settimana bianca in Engadina", 1, 0, [3, 9], [3, 14], "SA", ["Attivi"], "AD", "3"], ["Cascate a Cogne", 10, 0, [1, 25], [1, 26], "CASC", ["Attivi"], "", "3"],
+    ["Arrampicata a Ponte Brolla", 12, 0, [4, 19], [4, 19], "ARR", ["Giovani"], "5b", "2"], ["Ferrata del Pizzo d’Erna", 12, 0, [5, 24], [5, 24], "FER", ["Giovani"], "", "2"],
+    ["Escursione al Pizzo di Claro", 11, 0, [6, 14], [6, 14], "ESC", ["Senior"], "", "2"], ["Rheinwaldhorn", 1, 10, [7, 11], [7, 12], "ALP", ["Attivi"], "PD+", "3"],
+    ["Cena di fine stagione", 13, 0, [11, 20], [11, 20], "EVE", ["Tutti"], "", ""], ["Basodino per la via normale", 9, 0, [8, 22], [8, 23], "ALP", ["Attivi"], "PD", "2"],
+  ];
+  for (const [titolo, capo, co, [m1, g1], [m2, g2], tipologia, gruppi, difficolta, condizione] of PROPOSTE) righe.push(riga(env, "proposte", {
+    titolo, capogita: capo === 13 ? "Comitato" : P[capo].nome, co_capogita: co ? P[co].nome : "", data_inizio: d(m1, g1), data_fine: d(m2, g2), gruppi, tipologia, difficolta, condizione,
+    numero_partecipanti: tipologia === "EVE" ? "" : "8", descrizione: tipologia === "EVE" ? "" : "Itinerario classico, materiale da sci alpinismo o da alpinismo secondo la stagione.",
+    creata_il: adesso.slice(0, 19).replace("T", " "), autore: capo === 1 ? "area:1" : "" }));
+  const chiusura = `${g(45)}T23:59`;
+  for (const [nome, valore] of [["programma_anno", String(prossimo)], ["programma_chiusura", chiusura], ["proposte_gite", "1"]]) {
+    righe.push(riga(env, "impostazioni", { nome, valore, chi: P[7].nome, aggiornata: adesso }));
+  }
+
+  // casella delle idee e annunci del mercatino arrivati dal sito
+  righe.push(
+    riga(env, "idee", { persona: 9, nome: P[9].nome, email: P[9].email, testo: "Si potrebbe aggiungere al programma una giornata di soccorso in crepaccio per tutti i capigita?", creata: g(-3) }),
+    riga(env, "idee", { persona: null, nome: null, email: null, testo: "Grazie per la nuova area: molto più comoda delle e-mail!", creata: g(-1) }),
+    riga(env, "annunci", { stato: "attesa", tipo: "Vendo", titolo: "Sci da alpinismo Dynafit 170 cm con attacchi", testo: "Usati due stagioni, solette sistemate a novembre. Pelli incluse.",
+      prezzo: "Fr. 350.–", luogo: "Biasca", nome: "Giorgio Fontana", contatto: "079 000 00 00", email: "giorgio.fontana@esempio.ch", socio: 1, lingua: "it", foto: [], creata: ts(-2), aggiornata: ts(-2) }),
+    riga(env, "annunci", { stato: "attesa", tipo: "Cerco", titolo: "Scarponi da alpinismo numero 38", testo: "Per mia figlia, anche usati purché in buono stato.",
+      prezzo: "", luogo: "Lugano", nome: "Sandra Keller", contatto: "sandra.keller@esempio.ch", email: "sandra.keller@esempio.ch", socio: 0, lingua: "de", foto: [], creata: ts(-1), aggiornata: ts(-1) }),
+  );
+
+  // documenti interni: due PDF di una pagina
+  for (const [titolo, categoria, testo] of [["Regolamento gite (esempio)", "Regolamenti", "Regolamento gite - documento di prova"], ["Verbale della seduta di comitato (esempio)", "Comitato", "Verbale di comitato - documento di prova"]]) {
+    const chiave = `documenti/${casuale().slice(0, 16)}.pdf`, pdf = pdfSemplice(testo);
+    await env.ARCHIVIO.put(chiave, pdf, { httpMetadata: { contentType: "application/pdf" } });
+    righe.push(riga(env, "documenti", { titolo, categoria, chiave, dimensione: pdf.byteLength, aggiornato: ts(-30) }));
+  }
+
+  // il «sito» della redazione: news e annunci inventati, gli altri file copiati da quelli pubblici
+  const file = [
+    [`data/news/${g(-2)}-serata-capigita.json`, { title: "Serata dei capigita", date: `${g(-2)}T20:00`, category: "Sezione", testo: "Tutti i capigita sono invitati alla serata di presentazione del programma.\n\nCi vediamo in sede alle 20." }],
+    [`data/news/${g(-12)}-capanna-adula-aperta.json`, { title: "La Capanna Adula riapre", date: `${g(-12)}T10:00`, category: "Capanne", testo: "Da sabato la capanna è di nuovo custodita. Prenotazioni sul sito della capanna." }],
+    [`data/news/${g(-30)}-corso-valanghe.json`, { title: "Corso valanghe: iscrizioni aperte", date: `${g(-30)}T09:00`, category: "Corsi", testo: "Il corso si tiene in due giornate. Iscrizioni su Droptour." }],
+    [`data/mercatino/${g(-5)}-ramponi-grivel.json`, { tipo: "Vendo", title: "Ramponi Grivel G12", date: g(-5), testo: "Come nuovi, usati una volta.", prezzo: "Fr. 80.–", luogo: "Locarno", nome: "Paolo", contatto: "079 000 00 01" }],
+    [`data/mercatino/${g(-9)}-corda-regalo.json`, { tipo: "Regalo", title: "Corda vecchia per esercizi", date: g(-9), testo: "Non più adatta all’arrampicata, va bene per esercitarsi con i nodi.", nome: "Elena", contatto: "elena@esempio.ch" }],
+  ];
+  const CAPANNE = ["campotencia", "cristallina", "adula", "motterascio", "montebar", "baitadelluca"];
+  const pubblici = ["data/avviso.json", "data/capigita.json", ...CAPANNE.map((k) => `data/avvisi-capanne/${k}.json`), ...CAPANNE.map((k) => `data/testi/contatti/${k}.json`),
+    ...CAPANNE.filter((k) => k !== "baitadelluca").map((k) => `data/testi/capanne/${k}.json`),
+    ...["comitato", "infrastruttura", "sport-di-montagna", "giovani", "senior", "comunicazione"].map((k) => `data/persone/${k}.json`)];
+  const letti = await Promise.all(pubblici.map((p) => fetch(env.SITO + p).then((r) => r.ok ? r.text() : null).catch(() => null)));
+  pubblici.forEach((p, i) => { if (letti[i]) file.push([p, letti[i]]); });
+  for (const [percorso, dati] of file) righe.push(env.DB.prepare("INSERT INTO demo_file (percorso, sha, testo) VALUES (?, ?, ?)")
+    .bind(percorso, casuale().slice(0, 40), typeof dati === "string" ? dati : JSON.stringify(dati, null, 2) + "\n"));
+
+  await env.DB.batch(righe);
+
+  // il noleggio di prova ha un suo database: gli si passano le richieste di partenza
+  await env.NOLEGGIO.azzeraDemo([
+    { dal: g(9), al: g(10), stato: "attesa", tipo: "gita", attivita: "Pizzo Rotondo", persona: 1, ...chi(1), telefono: "", righe: [["set-arva", 6], ["casco", 6], ["ramponi", 2]] },
+    { dal: g(15), al: g(17), stato: "attesa", tipo: "noleggio", attivita: "", persona: null, nome: "Roberto Sala", email: "roberto.sala@esempio.ch", telefono: "079 000 00 02", righe: [["imbracatura:M", 2], ["casco", 2], ["kit-ferrata", 2]] },
+    { dal: g(3), al: g(4), stato: "confermata", tipo: "giovani", attivita: "Ferrata del Monte San Salvatore", persona: 12, ...chi(12), telefono: "", righe: [["kit-ferrata", 8], ["casco", 8], ["imbracatura:Kids", 4], ["imbracatura:S", 4]] },
+    { dal: g(-2), al: g(1), stato: "ritirata", tipo: "noleggio", attivita: "", persona: null, nome: "Nadia Ghirlanda", email: "nadia.ghirlanda@esempio.ch", telefono: "079 000 00 03", righe: [["set-arva", 1], ["pelli", 1]] },
+    { dal: g(-20), al: g(-19), stato: "riconsegnata", tipo: "gita", attivita: "Pizzo Tambò", persona: 1, ...chi(1), telefono: "", righe: [["set-arva", 5]] },
+  ].map((r) => ({ ...r, righe: r.righe.map(([chiave, quantita]) => ({ chiave, quantita })) }))).catch((e) => console.log("noleggio di prova", e.message));
+}
+
+// le date d'ordine delle comande (DATE in materiale.js): la prima dal giorno dato
+function prossimaData(dal) {
+  const anno = Number(dal.slice(0, 4));
+  return [anno, anno + 1].flatMap((a) => ["01-31", "04-30", "07-31", "10-31"].map((x) => `${a}-${x}`)).find((x) => x >= dal);
+}
+
+// un PDF di una pagina con una riga di testo (solo caratteri ASCII)
+function pdfSemplice(testo) {
+  const flusso = `BT /F1 18 Tf 72 760 Td (${testo.replace(/[()\\]/g, "")}) Tj ET`;
+  const oggetti = ["<< /Type /Catalog /Pages 2 0 R >>", "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+    `<< /Length ${flusso.length} >>\nstream\n${flusso}\nendstream`, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"];
+  let s = "%PDF-1.4\n";
+  const posizioni = oggetti.map((o, i) => { const p = s.length; s += `${i + 1} 0 obj\n${o}\nendobj\n`; return p; });
+  const xref = s.length;
+  s += `xref\n0 ${oggetti.length + 1}\n0000000000 65535 f \n${posizioni.map((p) => `${String(p).padStart(10, "0")} 00000 n \n`).join("")}`;
+  s += `trailer\n<< /Size ${oggetti.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return new TextEncoder().encode(s);
+}
+
+// le persone: le prime otto si scelgono all'ingresso (DEMO_PERSONE in comune.js), le altre servono per i dati
+const PERSONE = [
+  ...[
+    [1, "laura.bianchi", ""], [2, "marco.verdi", "materiale"], [3, "giulia.ferrari", "formazione"], [4, "paolo.rossi", "rimborsi"],
+    [5, "anna.galli", "cassiere"], [6, "davide.pedrazzini", "redazione"], [7, "chiara.lombardi", "programma"],
+    [8, "sergio.bernasconi", "amministrazione,materiale,formazione,rimborsi,cassiere,redazione,programma"],
+  ].map(([id, email, ruoli]) => ({ id, nome: DEMO_PERSONE.find((p) => p.id === id).nome, email: `${email}@esempio.ch`, ruoli })),
+  { id: 9, nome: "Luca Moretti", email: "luca.moretti@esempio.ch", ruoli: "" },
+  { id: 10, nome: "Elena Rusconi", email: "elena.rusconi@esempio.ch", ruoli: "" },
+  { id: 11, nome: "Fabio Cattaneo", email: "fabio.cattaneo@esempio.ch", ruoli: "" },
+  { id: 12, nome: "Martina Delcò", email: "martina.delco@esempio.ch", ruoli: "" },
+];

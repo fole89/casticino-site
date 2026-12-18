@@ -57,6 +57,7 @@ export default {
   // ogni notte: scadono le richieste non confermate da più di SCADE_GIORNI giorni (e-mail al socio),
   // poi via le richieste finite da più di CONSERVA_MESI mesi
   async scheduled(event, env, ctx) {
+    if (env.DEMO === "1") return;   // noleggio di prova: lo azzera ogni notte l'area di prova (azzeraDemo())
     const ora = new Date(), limite = new Date(ora.getTime() - SCADE_GIORNI * 864e5).toISOString();
     const { results } = await env.DB.prepare("SELECT * FROM richieste WHERE stato = 'attesa' AND creata < ?").bind(limite).all();
     for (const r of results) {
@@ -293,7 +294,15 @@ async function allaPersona(env, r, oggetto, corpo, rispondiA) {
 }
 
 
+const POSTA = "CREATE TABLE IF NOT EXISTS posta (id INTEGER PRIMARY KEY AUTOINCREMENT, quando TEXT NOT NULL, a TEXT NOT NULL, nome TEXT NOT NULL, oggetto TEXT NOT NULL, corpo TEXT NOT NULL)";
+
 async function mail(env, a, nome, oggetto, corpo, rispondiA) {
+  // noleggio di prova: non parte niente, l'area di prova la mostra in «Posta inviata» (postaDemo())
+  if (env.DEMO === "1") {
+    await env.DB.batch([env.DB.prepare(POSTA), env.DB.prepare("INSERT INTO posta (quando, a, nome, oggetto, corpo) VALUES (?, ?, ?, ?, ?)")
+      .bind(new Date().toISOString(), String(a || ""), nome || "", oggetto, corpo)]);
+    return;
+  }
   if (!env.BREVO_API_KEY || !env.MAIL_MITTENTE || !a) return;
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
@@ -449,6 +458,30 @@ const VISTE = {
 };
 
 export class Gestione extends WorkerEntrypoint {
+  // ---- solo nel noleggio di prova (DEMO = "1"), chiamati dall'area di prova (scripts/monitori/demo.js)
+
+  async postaDemo() {
+    if (this.env.DEMO !== "1") return [];
+    await this.env.DB.prepare(POSTA).run();
+    return (await this.env.DB.prepare("SELECT * FROM posta ORDER BY quando DESC LIMIT 100").all()).results;
+  }
+
+  // cancella tutto e inserisce le richieste date: [{ dal, al, stato, tipo, attivita, persona, nome, email, telefono, righe: [{ chiave, quantita }] }]
+  async azzeraDemo(richieste) {
+    const { env } = this;
+    if (env.DEMO !== "1") return { errore: "Solo nel noleggio di prova." };
+    await env.DB.prepare(POSTA).run();
+    await env.DB.batch(["richieste", "riepilogo", "quantita", "prezzi", "senza_mail", "posta", "sqlite_sequence"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+    for (const d of richieste) {
+      const giorni = Math.round((Date.parse(d.al) - Date.parse(d.dal)) / 864e5) + 1;
+      const x = await componi(env, { dal: d.dal, al: d.al, giorni }, d.righe.map(({ chiave, quantita }) => { const [articolo, taglia] = chiave.split(":"); return { articolo, taglia, quantita }; }), true);
+      if (x.errore) { console.log("richiesta di prova", x.errore, x.righe_esaurite || ""); continue; }
+      await inserisci(env, { ...d, note: "", lingua: "it", righe: x.righe, pezzi: x.pezzi, totale: d.tipo === "giovani" ? 0 : x.totale,
+        nota: d.stato === "attesa" ? null : `${dataCh(d.dal)} ${STATI[d.stato]} · Marco Verdi` });
+    }
+    return {};
+  }
+
   // la scelta di una persona dell'area riservata sulle e-mail del noleggio (preferenze.js là): spento = non le riceve
   async silenzia(persona, spento) {
     const q = spento ? "INSERT INTO senza_mail (persona) VALUES (?) ON CONFLICT DO NOTHING" : "DELETE FROM senza_mail WHERE persona = ?";

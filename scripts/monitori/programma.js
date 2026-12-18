@@ -15,6 +15,7 @@ export const quandoGita = (x) => x.al && x.al !== x.dal ? `${dataCh(x.dal)} – 
 
 // copia nell'archivio e restituisce le gite del programma così come arrivano
 export async function copiaProgramma(env) {
+  if (env.DEMO === "1") return [];   // area di prova: il programma è inventato (demo.js), non si copia quello vero
   const r = await fetch(`${env.SITO}data/gite.json`);
   if (!r.ok) throw new Errore("Il programma delle gite non risponde: riprova più tardi.", 502);
   const tutte = (await r.json()).gite.filter((g) => /^\d+$/.test(g.id));

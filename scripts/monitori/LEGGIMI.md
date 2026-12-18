@@ -161,6 +161,26 @@ npx wrangler dev                  # http://localhost:8787
 ```
 Dati e documenti di prova restano in `.wrangler/`, ignorata da git.
 
+## Area di prova (dimostrazione)
+
+`https://casticino-demo.fole89.workers.dev/`: la stessa area con persone e dati inventati, per presentarla al comitato e ai capigita
+(`demo.js`, `[env.demo]` in `wrangler.toml` di questa cartella e di `scripts/noleggio`). Con la variabile `DEMO = "1"`:
+- si entra scegliendo una delle otto persone di `DEMO_PERSONE` (`comune.js`), una per ruolo più il presidente con tutti; la barra gialla in cima
+  cambia persona in un clic e, per chi ha il ruolo di amministratore, «Riparti da capo»;
+- le e-mail non partono: `mail()` le scrive nella tabella `posta` e si leggono in «Posta inviata» (`/demo/posta`), con quelle del noleggio di prova;
+- la redazione non scrive su GitHub: `github.js` legge e salva nella tabella `demo_file` (news e annunci inventati, gli altri file copiati dal sito pubblico);
+- il programma non si copia da Droptour (`copiaProgramma()`): gite, comande, rimborsi, corsi, proposte, ecc. li mette `azzera()`, con le date spostate su oggi,
+  ogni notte (cron delle 3:10) e la prima volta che si apre la pagina con il database vuoto. Il noleggio di prova (`casticino-noleggio-demo`,
+  database suo) lo riempie l'area con `azzeraDemo()`.
+
+Database `casticino-demo` e `casticino-noleggio-demo`, archivio `casticino-demo`: niente dati veri, niente segreti. Dopo un cambio del codice:
+```bash
+cd scripts/noleggio && npx wrangler deploy --env demo
+cd ../monitori && npx wrangler deploy --env demo
+```
+Una tabella nuova in `schema.sql` va creata anche lì (`npx wrangler d1 execute casticino-demo --env demo --remote --file=schema.sql`) e,
+se deve avere dati di partenza, aggiunta in `TABELLE` e in `azzera()` di `demo.js`.
+
 ## Attivazione (una volta sola)
 
 R2 va prima attivato nel pannello di Cloudflare (**R2 › Overview**): chiede un metodo di pagamento anche per il piano

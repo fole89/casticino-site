@@ -89,6 +89,9 @@ Si fa **prima** di toccare i `wrangler.toml`: lo script prende da lì i database
   npx wrangler secret put BREVO_API_KEY
   ```
   Poi la chiave dell’applicazione, in PowerShell: `Get-Content "<file>.pem" -Raw | npx wrangler secret put GITHUB_APP_KEY`.
+- [ ] Area di prova (facoltativa, `monitori/LEGGIMI.md` › «Area di prova»): `npx wrangler d1 create casticino-demo`, `npx wrangler d1 create casticino-noleggio-demo`,
+  `npx wrangler r2 bucket create casticino-demo`, i nuovi `database_id` nelle sezioni `[env.demo]` dei due `wrangler.toml` (con `SITO`, `AREA`, `GESTIONE`),
+  `schema.sql` su entrambi con `--env demo --remote`, poi `npx wrangler deploy --env demo`, il noleggio per primo. Non si copia niente: si riempie da sola.
 - [ ] Solo con la strada A: `casticino-monitori` › **Settings › Domains & Routes › Add › Custom domain** › `intranet.casticino.ch`.
 - [ ] `python scripts/redesign/pages.py`, commit e push.
 

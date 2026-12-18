@@ -54,10 +54,40 @@ export function haRuolo(persona, ruolo) {
   return eSuper(persona) || persona.ruoli.split(",").includes(ruolo);
 }
 
+// ------------------------------------------------------------------ area di prova (demo.js)
+
+// le persone che si scelgono entrando nell'area di prova; i loro ruoli sono in demo.js
+export const DEMO_PERSONE = [
+  { id: 1, nome: "Laura Bianchi", breve: "capogita", chi: "Capogita: chiede materiale e corsi, propone gite, chiede rimborsi e spese." },
+  { id: 2, nome: "Marco Verdi", breve: "materiale", chi: "Responsabile del materiale: noleggio, comande scontate e mercatino." },
+  { id: 3, nome: "Giulia Ferrari", breve: "formazione", chi: "Responsabile della formazione: corsi dei capigita e scadenze." },
+  { id: 4, nome: "Paolo Rossi", breve: "rimborsi e spese", chi: "Membro di comitato: riporta le decisioni sui rimborsi e approva le spese." },
+  { id: 5, nome: "Anna Galli", breve: "cassiere", chi: "Cassiere: quote d’iscrizione, versamenti di rimborsi e spese." },
+  { id: 6, nome: "Davide Pedrazzini", breve: "redazione", chi: "Redattore: news, avvisi, guardiani, documenti e idee." },
+  { id: 7, nome: "Chiara Lombardi", breve: "programma gite", chi: "Programma gite: apre le proposte, esporta e proietta il calendario." },
+  { id: 8, nome: "Sergio Bernasconi", breve: "tutti i ruoli", chi: "Presidente con tutti i ruoli, anche l’amministrazione delle persone." },
+];
+
+function barraDemo(io) {
+  return html`<div class="avviso avviso--demo" role="note" aria-label="Area di prova"><div class="largo demo-riga">
+    <p><strong>Area di prova</strong>: dati inventati, le e-mail non partono (<a href="/demo/posta">Posta inviata</a>), ogni notte si riparte da capo.</p>
+    ${io ? html`<form method="post" action="/demo/entra"><label><span>Sei</span> <select name="persona">${DEMO_PERSONE.map((p) => html`<option value="${p.id}"${p.id === io.id ? crudo(" selected") : ""}>${p.nome} · ${p.breve}</option>`)}</select></label> <button>Cambia</button></form>
+    ${haRuolo(io, "amministrazione") ? html`<form method="post" action="/demo/azzera"><button>Riparti da capo</button></form>` : ""}` : ""}
+  </div></div>`;
+}
+
 // ------------------------------------------------------------------ e-mail (Brevo)
 
 // true se è partita
 export async function mail({ env, url }, a, nome, oggetto, corpo, rispondiA, da = "CAS Ticino – Area riservata") {
+  // area di prova (demo.js): non parte niente, si legge in «Posta inviata»
+  if (env.DEMO === "1") {
+    await env.DB.batch([
+      env.DB.prepare("CREATE TABLE IF NOT EXISTS posta (id INTEGER PRIMARY KEY AUTOINCREMENT, quando TEXT NOT NULL, a TEXT NOT NULL, nome TEXT NOT NULL, oggetto TEXT NOT NULL, corpo TEXT NOT NULL)"),
+      env.DB.prepare("INSERT INTO posta (quando, a, nome, oggetto, corpo) VALUES (?, ?, ?, ?, ?)").bind(new Date().toISOString(), String(a), nome || "", oggetto, corpo),
+    ]);
+    return true;
+  }
   if (env.SVILUPPO === "1" && ["localhost", "127.0.0.1"].includes(url.hostname)) {
     console.log(`e-mail a ${a}: ${oggetto}\n${corpo}\n`);
     return true;
@@ -400,7 +430,7 @@ export function pagina({ env, url, io, avviso, conti = {}, fare = [], imp = {} }
 </div>
 </header>
 ${gestione.length ? html`<div class="gestione"><nav class="largo voci" aria-labelledby="gestione"><span id="gestione">Gestione</span>${temi()}</nav></div>` : ""}
-${avviso ? barra(avviso) : ""}
+${env.DEMO === "1" ? barraDemo(io) : ""}${avviso ? barra(avviso) : ""}
 <main class="largo">
 ${io ? percorso(url, titolo, gestione) : ""}
 ${fatto ? html`<p class="fatto" role="status">${fatto}</p>` : ""}
@@ -600,6 +630,17 @@ section.piena>h2{margin-bottom:16px}
 .schede strong{font-size:18px;font-weight:650;line-height:1.25;letter-spacing:-.02em}
 .schede span{grid-column:1/-1;font-size:15px;line-height:1.4;color:var(--ink-2)}
 .schede a::after{content:"→";grid-area:1/2;line-height:1.3;font-weight:600;transition:transform .25s var(--ease)}
+.schede form{display:grid;margin:0}
+.scheda-demo{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-content:start;gap:4px;min-height:0;height:100%;padding:16px 18px;border:0;background:var(--surface);color:var(--ink);text-align:left;font-weight:400}
+.scheda-demo:hover{background:var(--surface-2)}
+.avviso--demo{background:#FFE27A;color:var(--ink);font-weight:450}
+.demo-riga{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:8px}
+.demo-riga p{margin:0;padding:0;flex:1 1 320px}
+.demo-riga form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
+.demo-riga label{display:flex;align-items:center;gap:8px;margin:0;font-weight:550}
+.demo-riga select{min-height:40px;width:auto}
+.demo-riga button{min-height:40px;padding:0 14px;background:var(--bg);border-color:var(--ink);color:var(--ink)}
+.demo-riga button:hover{background:var(--ink);color:#fff}
 .temi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px 10px}
 .temi h3{margin:0 0 10px;font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--muted)}
 .elenco.da-fare{border-top:0}
