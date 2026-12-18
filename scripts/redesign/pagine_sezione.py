@@ -467,8 +467,8 @@ def rubrica():
 
     gruppi = [
         (tr("Sezione", "Sektion", "Section", "Section"),
-         [riga(tr("Segretariato e informazioni", "Sekretariat und Auskünfte", "Secretariat and information", "Secrétariat et informations"), "info@casticino.ch"),
-          riga(tr("Sito web", "Website", "Website", "Site web"), "webmaster@casticino.ch")]),
+         # webmaster@casticino.ch («Sito web») torna qui quando la casella è attiva (scripts/MIGRAZIONE.md)
+         [riga(tr("Segretariato e informazioni", "Sekretariat und Auskünfte", "Secretariat and information", "Secrétariat et informations"), "info@casticino.ch")]),
         (tr("Dicasteri", "Ressorts", "Departments", "Départements"), [riga(nome_dicastero(k), m) for k, m in MAIL_DICASTERI.items()]),
         (tr("Capanne", "Hütten", "Huts", "Cabanes"), [riga(d["name"], d["mail"]) for d in HUT_PAGES.values()]),
     ]
