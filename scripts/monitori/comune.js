@@ -4,12 +4,12 @@
 export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale", formazione: "Formazione", rimborsi: "Rimborsi e spese", cassiere: "Cassiere", redazione: "Redattore", programma: "Programma gite" };
 // cosa può fare ognuno, per Gestione persone
 export const COSA_FANNO = {
-  amministrazione: "Dà gli accessi e i ruoli, scrive l’avviso interno, cambia le impostazioni e le persone sul sito (comitato, dicasteri, capigita), legge le idee mandate dalla casella delle idee.",
+  amministrazione: "Dà gli accessi e i ruoli, scrive l’avviso interno, cambia le impostazioni dell’area e le persone sul sito (comitato, dicasteri, capigita).",
   materiale: "Gestisce il noleggio, le comande di materiale scontato e gli annunci del mercatino.",
   formazione: "Approva le richieste di corso, iscrive i capigita e segue le scadenze.",
   rimborsi: "Riporta le decisioni del comitato sui rimborsi formazione e approva le spese dei capigita.",
   cassiere: "Conferma le quote d’iscrizione ricevute e versa i rimborsi formazione e le spese delle gite approvati.",
-  redazione: "Pubblica news, avvisi e testi dei guardiani e carica i documenti interni.",
+  redazione: "Pubblica news, avvisi e testi dei guardiani, carica i documenti interni e legge le idee mandate dalla casella delle idee.",
   programma: "Apre e chiude le proposte per il programma gite, imposta anno e chiusura, corregge tutte le gite proposte, esporta il programma e apre la proiezione.",
 };
 
@@ -285,7 +285,7 @@ export const PERSONALI = [
   ["/proposte", "Proposte programma", "Il calendario del prossimo programma: vedi cosa c’è già e proponi le tue gite.", "", "Gite"],
   ["/formazione", "Corsi", "Tieni traccia dei tuoi corsi e delle scadenze, chiedi l’iscrizione a un corso.", "La mia formazione", "Formazione"],
   ["/rimborsi", "Rimborsi", "Chiedi un contributo per un corso e segui le tue domande.", "Rimborsi formazione", "Formazione"],
-  ["/idee", "Idee", "Manda al comitato un’idea o un suggerimento, con il tuo nome o in forma anonima.", "Idee e suggerimenti"],
+  ["/idee", "Idee", "Manda alla sezione un’idea o un suggerimento, con il tuo nome o in forma anonima.", "Idee e suggerimenti"],
   ["/impostazioni", "Impostazioni", "Scegli quali e-mail ricevere e metti le tue gite e scadenze nel calendario del telefono.", "Le mie impostazioni"],
 ];
 // le voci che la persona vede: «Quota d’iscrizione» e «Spese» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js e spese.js)
@@ -315,14 +315,13 @@ const GESTIONE = [
     ["/redazione/news", "News", "Scrivi e correggi le news del sito.", "redazione"],
     ["/redazione/avvisi", "Avvisi", "La barra in cima al sito e gli avvisi delle capanne.", "redazione"],
     ["/redazione/capanne", "Testi guardiani", "Foto, testo e persone di «Chi vi accoglie», per ogni capanna.", "redazione"],
+    ["/gestione/idee", "Idee", "Le idee e i suggerimenti mandati dalla casella delle idee.", "redazione", "idee", ["Idea da leggere", "Idee da leggere"]],
   ] },
   { tema: "Amministrazione", voci: [
     ["/gestione/persone", "Accesso e ruoli", "Chi può entrare e con quali ruoli.", "amministrazione", "accessi", ["Richiesta di accesso da approvare", "Richieste di accesso da approvare"]],
     ["/gestione/persone-sito", "Persone sul sito", "Comitato, dicasteri e capigita sulle pagine del sito: nomi, ruoli e foto.", "amministrazione"],
-    ["/gestione/idee", "Idee", "Le idee e i suggerimenti mandati dalla casella delle idee.", "amministrazione", "idee", ["Idea da leggere", "Idee da leggere"]],
     ["/gestione/avviso", "Avviso interno", "La barra in cima all’area riservata.", "amministrazione"],
     ["/gestione/pagamenti", "Pagamenti", "Spese e rimborsi da versare, in un file per l’e-banking.", "cassiere"],
-    ["/gestione/impostazioni", "Impostazioni dell’area", "Accendi e spegni le e-mail automatiche e le funzioni dell’area.", "amministrazione"],
   ] },
 ];
 // solo i temi e le voci che la persona può aprire; n: quante cose aspettano

@@ -1,4 +1,4 @@
-// Area riservata: impostazioni e avviso interno, la barra in cima a tutte le pagine (ruolo «amministrazione»).
+// Area riservata: impostazioni dell'area (nella pagina «Impostazioni», preferenze.js) e avviso interno, la barra in cima a tutte le pagine (ruolo «amministrazione»).
 // Stanno tutti e due nella tabella «impostazioni», una riga per nome: si leggono a ogni pagina con leggiImpostazioni().
 
 import { Errore, html, crudo, pagina, modulo, vai, testo, oggi, piuGiorni, dataCh, dataValida, giorno } from "./comune.js";
@@ -23,34 +23,37 @@ export const salva = ({ env, io }, nome, valore) => env.DB.prepare(
 
 export const ultima = (r) => r ? html`<p class="muted">Ultima modifica: ${r.chi}, ${giorno(r.aggiornata)}</p>` : "";
 
-// ------------------------------------------------------------------ impostazioni
+// ------------------------------------------------------------------ impostazioni dell'area
 
-export async function impostazioni(c) {
-  const { request, env, imp } = c, nome = "promemoria_formazione", pratiche = "promemoria_pratiche";
-  if (request.method === "POST") {
-    const f = await modulo(c);
-    // si salva solo quello che è cambiato, così «Ultima modifica» resta giusta per ognuna
-    for (const k of [nome, pratiche]) {
-      const v = f.get(k) === "1" ? "1" : "0";
-      if (v !== (acceso(imp, k) ? "1" : "0")) await salva(c, k, v);
-    }
-    return vai("/gestione/impostazioni?ok=impostazioni");
+// stanno in fondo alla pagina «Impostazioni» di ognuno (preferenze.js), solo per chi ha il ruolo «amministrazione»
+const NOME = "promemoria_formazione", PRATICHE = "promemoria_pratiche";
+
+export async function salvaArea(c, f) {
+  const { imp } = c;
+  // si salva solo quello che è cambiato, così «Ultima modifica» resta giusta per ognuna
+  for (const k of [NOME, PRATICHE]) {
+    const v = f.get(k) === "1" ? "1" : "0";
+    if (v !== (acceso(imp, k) ? "1" : "0")) await salva(c, k, v);
   }
-  const si = acceso(imp, nome), n = (await daRicordare(env)).length;
+  return vai("/impostazioni?ok=impostazioni#area");
+}
+
+export async function sezioneArea(c) {
+  const { env, imp } = c, si = acceso(imp, NOME), n = (await daRicordare(env)).length;
   const quanti = n === 1 ? "1 persona" : `${n} persone`;
   // la spunta delle proposte del programma sta in Gestione › Programma gite (ruolo «programma», proposte.js)
-  return pagina(c, "Impostazioni dell’area", html`
-    <h1>Impostazioni dell’area</h1>
-    <section><h2>E-mail automatiche</h2>
-      <form method="post" action="/gestione/impostazioni" id="impostazioni">
-        <label class="spunta"><input type="checkbox" name="${nome}" value="1"${si ? crudo(" checked") : ""}> <span>Promemoria per le scadenze di formazione<small>${REGOLA_PROMEMORIA}</small></span></label>
+  return html`
+    <section id="area"><h2>Per tutta l’area</h2>
+      <form method="post" action="/impostazioni">
+        <p>Solo per gli amministratori: valgono per tutti. Le e-mail automatiche, all’inizio spente.</p>
+        <label class="spunta"><input type="checkbox" name="${NOME}" value="1"${si ? crudo(" checked") : ""}> <span>Promemoria per le scadenze di formazione<small>${REGOLA_PROMEMORIA}</small></span></label>
         <p class="nota">${!n ? "In questo momento non c’è nessun promemoria da mandare." : si ? `In partenza da stanotte: ${quanti}.` : `Se li attivi adesso, da stanotte partono per ${quanti}.`}</p>
-        ${ultima(imp[nome])}
-        <label class="spunta"><input type="checkbox" name="${pratiche}" value="1"${acceso(imp, pratiche) ? crudo(" checked") : ""}> <span>Promemoria per le pratiche in sospeso<small>${REGOLA_SOLLECITI}</small></span></label>
-        ${ultima(imp[pratiche])}
-        <p><button class="primario">Salva</button></p>
+        ${ultima(imp[NOME])}
+        <label class="spunta"><input type="checkbox" name="${PRATICHE}" value="1"${acceso(imp, PRATICHE) ? crudo(" checked") : ""}> <span>Promemoria per le pratiche in sospeso<small>${REGOLA_SOLLECITI}</small></span></label>
+        ${ultima(imp[PRATICHE])}
+        <p><button name="azione" value="area" class="primario">Salva</button></p>
       </form>
-    </section>`);
+    </section>`;
 }
 
 // ------------------------------------------------------------------ avviso interno

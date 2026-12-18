@@ -1,5 +1,5 @@
 // Area riservata: casella delle idee. Chiunque entra nell'area manda un'idea o un suggerimento per la sezione (/idee), con il
-// suo nome o in forma anonima; chi ha il ruolo «amministrazione» le legge in Gestione › Amministrazione › Idee (/gestione/idee).
+// suo nome o in forma anonima; chi ha il ruolo «redazione» le legge in Gestione › Redazione › Idee (/gestione/idee).
 // In forma anonima non si salva niente che porti alla persona: né il numero, né il nome, né l'e-mail, e la data è solo il giorno;
 // nemmeno il registro ne tiene traccia. Si cancellano CONSERVA_IDEE mesi dopo l'invio (scheduled() in worker.js).
 
@@ -20,7 +20,7 @@ export async function idee(c) {
     await env.DB.prepare("INSERT INTO idee (persona, nome, email, testo, creata) VALUES (?, ?, ?, ?, ?)")
       .bind(anonima ? null : io.id, anonima ? null : io.nome, anonima ? null : io.email, t, oggi()).run();
     // a chi le legge, senza il testo: si legge nell'area
-    for (const r of await responsabili(env, "amministrazione")) {
+    for (const r of await responsabili(env, "redazione")) {
       if (r.email === io.email && !anonima) continue;
       c.ctx.waitUntil(mailA(c, "gestione", r.email, r.nome, anonima ? "Area riservata: nuova idea anonima" : `Area riservata: nuova idea di ${io.nome}`,
         `Nella casella delle idee ne è arrivata una nuova.\n\nPer leggerla: ${c.url.origin}/gestione/idee\n\nCAS Ticino`));

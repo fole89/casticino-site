@@ -95,7 +95,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   dopo il pagamento «Segna come versati» fa come «Versato» nelle singole pratiche, e-mail comprese. Mai le proprie pratiche. Provare il primo file con la banca prima di usarlo davvero.
 - **Le mie gite** (`/gite`, tutti) e **Capigita** (`/gestione/capigita`, ruoli *Amministratore*, *Formazione*, *Rimborsi e spese*; `programma.js`): dall’archivio del programma, le gite
   guidate come capogita o co-capogita anno per anno, e per chi gestisce una tabella per anno con gite e giorni di ogni capogita. Contano le gite fatte e non annullate.
-- **Le mie impostazioni** (`/impostazioni`, tutti, ultima voce del menu personale; nella barra larga è la rotella accanto al nome; `preferenze.js`): quali e-mail ricevere, per tipologia (`TIPI_MAIL` in `comune.js`:
+- **Le mie impostazioni** (`/impostazioni`, tutti, ultima voce del menu personale; nella barra larga è la rotella accanto al nome; `preferenze.js`; chi ha il ruolo *Amministratore* vede in fondo anche le impostazioni dell’area, vedi sotto): quali e-mail ricevere, per tipologia (`TIPI_MAIL` in `comune.js`:
   comande, noleggio, corsi, scadenze delle qualifiche, rimborsi, quota, spese, pratiche da gestire; ognuno vede solo quelle delle sue voci e dei suoi ruoli), tutte **accese** di base:
   la tabella `mail_spente` tiene solo quelle spente. Le e-mail a una persona partono con `mailA(c, tipo, …)`, che salta quelle spente; codice per entrare e accesso dato
   partono sempre. Le e-mail del noleggio le manda il suo servizio: la scelta va anche là (`silenzia()` di `Gestione`, tabella `senza_mail`). Sotto, il calendario personale:
@@ -117,13 +117,13 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   l’ha inserita), inserisce anche a inserimento chiuso, esporta l’Excel (`/gestione/programma/export.xlsx`: stesse colonne dell’import di cas-calendario, file fatto da
   `xlsx.js` senza librerie) e apre la proiezione (`CALENDARIO_URL` in `wrangler.toml`; vuoto = niente link).
 - **Idee e suggerimenti** (`/idee`, tutti; `idee.js`): la casella delle idee. Si manda con il proprio nome o in forma anonima: allora nella tabella `idee` restano vuoti
-  numero, nome ed e-mail, la data è solo il giorno e il registro non ne tiene traccia. Chi ha il ruolo *Amministratore* riceve un’e-mail (tipo «Pratiche da gestire», senza il testo),
-  le legge in Amministrazione › **Idee** (`/gestione/idee`, contate in «Da fare» finché non sono segnate come lette) e può eliminarle; si cancellano da sole dopo 24 mesi (`CONSERVA_IDEE`).
+  numero, nome ed e-mail, la data è solo il giorno e il registro non ne tiene traccia. Chi ha il ruolo *Redattore* riceve un’e-mail (tipo «Pratiche da gestire», senza il testo),
+  le legge in Redazione › **Idee** (`/gestione/idee`, contate in «Da fare» finché non sono segnate come lette) e può eliminarle; si cancellano da sole dopo 24 mesi (`CONSERVA_IDEE`).
 - **Ruoli in due**: in Gestione persone un avviso rosso se *Rimborsi e spese* ha meno di due persone (`IN_DUE` in `worker.js`). Il cassiere può essere uno solo: fa solo il cassiere.
 - **Archivio del programma** (`programma.js`, tabella `programma`): ogni notte si copiano tutte le gite di `data/gite.json` del sito, di tutti i gruppi, con i nomi dei capigita, perché Droptour toglie
   quelle passate. Lo usano i rimborsi (attività), le spese e la quota d’iscrizione; il capogita è riconosciuto dal nome, senza badare ad accenti e ordine. Dopo 30 mesi le gite si cancellano.
   Anche il pulsante «Aggiorna le gite dal programma» della quota lo aggiorna.
-- **Impostazioni dell’area** (`/gestione/impostazioni`, sotto Amministrazione, da non confondere con le «Impostazioni» personali di `/impostazioni`; ruolo *Amministratore*; `impostazioni.js`): due spunte, **spente** all’inizio. La seconda accende i promemoria sulle pratiche
+- **Impostazioni dell’area** (sezione «Per tutta l’area» in fondo alle «Impostazioni», `/impostazioni#area`, solo per il ruolo *Amministratore*; `/gestione/impostazioni` rimanda lì; `sezioneArea()`/`salvaArea()` in `impostazioni.js`): due spunte, **spente** all’inizio. La seconda accende i promemoria sulle pratiche
   in sospeso (`solleciti.js`, testo in `REGOLA_SOLLECITI`): al capogita per l’attestato di un rimborso approvato (14 giorni e 2 mesi dopo la fine del corso) e per le quote
   d’iscrizione da dichiarare o versare (14 giorni prima del termine di stagione); il lunedì, a chi gestisce, un’e-mail sola con le pratiche ferme da più di 7 giorni. Ogni promemoria
   parte una volta sola (tabella `solleciti`), al massimo 40 a notte. La prima spunta è per i

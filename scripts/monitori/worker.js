@@ -30,7 +30,7 @@ import { calendarioIcs } from "./calendario.js";
 import { preferenze } from "./preferenze.js";
 import { proposte, gestioneProgramma } from "./proposte.js";
 import { idee, gestioneIdee, CONSERVA_IDEE } from "./idee.js";
-import { impostazioni, avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso } from "./impostazioni.js";
+import { avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso } from "./impostazioni.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi, PROPRIE } from "./rimborsi.js";
 import { formazione, gestioneFormazione, formazioneDaFare, mandaPromemoria } from "./formazione.js";
@@ -68,7 +68,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|formazione|rimborsi|quota|spese|pagamenti|capigita|avviso|impostazioni|mercatino|idee|programma)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|spese|gite|impostazioni|proposte|idee|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|formazione|rimborsi|quota|spese|pagamenti|capigita|avviso|mercatino|idee|programma)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|spese|gite|impostazioni|proposte|idee|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -212,6 +212,10 @@ async function instrada(c) {
     if (!haRuolo(c.io, "redazione")) throw new Errore("Questa pagina è riservata ai redattori del sito.", 403);
     return redazione(c);
   }
+  if (via === "/gestione/idee") {
+    if (!haRuolo(c.io, "redazione")) throw new Errore("Questa pagina è riservata ai redattori.", 403);
+    return gestioneIdee(c);
+  }
   m = via.match(/^\/gestione\/documenti(?:\/(\d+))?$/);
   if (m) {
     if (!haRuolo(c.io, "redazione")) throw new Errore("Questa pagina è riservata ai redattori.", 403);
@@ -220,9 +224,8 @@ async function instrada(c) {
   }
   if (via.startsWith("/gestione/")) {
     if (!haRuolo(c.io, "amministrazione")) throw new Errore("Questa pagina è riservata all’amministrazione.", 403);
-    if (via === "/gestione/impostazioni") return impostazioni(c);
+    if (via === "/gestione/impostazioni") return vai("/impostazioni#area");   // la pagina di prima: ora sta nelle impostazioni di ognuno
     if (via === "/gestione/avviso") return avvisoInterno(c);
-    if (via === "/gestione/idee") return gestioneIdee(c);
     if (via === "/gestione/persone-sito" || via.startsWith("/gestione/persone-sito/")) return personeSito(c);
     if (via === "/gestione/persone") return metodo === "POST" ? aggiungiPersona(c) : paginaPersone(c);
     m = via.match(/^\/gestione\/persone\/richieste\/(\d+)$/);

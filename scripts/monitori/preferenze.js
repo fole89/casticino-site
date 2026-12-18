@@ -1,14 +1,20 @@
-// Area riservata: le impostazioni di ognuno («Impostazioni» nel menu personale, /impostazioni; quelle di tutta l'area sono in
-// impostazioni.js, ruolo «amministrazione»). Quali e-mail ricevere (TIPI_MAIL in comune.js: di base tutte, la tabella
+// Area riservata: le impostazioni di ognuno («Impostazioni» nel menu personale, /impostazioni; chi ha il ruolo «amministrazione»
+// vede in fondo anche quelle di tutta l'area, sezioneArea() di impostazioni.js). Quali e-mail ricevere (TIPI_MAIL in comune.js: di base tutte, la tabella
 // `mail_spente` tiene solo quelle spente) e il calendario personale (calendario.js).
 
-import { Errore, html, crudo, pagina, modulo, vai, tipiMail, mailSpente } from "./comune.js";
+import { Errore, html, crudo, pagina, modulo, vai, tipiMail, mailSpente, haRuolo } from "./comune.js";
+import { salvaArea, sezioneArea } from "./impostazioni.js";
 import { sezioneCalendario, cambiaCalendario } from "./calendario.js";
 
 export async function preferenze(c) {
   const { env, io, imp, request } = c, tipi = tipiMail(io, imp);
+  const admin = haRuolo(io, "amministrazione");
   if (request.method === "POST") {
     const f = await modulo(c), azione = f.get("azione");
+    if (azione === "area") {
+      if (!admin) throw new Errore("Le impostazioni dell’area sono riservate all’amministrazione.", 403);
+      return salvaArea(c, f);
+    }
     if (azione !== "mail") return cambiaCalendario(c, azione);
     // si cambiano solo i tipi che la persona vede: gli altri restano come sono
     const spente = tipi.filter(([tipo]) => f.get(tipo) !== "1").map(([tipo]) => tipo);
@@ -38,5 +44,6 @@ export async function preferenze(c) {
         <button name="azione" value="mail" class="primario">Salva</button>
       </form>
     </section>
-    ${await sezioneCalendario(c)}`);
+    ${await sezioneCalendario(c)}
+    ${admin ? await sezioneArea(c) : ""}`);
 }

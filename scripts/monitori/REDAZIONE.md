@@ -62,6 +62,12 @@ Comitato, Organizzazione (i cinque dicasteri, con il loro testo) e Capigita, e i
   foto e presentazioni restano.
 - **Foto**: con il viso ben visibile; si ritagliano da sole in verticale, con il viso in alto al centro. Senza foto si vedono le iniziali.
 
+## Idee
+
+In Redazione › **Idee** arrivano le idee e i suggerimenti che i capigita mandano dalla casella delle idee, con il nome o in forma anonima
+(di quelle anonime nessuno sa chi le ha scritte). Per ogni idea nuova arriva un’e-mail, senza il testo. Una volta letta, «Segna come letta»;
+si può anche eliminare. Dopo 24 mesi si cancellano da sole.
+
 ## Come funziona
 
 Ogni «Pubblica» è un commit nel repository (`github.js`), fatto dall’applicazione GitHub: chi ha pubblicato cosa si vede
