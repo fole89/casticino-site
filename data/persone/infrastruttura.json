@@ -1,0 +1,166 @@
+{
+  "testo": "Si occupa delle infrastrutture della sezione: capanne e sentieri. Affianca il comitato su tutte le questioni e i progetti legati ai rifugi. Tramite gli ispettori segue l’operato dei guardiani, coordina la manutenzione ordinaria e straordinaria, cura gli aspetti amministrativi e contrattuali con i guardiani e sviluppa la promozione delle capanne.",
+  "traduzioni": {
+    "testo_de": "3c2d12b21f58:21df297ecc8e",
+    "testo_fr": "3c2d12b21f58:d06269e0139c",
+    "testo_en": "3c2d12b21f58:4e10e5f73bd2"
+  },
+  "testo_de": "Kümmert sich um die Infrastruktur der Sektion: Hütten und Wanderwege. Unterstützt den Vorstand in allen Fragen und Projekten rund um die Hütten. Über die Hüttenchefs begleitet es die Arbeit der Hüttenwarte, koordiniert den laufenden und ausserordentlichen Unterhalt, betreut die administrativen und vertraglichen Fragen mit den Hüttenwarten und fördert die Hütten.",
+  "testo_fr": "S’occupe des infrastructures de la section : cabanes et sentiers. Il appuie le comité sur toutes les questions et tous les projets liés aux cabanes. Par l’intermédiaire des préposés, il suit le travail des gardiens, coordonne l’entretien ordinaire et extraordinaire, gère les aspects administratifs et contractuels avec les gardiens et assure la promotion des cabanes.",
+  "testo_en": "Looks after the section’s infrastructure: huts and trails. Supports the committee on all matters and projects concerning the huts. Through the hut supervisors it oversees the work of the hut keepers, coordinates routine and extraordinary maintenance, handles administrative and contractual matters with the keepers and promotes the huts.",
+  "persone": [
+    {
+      "nome": "Richard Knupfer",
+      "ruolo": "Responsabile capanne",
+      "traduzioni": {
+        "ruolo_de": "bb280be88028:9f2c0cf9c08c",
+        "ruolo_fr": "bb280be88028:9bea6b24cae6",
+        "ruolo_en": "bb280be88028:7200bdde8d99"
+      },
+      "ruolo_de": "Verantwortlicher Hütten",
+      "ruolo_fr": "Responsable des cabanes",
+      "ruolo_en": "Head of huts",
+      "foto": "assets/img/persone/infrastruttura/richard-knupfer.webp"
+    },
+    {
+      "nome": "Ulisse Corengia",
+      "ruolo": "Responsabile sentieri",
+      "traduzioni": {
+        "ruolo_de": "db173120c653:a4afc8d6d968",
+        "ruolo_fr": "db173120c653:17c5921e8729",
+        "ruolo_en": "db173120c653:790b59b78917"
+      },
+      "ruolo_de": "Verantwortlicher Wanderwege",
+      "ruolo_fr": "Responsable des sentiers",
+      "ruolo_en": "Head of trails"
+    },
+    {
+      "nome": "Stefano Olgiati",
+      "ruolo": "Responsabile sentieri",
+      "traduzioni": {
+        "ruolo_de": "db173120c653:a4afc8d6d968",
+        "ruolo_fr": "db173120c653:17c5921e8729",
+        "ruolo_en": "db173120c653:790b59b78917"
+      },
+      "ruolo_de": "Verantwortlicher Wanderwege",
+      "ruolo_fr": "Responsable des sentiers",
+      "ruolo_en": "Head of trails"
+    },
+    {
+      "nome": "Edgardo Bulloni",
+      "ruolo": "Responsabile tecnico capanne",
+      "traduzioni": {
+        "ruolo_de": "1a08f0b1edcb:f7e16b9695b2",
+        "ruolo_fr": "1a08f0b1edcb:c9eca7e0fa54",
+        "ruolo_en": "1a08f0b1edcb:cb2a3c5a6587"
+      },
+      "ruolo_de": "Technischer Verantwortlicher Hütten",
+      "ruolo_fr": "Responsable technique des cabanes",
+      "ruolo_en": "Technical manager, huts",
+      "foto": "assets/img/persone/infrastruttura/edgardo-bulloni.webp"
+    },
+    {
+      "nome": "",
+      "ruolo": "Ispettore Capanna Michela Motterascio",
+      "traduzioni": {
+        "ruolo_de": "51b5f9f1786b:00fdd1aa23a7",
+        "ruolo_fr": "51b5f9f1786b:4b2fb6e4bea7",
+        "ruolo_en": "51b5f9f1786b:f89ac971d4ec"
+      },
+      "ruolo_de": "Hüttenchef Capanna Michela Motterascio",
+      "ruolo_fr": "Préposé, Capanna Michela Motterascio",
+      "ruolo_en": "Hut supervisor, Capanna Michela Motterascio"
+    },
+    {
+      "nome": "Edy Galli",
+      "ruolo": "Ispettore Capanna Campo Tencia",
+      "traduzioni": {
+        "ruolo_de": "d0f2c9d5f915:6196d3dcd3d5",
+        "ruolo_fr": "d0f2c9d5f915:c3310e889f41",
+        "ruolo_en": "d0f2c9d5f915:d5bd3c279675"
+      },
+      "ruolo_de": "Hüttenchef Capanna Campo Tencia",
+      "ruolo_fr": "Préposé, Capanna Campo Tencia",
+      "ruolo_en": "Hut supervisor, Capanna Campo Tencia",
+      "foto": "assets/img/persone/infrastruttura/edy-galli.webp"
+    },
+    {
+      "nome": "Fabio Savoldelli",
+      "ruolo": "Ispettore Capanna Adula",
+      "traduzioni": {
+        "ruolo_de": "dcdb404c515b:23893e3a43ce",
+        "ruolo_fr": "dcdb404c515b:3f2a6b13baa4",
+        "ruolo_en": "dcdb404c515b:e7253aeabe83"
+      },
+      "ruolo_de": "Hüttenchef Capanna Adula",
+      "ruolo_fr": "Préposé, Capanna Adula",
+      "ruolo_en": "Hut supervisor, Capanna Adula",
+      "foto": "assets/img/persone/infrastruttura/fabio-savoldelli.webp"
+    },
+    {
+      "nome": "Marzio Pagani",
+      "ruolo": "Ispettore Capanna Cristallina e Baita del Luca",
+      "traduzioni": {
+        "ruolo_de": "bf2cbcd5b544:5d6f3411721c",
+        "ruolo_fr": "bf2cbcd5b544:9177ce32eada",
+        "ruolo_en": "bf2cbcd5b544:6b6c121fe490"
+      },
+      "ruolo_de": "Hüttenchef Capanna Cristallina und Baita del Luca",
+      "ruolo_fr": "Préposé, Capanna Cristallina et Baita del Luca",
+      "ruolo_en": "Hut supervisor, Capanna Cristallina and Baita del Luca",
+      "foto": "assets/img/persone/infrastruttura/marzio-pagani.webp"
+    },
+    {
+      "nome": "Francesco Mattinelli",
+      "ruolo": "Ispettore Capanna Cristallina",
+      "traduzioni": {
+        "ruolo_de": "b8d6c73cd3d4:0bfda82fb323",
+        "ruolo_fr": "b8d6c73cd3d4:b2538bdd2a2c",
+        "ruolo_en": "b8d6c73cd3d4:f09105c299ad"
+      },
+      "ruolo_de": "Hüttenchef Capanna Cristallina",
+      "ruolo_fr": "Préposé, Capanna Cristallina",
+      "ruolo_en": "Hut supervisor, Capanna Cristallina",
+      "foto": "assets/img/persone/infrastruttura/francesco-mattinelli.webp"
+    },
+    {
+      "nome": "Erico Fogliada",
+      "ruolo": "Ispettore Capanna Monte Bar",
+      "traduzioni": {
+        "ruolo_de": "80a530553a29:babfc3dfdffa",
+        "ruolo_fr": "80a530553a29:8314fe2341bb",
+        "ruolo_en": "80a530553a29:be90ea055b47"
+      },
+      "ruolo_de": "Hüttenchef Capanna Monte Bar",
+      "ruolo_fr": "Préposé, Capanna Monte Bar",
+      "ruolo_en": "Hut supervisor, Capanna Monte Bar",
+      "foto": "assets/img/persone/infrastruttura/erico-fogliada.webp"
+    },
+    {
+      "nome": "Mauro Scalmanini",
+      "ruolo": "Ispettore Capanna Monte Bar",
+      "traduzioni": {
+        "ruolo_de": "80a530553a29:babfc3dfdffa",
+        "ruolo_fr": "80a530553a29:8314fe2341bb",
+        "ruolo_en": "80a530553a29:be90ea055b47"
+      },
+      "ruolo_de": "Hüttenchef Capanna Monte Bar",
+      "ruolo_fr": "Préposé, Capanna Monte Bar",
+      "ruolo_en": "Hut supervisor, Capanna Monte Bar",
+      "foto": "assets/img/persone/infrastruttura/mauro-scalmanini.webp"
+    },
+    {
+      "nome": "Roberto Grassi",
+      "ruolo": "Ispettore Capanna Monte Bar",
+      "traduzioni": {
+        "ruolo_de": "80a530553a29:babfc3dfdffa",
+        "ruolo_fr": "80a530553a29:8314fe2341bb",
+        "ruolo_en": "80a530553a29:be90ea055b47"
+      },
+      "ruolo_de": "Hüttenchef Capanna Monte Bar",
+      "ruolo_fr": "Préposé, Capanna Monte Bar",
+      "ruolo_en": "Hut supervisor, Capanna Monte Bar",
+      "foto": "assets/img/persone/infrastruttura/roberto-grassi.webp"
+    }
+  ]
+}

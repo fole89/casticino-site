@@ -127,6 +127,9 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   di Turnstile. Le risposte alle e-mail arrivano a `MAIL_MERCATINO` (`wrangler.toml`).
 - **Redazione** (`/redazione`, solo con il ruolo *Redattore*): news, avvisi e testi dei
   guardiani, e le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`.
+- **Persone sul sito** (`/gestione/persone-sito`, ruolo *Amministratore*; `personeSito()` in `redazione.js`): comitato, dicasteri e capigita delle
+  pagine del sito, con gli stessi moduli e la stessa pubblicazione della redazione (`data/persone/*.json`, `data/capigita.json`; foto in
+  `assets/img/persone/caricate/`, poi `scripts/prepara_persone.py`). Chi ha questo ruolo, come chi pubblica sul sito, ha sessioni più corte.
 - **Da fare**: nella pagina iniziale le cose che aspettano la persona (comande da pagare o ritirare, corsi finiti, rimborsi da concludere, quote da dichiarare) e quelle di gestione; le stesse personali hanno il numero anche sulla loro voce del menu (`mieDaFare()` in `worker.js`).
 - **Menu di gestione**: per temi (`GESTIONE` in `comune.js`): Materiale, Gite, Formazione, Redazione, Amministrazione. Ognuno vede solo le voci dei suoi ruoli. I numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
   pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Corsi: da approvare o da iscrivere. Persone: richieste di accesso. Rimborsi: da decidere o da verificare, o da versare per il cassiere, esclusa la propria domanda. Quota d’iscrizione: versamenti da controllare. Spese: da approvare, o da versare per il cassiere.

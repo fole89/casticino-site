@@ -1,0 +1,117 @@
+{
+  "testo": "Oltre a comporre il programma annuale delle gite, aggiorna e prepara materiale formativo, consiglia e sostiene i capigita promuovendone la formazione continua e gestisce il materiale tecnico della sezione.",
+  "traduzioni": {
+    "testo_de": "515ef22b3162:d3b554b8064e",
+    "testo_fr": "515ef22b3162:e8031bc785fa",
+    "testo_en": "515ef22b3162:4ced04e8cfa5"
+  },
+  "testo_de": "Stellt das jährliche Tourenprogramm zusammen, aktualisiert und erstellt Ausbildungsunterlagen, berät und unterstützt die Tourenleiter in ihrer Weiterbildung und verwaltet das technische Material der Sektion.",
+  "testo_fr": "En plus de composer le programme annuel des courses, il met à jour et prépare le matériel de formation, conseille et soutient les chefs de course en encourageant leur formation continue et gère le matériel technique de la section.",
+  "testo_en": "Puts together the annual trip programme, updates and prepares training material, advises and supports trip leaders in their continuing training and manages the section’s technical equipment.",
+  "persone": [
+    {
+      "nome": "Geoffroy Jolly",
+      "ruolo": "Coordinatore e responsabile attività",
+      "traduzioni": {
+        "ruolo_de": "3ad83b50ffd6:8ceadd98ccf5",
+        "ruolo_fr": "3ad83b50ffd6:9cdeaeadc97a",
+        "ruolo_en": "3ad83b50ffd6:59c31e0533be"
+      },
+      "ruolo_de": "Koordinator und Verantwortlicher Aktivitäten",
+      "ruolo_fr": "Coordinateur et responsable des activités",
+      "ruolo_en": "Coordinator and head of activities",
+      "foto": "assets/img/persone/comitato/geoffroy-jolly.webp"
+    },
+    {
+      "nome": "Enrico Zamboni",
+      "ruolo": "Responsabile formazione",
+      "traduzioni": {
+        "ruolo_de": "e8b928dea24a:8aa95490099b",
+        "ruolo_fr": "e8b928dea24a:ebc21389f04c",
+        "ruolo_en": "e8b928dea24a:576adc1bb378"
+      },
+      "ruolo_de": "Verantwortlicher Ausbildung",
+      "ruolo_fr": "Responsable de la formation",
+      "ruolo_en": "Head of training",
+      "foto": "assets/img/persone/sport-di-montagna/enrico-zamboni.webp"
+    },
+    {
+      "nome": "David Stracquadanio",
+      "ruolo": "Membro",
+      "traduzioni": {
+        "ruolo_de": "e05fad492f2f:847adf62afff",
+        "ruolo_fr": "e05fad492f2f:bbc7e79964cd",
+        "ruolo_en": "e05fad492f2f:6853c98a6f43"
+      },
+      "ruolo_de": "Mitglied",
+      "ruolo_fr": "Membre",
+      "ruolo_en": "Member",
+      "foto": "assets/img/persone/sport-di-montagna/david-stracquadanio.webp"
+    },
+    {
+      "nome": "Michele Foletti",
+      "ruolo": "Responsabile magazzino",
+      "traduzioni": {
+        "ruolo_de": "fac18ac915cd:818819de1950",
+        "ruolo_fr": "fac18ac915cd:18a896796dc4",
+        "ruolo_en": "fac18ac915cd:ffc5e7ff411e"
+      },
+      "ruolo_de": "Verantwortlicher Materiallager",
+      "ruolo_fr": "Responsable du dépôt de matériel",
+      "ruolo_en": "Equipment store manager",
+      "foto": "assets/img/persone/sport-di-montagna/michele-foletti.webp"
+    },
+    {
+      "nome": "Valeria Demarta",
+      "ruolo": "Amministratrice sito web",
+      "traduzioni": {
+        "ruolo_de": "a5b8875b3080:633cddfcb824",
+        "ruolo_fr": "a5b8875b3080:86b5a4fc6bc3",
+        "ruolo_en": "a5b8875b3080:f446758a6c3f"
+      },
+      "ruolo_de": "Administratorin Website",
+      "ruolo_fr": "Administratrice du site web",
+      "ruolo_en": "Website administrator",
+      "foto": "assets/img/persone/sport-di-montagna/valeria-demarta.webp"
+    },
+    {
+      "nome": "Sara Della Frera",
+      "ruolo": "Membro",
+      "traduzioni": {
+        "ruolo_de": "e05fad492f2f:847adf62afff",
+        "ruolo_fr": "e05fad492f2f:bbc7e79964cd",
+        "ruolo_en": "e05fad492f2f:6853c98a6f43"
+      },
+      "ruolo_de": "Mitglied",
+      "ruolo_fr": "Membre",
+      "ruolo_en": "Member",
+      "foto": "assets/img/persone/sport-di-montagna/sara-della-frera.webp"
+    },
+    {
+      "nome": "Thomas Arn",
+      "ruolo": "Membro",
+      "traduzioni": {
+        "ruolo_de": "e05fad492f2f:847adf62afff",
+        "ruolo_fr": "e05fad492f2f:bbc7e79964cd",
+        "ruolo_en": "e05fad492f2f:6853c98a6f43"
+      },
+      "ruolo_de": "Mitglied",
+      "ruolo_fr": "Membre",
+      "ruolo_en": "Member",
+      "foto": "assets/img/persone/sport-di-montagna/thomas-arn.webp"
+    },
+    {
+      "nome": "Alessandro Docimo",
+      "ruolo": "Membro",
+      "traduzioni": {
+        "ruolo_de": "e05fad492f2f:847adf62afff",
+        "ruolo_fr": "e05fad492f2f:bbc7e79964cd",
+        "ruolo_en": "e05fad492f2f:6853c98a6f43"
+      },
+      "ruolo_de": "Mitglied",
+      "ruolo_fr": "Membre",
+      "ruolo_en": "Member",
+      "foto": "assets/img/persone/sport-di-montagna/alessandro-docimo.webp"
+    }
+  ]
+}

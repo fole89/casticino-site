@@ -1,6 +1,6 @@
 name: Pubblica news, mercatino, avvisi e testi
 
-# Parte quando cambia una news, un annuncio del mercatino, l'avviso in cima al sito, quello di una capanna o un testo del sito (data/testi/) (di solito salvati dalla redazione, nell'area riservata):
+# Parte quando cambia una news, un annuncio del mercatino, l'avviso in cima al sito, quello di una capanna, un testo del sito (data/testi/) o le persone (comitato, dicasteri, capigita) (di solito salvati dalla redazione, nell'area riservata):
 # prepara foto e nomi, rigenera tutte le pagine e pubblica il risultato.
 on:
   push:
@@ -14,6 +14,9 @@ on:
       - "data/avviso.json"
       - "data/avvisi-capanne/**"
       - "data/testi/**"
+      - "data/persone/**"
+      - "data/capigita.json"
+      - "assets/img/persone/**"
   workflow_dispatch:        # avvio manuale da GitHub › Actions › "Run workflow"
 
 permissions:
@@ -46,6 +49,9 @@ jobs:
 
       - name: Prepara le foto dei guardiani (WebP con il nome della capanna)
         run: python scripts/prepara_guardiani.py
+
+      - name: Prepara i ritratti di comitato, dicasteri e capigita (WebP 240×280 con il nome della persona)
+        run: python scripts/prepara_persone.py
 
       - name: Traduce avvisi e guardiani in tedesco, francese e inglese (DeepL)
         # solo i campi vuoti o tradotti in automatico; senza chiave o se DeepL non risponde resta l'italiano

@@ -33,7 +33,7 @@ import { impostazioni, avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso } 
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi, PROPRIE } from "./rimborsi.js";
 import { formazione, gestioneFormazione, formazioneDaFare, mandaPromemoria } from "./formazione.js";
-import { redazione, mercatino } from "./redazione.js";
+import { redazione, mercatino, personeSito } from "./redazione.js";
 import { riceviAnnuncio, togliAnnuncio, pulisciAnnunci } from "./annunci.js";
 import { gestioneNoleggio, materialeGite, noleggiDaConfermare } from "./noleggio.js";
 import { paginaRiepilogo, conserva } from "./riepilogo.js";
@@ -67,7 +67,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|formazione|rimborsi|quota|spese|pagamenti|capigita|avviso|impostazioni|mercatino)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|spese|gite|impostazioni|proposte|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita)?|persone|documenti|materiale|noleggio|formazione|rimborsi|quota|spese|pagamenti|capigita|avviso|impostazioni|mercatino)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|spese|gite|impostazioni|proposte|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -215,6 +215,7 @@ async function instrada(c) {
     if (!haRuolo(c.io, "amministrazione")) throw new Errore("Questa pagina è riservata all’amministrazione.", 403);
     if (via === "/gestione/impostazioni") return impostazioni(c);
     if (via === "/gestione/avviso") return avvisoInterno(c);
+    if (via === "/gestione/persone-sito" || via.startsWith("/gestione/persone-sito/")) return personeSito(c);
     if (via === "/gestione/persone") return metodo === "POST" ? aggiungiPersona(c) : paginaPersone(c);
     m = via.match(/^\/gestione\/persone\/richieste\/(\d+)$/);
     if (m && metodo === "POST") return decidiAccesso(c, Number(m[1]));

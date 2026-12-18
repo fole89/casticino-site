@@ -47,6 +47,17 @@ descrizione e il **testo**. Sotto si possono aggiungere delle **persone**, fino 
 piccola foto, obbligatoria. Si scrive solo in italiano: il resto si traduce da solo. Con **Anteprima** si vede com’è prima di
 pubblicare. Il titolo è uguale per tutte; tariffe e note per prenotare si cambiano nel repository (`data/testi/capanne/`).
 
+## Persone sul sito
+
+Solo per chi ha il ruolo *Amministratore*, in Amministrazione › «Persone sul sito»: nomi, ruoli e foto delle pagine
+Comitato, Organizzazione (i cinque dicasteri, con il loro testo) e Capigita.
+- **Comitato e dicasteri**: un modulo per gruppo con tutte le persone. Il numero «Posizione» decide l’ordine; nei dicasteri
+  un nome vuoto compare come «Da definire». Ruoli e testo si scrivono in italiano: il resto si traduce da solo.
+- **Capigita**: uno per uno, con l’anno «Capogita dal», i ruoli (sono i filtri della pagina), la presentazione facoltativa
+  (resta in italiano) e la foto. L’elenco intero si può anche rifare dall’export di Droptour (`scripts/capigita.py`):
+  foto e presentazioni restano.
+- **Foto**: con il viso ben visibile; si ritagliano da sole in verticale, con il viso in alto al centro. Senza foto si vedono le iniziali.
+
 ## Come funziona
 
 Ogni «Pubblica» è un commit nel repository (`github.js`), fatto dall’applicazione GitHub: chi ha pubblicato cosa si vede

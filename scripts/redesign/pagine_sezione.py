@@ -73,16 +73,29 @@ def introduzione():
                 body, og="paesaggi/gruppo-ghiacciaio-2000")
 
 
-COMITATO = [
-    ("Presidente", "Giovanni Galli", "giovanni-galli"),
-    ("Capanne e vicepresidente", "Richard Knupfer", "richard-knupfer"),
-    ("Segretaria", "Melanie Becchi", "melanie-becchi"),
-    ("Consigliere giuridico", "Costantino Castelli", "costantino-castelli"),
-    ("Finanze e sponsoring", "Claudio Roncoroni", "claudio-roncoroni"),
-    ("Coordinazione gruppi", "Nadir Caduff", "nadir-caduff"),
-    ("Sport di montagna", "Geoffroy Jolly", "geoffroy-jolly"),
-    ("Comunicazione", "Flavia Spinelli", "flavia-spinelli"),
-]
+# Comitato e dicasteri: data/persone/<gruppo>.json, scritti dall'amministrazione nell'area riservata («Persone sul sito»,
+# scripts/monitori/persone-sito.js). Ogni persona: nome, ruolo (+ ruolo_de/_fr/_en, tradotti da scripts/traduci.py) e foto,
+# il ritratto 240×280 in assets/img/persone/<gruppo>/ (lo prepara scripts/prepara_persone.py). Nome vuoto = posto da definire.
+def persone(gruppo):
+    return json.load(open(os.path.join(ROOT, "data", "persone", f"{gruppo}.json"), encoding="utf-8"))
+
+
+def ruolo_persona(p):
+    """Il ruolo nella lingua della pagina: la traduzione del file, altrimenti quella fissa qui sotto (RUOLI_*), altrimenti
+    l'italiano segnato lang="it"."""
+    if LINGUA["lang"] != "it" and not p.get(f"ruolo_{LINGUA['lang']}") and ruolo(p["ruolo"]) != p["ruolo"]:
+        return esc(ruolo(p["ruolo"]))
+    return testo_campo(p, "ruolo")
+
+
+NUMERI = {"it": "una due tre quattro cinque sei sette otto nove dieci undici dodici", "de": "eine zwei drei vier fünf sechs sieben acht neun zehn elf zwölf",
+          "fr": "une deux trois quatre cinq six sept huit neuf dix onze douze", "en": "one two three four five six seven eight nine ten eleven twelve"}
+
+
+def in_lettere(n):
+    """Numero in lettere, con la maiuscola (inizio di frase), fino a dodici; poi in cifre."""
+    parole = NUMERI[LINGUA["lang"]].split()
+    return parole[n - 1].capitalize() if 0 < n <= len(parole) else str(n)
 
 
 def initials(name):
@@ -161,29 +174,31 @@ def ruolo(r):
 def comitato():
     people = []
     ritratto = tr("Ritratto di", "Porträt von", "Portrait of", "Portrait de")
-    for role, name, photo in COMITATO:
-        role = ruolo(role)
-        ph = (f'<img src="assets/img/persone/comitato/{photo}.webp" alt="{ritratto} {name}" width="96" height="96" loading="lazy">'
-              if photo else f'<span aria-hidden="true">{initials(name)}</span>')
+    membri = persone("comitato")["persone"]
+    for p in membri:
+        name = esc(p["nome"])
+        ph = (f'<img src="{p["foto"]}" alt="{ritratto} {name}" width="96" height="96" loading="lazy">'
+              if p.get("foto") else f'<span aria-hidden="true">{initials(p["nome"])}</span>')
         people.append(f"""<article class="person">
 <div class="person-photo">{ph}</div>
 <div class="person-body">
-<span class="role">{role}</span>
+<span class="role">{ruolo_persona(p)}</span>
 <h2>{name}</h2>
 </div>
 </article>""")
+    n = in_lettere(len(membri))
     if de():
         body = page_hero([("Die Sektion", "de/introduzione.html"), ("Vorstand", None)], "Der Vorstand",
-                         "Acht Personen, jede mit einem klaren Aufgabenbereich, führen die Sektion zusammen mit den <a href=\"de/organizzazione.html\">Ressorts</a> und den Freiwilligen. Kontakt: <a href=\"mailto:info@casticino.ch\">info@casticino.ch</a>.")
+                         f"{n} Personen, jede mit einem klaren Aufgabenbereich, führen die Sektion zusammen mit den <a href=\"de/organizzazione.html\">Ressorts</a> und den Freiwilligen. Kontakt: <a href=\"mailto:info@casticino.ch\">info@casticino.ch</a>.")
     elif fr():
         body = page_hero([("La Section", "fr/introduzione.html"), ("Comité", None)], "Le comité",
-                         "Huit personnes, chacune avec un domaine précis, dirigent la section avec les <a href=\"fr/organizzazione.html\">départements</a> et les bénévoles. Contact : <a href=\"mailto:info@casticino.ch\">info@casticino.ch</a>.")
+                         f"{n} personnes, chacune avec un domaine précis, dirigent la section avec les <a href=\"fr/organizzazione.html\">départements</a> et les bénévoles. Contact : <a href=\"mailto:info@casticino.ch\">info@casticino.ch</a>.")
     elif en():
         body = page_hero([("The Section", "en/introduzione.html"), ("Committee", None)], "The committee",
-                         "Eight people, each with a clear area of responsibility, lead the section together with the <a href=\"en/organizzazione.html\">departments</a> and the volunteers. Contact: <a href=\"mailto:info@casticino.ch\">info@casticino.ch</a>.")
+                         f"{n} people, each with a clear area of responsibility, lead the section together with the <a href=\"en/organizzazione.html\">departments</a> and the volunteers. Contact: <a href=\"mailto:info@casticino.ch\">info@casticino.ch</a>.")
     else:
         body = page_hero([("La Sezione", "introduzione.html"), ("Comitato", None)], "Il comitato",
-                         "Otto persone, ognuna con un ambito preciso, che guidano la sezione insieme ai <a href=\"organizzazione.html\">dicasteri</a> e ai volontari. Per scrivere al comitato: <a href=\"mailto:info@casticino.ch\">info@casticino.ch</a>.")
+                         f"{n} persone, ognuna con un ambito preciso, che guidano la sezione insieme ai <a href=\"organizzazione.html\">dicasteri</a> e ai volontari. Per scrivere al comitato: <a href=\"mailto:info@casticino.ch\">info@casticino.ch</a>.")
     body += f"""
 
 <section class="section" aria-label="{tr("Membri del comitato", "Mitglieder des Vorstands", "Committee members", "Membres du comité")}">
@@ -209,99 +224,15 @@ def comitato():
                 body)
 
 
-DICASTERI = [
-    ("Dicastero infrastruttura",
-     "Si occupa delle infrastrutture della sezione: capanne e sentieri. Affianca il comitato su tutte le questioni e i progetti legati ai rifugi. Tramite gli ispettori segue l’operato dei guardiani, coordina la manutenzione ordinaria e straordinaria, cura gli aspetti amministrativi e contrattuali con i guardiani e sviluppa la promozione delle capanne.",
-     [("Richard Knupfer", "Responsabile capanne"),
-      ("Ulisse Corengia", "Responsabile sentieri"),
-      ("Stefano Olgiati", "Responsabile sentieri"),
-      ("Edgardo Bulloni", "Responsabile tecnico capanne"),
-      (None, "Ispettore Capanna Michela Motterascio"),
-      ("Edy Galli", "Ispettore Capanna Campo Tencia"),
-      ("Fabio Savoldelli", "Ispettore Capanna Adula"),
-      ("Marzio Pagani", "Ispettore Capanna Cristallina e Baita del Luca"),
-      ("Francesco Mattinelli", "Ispettore Capanna Cristallina"),
-      ("Erico Fogliada", "Ispettore Capanna Monte Bar"),
-      ("Mauro Scalmanini", "Ispettore Capanna Monte Bar"),
-      ("Roberto Grassi", "Ispettore Capanna Monte Bar")]),
-    ("Dicastero sport di montagna",
-     "Oltre a comporre il programma annuale delle gite, aggiorna e prepara materiale formativo, consiglia e sostiene i capigita promuovendone la formazione continua e gestisce il materiale tecnico della sezione.",
-     [("Geoffroy Jolly", "Coordinatore e responsabile attività"),
-      ("Enrico Zamboni", "Responsabile formazione"),
-      ("David Stracquadanio", "Membro"),
-      ("Michele Foletti", "Responsabile magazzino"),
-      ("Valeria Demarta", "Amministratrice sito web"),
-      ("Sara Della Frera", "Membro"),
-      ("Thomas Arn", "Membro"),
-      ("Alessandro Docimo", "Membro")]),
-    ("Dicastero giovani",
-     "Organizza campi settimanali e attività di arrampicata per ragazze e ragazzi dai 2 ai 25 anni e promuove la formazione di monitori Gioventù+Sport.",
-     [("Diego Romelli", "Coordinatore e comunicazione"),
-      ("Claudio Petrini", "Coach"),
-      ("Nicola Martinoni", "Cassiere"),
-      ("Giosiana Codoni", "Segretariato, giovanissimi e Spider"),
-      ("Deborah Acierno", "Attività del mercoledì sera e arrampicata"),
-      ("Kilian Knupfer", "Attività estive"),
-      ("Jacopo Soldini", "Attività invernali")]),
-    ("Dicastero senior",
-     "Coordina il programma annuale del gruppo Senior: gite di un giorno, fine settimana e vacanze di più giorni. È sempre alla ricerca di nuovi capigita.",
-     [("Luca Salzborn", "Presidente"),
-      ("Cati Eisenhut", "Segretaria"),
-      ("Christoph Rudolf von Rohr", "Cassiere"),
-      ("Fausto Cattalini", "Coordinatore gite"),
-      ("Fabrizio Gastori", "Informatica"),
-      ("Walter Baumgartner", "Membro")]),
-    ("Dicastero comunicazione",
-     "Cura il periodico semestrale, l’annuario, il sito e i canali social. Organizza, anche con altri partner, eventi e iniziative che promuovono la cultura della montagna.",
-     [("Flavia Spinelli", "Responsabile comunicazione"),
-      ("Dario Lanfranconi", "Redazione Informazione"),
-      ("Alessandro Romelli", "Redazione annuario"),
-      ("Katia Papa", "Eventi"),
-      ("Roberto Grizzi", "Grafica"),
-      ("Zita Sartori", "Responsabile ambiente"),
-      ("Maria Jannuzzi", "Membro"),
-      ("Tiziano Allevi", "Membro")]),
-]
-
-
-DICASTERI_DE = {
-    "Dicastero infrastruttura": ("Ressort Infrastruktur",
-        "Kümmert sich um die Infrastruktur der Sektion: Hütten und Wanderwege. Unterstützt den Vorstand in allen Fragen und Projekten rund um die Hütten. Über die Hüttenchefs begleitet es die Arbeit der Hüttenwarte, koordiniert den laufenden und ausserordentlichen Unterhalt, betreut die administrativen und vertraglichen Fragen mit den Hüttenwarten und fördert die Hütten."),
-    "Dicastero sport di montagna": ("Ressort Bergsport",
-        "Stellt das jährliche Tourenprogramm zusammen, aktualisiert und erstellt Ausbildungsunterlagen, berät und unterstützt die Tourenleiter in ihrer Weiterbildung und verwaltet das technische Material der Sektion."),
-    "Dicastero giovani": ("Ressort Jugend",
-        "Organisiert Lagerwochen und Kletteraktivitäten für Mädchen und Jungen von 2 bis 25 Jahren und fördert die Ausbildung von Leitern Jugend+Sport."),
-    "Dicastero senior": ("Ressort Senioren",
-        "Koordiniert das Jahresprogramm der Seniorengruppe: Tagestouren, Wochenenden und mehrtägige Ferien. Ist immer auf der Suche nach neuen Tourenleitern."),
-    "Dicastero comunicazione": ("Ressort Kommunikation",
-        "Betreut das halbjährliche Bulletin, das Jahrbuch, die Website und die sozialen Medien. Organisiert, auch mit Partnern, Anlässe und Initiativen zur Bergkultur."),
-}
-
-DICASTERI_FR = {
-    "Dicastero infrastruttura": ("Département infrastructure",
-        "S’occupe des infrastructures de la section : cabanes et sentiers. Il appuie le comité sur toutes les questions et tous les projets liés aux cabanes. Par l’intermédiaire des préposés, il suit le travail des gardiens, coordonne l’entretien ordinaire et extraordinaire, gère les aspects administratifs et contractuels avec les gardiens et assure la promotion des cabanes."),
-    "Dicastero sport di montagna": ("Département sports de montagne",
-        "En plus de composer le programme annuel des courses, il met à jour et prépare le matériel de formation, conseille et soutient les chefs de course en encourageant leur formation continue et gère le matériel technique de la section."),
-    "Dicastero giovani": ("Département jeunesse",
-        "Organise des camps d’une semaine et des activités d’escalade pour les filles et les garçons de 2 à 25 ans et encourage la formation de moniteurs Jeunesse+Sport."),
-    "Dicastero senior": ("Département seniors",
-        "Coordonne le programme annuel du groupe Seniors : courses d’un jour, week-ends et vacances de plusieurs jours. Il est toujours à la recherche de nouveaux chefs de course."),
-    "Dicastero comunicazione": ("Département communication",
-        "S’occupe du bulletin semestriel, de l’annuaire, du site et des réseaux sociaux. Organise, aussi avec d’autres partenaires, des événements et des initiatives qui promeuvent la culture de la montagne."),
-}
-
-DICASTERI_EN = {
-    "Dicastero infrastruttura": ("Infrastructure department",
-        "Looks after the section’s infrastructure: huts and trails. Supports the committee on all matters and projects concerning the huts. Through the hut supervisors it oversees the work of the hut keepers, coordinates routine and extraordinary maintenance, handles administrative and contractual matters with the keepers and promotes the huts."),
-    "Dicastero sport di montagna": ("Mountain sports department",
-        "Puts together the annual trip programme, updates and prepares training material, advises and supports trip leaders in their continuing training and manages the section’s technical equipment."),
-    "Dicastero giovani": ("Youth department",
-        "Organises week-long camps and climbing activities for girls and boys aged 2 to 25 and promotes the training of Youth+Sport instructors."),
-    "Dicastero senior": ("Seniors department",
-        "Coordinates the annual programme of the Seniors group: day trips, weekends and holidays of several days. Always looking for new trip leaders."),
-    "Dicastero comunicazione": ("Communication department",
-        "Looks after the half-yearly bulletin, the yearbook, the website and social media. Organises events and initiatives, also with partners, that promote mountain culture."),
-}
+# i dicasteri, nell'ordine della pagina: nome in italiano (chiave di CARTELLE_DICASTERI e MAIL_DICASTERI) e nelle altre lingue.
+# Testo e persone di ognuno sono in data/persone/<cartella>.json
+DICASTERI = ["Dicastero infrastruttura", "Dicastero sport di montagna", "Dicastero giovani", "Dicastero senior", "Dicastero comunicazione"]
+DICASTERI_DE = {"Dicastero infrastruttura": "Ressort Infrastruktur", "Dicastero sport di montagna": "Ressort Bergsport", "Dicastero giovani": "Ressort Jugend",
+                "Dicastero senior": "Ressort Senioren", "Dicastero comunicazione": "Ressort Kommunikation"}
+DICASTERI_FR = {"Dicastero infrastruttura": "Département infrastructure", "Dicastero sport di montagna": "Département sports de montagne",
+                "Dicastero giovani": "Département jeunesse", "Dicastero senior": "Département seniors", "Dicastero comunicazione": "Département communication"}
+DICASTERI_EN = {"Dicastero infrastruttura": "Infrastructure department", "Dicastero sport di montagna": "Mountain sports department",
+                "Dicastero giovani": "Youth department", "Dicastero senior": "Seniors department", "Dicastero comunicazione": "Communication department"}
 
 CARTELLE_DICASTERI = {"Dicastero infrastruttura": "infrastruttura", "Dicastero sport di montagna": "sport-di-montagna",
                       "Dicastero giovani": "giovani", "Dicastero senior": "senior", "Dicastero comunicazione": "comunicazione"}
@@ -312,20 +243,23 @@ MAIL_DICASTERI = {"Dicastero infrastruttura": "infrastruttura@casticino.ch", "Di
 
 def organizzazione():
     depts = []
-    for i, (title, text, members) in enumerate(DICASTERI, 1):
+    for i, title in enumerate(DICASTERI, 1):
+        d = persone(CARTELLE_DICASTERI[title])
+        members = d["persone"]
         ms = []
-        for name, role in members:
-            role = ruolo(role)
-            if name is None:
+        for p in members:
+            role = ruolo_persona(p)
+            if not p["nome"]:
                 ms.append(f'<div class="member member--tbd"><div class="member-photo" aria-hidden="true"><span>?</span></div>'
                           f'<div class="member-body"><strong>{tr("Da definire", "Noch offen", "To be appointed", "À désigner")}</strong><span>{role}</span></div></div>')
                 continue
-            foto = foto_persona(name, CARTELLE_DICASTERI[title])   # anche il ritratto del comitato, se nel dicastero manca
-            ph = (f'<img src="{foto}" alt="{tr("Ritratto di", "Porträt von", "Portrait of", "Portrait de")} {name}" width="60" height="60" loading="lazy" decoding="async">'
-                  if foto else f'<span aria-hidden="true">{initials(name)}</span>')
+            name = esc(p["nome"])
+            ph = (f'<img src="{p["foto"]}" alt="{tr("Ritratto di", "Porträt von", "Portrait of", "Portrait de")} {name}" width="60" height="60" loading="lazy" decoding="async">'
+                  if p.get("foto") else f'<span aria-hidden="true">{initials(p["nome"])}</span>')
             ms.append(f'<div class="member"><div class="member-photo">{ph}</div>'
                       f'<div class="member-body"><strong>{name}</strong><span>{role}</span></div></div>')
-        titolo, testo = {"it": (title, text), "de": DICASTERI_DE.get(title), "fr": DICASTERI_FR.get(title), "en": DICASTERI_EN.get(title)}[LINGUA["lang"]]
+        titolo = tr(title, DICASTERI_DE[title], DICASTERI_EN[title], DICASTERI_FR[title])
+        testo = testo_campo(d, "testo")
         depts.append(f"""<article class="dept" id="{CARTELLE_DICASTERI[title]}" aria-labelledby="d{i}-h" data-reveal>
 <div class="dept-intro">
 <span class="dept-count">{len(members)} {tr("membri", "Mitglieder", "members", "membres")}</span>
@@ -371,7 +305,7 @@ def organizzazione():
                 "I cinque dicasteri della Sezione Ticino del CAS (infrastruttura, sport di montagna, giovani, senior, comunicazione) con i loro membri e recapiti.",
                 body)
 
-# Capigita: elenco da data/capigita.json (lo scrive scripts/capigita.py dall'export Droptour, senza dati personali)
+# Capigita: elenco da data/capigita.json (area riservata, «Persone sul sito», o scripts/capigita.py dall'export Droptour)
 RUOLI_CAPIGITA = [("estivo", "Estivo"), ("invernale", "Invernale"), ("arrampicata", "Arrampicata"),
                   ("escursionismo", "Escursionismo"), ("seniori", "Seniori"), ("aiuto", "Aiuto capogita"),
                   ("soccorso", "Soccorso alpino")]
@@ -413,37 +347,27 @@ CAPIGITA_T = {
 }
 
 
-def foto_persona(nome, gruppo):
-    """Ritratto assets/img/persone/<gruppo>/<nome-cognome>.webp; se manca, quello della stessa persona in un altro gruppo."""
-    gruppi = [gruppo] + sorted(g for g in os.listdir(os.path.join(ROOT, "assets", "img", "persone")) if g != gruppo)
-    for g in gruppi:
-        foto = f"assets/img/persone/{g}/{slug_nome(nome)}.webp"
-        if os.path.exists(os.path.join(ROOT, foto)):
-            return foto
-    return None
-
-
 def capigita():
-    """Capigita da data/capigita.json (lo scrive scripts/capigita.py dall'export Droptour, senza dati personali)."""
-    persone = json.load(open(os.path.join(ROOT, "data", "capigita.json"), encoding="utf-8"))["capigita"]
-    # presentazioni scritte dai capigita (in italiano anche nelle pagine tradotte): box sulla foto
-    info = json.load(open(os.path.join(ROOT, "data", "capigita-info.json"), encoding="utf-8"))
+    """Capigita da data/capigita.json: l'amministrazione lo cambia nell'area riservata, scripts/capigita.py lo aggiorna
+    dall'export Droptour (senza dati personali) tenendo foto e presentazioni."""
+    # «presentazione»: una o due frasi scritte dal capogita (in italiano anche nelle pagine tradotte), nel box sulla foto
+    capi = json.load(open(os.path.join(ROOT, "data", "capigita.json"), encoding="utf-8"))["capigita"]
     tx = CAPIGITA_T[LINGUA["lang"]]
     nomi = {k: tr(n, RUOLI_CAPIGITA_DE[k], RUOLI_CAPIGITA_EN[k], RUOLI_CAPIGITA_FR[k]) for k, n in RUOLI_CAPIGITA}
     # i capigita nuovi (capogita dall'anno in corso) sono segnati in rosso, senza un filtro a parte
     import datetime
     anno = datetime.date.today().year
     schede = []
-    for p in persone:
+    for p in capi:
         nuovo = (p.get("dal") or 0) >= anno
-        foto = foto_persona(p["nome"], "capigita")
+        foto = p.get("foto")
         ph = (f'<img src="{foto}" alt="{tx["ritratto"]} {p["nome"]}" width="60" height="60" loading="lazy" decoding="async">'
               if foto else f'<span aria-hidden="true">{initials(p["nome"])}</span>')
         ruoli = " · ".join(nomi[r] for r in p["ruoli"])
         dal = f'<span>{tx["dal"]} <span class="num">{p["dal"]}</span></span>' if p.get("dal") else ""
         tag = f' <span class="tag-nuovo">{tx["nuovo"]}</span>' if nuovo else ""
         corpo = f'<div class="member-body"><strong>{p["nome"]}{tag}</strong><span>{ruoli}</span>{dal}</div>'
-        bio = info.get(p["nome"])
+        bio = p.get("presentazione")
         if bio:
             id_bio = "bio-" + slug_nome(p["nome"])
             lang = "" if LINGUA["lang"] == "it" else ' lang="it"'
@@ -453,12 +377,12 @@ def capigita():
                           f'{corpo}<p class="bio" id="{id_bio}"{lang}>{html_escape(bio)}</p></div>')
         else:
             schede.append(f'<div class="member{" member--nuovo" if nuovo else ""}" data-ruoli="{" ".join(p["ruoli"])}"><div class="member-photo">{ph}</div>{corpo}</div>')
-    conta = {k: sum(k in p["ruoli"] for p in persone) for k, _ in RUOLI_CAPIGITA}
-    filtri = "\n".join([f'<button type="button" data-filtro="" aria-pressed="true">{tx["tutti"]} <span class="num">{len(persone)}</span></button>'] +
+    conta = {k: sum(k in p["ruoli"] for p in capi) for k, _ in RUOLI_CAPIGITA}
+    filtri = "\n".join([f'<button type="button" data-filtro="" aria-pressed="true">{tx["tutti"]} <span class="num">{len(capi)}</span></button>'] +
                        [f'<button type="button" data-filtro="{k}" aria-pressed="false">{nomi[k]} <span class="num">{conta[k]}</span></button>'
                         for k, _ in RUOLI_CAPIGITA if conta[k]])
-    n = len(persone)
-    k = sum((p.get("dal") or 0) >= anno for p in persone)
+    n = len(capi)
+    k = sum((p.get("dal") or 0) >= anno for p in capi)
     lead = tx["lead"].format(n=n) + (" " + tx["nuovi"].format(k=k, anno=anno) if k else "")
     body = page_hero([(tx["sezione"], tx["sezione_href"]), (tx["titolo"], None)], tx["titolo"], lead) + f"""
 
@@ -539,7 +463,7 @@ def rubrica():
         return (etichetta, f'<a href="mailto:{mail}">{mail}</a>')
 
     def nome_dicastero(k):
-        return tr(k.removeprefix("Dicastero ").capitalize(), DICASTERI_DE[k][0], DICASTERI_EN[k][0], DICASTERI_FR[k][0])
+        return tr(k.removeprefix("Dicastero ").capitalize(), DICASTERI_DE[k], DICASTERI_EN[k], DICASTERI_FR[k])
 
     gruppi = [
         (tr("Sezione", "Sektion", "Section", "Section"),

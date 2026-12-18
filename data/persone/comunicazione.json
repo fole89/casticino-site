@@ -1,0 +1,114 @@
+{
+  "testo": "Cura il periodico semestrale, l’annuario, il sito e i canali social. Organizza, anche con altri partner, eventi e iniziative che promuovono la cultura della montagna.",
+  "traduzioni": {
+    "testo_de": "eaa1df1a709e:3ebeac4f3c8d",
+    "testo_fr": "eaa1df1a709e:075c718955be",
+    "testo_en": "eaa1df1a709e:14203dab56cc"
+  },
+  "testo_de": "Betreut das halbjährliche Bulletin, das Jahrbuch, die Website und die sozialen Medien. Organisiert, auch mit Partnern, Anlässe und Initiativen zur Bergkultur.",
+  "testo_fr": "S’occupe du bulletin semestriel, de l’annuaire, du site et des réseaux sociaux. Organise, aussi avec d’autres partenaires, des événements et des initiatives qui promeuvent la culture de la montagne.",
+  "testo_en": "Looks after the half-yearly bulletin, the yearbook, the website and social media. Organises events and initiatives, also with partners, that promote mountain culture.",
+  "persone": [
+    {
+      "nome": "Flavia Spinelli",
+      "ruolo": "Responsabile comunicazione",
+      "traduzioni": {
+        "ruolo_de": "2eb6916b7859:ec7aa027627c",
+        "ruolo_fr": "2eb6916b7859:f92a8f418dfe",
+        "ruolo_en": "2eb6916b7859:625c67381574"
+      },
+      "ruolo_de": "Leitung Kommunikation",
+      "ruolo_fr": "Responsable de la communication",
+      "ruolo_en": "Head of communication",
+      "foto": "assets/img/persone/comitato/flavia-spinelli.webp"
+    },
+    {
+      "nome": "Dario Lanfranconi",
+      "ruolo": "Redazione Informazione",
+      "traduzioni": {
+        "ruolo_de": "8988b51098c4:3ed9704d7e11",
+        "ruolo_fr": "8988b51098c4:10aa9023786f",
+        "ruolo_en": "8988b51098c4:1c7e078b0405"
+      },
+      "ruolo_de": "Redaktion Informazione",
+      "ruolo_fr": "Rédaction d’Informazione",
+      "ruolo_en": "Informazione editor",
+      "foto": "assets/img/persone/comunicazione/dario-lanfranconi.webp"
+    },
+    {
+      "nome": "Alessandro Romelli",
+      "ruolo": "Redazione annuario",
+      "traduzioni": {
+        "ruolo_de": "31b1752844ba:1834152abbd5",
+        "ruolo_fr": "31b1752844ba:7d32a23a292e",
+        "ruolo_en": "31b1752844ba:4bf75813c12a"
+      },
+      "ruolo_de": "Redaktion Jahrbuch",
+      "ruolo_fr": "Rédaction de l’annuaire",
+      "ruolo_en": "Yearbook editor",
+      "foto": "assets/img/persone/comunicazione/alessandro-romelli.webp"
+    },
+    {
+      "nome": "Katia Papa",
+      "ruolo": "Eventi",
+      "traduzioni": {
+        "ruolo_de": "77c1900efd11:96cf9a9addfa",
+        "ruolo_fr": "77c1900efd11:90066f4cf870",
+        "ruolo_en": "77c1900efd11:c5497bca5846"
+      },
+      "ruolo_de": "Anlässe",
+      "ruolo_fr": "Événements",
+      "ruolo_en": "Events",
+      "foto": "assets/img/persone/comunicazione/katia-papa.webp"
+    },
+    {
+      "nome": "Roberto Grizzi",
+      "ruolo": "Grafica",
+      "traduzioni": {
+        "ruolo_de": "725a2045e952:40f75da96aa4",
+        "ruolo_fr": "725a2045e952:83e4884bc332",
+        "ruolo_en": "725a2045e952:c37d002028ca"
+      },
+      "ruolo_de": "Grafik",
+      "ruolo_fr": "Graphisme",
+      "ruolo_en": "Graphic design",
+      "foto": "assets/img/persone/comunicazione/roberto-grizzi.webp"
+    },
+    {
+      "nome": "Zita Sartori",
+      "ruolo": "Responsabile ambiente",
+      "traduzioni": {
+        "ruolo_de": "f0e8590336cc:24e9d612afb9",
+        "ruolo_fr": "f0e8590336cc:c1c4c2d032d8",
+        "ruolo_en": "f0e8590336cc:5d014ffc92f2"
+      },
+      "ruolo_de": "Verantwortliche Umwelt",
+      "ruolo_fr": "Responsable de l’environnement",
+      "ruolo_en": "Head of environment"
+    },
+    {
+      "nome": "Maria Jannuzzi",
+      "ruolo": "Membro",
+      "traduzioni": {
+        "ruolo_de": "e05fad492f2f:847adf62afff",
+        "ruolo_fr": "e05fad492f2f:bbc7e79964cd",
+        "ruolo_en": "e05fad492f2f:6853c98a6f43"
+      },
+      "ruolo_de": "Mitglied",
+      "ruolo_fr": "Membre",
+      "ruolo_en": "Member"
+    },
+    {
+      "nome": "Tiziano Allevi",
+      "ruolo": "Membro",
+      "traduzioni": {
+        "ruolo_de": "e05fad492f2f:847adf62afff",
+        "ruolo_fr": "e05fad492f2f:bbc7e79964cd",
+        "ruolo_en": "e05fad492f2f:6853c98a6f43"
+      },
+      "ruolo_de": "Mitglied",
+      "ruolo_fr": "Membre",
+      "ruolo_en": "Member"
+    }
+  ]
+}

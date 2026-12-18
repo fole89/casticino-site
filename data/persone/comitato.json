@@ -1,0 +1,108 @@
+{
+  "persone": [
+    {
+      "nome": "Giovanni Galli",
+      "ruolo": "Presidente",
+      "traduzioni": {
+        "ruolo_de": "4e67cf95b6bb:a2279ccaa8a3",
+        "ruolo_fr": "4e67cf95b6bb:366044ac1ff6",
+        "ruolo_en": "4e67cf95b6bb:16d5aa6586a8"
+      },
+      "ruolo_de": "Präsident",
+      "ruolo_fr": "Président",
+      "ruolo_en": "President",
+      "foto": "assets/img/persone/comitato/giovanni-galli.webp"
+    },
+    {
+      "nome": "Richard Knupfer",
+      "ruolo": "Capanne e vicepresidente",
+      "traduzioni": {
+        "ruolo_de": "1a520e639577:f2edb74e2275",
+        "ruolo_fr": "1a520e639577:3af53d85b957",
+        "ruolo_en": "1a520e639577:d42ce330b467"
+      },
+      "ruolo_de": "Hütten und Vizepräsident",
+      "ruolo_fr": "Cabanes et vice-président",
+      "ruolo_en": "Huts and vice-president",
+      "foto": "assets/img/persone/comitato/richard-knupfer.webp"
+    },
+    {
+      "nome": "Melanie Becchi",
+      "ruolo": "Segretaria",
+      "traduzioni": {
+        "ruolo_de": "17865a778c23:92695a51cd3c",
+        "ruolo_fr": "17865a778c23:295da4a9c870",
+        "ruolo_en": "17865a778c23:a7f07da18c5b"
+      },
+      "ruolo_de": "Sekretärin",
+      "ruolo_fr": "Secrétaire",
+      "ruolo_en": "Secretary",
+      "foto": "assets/img/persone/comitato/melanie-becchi.webp"
+    },
+    {
+      "nome": "Costantino Castelli",
+      "ruolo": "Consigliere giuridico",
+      "traduzioni": {
+        "ruolo_de": "c2fcb4cd0445:f47ed97bfa03",
+        "ruolo_fr": "c2fcb4cd0445:d73a727467ce",
+        "ruolo_en": "c2fcb4cd0445:06291949b48f"
+      },
+      "ruolo_de": "Rechtsberater",
+      "ruolo_fr": "Conseiller juridique",
+      "ruolo_en": "Legal adviser",
+      "foto": "assets/img/persone/comitato/costantino-castelli.webp"
+    },
+    {
+      "nome": "Claudio Roncoroni",
+      "ruolo": "Finanze e sponsoring",
+      "traduzioni": {
+        "ruolo_de": "933d7189ad85:c38d1ec2d318",
+        "ruolo_fr": "933d7189ad85:b852c588f6d9",
+        "ruolo_en": "933d7189ad85:6c684ec85b86"
+      },
+      "ruolo_de": "Finanzen und Sponsoring",
+      "ruolo_fr": "Finances et sponsoring",
+      "ruolo_en": "Finance and sponsorship",
+      "foto": "assets/img/persone/comitato/claudio-roncoroni.webp"
+    },
+    {
+      "nome": "Nadir Caduff",
+      "ruolo": "Coordinazione gruppi",
+      "traduzioni": {
+        "ruolo_de": "abeb6734561d:d0e74032e01e",
+        "ruolo_fr": "abeb6734561d:0ec9e535c085",
+        "ruolo_en": "abeb6734561d:5be1fcc2105c"
+      },
+      "ruolo_de": "Koordination der Gruppen",
+      "ruolo_fr": "Coordination des groupes",
+      "ruolo_en": "Group coordination",
+      "foto": "assets/img/persone/comitato/nadir-caduff.webp"
+    },
+    {
+      "nome": "Geoffroy Jolly",
+      "ruolo": "Sport di montagna",
+      "traduzioni": {
+        "ruolo_de": "cb8c211121a9:ea52d2185f5c",
+        "ruolo_fr": "cb8c211121a9:6e19a0a0293e",
+        "ruolo_en": "cb8c211121a9:2e1c805b0c3f"
+      },
+      "ruolo_de": "Bergsport",
+      "ruolo_fr": "Sports de montagne",
+      "ruolo_en": "Mountain sports",
+      "foto": "assets/img/persone/comitato/geoffroy-jolly.webp"
+    },
+    {
+      "nome": "Flavia Spinelli",
+      "ruolo": "Comunicazione",
+      "traduzioni": {
+        "ruolo_de": "a67b0ed58781:c1b0e516b725",
+        "ruolo_fr": "a67b0ed58781:ade0d50c9254",
+        "ruolo_en": "a67b0ed58781:ade0d50c9254"
+      },
+      "ruolo_de": "Kommunikation",
+      "ruolo_fr": "Communication",
+      "ruolo_en": "Communication",
+      "foto": "assets/img/persone/comitato/flavia-spinelli.webp"
+    }
+  ]
+}

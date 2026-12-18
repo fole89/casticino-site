@@ -1,0 +1,104 @@
+{
+  "testo": "Organizza campi settimanali e attività di arrampicata per ragazze e ragazzi dai 2 ai 25 anni e promuove la formazione di monitori Gioventù+Sport.",
+  "traduzioni": {
+    "testo_de": "68646574fc80:c2cf78b79ab5",
+    "testo_fr": "68646574fc80:7bd4981a0be7",
+    "testo_en": "68646574fc80:547a024e66cc"
+  },
+  "testo_de": "Organisiert Lagerwochen und Kletteraktivitäten für Mädchen und Jungen von 2 bis 25 Jahren und fördert die Ausbildung von Leitern Jugend+Sport.",
+  "testo_fr": "Organise des camps d’une semaine et des activités d’escalade pour les filles et les garçons de 2 à 25 ans et encourage la formation de moniteurs Jeunesse+Sport.",
+  "testo_en": "Organises week-long camps and climbing activities for girls and boys aged 2 to 25 and promotes the training of Youth+Sport instructors.",
+  "persone": [
+    {
+      "nome": "Diego Romelli",
+      "ruolo": "Coordinatore e comunicazione",
+      "traduzioni": {
+        "ruolo_de": "2ca5786cc47a:6e450ddd9acf",
+        "ruolo_fr": "2ca5786cc47a:2f43532e66e9",
+        "ruolo_en": "2ca5786cc47a:e3bf0bf46933"
+      },
+      "ruolo_de": "Koordinator und Kommunikation",
+      "ruolo_fr": "Coordinateur et communication",
+      "ruolo_en": "Coordinator and communication",
+      "foto": "assets/img/persone/giovani/diego-romelli.webp"
+    },
+    {
+      "nome": "Claudio Petrini",
+      "ruolo": "Coach",
+      "foto": "assets/img/persone/giovani/claudio-petrini.webp",
+      "ruolo_de": "Coach",
+      "traduzioni": {
+        "ruolo_de": "b32c9ad35305:b32c9ad35305",
+        "ruolo_fr": "b32c9ad35305:b32c9ad35305",
+        "ruolo_en": "b32c9ad35305:b32c9ad35305"
+      },
+      "ruolo_fr": "Coach",
+      "ruolo_en": "Coach"
+    },
+    {
+      "nome": "Nicola Martinoni",
+      "ruolo": "Cassiere",
+      "traduzioni": {
+        "ruolo_de": "13e6e9f07f96:0b2fdab423e8",
+        "ruolo_fr": "13e6e9f07f96:8d597a37122e",
+        "ruolo_en": "13e6e9f07f96:78444dc427b2"
+      },
+      "ruolo_de": "Kassier",
+      "ruolo_fr": "Caissier",
+      "ruolo_en": "Treasurer",
+      "foto": "assets/img/persone/giovani/nicola-martinoni.webp"
+    },
+    {
+      "nome": "Giosiana Codoni",
+      "ruolo": "Segretariato, giovanissimi e Spider",
+      "traduzioni": {
+        "ruolo_de": "286631aab27d:9c86fde2a56f",
+        "ruolo_fr": "286631aab27d:4943e124261e",
+        "ruolo_en": "286631aab27d:784f80d5b0f2"
+      },
+      "ruolo_de": "Sekretariat, Jüngste und Spider",
+      "ruolo_fr": "Secrétariat, plus jeunes et Spider",
+      "ruolo_en": "Secretariat, youngest members and Spider",
+      "foto": "assets/img/persone/giovani/giosiana-codoni.webp"
+    },
+    {
+      "nome": "Deborah Acierno",
+      "ruolo": "Attività del mercoledì sera e arrampicata",
+      "traduzioni": {
+        "ruolo_de": "5d23f91d87f3:2626a80ba78b",
+        "ruolo_fr": "5d23f91d87f3:49d746954571",
+        "ruolo_en": "5d23f91d87f3:ab3414b96327"
+      },
+      "ruolo_de": "Mittwochabend und Klettern",
+      "ruolo_fr": "Mercredi soir et escalade",
+      "ruolo_en": "Wednesday evenings and climbing",
+      "foto": "assets/img/persone/giovani/deborah-acierno.webp"
+    },
+    {
+      "nome": "Kilian Knupfer",
+      "ruolo": "Attività estive",
+      "traduzioni": {
+        "ruolo_de": "adacbd00eb50:acb4e1b3a8d8",
+        "ruolo_fr": "adacbd00eb50:0342bf24cdf7",
+        "ruolo_en": "adacbd00eb50:1228200c070a"
+      },
+      "ruolo_de": "Sommeraktivitäten",
+      "ruolo_fr": "Activités d’été",
+      "ruolo_en": "Summer activities",
+      "foto": "assets/img/persone/giovani/kilian-knupfer.webp"
+    },
+    {
+      "nome": "Jacopo Soldini",
+      "ruolo": "Attività invernali",
+      "traduzioni": {
+        "ruolo_de": "9ac0d79b8063:3354ef934c13",
+        "ruolo_fr": "9ac0d79b8063:df2b9f8046d5",
+        "ruolo_en": "9ac0d79b8063:1cf8d79b16dc"
+      },
+      "ruolo_de": "Winteraktivitäten",
+      "ruolo_fr": "Activités d’hiver",
+      "ruolo_en": "Winter activities",
+      "foto": "assets/img/persone/giovani/jacopo-soldini.webp"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "testo": "Coordina il programma annuale del gruppo Senior: gite di un giorno, fine settimana e vacanze di più giorni. È sempre alla ricerca di nuovi capigita.",
+  "traduzioni": {
+    "testo_de": "58151eb6b56d:4f52d29ca311",
+    "testo_fr": "58151eb6b56d:a7cf6f2ca2c8",
+    "testo_en": "58151eb6b56d:1b0f3788449d"
+  },
+  "testo_de": "Koordiniert das Jahresprogramm der Seniorengruppe: Tagestouren, Wochenenden und mehrtägige Ferien. Ist immer auf der Suche nach neuen Tourenleitern.",
+  "testo_fr": "Coordonne le programme annuel du groupe Seniors : courses d’un jour, week-ends et vacances de plusieurs jours. Il est toujours à la recherche de nouveaux chefs de course.",
+  "testo_en": "Coordinates the annual programme of the Seniors group: day trips, weekends and holidays of several days. Always looking for new trip leaders.",
+  "persone": [
+    {
+      "nome": "Luca Salzborn",
+      "ruolo": "Presidente",
+      "traduzioni": {
+        "ruolo_de": "4e67cf95b6bb:a2279ccaa8a3",
+        "ruolo_fr": "4e67cf95b6bb:366044ac1ff6",
+        "ruolo_en": "4e67cf95b6bb:16d5aa6586a8"
+      },
+      "ruolo_de": "Präsident",
+      "ruolo_fr": "Président",
+      "ruolo_en": "President",
+      "foto": "assets/img/persone/senior/luca-salzborn.webp"
+    },
+    {
+      "nome": "Cati Eisenhut",
+      "ruolo": "Segretaria",
+      "traduzioni": {
+        "ruolo_de": "17865a778c23:92695a51cd3c",
+        "ruolo_fr": "17865a778c23:295da4a9c870",
+        "ruolo_en": "17865a778c23:a7f07da18c5b"
+      },
+      "ruolo_de": "Sekretärin",
+      "ruolo_fr": "Secrétaire",
+      "ruolo_en": "Secretary",
+      "foto": "assets/img/persone/senior/cati-eisenhut.webp"
+    },
+    {
+      "nome": "Christoph Rudolf von Rohr",
+      "ruolo": "Cassiere",
+      "traduzioni": {
+        "ruolo_de": "13e6e9f07f96:0b2fdab423e8",
+        "ruolo_fr": "13e6e9f07f96:8d597a37122e",
+        "ruolo_en": "13e6e9f07f96:78444dc427b2"
+      },
+      "ruolo_de": "Kassier",
+      "ruolo_fr": "Caissier",
+      "ruolo_en": "Treasurer",
+      "foto": "assets/img/persone/senior/christoph-rudolf-von-rohr.webp"
+    },
+    {
+      "nome": "Fausto Cattalini",
+      "ruolo": "Coordinatore gite",
+      "traduzioni": {
+        "ruolo_de": "a555a8ea5af4:4bb3dec4f2a6",
+        "ruolo_fr": "a555a8ea5af4:fb1098e35182",
+        "ruolo_en": "a555a8ea5af4:642e0827de27"
+      },
+      "ruolo_de": "Tourenkoordinator",
+      "ruolo_fr": "Coordinateur des courses",
+      "ruolo_en": "Trip coordinator",
+      "foto": "assets/img/persone/senior/fausto-cattalini.webp"
+    },
+    {
+      "nome": "Fabrizio Gastori",
+      "ruolo": "Informatica",
+      "traduzioni": {
+        "ruolo_de": "cea2006e206a:9ad1717da527",
+        "ruolo_fr": "cea2006e206a:15ed7e88b66c",
+        "ruolo_en": "cea2006e206a:5422031a5235"
+      },
+      "ruolo_de": "Informatik",
+      "ruolo_fr": "Informatique",
+      "ruolo_en": "IT",
+      "foto": "assets/img/persone/senior/fabrizio-gastori.webp"
+    },
+    {
+      "nome": "Walter Baumgartner",
+      "ruolo": "Membro",
+      "traduzioni": {
+        "ruolo_de": "e05fad492f2f:847adf62afff",
+        "ruolo_fr": "e05fad492f2f:bbc7e79964cd",
+        "ruolo_en": "e05fad492f2f:6853c98a6f43"
+      },
+      "ruolo_de": "Mitglied",
+      "ruolo_fr": "Membre",
+      "ruolo_en": "Member",
+      "foto": "assets/img/persone/senior/walter-baumgartner.webp"
+    }
+  ]
+}

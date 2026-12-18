@@ -2,6 +2,8 @@
 
 Il file Excel (es. capogita-attivi-2027.xlsx) contiene dati personali: resta solo in locale (*.xlsx è in .gitignore).
 Da qui si prendono solo nome, anno «Capogita dal» e categorie, e si scrivono in data/capigita.json, che va su git.
+Foto e presentazione di chi c'era già (scritte nell'area riservata, «Persone sul sito») restano; chi non è nell'export
+sparisce dall'elenco, anche se era stato aggiunto a mano.
 Solo libreria standard (un .xlsx è uno zip di file XML).
 Uso: python scripts/capigita.py capogita-attivi-2027.xlsx   poi   python scripts/redesign/pages.py capigita.html cerca.html"""
 import json, os, re, sys, zipfile
@@ -66,9 +68,19 @@ def main():
         raise SystemExit("nessun capogita trovato: il file è quello giusto?")
     if ignote:
         print("categorie sconosciute, ignorate (aggiungile a CATEGORIE):", ", ".join(sorted(ignote)))
+    # foto e presentazione restano, cercate per nome
+    percorso = os.path.join(ROOT, "data", "capigita.json")
+    prima = {p["nome"]: p for p in json.load(open(percorso, encoding="utf-8"))["capigita"]} if os.path.exists(percorso) else {}
+    for p in persone:
+        for k in ("presentazione", "foto"):
+            if prima.get(p["nome"], {}).get(k):
+                p[k] = prima[p["nome"]][k]
+    via = sorted(set(prima) - {p["nome"] for p in persone})
+    if via:
+        print("non più nell'elenco:", ", ".join(via))
     # ordine alfabetico per cognome (l'ultima parola del nome)
     persone.sort(key=lambda p: (p["nome"].split()[-1].lower(), p["nome"].lower()))
-    with open(os.path.join(ROOT, "data", "capigita.json"), "w", encoding="utf-8", newline="\n") as f:
+    with open(percorso, "w", encoding="utf-8", newline="\n") as f:
         json.dump({"capigita": persone}, f, ensure_ascii=False, indent=1)
         f.write("\n")
     print(f"scritto data/capigita.json: {len(persone)} capigita")

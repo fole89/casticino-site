@@ -4,7 +4,7 @@
 export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale", formazione: "Formazione", rimborsi: "Rimborsi e spese", cassiere: "Cassiere", redazione: "Redattore" };
 // cosa può fare ognuno, per Gestione persone
 export const COSA_FANNO = {
-  amministrazione: "Dà gli accessi e i ruoli, scrive l’avviso interno e cambia le impostazioni.",
+  amministrazione: "Dà gli accessi e i ruoli, scrive l’avviso interno, cambia le impostazioni e le persone sul sito (comitato, dicasteri, capigita).",
   materiale: "Gestisce il noleggio, le comande di materiale scontato e gli annunci del mercatino.",
   formazione: "Approva le richieste di corso, iscrive i capigita e segue le scadenze.",
   rimborsi: "Riporta le decisioni del comitato sui rimborsi formazione e approva le spese dei capigita.",
@@ -43,8 +43,9 @@ export class Errore extends Error {
 // RUOLI, quindi non compare nelle pagine e non si può dare da lì: solo dal database, vedi LEGGIMI.md
 export const eSuper = (persona) => persona.ruoli.split(",").includes("super");
 
-// chi può pubblicare sul sito: news e testi il redattore, annunci del mercatino il materiale. Le sue sessioni durano meno (worker.js)
-export const pubblicaSulSito = (persona) => haRuolo(persona, "redazione") || haRuolo(persona, "materiale");
+// chi può pubblicare sul sito: news e testi il redattore, annunci del mercatino il materiale, le persone (comitato, dicasteri,
+// capigita) l'amministrazione. Le sue sessioni durano meno (worker.js)
+export const pubblicaSulSito = (persona) => ["redazione", "materiale", "amministrazione"].some((r) => haRuolo(persona, r));
 
 export function haRuolo(persona, ruolo) {
   return eSuper(persona) || persona.ruoli.split(",").includes(ruolo);
@@ -313,6 +314,7 @@ const GESTIONE = [
   ] },
   { tema: "Amministrazione", voci: [
     ["/gestione/persone", "Accesso e ruoli", "Chi può entrare e con quali ruoli.", "amministrazione", "accessi", ["Richiesta di accesso da approvare", "Richieste di accesso da approvare"]],
+    ["/gestione/persone-sito", "Persone sul sito", "Comitato, dicasteri e capigita sulle pagine del sito: nomi, ruoli e foto.", "amministrazione"],
     ["/gestione/avviso", "Avviso interno", "La barra in cima all’area riservata.", "amministrazione"],
     ["/gestione/impostazioni", "Impostazioni", "Accendi e spegni le e-mail automatiche.", "amministrazione"],
   ] },
