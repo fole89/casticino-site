@@ -30,7 +30,7 @@ export async function idee(c) {
   const mie = await sue(env, io);
   return pagina(c, "Idee e suggerimenti", html`
     <h1>Idee e suggerimenti</h1>
-    <p class="lead">Un’idea per una gita, un corso, la sezione o quest’area? Scrivila qui: la legge il comitato.</p>
+    <p class="lead">Un’idea per una gita, un corso, la sezione o le capanne? Scrivila qui!</p>
     <form method="post" action="/idee">
       <label>La tua idea <textarea name="testo" rows="7" maxlength="${MAX}" required></textarea></label>
       <label class="spunta"><input type="checkbox" name="anonima" value="1"> <span>Mandala in forma anonima<small>Non salviamo né il tuo nome né la tua e-mail: nessuno, nemmeno chi gestisce l’area, può sapere chi l’ha scritta. Così però non ti possiamo rispondere.</small></span></label>

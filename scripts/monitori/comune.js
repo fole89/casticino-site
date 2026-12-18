@@ -318,8 +318,8 @@ const GESTIONE = [
     ["/gestione/persone-sito", "Persone sul sito", "Comitato, dicasteri e capigita sulle pagine del sito: nomi, ruoli e foto.", "amministrazione"],
     ["/gestione/idee", "Idee", "Le idee e i suggerimenti mandati dalla casella delle idee.", "amministrazione", "idee", ["Idea da leggere", "Idee da leggere"]],
     ["/gestione/avviso", "Avviso interno", "La barra in cima all’area riservata.", "amministrazione"],
-    ["/gestione/impostazioni", "Impostazioni dell’area", "Accendi e spegni le e-mail automatiche e le funzioni dell’area.", "amministrazione"],
     ["/gestione/pagamenti", "Pagamenti", "Spese e rimborsi da versare, in un file per l’e-banking.", "cassiere"],
+    ["/gestione/impostazioni", "Impostazioni dell’area", "Accendi e spegni le e-mail automatiche e le funzioni dell’area.", "amministrazione"],
   ] },
 ];
 // solo i temi e le voci che la persona può aprire; n: quante cose aspettano
