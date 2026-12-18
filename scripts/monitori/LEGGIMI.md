@@ -104,13 +104,18 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   dalla pagina; il gettone sta in chiaro nella tabella `calendari` perché la pagina possa mostrarlo di nuovo.
 - **Noleggio per le gite dal programma**: in `/materiale-gite` il capogita vede le sue gite da una settimana a tre mesi da oggi; scegliendone una, date, nome e tipologia
   (corso per i COR, giovani per le gite solo Giovani, altrimenti gita) si compilano da soli (`?gita=<numero Droptour>`).
-- **Proposte programma** (`/proposte`, nel menu sotto Gite, tutti, solo con la spunta *Programma gite e proposte* in Impostazioni; `proposte.js`, `proposte-browser.js`, `neon.js`): il calendario del
-  prossimo programma e il modulo per proporre le gite, sullo stesso database di **cas-calendario** (github.com/fole89/cas-calendario: app Flask su Render, Postgres su Neon), che resta
-  per la proiezione alla serata capigita, le impostazioni (anno, chiusura dell’inserimento) e l’export Excel. L’area legge e scrive con l’interfaccia HTTP di Neon; la stringa di
-  connessione è il segreto `NEON_URL` (`npx wrangler secret put NEON_URL`). Le gite inserite qui hanno `autore = area:<numero della persona>`: le modifica o elimina solo chi le ha
-  inserite, finché l’inserimento è aperto. Le liste di tipologie (con i colori), difficoltà, gruppi e condizione fisica sono **copiate** da `config.py` di cas-calendario in cima
-  a `proposte.js`: se cambiano là, vanno cambiate anche qui. Il calendario è quello di cas-calendario senza la proiezione; i dati sono nella pagina, niente aggiornamento continuo. Fino a 720px di larghezza
-  `proposte-browser.js` lo mostra come elenco per mese (le barre non si leggerebbero più).
+- **Proposte programma** (`/proposte`, nel menu sotto Gite; `proposte.js`, `proposte-browser.js`, `neon.js`, `xlsx.js`): il calendario del prossimo programma e il modulo
+  per proporre le gite. **Tutto si fa qui**: proporre, correggere, esportare, anno e chiusura dell’inserimento. I dati stanno nel database Postgres (Neon) di **cas-calendario**
+  (github.com/fole89/cas-calendario, app Flask su Render), che resta solo per la **proiezione** a schermo intero alla serata capigita (solo con la password admin, in sola
+  lettura; le sue gite aprono la scheda qui). L’area legge e scrive con l’interfaccia HTTP di Neon; la stringa di connessione è il segreto `NEON_URL`
+  (`npx wrangler secret put NEON_URL`). I capigita vedono la voce solo con le proposte aperte; le gite inserite qui hanno `autore = area:<numero della persona>` e le modifica
+  o elimina solo chi le ha inserite, finché l’inserimento è aperto. Le liste di tipologie (con i colori), difficoltà, gruppi e condizione fisica sono **copiate** da `config.py` di
+  cas-calendario in cima a `proposte.js`: se cambiano là, vanno cambiate anche qui. I dati sono nella pagina, niente aggiornamento continuo. Fino a 720px di larghezza
+  `proposte-browser.js` mostra il calendario come elenco per mese (le barre non si leggerebbero più).
+- **Programma gite** (`/gestione/programma`, ruolo *Programma gite*, nel menu sotto Gite): apre e chiude le proposte (spunta `proposte_gite` in D1), imposta anno e chiusura
+  (tabella `impostazioni` di Neon, letta anche dalla proiezione), corregge ed elimina tutte le gite anche a inserimento chiuso (l’autore resta quello di prima; la scheda dice chi
+  l’ha inserita), inserisce anche a inserimento chiuso, esporta l’Excel (`/gestione/programma/export.xlsx`: stesse colonne dell’import di cas-calendario, file fatto da
+  `xlsx.js` senza librerie) e apre la proiezione (`CALENDARIO_URL` in `wrangler.toml`; vuoto = niente link).
 - **Idee e suggerimenti** (`/idee`, tutti; `idee.js`): la casella delle idee. Si manda con il proprio nome o in forma anonima: allora nella tabella `idee` restano vuoti
   numero, nome ed e-mail, la data è solo il giorno e il registro non ne tiene traccia. Chi ha il ruolo *Amministratore* riceve un’e-mail (tipo «Pratiche da gestire», senza il testo),
   le legge in Amministrazione › **Idee** (`/gestione/idee`, contate in «Da fare» finché non sono segnate come lette) e può eliminarle; si cancellano da sole dopo 24 mesi (`CONSERVA_IDEE`).

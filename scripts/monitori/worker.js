@@ -28,7 +28,7 @@ import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
 import { pagamenti } from "./pagamenti.js";
 import { calendarioIcs } from "./calendario.js";
 import { preferenze } from "./preferenze.js";
-import { proposte } from "./proposte.js";
+import { proposte, gestioneProgramma } from "./proposte.js";
 import { idee, gestioneIdee, CONSERVA_IDEE } from "./idee.js";
 import { impostazioni, avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso } from "./impostazioni.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
@@ -68,7 +68,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|formazione|rimborsi|quota|spese|pagamenti|capigita|avviso|impostazioni|mercatino|idee)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|spese|gite|impostazioni|proposte|idee|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|formazione|rimborsi|quota|spese|pagamenti|capigita|avviso|impostazioni|mercatino|idee|programma)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|spese|gite|impostazioni|proposte|idee|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -186,6 +186,10 @@ async function instrada(c) {
   if (via === "/impostazioni") return preferenze(c);
   if (via === "/calendario") return vai("/impostazioni#calendario");   // la pagina di prima
   if (via === "/proposte" || via.startsWith("/proposte/")) return proposte(c);
+  if (via === "/gestione/programma" || via.startsWith("/gestione/programma/")) {
+    if (!haRuolo(c.io, "programma")) throw new Errore("Questa pagina è riservata a chi gestisce il programma gite.", 403);
+    return gestioneProgramma(c);
+  }
   if (via === "/idee") return idee(c);
   if (via === "/gestione/capigita" && metodo === "GET") {
     if (!["amministrazione", "formazione", "rimborsi"].some((r) => haRuolo(c.io, r))) throw new Errore("Questa pagina è riservata a chi gestisce.", 403);

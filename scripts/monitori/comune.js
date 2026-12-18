@@ -1,7 +1,7 @@
 // Area riservata: parti usate da worker.js, materiale.js, rimborsi.js e redazione.js (ruoli, e-mail, modelli HTML, pagina, utilità).
 
 // ruoli oltre a quello di capogita semplice
-export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale", formazione: "Formazione", rimborsi: "Rimborsi e spese", cassiere: "Cassiere", redazione: "Redattore" };
+export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale", formazione: "Formazione", rimborsi: "Rimborsi e spese", cassiere: "Cassiere", redazione: "Redattore", programma: "Programma gite" };
 // cosa può fare ognuno, per Gestione persone
 export const COSA_FANNO = {
   amministrazione: "Dà gli accessi e i ruoli, scrive l’avviso interno, cambia le impostazioni e le persone sul sito (comitato, dicasteri, capigita), legge le idee mandate dalla casella delle idee.",
@@ -10,6 +10,7 @@ export const COSA_FANNO = {
   rimborsi: "Riporta le decisioni del comitato sui rimborsi formazione e approva le spese dei capigita.",
   cassiere: "Conferma le quote d’iscrizione ricevute e versa i rimborsi formazione e le spese delle gite approvati.",
   redazione: "Pubblica news, avvisi e testi dei guardiani e carica i documenti interni.",
+  programma: "Apre e chiude le proposte per il programma gite, imposta anno e chiusura, corregge tutte le gite proposte, esporta il programma e apre la proiezione.",
 };
 
 // messaggi dopo un'azione riuscita (?ok=…): testi fissi, mai presi dall'indirizzo
@@ -27,6 +28,7 @@ const FATTO = {
   pagamenti: "Segnati come versati: ogni capogita riceve la sua e-mail.", pagamenti_parte: "Alcuni pagamenti erano già cambiati nel frattempo: controlla l’elenco.",
   preferenze: "Scelta delle e-mail salvata.", calendario: "Calendario pronto: aggiungilo con uno dei pulsanti.", calendario_tolto: "Calendario spento: l’indirizzo non funziona più.",
   idea_inviata: "Idea inviata. Grazie!", idea_anonima: "Idea inviata in forma anonima. Grazie!", idea_letta: "Idea aggiornata.", idea_eliminata: "Idea eliminata.",
+  programma: "Impostazioni del programma salvate.",
   proposta_inviata: "Gita inserita nel programma. Grazie!", proposta_salvata: "Modifiche salvate.", proposta_eliminata: "Gita eliminata dal programma.",
   impostazioni: "Impostazioni salvate.", avviso: "Avviso pubblicato: si vede da subito.", avviso_tolto: "Avviso tolto.",
   gita_dichiarata: "Gita dichiarata.", versamento_annullato: "Versamento annullato: le gite sono di nuovo da versare.", versamento: "Versamento aggiornato.", gite_aggiornate: "Gite aggiornate.",
@@ -287,10 +289,10 @@ export const PERSONALI = [
   ["/impostazioni", "Impostazioni", "Scegli quali e-mail ricevere e metti le tue gite e scadenze nel calendario del telefono.", "Le mie impostazioni"],
 ];
 // le voci che la persona vede: «Quota d’iscrizione» e «Spese» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js e spese.js)
-// «Proposte programma» solo con la spunta accesa in Impostazioni dell’area (proposte.js)
+// «Proposte programma» solo con la spunta accesa in Gestione › Programma gite, o per chi ha il ruolo «programma» (proposte.js)
 export const personali = (io, imp = {}) => PERSONALI.filter(([via]) =>
   via === "/quota" ? haRuolo(io, "cassiere") : via === "/spese" ? ["rimborsi", "cassiere"].some((r) => haRuolo(io, r))
-    : via === "/proposte" ? !!imp.proposte_gite && imp.proposte_gite.valore === "1" : true);
+    : via === "/proposte" ? haRuolo(io, "programma") || !!imp.proposte_gite && imp.proposte_gite.valore === "1" : true);
 // la gestione per temi; un tema con `unica` ha una pagina sola e nel menu porta subito lì
 const GESTIONE = [
   { tema: "Materiale", voci: [
@@ -301,6 +303,7 @@ const GESTIONE = [
   { tema: "Gite", voci: [
     ["/gestione/quota", "Quota d’iscrizione", "Versamenti dei capigita e gite ancora da dichiarare.", "cassiere", "tasse", ["Versamento di quote d’iscrizione da controllare", "Versamenti di quote d’iscrizione da controllare"]],
     ["/gestione/spese", "Spese", "Approva e versa le spese dei capigita.", ["rimborsi", "cassiere"], "spese", ["Richiesta di spese gite da elaborare", "Richieste di spese gite da elaborare"]],
+    ["/gestione/programma", "Programma gite", "Apri e chiudi le proposte, anno e chiusura, esporta in Excel e proietta il calendario.", "programma"],
     ["/gestione/capigita", "Capigita", "Gite e giorni di ogni capogita, anno per anno.", ["amministrazione", "formazione", "rimborsi"]],
   ] },
   { tema: "Formazione", voci: [

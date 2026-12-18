@@ -5,10 +5,6 @@ import { Errore, html, crudo, pagina, modulo, vai, testo, oggi, piuGiorni, dataC
 import { daRicordare, REGOLA_PROMEMORIA } from "./formazione.js";
 import { REGOLA_SOLLECITI } from "./solleciti.js";
 
-// le spunte: nome nella tabella, titolo, spiegazione
-const PROPOSTE = "Accesa, i capigita vedono «Proposte programma»: il calendario del prossimo programma e il modulo per proporre le loro gite, " +
-  "che vanno nel database di cas-calendario (anno e chiusura dell’inserimento si impostano là). Spenta, la voce sparisce.";
-
 const MAX_AVVISO = 500;
 const AVVISO_PROPOSTO = 14;      // giorni: l'ultimo giorno proposto per un avviso nuovo
 
@@ -20,21 +16,21 @@ export async function leggiImpostazioni(env) {
 // una spunta mai toccata è spenta
 export const acceso = (imp, nome) => !!imp[nome] && imp[nome].valore === "1";
 
-const salva = ({ env, io }, nome, valore) => env.DB.prepare(
+export const salva = ({ env, io }, nome, valore) => env.DB.prepare(
   `INSERT INTO impostazioni (nome, valore, chi, aggiornata) VALUES (?, ?, ?, ?)
    ON CONFLICT (nome) DO UPDATE SET valore = excluded.valore, chi = excluded.chi, aggiornata = excluded.aggiornata`
 ).bind(nome, valore, io.nome, new Date().toISOString()).run();
 
-const ultima = (r) => r ? html`<p class="muted">Ultima modifica: ${r.chi}, ${giorno(r.aggiornata)}</p>` : "";
+export const ultima = (r) => r ? html`<p class="muted">Ultima modifica: ${r.chi}, ${giorno(r.aggiornata)}</p>` : "";
 
 // ------------------------------------------------------------------ impostazioni
 
 export async function impostazioni(c) {
-  const { request, env, imp } = c, nome = "promemoria_formazione", pratiche = "promemoria_pratiche", proposte = "proposte_gite";
+  const { request, env, imp } = c, nome = "promemoria_formazione", pratiche = "promemoria_pratiche";
   if (request.method === "POST") {
     const f = await modulo(c);
     // si salva solo quello che è cambiato, così «Ultima modifica» resta giusta per ognuna
-    for (const k of [nome, pratiche, proposte]) {
+    for (const k of [nome, pratiche]) {
       const v = f.get(k) === "1" ? "1" : "0";
       if (v !== (acceso(imp, k) ? "1" : "0")) await salva(c, k, v);
     }
@@ -42,7 +38,7 @@ export async function impostazioni(c) {
   }
   const si = acceso(imp, nome), n = (await daRicordare(env)).length;
   const quanti = n === 1 ? "1 persona" : `${n} persone`;
-  // due sezioni con il titolo a sinistra, un modulo solo: le caselle di «Funzioni» e «Salva» gli appartengono con form="impostazioni"
+  // la spunta delle proposte del programma sta in Gestione › Programma gite (ruolo «programma», proposte.js)
   return pagina(c, "Impostazioni dell’area", html`
     <h1>Impostazioni dell’area</h1>
     <section><h2>E-mail automatiche</h2>
@@ -52,12 +48,8 @@ export async function impostazioni(c) {
         ${ultima(imp[nome])}
         <label class="spunta"><input type="checkbox" name="${pratiche}" value="1"${acceso(imp, pratiche) ? crudo(" checked") : ""}> <span>Promemoria per le pratiche in sospeso<small>${REGOLA_SOLLECITI}</small></span></label>
         ${ultima(imp[pratiche])}
+        <p><button class="primario">Salva</button></p>
       </form>
-    </section>
-    <section><h2>Funzioni</h2>
-      <label class="spunta"><input type="checkbox" name="${proposte}" value="1" form="impostazioni"${acceso(imp, proposte) ? crudo(" checked") : ""}> <span>Programma gite e proposte<small>${PROPOSTE}${env.NEON_URL ? "" : " Manca il segreto NEON_URL: per ora non funzionerebbe."}</small></span></label>
-      ${ultima(imp[proposte])}
-      <p><button class="primario" form="impostazioni">Salva</button></p>
     </section>`);
 }
 
