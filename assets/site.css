@@ -701,6 +701,7 @@ body:has(.salti.is-fisso) .site-nav.scrolled{box-shadow:none}
 .stato--completa,.stato--annullata{color:var(--accent)}
 .stato--completa::before,.stato--annullata::before{background:var(--accent)}
 .gita-posti,.gita-nota{font-size:14px;color:var(--muted)}
+.gita-nota{overflow-wrap:anywhere}   /* note da Droptour con indirizzi lunghi: vanno a capo anche a 320px */
 .gita-link{min-height:36px}
 .gita--annullata .gita-titolo a{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--muted)}
 .display--gita{font-size:clamp(36px,4.4vw,64px);line-height:1;letter-spacing:-.04em}
@@ -997,6 +998,8 @@ body:has(.salti.is-fisso) .site-nav.scrolled{box-shadow:none}
 
 /* ------------------------------------------------------------------ footer */
 .site-footer{background:var(--surface);color:var(--ink);padding-top:clamp(40px,5vw,64px)}
+/* pagine che finiscono con una fascia grigia (Adesione, Noleggio, Mercatino): una linea la stacca dal footer, grigio anche lui */
+main:has(> .section--surface:last-child) ~ .site-footer{border-top:1px solid var(--line)}
 .footer-grid{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px 48px}
 .footer-brand .social-label{flex-basis:100%}
 .footer-brand{display:grid;gap:16px;align-content:start}
