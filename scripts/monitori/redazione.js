@@ -60,25 +60,25 @@ const RACCOLTE = {
   },
   capanne: {
     percorso: (voce) => Object.hasOwn(CAPANNE, voce) && !SENZA_GUARDIANI.includes(voce) ? `data/testi/capanne/${voce}.json` : null,
-    modifica: "Guardiani", rientro: 2, cosa: ["", "Modificati guardiani"], nome: (d, voce) => CAPANNE[voce],
+    modifica: (d, voce) => CAPANNE[voce], rientro: 2, cosa: ["", "Modificati guardiani"], nome: (d, voce) => CAPANNE[voce],
     elenco: elencoCapanne, campi: campiGuardiani, bozza: bozzaGuardiani, controlla: controllaGuardiani, carica: caricaGuardiani, anteprima: true,
   },
   persone: {
     percorso: (voce) => Object.hasOwn(GRUPPI, voce) ? `data/persone/${voce}.json` : null,
-    modifica: "Persone", rientro: 2, cosa: ["", "Modificate persone"], nome: (d, voce) => GRUPPI[voce],
+    modifica: (d, voce) => GRUPPI[voce], rientro: 2, cosa: ["", "Modificate persone"], nome: (d, voce) => GRUPPI[voce],
     elenco: elencoPersone, campi: campiGruppo, bozza: bozzaGruppo, controlla: controllaGruppo, carica: caricaGruppo,
   },
   // un file solo per tutti: la voce è il nome della persona (o «nuova»)
   capigita: {
     percorso: (voce) => /^[a-z0-9-]+$/.test(voce) ? "data/capigita.json" : null, trova: (d, voce) => voce === "nuova" || !!trovaCapogita(d, voce),
-    nuova: "Nuovo capogita", modifica: "Capogita", rientro: 1, cosa: ["Nuovo capogita", "Modificato capogita", "Tolto capogita"],
+    nuova: "Nuovo capogita", modifica: (d, voce) => (d[SCRITTO] || trovaCapogita(d, voce) || {}).nome || "Capogita", rientro: 1, cosa: ["Nuovo capogita", "Modificato capogita", "Tolto capogita"],
     nome: (d, voce) => (d[SCRITTO] || trovaCapogita(d, voce) || {}).nome, elimina: domandaCapogita,
     svuota: togliCapogita, elenco: elencoCapigita, campi: campiCapogita, bozza: bozzaCapogita, controlla: controllaCapogita, carica: caricaCapogita,
   },
   // «Senti il guardiano prima di partire» sulla pagina della capanna (contatti_capanna() in scripts/redesign/pagine_capanne.py)
   contatti: {
     percorso: (voce) => Object.hasOwn(CAPANNE, voce) ? `data/testi/contatti/${voce}.json` : null,
-    modifica: "Contatti della capanna", rientro: 2, cosa: ["", "Modificati contatti"], nome: (d, voce) => CAPANNE[voce],
+    modifica: (d, voce) => CAPANNE[voce], rientro: 2, cosa: ["", "Modificati contatti"], nome: (d, voce) => CAPANNE[voce],
     elenco: elencoContatti, campi: campiContatti, bozza: bozzaContatti, controlla: controllaContatti,
   },
 };
@@ -171,7 +171,8 @@ async function pubblica({ env, io }, file, cosa, nome) {
 }
 
 function mostra(c, sezione, r, voce, d, sha, errore = "", stato = 200) {
-  const vecchio = sha && voce !== "nuova", titolo = vecchio ? r.modifica : r.nuova, domanda = vecchio && r.elimina && r.elimina(d, voce);
+  // modifica: un titolo fisso o, per comitato, capigita e contatti, il nome del gruppo, della persona o della capanna
+  const vecchio = sha && voce !== "nuova", titolo = vecchio ? (typeof r.modifica === "function" ? r.modifica(d, voce) : r.modifica) : r.nuova, domanda = vecchio && r.elimina && r.elimina(d, voce);
   return pagina(c, titolo, html`
     <h1>${titolo}</h1>
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
@@ -550,7 +551,6 @@ function campiGuardiani(c, d, voce) {
   const opzioni = { righe: 10, max: 10000, barra: "grassetto corsivo elenco numeri link" };
   const inPreparazione = JSON.stringify(d).includes("/caricato-");
   return html`
-    <p class="dove">${CAPANNE[voce]}</p>
     ${inPreparazione ? html`<p class="nota">Appena pubblicata: le foto sono ancora in preparazione. Aspetta un paio di minuti e ricarica la pagina prima di modificarla.</p>` : ""}
     ${d.foto ? html`<input type="hidden" name="foto_attuale" value="${d.foto}">${fotoPresente(c, d.foto, "foto_togli")}` : ""}
     ${fotoInput(d.foto ? "Sostituisci la foto" : "Foto", "foto", "Orizzontale: sul sito si vede in formato 3:2. Anche grande, si rimpicciolisce da sola.")}
@@ -674,7 +674,6 @@ async function elencoPersone(c) {
 function campiGruppo(c, d, voce) {
   const dicastero = voce !== "comitato", opzioni = { righe: 5, max: 1500 };
   return html`
-    <p class="dove">${GRUPPI[voce]}</p>
     ${inPreparazione(d)}
     ${dicastero ? html`${area("Cosa fa il dicastero", "testo", d.testo, { ...opzioni, richiesto: true, aiuto: "Testo semplice, senza formattazione. Si traduce da solo." })}
     ${traduzioni(d, "testo", opzioni)}` : ""}
@@ -838,7 +837,7 @@ async function elencoContatti(c) {
 
 function campiContatti(c, d, voce) {
   return html`
-    <p class="dove">${CAPANNE[voce]}</p>
+    <p class="lead">Il riquadro «Senti il guardiano prima di partire» sulla pagina della capanna.</p>
     ${scelta("Chi sono", "etichetta", d.etichetta, ETICHETTE, "La parola prima dei nomi; nelle altre lingue si traduce da sola.")}
     ${area("Nomi", "nomi", (d.nomi || []).join("\n"), { righe: 3, max: 400, richiesto: true, aiuto: "Uno per riga, come devono apparire. Sul sito diventano «Anna e Paolo»." })}
     <fieldset class="gruppo"><legend>Telefoni ed e-mail</legend>

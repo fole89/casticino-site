@@ -236,8 +236,8 @@ async function paginaGestione(c) {
     <h1>Gestione spese gite</h1>
     ${avvisoProva()}
     <section><h2>Quote e spese</h2>
-      <table class="totali"><thead><tr><th scope="col">Anno della gita</th><th scope="col">Quote ricevute</th><th scope="col">Spese versate</th></tr></thead><tbody>${[anno, anno - 1].map((a) => html`
-        <tr><th scope="row">${a}</th><td>${franchi(quote.get(a) || 0)}</td><td>${franchi(versate.get(a)?.totale || 0)}</td></tr>`)}</tbody></table>
+      <div class="scorre stretta" tabindex="0" role="region" aria-label="Quote e spese"><table class="totali"><thead><tr><th scope="col">Anno della gita</th><th scope="col">Quote ricevute</th><th scope="col">Spese versate</th></tr></thead><tbody>${[anno, anno - 1].map((a) => html`
+        <tr><th scope="row">${a}</th><td>${franchi(quote.get(a) || 0)}</td><td>${franchi(versate.get(a)?.totale || 0)}</td></tr>`)}</tbody></table></div>
     </section>
     ${approva(io) ? fasi : fasi.reverse()}
     ${concluse.length ? html`

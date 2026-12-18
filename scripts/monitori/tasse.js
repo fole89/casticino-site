@@ -240,8 +240,8 @@ async function paginaGestione(c) {
     ${avvisoProva()}
     <section><h2>Stagioni</h2>
       ${stagioni.length ? html`
-      <table class="totali"><thead><tr><th scope="col">Da versare entro</th><th scope="col">Gite</th><th scope="col">Dichiarato</th><th scope="col">Ricevuto</th></tr></thead><tbody>${stagioni.map(([entro, x]) => html`
-        <tr><th scope="row">${dataCh(entro)}</th><td>${x.length}</td><td>${franchi(somma(x))}</td><td>${franchi(somma(x.filter((y) => ricevuti.has(y.versamento))))}</td></tr>`)}</tbody></table>` : html`<p class="muted">Ancora nessuna gita.</p>`}
+      <div class="scorre stretta" tabindex="0" role="region" aria-label="Stagioni"><table class="totali"><thead><tr><th scope="col">Da versare entro</th><th scope="col">Gite</th><th scope="col">Dichiarato</th><th scope="col">Ricevuto</th></tr></thead><tbody>${stagioni.map(([entro, x]) => html`
+        <tr><th scope="row">${dataCh(entro)}</th><td>${x.length}</td><td>${franchi(somma(x))}</td><td>${franchi(somma(x.filter((y) => ricevuti.has(y.versamento))))}</td></tr>`)}</tbody></table></div>` : html`<p class="muted">Ancora nessuna gita.</p>`}
       <form method="post" action="/gestione/quota/aggiorna"><button>Aggiorna le gite dal programma</button></form>
     </section>
     <section><h2>Versamenti da controllare (${aperti.length})</h2>

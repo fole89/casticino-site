@@ -36,7 +36,7 @@ export async function paginaRiepilogo(c) {
     magazzino ? env.NOLEGGIO.riepilogo() : [], magazzino ? totali(env, "comande") : niente, fondo ? totali(env, "rimborsi") : niente]);
   const anni = [...new Set([...uscite.map((x) => x.anno), ...comande.keys(), ...rimborsi.keys()])].sort((a, b) => b - a);
   const riga = (...celle) => html`<tr>${celle.map((x, i) => i ? html`<td>${x}</td>` : html`<th scope="row">${x}</th>`)}</tr>`;
-  const tabella = (titoli, righe) => html`<table class="totali"><thead><tr>${titoli.map((t) => html`<th scope="col">${t}</th>`)}</tr></thead><tbody>${righe}</tbody></table>`;
+  const tabella = (titoli, righe) => html`<div class="scorre stretta" tabindex="0" role="region" aria-label="${titoli[0]}"><table class="totali"><thead><tr>${titoli.map((t) => html`<th scope="col">${t}</th>`)}</tr></thead><tbody>${righe}</tbody></table></div>`;
 
   const anno = (a) => {
     const suoi = uscite.filter((x) => x.anno === a), co = comande.get(a), ri = rimborsi.get(a);

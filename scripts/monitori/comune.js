@@ -327,12 +327,16 @@ export const temiGestione = (io, conti = {}) => GESTIONE.map(({ tema, unica, voc
 
 const dentro = (url, via) => url.pathname === via || url.pathname.startsWith(`${via}/`);
 
+// pagine con un elenco proprio dentro una voce del menu: nel percorso fanno da passo intermedio
+const INTERMEDI = [["/gestione/persone-sito/capigita", "Capigita"], ["/gestione/persone-sito/guardiani", "Contatti delle capanne"], ["/redazione/capanne", "Testi guardiani"]];
+
 // il percorso in cima alle pagine, come sul sito
 function percorso(url, titolo, gestione) {
   const mia = PERSONALI.find(([via]) => dentro(url, via)), tema = !mia && gestione.find((t) => t.voci.some((v) => dentro(url, v.via)));
   if (!mia && !tema) return "";
   const sua = tema && tema.voci.find((v) => dentro(url, v.via));
   const passi = [["/", "Area riservata"], ...(mia ? [...(mia[4] ? [["", mia[4]]] : []), [mia[0], mia[1]]] : tema.unica ? [[sua.via, tema.tema]] : [["", tema.tema], [sua.via, sua.nome]])];
+  for (const [via, nome] of INTERMEDI) if (url.pathname.startsWith(`${via}/`) && !passi.some(([v]) => v === via)) passi.push([via, nome]);
   const fondo = passi.at(-1)[0];
   if (url.pathname !== fondo) passi.push(["", titolo]);
   else passi.at(-1)[0] = "";
@@ -701,4 +705,5 @@ th{overflow-wrap:normal;font-size:14px;color:var(--muted)}
 .scorre{overflow-x:auto}
 .qr{display:block;width:min(100%,300px);height:auto;margin-bottom:24px;border:1px solid var(--line)}
 .scorre table{min-width:640px}
+.scorre.stretta table{min-width:0}   /* tabelle piccole (totali): scorrono solo se proprio non ci stanno */
 `;
