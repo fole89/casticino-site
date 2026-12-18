@@ -402,7 +402,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F0F2F0;color:#121816;
 .giorno.fuori{background:transparent;color:transparent}
 .giorno small{float:right;font-size:inherit;background:#E2E6E2;padding:0 3px}
 .barre{flex:none;grid-auto-rows:minmax(clamp(16px,2.8vh,30px),auto);align-content:start;overflow:hidden}
-.barra{display:flex;flex-direction:column;justify-content:center;min-width:0;margin:1px 2px;padding:2px 6px;background:var(--colore);color:#fff;text-decoration:none;font-size:clamp(10px,.8vw,16px);font-weight:650;line-height:1.12;overflow:hidden}
+.barra{display:flex;flex-direction:column;justify-content:center;min-width:0;margin:1px 2px;padding:2px 6px;border-radius:5px;background:var(--colore);color:#fff;text-decoration:none;font-size:clamp(10px,.8vw,16px);font-weight:650;line-height:1.12;overflow:hidden}
 .barra span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .barra .capi{font-weight:450;font-size:.92em;opacity:.92}
 .mese.fitto .barra{font-size:clamp(9px,.68vw,14px);padding:1px 5px}
@@ -451,7 +451,8 @@ const STILE = `
 .pg-giorni span.pg-fuori{color:transparent}
 .pg-barre{grid-auto-rows:auto;padding:3px 0 6px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
 .pg-mese>:last-child{border-bottom:1px solid var(--line)}
-.pg-barra{display:flex;flex-direction:column;justify-content:center;min-width:0;margin:2px 3px;padding:5px 9px;color:#fff;text-decoration:none;font-size:13px;font-weight:650;line-height:1.3;overflow:hidden}
+/* le gite sono l'unica cosa arrotondata dell'area: si distinguono meglio dalla griglia */
+.pg-barra{display:flex;flex-direction:column;justify-content:center;min-width:0;margin:2px 3px;padding:5px 9px;border-radius:6px;color:#fff;text-decoration:none;font-size:13px;font-weight:650;line-height:1.3;overflow:hidden}
 .pg-barra:hover{filter:brightness(.88);color:#fff}
 .pg-barra span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pg-barra span+span{font-weight:450;opacity:.92}
