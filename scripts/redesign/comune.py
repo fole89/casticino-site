@@ -6,7 +6,7 @@ from capanne_de import HUTS_DE
 from capanne_en import HUTS_EN
 from capanne_fr import HUTS_FR
 from news_util import webp_size
-from shared import GITE, L, LINGUA, PAGINE_LINGUA, TRADUZIONI, asset, de, en, fr, senza_lingua, footer, head, img, in_sottocartella, nav, page_hero, pic, social, subnav, t, tr
+from shared import GITE, L, LINGUA, PAGINE_LINGUA, TRADUZIONI, asset, de, en, fr, senza_lingua, footer, head, img, in_sottocartella, nav, page_hero, pic, social, t, tr
 
 
 # Programma gite su Droptour già filtrato per gruppo o per tipo di attività (i link dei singoli corsi cambiano ogni anno)

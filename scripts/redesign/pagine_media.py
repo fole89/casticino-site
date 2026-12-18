@@ -133,9 +133,7 @@ def news():
 {gruppi}
 </div>
 </section>
-</div>
-
-{subnav(NM_MENU(), L("news.html"))}"""
+</div>"""
     return sezione_page("news.html", "News | CAS Ticino", tr(
         "Le notizie della Sezione Ticino del Club Alpino Svizzero: serate, eventi, corsi, avvisi di sicurezza e vita delle capanne.",
         "Die Meldungen der SAC-Sektion Ticino (italienisch): Abende, Anlässe, Kurse, Sicherheitshinweise und das Leben in den Hütten.",
@@ -213,9 +211,7 @@ def foto():
 <button type="button" class="btn btn--secondary" id="load-more" hidden>{tr("Carica altre gite", "Weitere Touren laden", "Load more trips", "Charger d’autres courses")}</button>
 </div>
 </div>
-</section>
-
-{subnav(NM_MENU(), L("foto.html"))}"""
+</section>"""
     return sezione_page("foto.html", tr("Foto e resoconti delle gite", "Fotos und Tourenberichte", "Photos and trip reports", "Photos et récits des courses") + " | CAS Ticino", tr(
         "Le foto delle ultime gite della Sezione Ticino del Club Alpino Svizzero, con i resoconti dei capigita.",
         "Die Fotos der letzten Touren der SAC-Sektion Ticino, mit den Berichten der Tourenleitenden (italienisch).",
@@ -285,9 +281,7 @@ def annuari():
 {chr(10).join(pub_card(x, f"{nome} {x['anno']}") for x in altri)}
 </div>
 </div>
-</section>
-
-{subnav(NM_MENU(), L("annuari.html"))}"""
+</section>"""
     return sezione_page("annuari.html", titolo + " | CAS Ticino", tr(
         "Gli annuari della Sezione Ticino del Club Alpino Svizzero da scaricare in PDF.",
         "Die Jahrbücher der SAC-Sektion Ticino als PDF zum Herunterladen (italienisch).",
@@ -318,9 +312,7 @@ def informazione():
 {pub_feature(ultimo, quando(ultimo), tr("Il numero più recente del bollettino ufficiale della Sezione Ticino.", "Die neueste Ausgabe des offiziellen Mitteilungsblatts der Sektion Ticino.", "The latest issue of the Ticino Section’s official bulletin.", "Le dernier numéro du bulletin officiel de la Section Ticino."))}
 {griglia}
 </div>
-</section>
-
-{subnav(NM_MENU(), L("informazione.html"))}"""
+</section>"""
     return sezione_page("informazione.html", "Informazione | CAS Ticino", tr(
         "Informazione, il bollettino ufficiale della Sezione Ticino del Club Alpino Svizzero, da scaricare in PDF.",
         "«Informazione», das offizielle Mitteilungsblatt der SAC-Sektion Ticino, als PDF zum Herunterladen (italienisch).",

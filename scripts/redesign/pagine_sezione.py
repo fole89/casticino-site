@@ -64,9 +64,7 @@ def introduzione():
 </article>
 </div>
 </div>
-</section>
-
-{subnav("La Sezione", "introduzione.html")}"""
+</section>"""
     return page("introduzione.html", "La sezione | CAS Ticino",
                 "La Sezione Ticino del Club Alpino Svizzero: fondata nel 1886, quasi 3000 soci, sei capanne, corsi, gite e attività per tutte le età.",
                 body, og="paesaggi/gruppo-ghiacciaio-2000")
@@ -206,9 +204,7 @@ def comitato():
 {chr(10).join(people)}
 </div>
 </div>
-</section>
-
-{subnav(tr("La Sezione", "Die Sektion", "The Section", "La Section"), L("comitato.html"))}"""
+</section>"""
     if de():
         return sezione_page("comitato.html", "Vorstand | CAS Ticino",
                             "Der Vorstand der Sektion Ticino des Schweizer Alpen-Clubs: Präsident, Vizepräsident, Sekretärin und Verantwortliche, mit Kontakten.", body)
@@ -288,9 +284,7 @@ def organizzazione():
 <div class="container">
 {chr(10).join(depts)}
 </div>
-</section>
-
-{subnav(tr("La Sezione", "Die Sektion", "The Section", "La Section"), L("organizzazione.html"))}"""
+</section>"""
     if de():
         return sezione_page("organizzazione.html", "Organisation | CAS Ticino",
                             "Die fünf Ressorts der Sektion Ticino des SAC (Infrastruktur, Bergsport, Jugend, Senioren, Kommunikation) mit ihren Mitgliedern und Kontakten.", body)
@@ -399,9 +393,7 @@ def capigita():
 <div class="actions"><a class="btn btn--secondary" href="https://ssl.dropnet.ch/casticino/manager/touren/index.php" rel="noopener">{tx['portale']}</a><a class="btn btn--secondary" href="{DOC}promemoria/capigita.pdf">{tx['promemoria']}</a></div>
 </div>
 </div>
-</section>
-
-{subnav(tx["sezione"], L("capigita.html"))}"""
+</section>"""
     return sezione_page("capigita.html", f"{tx['titolo']} | CAS Ticino", tx["desc"].format(n=n), body)
 
 
@@ -444,9 +436,7 @@ def soccorso():
 <div class="actions"><a class="btn btn--secondary" href="https://www.alpinerettung.ch" rel="noopener">{tr("Soccorso Alpino Svizzero", "Alpine Rettung Schweiz", "Swiss Alpine Rescue", "Secours Alpin Suisse")}</a><a class="btn btn--secondary" href="https://www.rega.ch" rel="noopener">Rega</a></div>
 </div>
 </div>
-</section>
-
-{subnav(SEZ_MENU(), L("soccorso.html"))}"""
+</section>"""
     return sezione_page("soccorso.html", titolo + " | CAS Ticino", tr(
         "Il soccorso alpino del CAS Ticino nel Sottoceneri: numeri d’emergenza (Rega 1414, 144, 112) e la colonna di soccorso della sezione.",
         "Die Bergrettung der SAC-Sektion Ticino im Sottoceneri: Notrufnummern (Rega 1414, 144, 112) und die Rettungsstation der Sektion.",
@@ -509,9 +499,7 @@ def sede():
 </div>
 </section>
 
-{rubrica()}
-
-{subnav(SEZ_MENU(), L("sede.html"))}"""
+{rubrica()}"""
     return sezione_page("sede.html", f'{testo_campo(d, "titolo", semplice=True)} | CAS Ticino',
                         tr("Sede del CAS Ticino al Canvetto Luganese (Molino Nuovo), recapito postale, e-mail, biblioteca e coordinate bancarie.",
                            "Sitz des CAS Ticino im Canvetto Luganese (Molino Nuovo), Postadresse, E-Mail, Bibliothek und Bankverbindung.",
@@ -649,9 +637,7 @@ def storia():
 {tl}
 </ol>
 </div>
-</section>
-
-{subnav(tr("La Sezione", "Die Sektion", "The Section", "La Section"), L("storia.html"))}"""
+</section>"""
     if de():
         return sezione_page("storia.html", "Geschichte | CAS Ticino",
                             "Die Geschichte der Sektion Ticino des Schweizer Alpen-Clubs seit 1886: Gründung, Bergrettung, Expeditionen, Jugend- und Seniorengruppen, Hütten.", body)
@@ -724,9 +710,7 @@ def introduzione_tradotta():
 </article>
 </div>
 </div>
-</section>
-
-{subnav(tx["sezione"], f"{lang}/introduzione.html")}"""
+</section>"""
     return sezione_page("introduzione.html", tx["intro_title"], tx["intro_desc"], body, og="paesaggi/gruppo-ghiacciaio-2000")
 
 
@@ -858,9 +842,7 @@ def volontariato():
 <li><strong>Formez-vous</strong> : les cours avancés d’alpinisme, de ski de randonnée et d’escalade de la section préparent à mener une cordée et aux cours de chef de course du CAS central ou de moniteur Jeunesse+Sport.</li>
 <li><strong>Conduisez vos propres courses</strong>, avec le soutien du département sports de montagne, et restez à jour grâce aux cours de perfectionnement.</li>
 </ol>
-<p>Les activités de la section sont bénévoles ; les frais effectifs des chefs de course sont remboursés. Connaissez-vous déjà <a href="capigita.html">nos chefs de course</a> ?</p>""")) + f"""
-
-{subnav(SEZ_MENU(), L("volontariato.html"))}"""
+<p>Les activités de la section sont bénévoles ; les frais effectifs des chefs de course sont remboursés. Connaissez-vous déjà <a href="capigita.html">nos chefs de course</a> ?</p>""")) + f""""""
     body = body.replace('<section class="section"', '<section class="section section--fitta"')   # pagina lunga: meno spazio tra le sezioni
     return sezione_page("volontariato.html", titolo + " | CAS Ticino", tr(
         "Volontariato nel CAS Ticino: api operaie in capanna, capigita e aiuto-capigita, monitori G+S, capigita Senior, comunicazione ed eventi. Come cominciare.",

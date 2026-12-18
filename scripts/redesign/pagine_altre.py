@@ -45,9 +45,7 @@ def adesione():
 {facts(rows)}
 </div>
 </div>
-</section>
-
-{subnav(SEZ_MENU(), L("adesione.html"))}"""
+</section>"""
     return sezione_page("adesione.html", f'{testo_campo(d, "titolo", semplice=True)} | CAS Ticino',
                         tr("Diventa socio della Sezione Ticino del Club Alpino Svizzero: quote annuali per singoli, famiglie e giovani, e vantaggi per i soci.",
                            "Werden Sie Mitglied der Sektion Ticino des Schweizer Alpen-Clubs: Jahresbeiträge für Einzelne, Familien und Jugendliche, und die Vorteile für Mitglieder.",

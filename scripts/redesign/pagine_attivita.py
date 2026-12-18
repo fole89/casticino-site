@@ -215,8 +215,7 @@ def gite():
 </div>
 </section>
 
-{prima_di_partire()}
-{subnav("Attività", "gite.html") if it else ""}"""
+{prima_di_partire()}"""
     return pubblica(nome, page(nome, f"{titolo} | CAS Ticino", tr(
         "Il programma delle gite, dei corsi e degli eventi della Sezione Ticino del Club Alpino Svizzero, con le iscrizioni su Droptour.",
         "Das Programm der Touren, Kurse und Anlässe der Sektion Ticino des Schweizer Alpen-Clubs, mit Anmeldung auf Droptour.",
@@ -246,8 +245,7 @@ def gita_pagina():
 </aside>
 <div id="gita-dati"><noscript><p>{tr("Per vedere la gita serve JavaScript: la trovi nel", "Um die Tour zu sehen, braucht es JavaScript; Sie finden sie im", "JavaScript is needed to see the trip; you can find it in the", "JavaScript est nécessaire pour afficher la course ; vous la trouverez dans le")} <a href="{GITE_DROPTOUR}">{tr("programma su Droptour", "Programm auf Droptour", "programme on Droptour", "programme sur Droptour")}</a>.</p></noscript></div>
 </div>
-</section>
-{subnav("Attività", "gita.html") if it else ""}"""
+</section>"""
     return pubblica(nome, page(nome, f"{gita} | CAS Ticino", tr(
         "Dettagli di una gita della Sezione Ticino del CAS, con l’iscrizione su Droptour.",
         "Details einer Tour der Sektion Ticino des SAC, mit Anmeldung auf Droptour.",
@@ -355,9 +353,7 @@ def giovani():
 {facts(rows)}
 </div>
 </div>
-</section>
-
-{subnav(ATT_MENU(), L("giovani.html"))}"""
+</section>"""
     return sezione_page("giovani.html", titolo + " | CAS Ticino", tr(
         "Il gruppo giovani del CAS Ticino: arrampicata, sci alpinismo, campi e uscite per ragazze e ragazzi dai 2 ai 25 anni, con monitori e guide alpine.",
         "Die Jugendgruppe der SAC-Sektion Ticino: Klettern, Skitouren, Lager und Touren für Mädchen und Jungen von 2 bis 25 Jahren, mit Leitenden und Bergführern.",
@@ -460,9 +456,7 @@ def senior():
 {facts(rows)}
 </div>
 </div>
-</section>
-
-{subnav(ATT_MENU(), L("senior.html"))}"""
+</section>"""
     return sezione_page("senior.html", titolo + " | CAS Ticino", tr(
         "Il gruppo senior del CAS Ticino, dal 1940: escursioni il giovedì, gite di più giorni, mountain bike e racchette per soci dai 60 anni.",
         "Die Seniorengruppe der SAC-Sektion Ticino, seit 1940: Wanderungen am Donnerstag, mehrtägige Touren, Mountainbike und Schneeschuhe für Mitglieder ab 60.",
@@ -694,9 +688,7 @@ def corsi():
 </div>
 </section>
 
-{prima_di_partire()}
-
-{subnav(ATT_MENU(), L("corsi.html"))}"""
+{prima_di_partire()}"""
     return sezione_page("corsi.html", titolo + " | CAS Ticino", tr(
         "Corsi del CAS Ticino diretti da professionisti: sci alpinismo, racchette, tecnica di sci fuori pista, arrampicata e alpinismo.",
         "Kurse der SAC-Sektion Ticino mit Bergprofis: Skitouren, Schneeschuhtouren, Off-Piste-Skitechnik, Klettern und Hochtouren.",
@@ -926,9 +918,7 @@ def partecipare():
 <div class="actions"><a class="btn btn--secondary" href="{REGOLAMENTO_GITE}">{regolamento}</a><a class="btn btn--secondary" href="documenti.html">{tr("Altri documenti", "Weitere Dokumente", "More documents", "Autres documents")}</a></div>
 </div>
 </div>
-</section>
-
-{subnav(ATT_MENU(), L("partecipare.html"))}"""
+</section>"""
     body = body.replace('<section class="section"', '<section class="section section--fitta"')   # pagina lunga: meno spazio tra le sezioni
     return sezione_page("partecipare.html", titolo + " | CAS Ticino", tr(
         "Come partecipare alle gite del CAS Ticino: iscrizione e conferma su Droptour, requisiti, svolgimento, assicurazione, costi e foto, in breve dal regolamento gite.",

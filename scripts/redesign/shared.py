@@ -447,25 +447,6 @@ def page_hero(trail, title, lead, extra="", figure=None):
 </section>"""
 
 
-def subnav(group, current_page):
-    """Le altre pagine della stessa voce di menu (La Sezione, Attività)."""
-    for label, _, sub in menu():
-        if label == group:
-            cur = ' aria-current="page"'
-            links = "\n".join(f'<a href="{h}"{cur if h == current_page else ""}>{l}</a>'
-                              for l, h in sub if h.endswith(".html"))
-            # nome diverso dal titolo della pagina (es. Chi siamo = «La sezione»): due regioni con lo stesso nome confondono
-            return f"""<section class="section" aria-label="{group} – {tr('tutte le pagine', 'alle Seiten', 'all pages', 'toutes les pages')}">
-<div class="container subnav">
-<h2 class="label">{group}</h2>
-<div class="subnav-links">
-{links}
-</div>
-</div>
-</section>"""
-    raise KeyError(group)
-
-
 def in_sottocartella(page_html, su="../"):
     """Pagina pubblicata in una sottocartella (es. news/): i percorsi relativi salgono di un livello."""
     import re
