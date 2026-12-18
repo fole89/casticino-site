@@ -366,17 +366,17 @@ def giovani():
         body, og="attivita/giovani-3x4")
 
 
-CORSO_GIOVANI_GITA = "2242"   # numero Droptour del corso: l'iscrizione passa da gita.html
+CORSO_GIOVANI = GITE + "?gruppo=Giovani&tipo=COR"   # il programma gite con i corsi giovani: lì l'iscrizione su Droptour
 
 
 def corso_giovani():
-    """Corso di sci alpinismo OG e Junior (13-22 anni) sulla pagina Giovani, dalla news del 16.10.2026;
-    il volantino è in docs/corsi/sci-alpinismo-giovani/. Da aggiornare (o togliere) a fine corso."""
+    """Corso di sci alpinismo OG e Junior (13-22 anni) sulla pagina Giovani. Testo generico, che vale ogni anno: date, luoghi
+    e capigita dell'anno stanno nel programma (il PDF più recente in docs/corsi/sci-alpinismo-giovani/, link_programma())."""
     rows = [(tr("Quando", "Wann", "When", "Quand"), tr(
-                "Sabato 9 gennaio, sabato 23 gennaio, sabato e domenica 13-14 febbraio 2027.",
-                "Samstag, 9. Januar, Samstag, 23. Januar, Samstag und Sonntag, 13.–14. Februar 2027.",
-                "Saturday 9 January, Saturday 23 January, Saturday and Sunday 13–14 February 2027.",
-                "Samedi 9 janvier, samedi 23 janvier, samedi et dimanche 13-14 février 2027.")),
+                "In inverno, di regola tra gennaio e febbraio: alcune giornate e un fine settimana.",
+                "Im Winter, in der Regel zwischen Januar und Februar: einige Tage und ein Wochenende.",
+                "In winter, usually between January and February: a few single days and a weekend.",
+                "En hiver, en général entre janvier et février : quelques journées et un week-end.")),
             (tr("Per chi", "Für wen", "Who for", "Pour qui"), tr(
                 "Gruppi OG e Junior, dai 13 ai 22 anni. Difficoltà tecnica AD.",
                 "Gruppen JO und Junior, von 13 bis 22 Jahren. Technische Schwierigkeit ZS.",
@@ -387,25 +387,23 @@ def corso_giovani():
                 "Die Fahrt mit dem öffentlichen Verkehr bis zum Ausgangsort und, fürs Wochenende, die allfällige Übernachtung.",
                 "Public transport to the starting point and, for the weekend, any overnight stay.",
                 "Le transport public jusqu’au lieu de la course et, pour le week-end, l’éventuelle nuitée.")),
-            (tr("Capigita", "Tourenleitung", "Leaders", "Chefs de course"),
-                'Jacopo Soldini, <a class="num" href="tel:+41787704270">078 770 42 70</a><br>'
-                'Nicola Martinoni, <a class="num" href="tel:+41794391691">079 439 16 91</a>'),
             (tr("Iscrizione", "Anmeldung", "Registration", "Inscription"), tr(
-                "Dal 4 ottobre al 6 dicembre 2026, su Droptour.",
-                "Vom 4. Oktober bis 6. Dezember 2026, auf Droptour.",
-                "From 4 October to 6 December 2026, on Droptour.",
-                "Du 4 octobre au 6 décembre 2026, sur Droptour.")
-                + " " + link_programma("sci-alpinismo-giovani"))]
+                "Su Droptour, di regola da ottobre a inizio dicembre. Date, luoghi e capigita dell’anno sono nel programma.",
+                "Auf Droptour, in der Regel von Oktober bis Anfang Dezember. Daten, Orte und Tourenleitung des Jahres stehen im Programm.",
+                "On Droptour, usually from October to early December. Dates, places and leaders for the year are in the programme.",
+                "Sur Droptour, en général d’octobre à début décembre. Dates, lieux et chefs de course de l’année figurent dans le programme.")
+                + " " + (link_programma("sci-alpinismo-giovani") or tr("Il programma del prossimo corso è in preparazione.", "Das Programm des nächsten Kurses ist in Vorbereitung.",
+                                                                    "The programme for the next course is in preparation.", "Le programme du prochain cours est en préparation.")))]
     return f"""<section class="section--surface" id="corso-sci-alpinismo" aria-labelledby="corso-giovani-h">
 <div class="container detail">
 <div class="detail-intro">
-<span class="label">{tr("Inverno 2027", "Winter 2027", "Winter 2027", "Hiver 2027")}</span>
+<span class="label">{tr("Inverno", "Winter", "Winter", "Hiver")}</span>
 <h2 id="corso-giovani-h" class="h2">{tr("Corso di sci alpinismo", "Skitourenkurs", "Ski touring course", "Cours de ski de randonnée")}</h2>
 <p>{tr("Le basi dello sci alpinismo: tecnica di progressione, conoscenza della neve e uso di ARTVA, pala e sonda. Per divertirsi, vivere ai ritmi della montagna, muoversi in sicurezza e diventare via via più autonomi, rispettando la natura e gli altri.",
        "Die Grundlagen des Skitourengehens: Aufstiegstechnik, Schneekunde und der Umgang mit LVS, Schaufel und Sonde. Um Spass zu haben, im Rhythmus der Berge zu leben, sich sicher zu bewegen und nach und nach selbständiger zu werden, mit Respekt vor der Natur und den anderen.",
        "The basics of ski touring: skinning technique, snow knowledge and using transceiver, shovel and probe. To have fun, live at the mountains’ pace, move safely and gradually become more independent, respecting nature and each other.",
        "Les bases du ski de randonnée : technique de progression, connaissance de la neige et utilisation du DVA, de la pelle et de la sonde. Pour s’amuser, vivre au rythme de la montagne, évoluer en sécurité et devenir peu à peu plus autonome, dans le respect de la nature et des autres.")}</p>
-<div class="actions"><a class="btn btn--primary" href="gita.html?id={CORSO_GIOVANI_GITA}">{tr("Iscriviti", "Anmelden", "Register", "S’inscrire")} <span class="arrow" aria-hidden="true">→</span></a></div>
+<div class="actions"><a class="btn btn--primary" href="{CORSO_GIOVANI}">{tr("Iscriviti", "Anmelden", "Register", "S’inscrire")} <span class="arrow" aria-hidden="true">→</span></a></div>
 </div>
 <div data-reveal>
 {facts(rows)}
@@ -761,7 +759,7 @@ def prima_di_partire():
 </section>"""
 
 
-REGOLAMENTO_GITE = DOC + "statuto-visione/regolamento-gite-2026.pdf"
+REGOLAMENTO_GITE = DOC + "statuto-visione/regolamento-gite.pdf"
 
 
 def partecipare():
@@ -921,10 +919,10 @@ def partecipare():
 <section class="section" aria-label="{tr("Regolamento gite", "Tourenreglement", "Trip regulations", "Règlement des courses")}">
 <div class="container">
 <div class="callout">
-<p>{tr("<strong>Questa pagina riassume il regolamento gite</strong> approvato dal comitato il 31 marzo 2026. Vale per tutte le gite della sezione, compresi i gruppi Senior e giovani; per i corsi alcune regole possono cambiare.",
-       "<strong>Diese Seite fasst das Tourenreglement zusammen</strong>, das der Vorstand am 31. März 2026 genehmigt hat. Es gilt für alle Touren der Sektion, auch für die Senioren- und die Jugendgruppe; für Kurse können einzelne Regeln abweichen. Massgebend ist der italienische Text.",
-       "<strong>This page summarises the trip regulations</strong> approved by the committee on 31 March 2026. They apply to all the section’s trips, including the seniors and youth groups; some rules may differ for courses. The Italian text is binding.",
-       "<strong>Cette page résume le règlement des courses</strong> approuvé par le comité le 31 mars 2026. Il s’applique à toutes les courses de la section, y compris les groupes Seniors et jeunesse ; pour les cours, certaines règles peuvent changer. Le texte italien fait foi.")}</p>
+<p>{tr("<strong>Questa pagina riassume il regolamento gite</strong> approvato dal comitato. Vale per tutte le gite della sezione, compresi i gruppi Senior e giovani; per i corsi alcune regole possono cambiare.",
+       "<strong>Diese Seite fasst das Tourenreglement zusammen</strong>, das der Vorstand genehmigt hat. Es gilt für alle Touren der Sektion, auch für die Senioren- und die Jugendgruppe; für Kurse können einzelne Regeln abweichen. Massgebend ist der italienische Text.",
+       "<strong>This page summarises the trip regulations</strong> approved by the committee. They apply to all the section’s trips, including the seniors and youth groups; some rules may differ for courses. The Italian text is binding.",
+       "<strong>Cette page résume le règlement des courses</strong> approuvé par le comité. Il s’applique à toutes les courses de la section, y compris les groupes Seniors et jeunesse ; pour les cours, certaines règles peuvent changer. Le texte italien fait foi.")}</p>
 <div class="actions"><a class="btn btn--secondary" href="{REGOLAMENTO_GITE}">{regolamento}</a><a class="btn btn--secondary" href="documenti.html">{tr("Altri documenti", "Weitere Dokumente", "More documents", "Autres documents")}</a></div>
 </div>
 </div>

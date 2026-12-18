@@ -61,7 +61,7 @@ def introduzione():
 <article class="pillar pillar--dark pillar--wide">
 <h3>Statuto, visione e strategia, organigramma</h3>
 <p>I documenti di riferimento della sezione. Altri documenti utili sono disponibili nella pagina <a href="documenti.html">Documenti</a>.</p>
-<div class="actions"><a class="btn btn--primary" href="{DOC}statuto-visione/statuto-2025.pdf">Statuto <span class="arrow" aria-hidden="true">→</span></a><a class="btn btn--ghost-dark" href="{DOC}statuto-visione/visione-strategia-2025.pdf">Visione e strategia</a><a class="btn btn--ghost-dark" href="{DOC}statuto-visione/organigramma-2025.pdf">Organigramma</a></div>
+<div class="actions"><a class="btn btn--primary" href="{DOC}statuto-visione/statuto.pdf">Statuto <span class="arrow" aria-hidden="true">→</span></a><a class="btn btn--ghost-dark" href="{DOC}statuto-visione/visione-strategia.pdf">Visione e strategia</a><a class="btn btn--ghost-dark" href="{DOC}statuto-visione/organigramma.pdf">Organigramma</a></div>
 </article>
 </div>
 </div>
@@ -799,7 +799,7 @@ def introduzione_tradotta():
 <article class="pillar pillar--dark pillar--wide">
 <h3>{tx['doc_h']}</h3>
 <p>{tx['doc_p']}</p>
-<div class="actions"><a class="btn btn--primary" href="{DOC}statuto-visione/statuto-2025.pdf">{tx['statuto']} <span class="arrow" aria-hidden="true">→</span></a><a class="btn btn--ghost-dark" href="{DOC}statuto-visione/visione-strategia-2025.pdf">{tx['visione']}</a><a class="btn btn--ghost-dark" href="{DOC}statuto-visione/organigramma-2025.pdf">{tx['organigramma']}</a></div>
+<div class="actions"><a class="btn btn--primary" href="{DOC}statuto-visione/statuto.pdf">{tx['statuto']} <span class="arrow" aria-hidden="true">→</span></a><a class="btn btn--ghost-dark" href="{DOC}statuto-visione/visione-strategia.pdf">{tx['visione']}</a><a class="btn btn--ghost-dark" href="{DOC}statuto-visione/organigramma.pdf">{tx['organigramma']}</a></div>
 </article>
 </div>
 </div>

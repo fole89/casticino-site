@@ -132,10 +132,10 @@ def link():
                 "Link utili per la montagna: meteo e bollettini valanghe, condizioni, cartine, società alpinistiche ticinesi, formazione e soccorso.",
                 body)
 DOCS = [
-    ("La sezione", [("Statuto", DOC + "statuto-visione/statuto-2025.pdf"),
-                    ("Visione e strategia", DOC + "statuto-visione/visione-strategia-2025.pdf"),
-                    ("Organigramma", DOC + "statuto-visione/organigramma-2025.pdf"),
-                    ("Regolamento gite", DOC + "statuto-visione/regolamento-gite-2026.pdf")]),
+    ("La sezione", [("Statuto", DOC + "statuto-visione/statuto.pdf"),
+                    ("Visione e strategia", DOC + "statuto-visione/visione-strategia.pdf"),
+                    ("Organigramma", DOC + "statuto-visione/organigramma.pdf"),
+                    ("Regolamento gite", DOC + "statuto-visione/regolamento-gite.pdf")]),
     ("Scale di difficoltà", [("Arrampicata sportiva", DOC + "scale-difficolta/arrampicata-sportiva.pdf"),
                              ("Alpinismo", DOC + "scale-difficolta/alpinismo.pdf"),
                              ("Arrampicata artificiale", DOC + "scale-difficolta/arrampicata-artificiale.pdf"),
@@ -149,7 +149,7 @@ DOCS = [
                     ("Tecnica alpina", DOC + "promemoria/tecnica-alpina.pdf"),
                     ("Incidente valanga e ARVA", DOC + "promemoria/incidente-valanga-arva.pdf"),
                     ("Promemoria capigita", DOC + "promemoria/capigita.pdf"),
-                    ("Istruzioni DropTour", DOC + "promemoria/istruzioni-droptour-2026.pdf")]),
+                    ("Istruzioni DropTour", DOC + "promemoria/istruzioni-droptour.pdf")]),
     ("Pianificazione", [("Formulario pianificazione gite estive", DOC + "moduli/pianificazione-gite-estive.pdf"),
                         ("Cartine CH 1:25 000", DOC + "cartine/carte-nazionali-25000.pdf"),
                         ("Cartine CH 1:50 000", DOC + "cartine/carte-nazionali-50000.pdf"),
