@@ -7,7 +7,7 @@
 //   /gestione/persone-sito                           comitato, dicasteri e capigita (ruolo «amministrazione»): elenco
 //   /gestione/persone-sito/<gruppo>                  comitato o un dicastero, tutte le persone in un modulo
 //   /gestione/persone-sito/capigita[/<nome>|/nuova]  i capigita, uno per uno
-//   /gestione/persone-sito/guardiani[/<capanna>]     i guardiani, come /redazione/capanne (anteprima: /gestione/persone-sito/anteprima)
+//   /gestione/persone-sito/guardiani[/<capanna>]     contatti delle capanne: «Senti il guardiano prima di partire» (nomi, telefoni, e-mail)
 //   /redazione/modifiche                             chi ha pubblicato cosa
 //   /redazione/anteprima                             la news o il testo come apparirà, senza pubblicare niente
 // Le pagine funzionano anche senza JavaScript: redazione-browser.js aggiunge i pulsanti del testo e rimpicciolisce le foto.
@@ -61,7 +61,7 @@ const RACCOLTE = {
   capanne: {
     percorso: (voce) => Object.hasOwn(CAPANNE, voce) && !SENZA_GUARDIANI.includes(voce) ? `data/testi/capanne/${voce}.json` : null,
     modifica: "Guardiani", rientro: 2, cosa: ["", "Modificati guardiani"], nome: (d, voce) => CAPANNE[voce],
-    elenco: elencoCapanne("/redazione/capanne"), campi: campiGuardiani, bozza: bozzaGuardiani, controlla: controllaGuardiani, carica: caricaGuardiani, anteprima: true,
+    elenco: elencoCapanne, campi: campiGuardiani, bozza: bozzaGuardiani, controlla: controllaGuardiani, carica: caricaGuardiani, anteprima: true,
   },
   persone: {
     percorso: (voce) => Object.hasOwn(GRUPPI, voce) ? `data/persone/${voce}.json` : null,
@@ -74,6 +74,12 @@ const RACCOLTE = {
     nuova: "Nuovo capogita", modifica: "Capogita", rientro: 1, cosa: ["Nuovo capogita", "Modificato capogita", "Tolto capogita"],
     nome: (d, voce) => (d[SCRITTO] || trovaCapogita(d, voce) || {}).nome, elimina: domandaCapogita,
     svuota: togliCapogita, elenco: elencoCapigita, campi: campiCapogita, bozza: bozzaCapogita, controlla: controllaCapogita, carica: caricaCapogita,
+  },
+  // «Senti il guardiano prima di partire» sulla pagina della capanna (contatti_capanna() in scripts/redesign/pagine_capanne.py)
+  contatti: {
+    percorso: (voce) => Object.hasOwn(CAPANNE, voce) ? `data/testi/contatti/${voce}.json` : null,
+    modifica: "Contatti della capanna", rientro: 2, cosa: ["", "Modificati contatti"], nome: (d, voce) => CAPANNE[voce],
+    elenco: elencoContatti, campi: campiContatti, bozza: bozzaContatti, controlla: controllaContatti,
   },
 };
 
@@ -101,16 +107,12 @@ export async function personeSito(c) {
   const [voce, sotto, altro] = c.url.pathname.split("/").slice(3);
   if (altro !== undefined) throw new Errore("Pagina non trovata.", 404);
   if (voce === "capigita") return raccolta(c, "capigita", sotto);
-  if (voce === "guardiani") return raccolta(c, "guardiani", sotto);
-  if (voce === "anteprima" && sotto === undefined && c.request.method === "POST") return anteprima(c);
+  if (voce === "guardiani") return raccolta(c, "contatti", sotto);
   if (sotto !== undefined) throw new Errore("Pagina non trovata.", 404);
   return raccolta(c, "persone", voce);
 }
 
-const DOVE = { mercatino: "/gestione/mercatino", persone: "/gestione/persone-sito", capigita: "/gestione/persone-sito/capigita", guardiani: "/gestione/persone-sito/guardiani" };
-// i guardiani anche in «Persone sul sito»: stessa raccolta della redazione, ma si torna lì e l'anteprima passa da lì
-RACCOLTE.guardiani = { ...RACCOLTE.capanne, elenco: elencoCapanne(DOVE.guardiani) };
-const ANTEPRIMA = { guardiani: "/gestione/persone-sito/anteprima" };
+const DOVE = { mercatino: "/gestione/mercatino", persone: "/gestione/persone-sito", capigita: "/gestione/persone-sito/capigita", contatti: "/gestione/persone-sito/guardiani" };
 const dove = (sezione) => DOVE[sezione] || `/redazione/${sezione}`;
 
 async function raccolta(c, sezione, voce) {
@@ -178,7 +180,7 @@ function mostra(c, sezione, r, voce, d, sha, errore = "", stato = 200) {
       ${r.campi(c, d, voce)}
       <div class="azioni">
         <button class="primario" name="azione" value="pubblica">Pubblica</button>
-        ${r.anteprima ? html`<button name="sezione" value="${sezione}" formaction="${ANTEPRIMA[sezione] || "/redazione/anteprima"}" formtarget="_blank" formnovalidate>Anteprima</button>` : ""}
+        ${r.anteprima ? html`<button name="sezione" value="${sezione}" formaction="/redazione/anteprima" formtarget="_blank" formnovalidate>Anteprima</button>` : ""}
         <a href="${dove(sezione)}">Annulla</a>
       </div>
     </form>
@@ -536,13 +538,12 @@ function svuotaAvviso(d) {
 
 const DOVE_GUARDIANI = "assets/img/guardiani", MAX_PERSONE = 6;
 
-// base: da dove si aprono (redazione o «Persone sul sito»)
-function elencoCapanne(base) {
-  return (c) => pagina(c, "Testi guardiani", html`
+function elencoCapanne(c) {
+  return pagina(c, "Testi guardiani", html`
     <h1>Testi guardiani</h1>
     <p>«Chi vi accoglie», sulla pagina di ogni capanna: una foto con il testo e, se serve, le persone con la loro piccola foto.</p>
     <ul class="elenco">${Object.entries(CAPANNE).filter(([k]) => !SENZA_GUARDIANI.includes(k)).map(([k, nome]) => html`
-      <li><a href="${base}/${k}">${nome}</a></li>`)}</ul>`);
+      <li><a href="/redazione/capanne/${k}">${nome}</a></li>`)}</ul>`);
 }
 
 function campiGuardiani(c, d, voce) {
@@ -655,13 +656,13 @@ async function elencoPersone(c) {
   const quante = (n) => n === 1 ? "1 persona" : `${n} persone`;
   return pagina(c, "Persone sul sito", html`
     <h1>Persone sul sito</h1>
-    <p class="lead">Nomi, ruoli e foto delle pagine Comitato, Organizzazione e Capigita, e i guardiani delle capanne. Ogni modifica è sul sito in un paio di minuti; i ruoli si traducono da soli.</p>
+    <p class="lead">Nomi, ruoli e foto delle pagine Comitato, Organizzazione e Capigita, e i contatti dei guardiani delle capanne. Ogni modifica è sul sito in un paio di minuti; i ruoli si traducono da soli.</p>
     <section><h2>La sezione</h2>
       <ul class="elenco">${chiavi.map((k, i) => html`
         <li><a href="/gestione/persone-sito/${k}">${GRUPPI[k]}</a> <span class="muted">${file[i] ? quante(file[i].dati.persone.length) : "manca il file"}</span></li>`)}</ul>
     </section>
     <section><h2>Capanne</h2>
-      <ul class="elenco"><li><a href="/gestione/persone-sito/guardiani">Guardiani</a> <span class="muted">«Chi vi accoglie» di ogni capanna: foto, testo e persone</span></li></ul>
+      <ul class="elenco"><li><a href="/gestione/persone-sito/guardiani">Guardiani</a> <span class="muted">«Senti il guardiano prima di partire»: nomi, telefoni ed e-mail</span></li></ul>
     </section>
     <section><h2>Capigita</h2>
       <ul class="elenco"><li><a href="/gestione/persone-sito/capigita">Capigita</a> <span class="muted">${file.at(-1) ? quante(file.at(-1).dati.capigita.length) : "manca il file"}</span></li></ul>
@@ -816,6 +817,76 @@ async function caricaCapogita(f, d) {
     p.foto = nuova.percorso;
   }
   return [d, caricati];
+}
+
+// ---------------- contatti delle capanne: «Senti il guardiano prima di partire»
+
+// come ETICHETTE_CONTATTI e TIPI_RECAPITO in scripts/redesign/pagine_capanne.py, che le traduce
+const ETICHETTE = ["Guardiano", "Guardiana", "Guardiani", "Responsabile"];
+const TIPI_RECAPITO = ["Telefono capanna", "Telefono", "Cellulare", "Prenotazioni", "E-mail"];
+const MAX_RECAPITI = 8;
+const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i, TELEFONO = /^\+?[0-9 ().\/-]{6,25}$/;
+
+async function elencoContatti(c) {
+  const chiavi = Object.keys(CAPANNE), file = await leggiFile(c.env, chiavi.map((k) => `data/testi/contatti/${k}.json`));
+  return pagina(c, "Contatti delle capanne", html`
+    <h1>Contatti delle capanne</h1>
+    <p class="lead">Il riquadro «Senti il guardiano prima di partire» sulla pagina di ogni capanna: chi sono, telefoni ed e-mail. Foto e testo «Chi vi accoglie» li cura la redazione.</p>
+    <ul class="elenco">${chiavi.map((k, i) => html`
+      <li><a href="/gestione/persone-sito/guardiani/${k}">${CAPANNE[k]}</a> <span class="muted">${file[i] ? file[i].dati.nomi.join(", ") : "manca il file"}</span></li>`)}</ul>`);
+}
+
+function campiContatti(c, d, voce) {
+  return html`
+    <p class="dove">${CAPANNE[voce]}</p>
+    ${scelta("Chi sono", "etichetta", d.etichetta, ETICHETTE, "La parola prima dei nomi; nelle altre lingue si traduce da sola.")}
+    ${area("Nomi", "nomi", (d.nomi || []).join("\n"), { righe: 3, max: 400, richiesto: true, aiuto: "Uno per riga, come devono apparire. Sul sito diventano «Anna e Paolo»." })}
+    <fieldset class="gruppo"><legend>Telefoni ed e-mail</legend>
+      <small>Nell’ordine della pagina: per spostarne uno cambia il suo numero. I telefoni si toccano per chiamare, le e-mail per scrivere.</small>
+      ${(d.recapiti || []).map((r, i) => campiRecapito(r, i))}
+      ${campiRecapito({}, -1)}
+    </fieldset>`;
+}
+
+function campiRecapito(r, i) {
+  return html`
+      <div class="allegato"${i < 0 ? crudo(' data-ripeti="Aggiungi un altro recapito"') : ""}>
+        ${scelta(i < 0 ? "Aggiungi: tipo" : "Tipo", "recapito_tipo", r.tipo || "Telefono", TIPI_RECAPITO)}
+        ${campo("Numero o e-mail", "recapito_valore", r.valore, { max: 100, aiuto: i < 0 ? "Es. «+41 91 867 15 44» o «capanna@casticino.ch»." : "" })}
+        <input type="hidden" name="recapito_n" value="${i < 0 ? "" : i}">
+        ${campo("Nota (facoltativa)", "recapito_nota", r.nota, { max: 100, aiuto: i < 0 ? "Tra parentesi dopo il numero, es. «da metà giugno a metà ottobre». Si traduce da sola." : "" })}
+        ${campo("Posizione", "recapito_posizione", i < 0 ? "" : String(i + 1), { tipo: "number", aiuto: i < 0 ? "Vuoto: in fondo." : "" })}
+        ${i < 0 ? "" : html`<label class="spunta"><input type="checkbox" name="recapito_togli" value="${i}"> Togli questo recapito</label>`}
+      </div>`;
+}
+
+function bozzaContatti(f, d) {
+  const tipi = f.getAll("recapito_tipo"), valori = f.getAll("recapito_valore"), note = f.getAll("recapito_nota"), numeri = f.getAll("recapito_n");
+  const posizioni = f.getAll("recapito_posizione"), togli = f.getAll("recapito_togli"), vecchi = d.recapiti || [];
+  const recapiti = valori.map((v, riga) => {
+    const n = numeri[riga] || "", pos = Number.parseInt(posizioni[riga], 10);
+    // la nota tiene le sue traduzioni: scripts/traduci.py le rifà se cambia l'italiano
+    const r = { ...(n !== "" && vecchi[Number(n)]), tipo: testo(tipi[riga], 40), valore: testo(v, 100), nota: testo(note[riga], 100) };
+    if (!r.nota) delete r.nota;
+    return { r, via: n !== "" && togli.includes(n), vuoto: !r.valore && !r.nota && n === "", ordine: [Number.isFinite(pos) ? pos : Infinity, riga] };
+  }).filter((x) => !x.via && !x.vuoto).sort((a, b) => a.ordine[0] - b.ordine[0] || a.ordine[1] - b.ordine[1]).map((x) => x.r);
+  const nomi = scritto(f, "nomi", 400).split("\n").map((n) => testo(n, 100)).filter(Boolean);
+  return { ...d, etichetta: testo(f.get("etichetta"), 40), nomi, recapiti };
+}
+
+function controllaContatti(d) {
+  if (!ETICHETTE.includes(d.etichetta)) throw new Errore("Scegli chi sono.");
+  if (!d.nomi.length) throw new Errore("Scrivi almeno un nome.");
+  if (!d.recapiti.length) throw new Errore("Serve almeno un telefono o un’e-mail.");
+  if (d.recapiti.length > MAX_RECAPITI) throw new Errore(`Al massimo ${MAX_RECAPITI} recapiti.`);
+  for (const r of d.recapiti) {
+    if (!TIPI_RECAPITO.includes(r.tipo)) throw new Errore("Scegli il tipo di ogni recapito.");
+    if (!r.valore) throw new Errore(`Manca il numero o l’e-mail di «${r.tipo}».`);
+    const email = r.valore.includes("@");
+    if (email ? !EMAIL.test(r.valore) : !TELEFONO.test(r.valore) || r.valore.replace(/\D/g, "").length < 6) throw new Errore(`«${r.valore}» non sembra ${email ? "un’e-mail" : "un numero di telefono"} valido.`);
+    if (r.tipo === "E-mail" && !email) throw new Errore(`«${r.valore}» è segnato come e-mail ma non lo è.`);
+    if (["Telefono capanna", "Telefono", "Cellulare"].includes(r.tipo) && email) throw new Errore(`«${r.valore}» è segnato come telefono ma è un’e-mail.`);
+  }
 }
 
 // ------------------------------------------------------------------ anteprima

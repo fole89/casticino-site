@@ -1,0 +1,29 @@
+{
+  "etichetta": "Guardiano",
+  "nomi": [
+    "Fabio Merzaghi"
+  ],
+  "recapiti": [
+    {
+      "tipo": "Prenotazioni",
+      "valore": "+41 91 872 16 22",
+      "nota": "da metà giugno a metà ottobre",
+      "nota_de": "Mitte Juni bis Mitte Oktober",
+      "nota_fr": "de mi-juin à mi-octobre",
+      "nota_en": "mid-June to mid-October",
+      "traduzioni": {
+        "nota_de": "96798bc00e1c:74603c87f8cc",
+        "nota_fr": "96798bc00e1c:cc6844e559e6",
+        "nota_en": "96798bc00e1c:204bc4ec81ea"
+      }
+    },
+    {
+      "tipo": "Cellulare",
+      "valore": "+41 79 727 69 05"
+    },
+    {
+      "tipo": "E-mail",
+      "valore": "motterascio@casticino.ch"
+    }
+  ]
+}

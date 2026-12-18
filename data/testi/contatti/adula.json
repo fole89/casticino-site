@@ -1,0 +1,20 @@
+{
+  "etichetta": "Guardiano",
+  "nomi": [
+    "Raffaele «Lele» Demaldi"
+  ],
+  "recapiti": [
+    {
+      "tipo": "Telefono capanna",
+      "valore": "+41 91 872 15 32"
+    },
+    {
+      "tipo": "Cellulare",
+      "valore": "+41 79 535 21 12"
+    },
+    {
+      "tipo": "E-mail",
+      "valore": "adula@casticino.ch"
+    }
+  ]
+}

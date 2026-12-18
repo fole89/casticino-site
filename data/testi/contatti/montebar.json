@@ -1,0 +1,17 @@
+{
+  "etichetta": "Guardiani",
+  "nomi": [
+    "James Mauri",
+    "Serge Santese"
+  ],
+  "recapiti": [
+    {
+      "tipo": "Telefono",
+      "valore": "+41 91 966 33 22"
+    },
+    {
+      "tipo": "E-mail",
+      "valore": "montebar@casticino.ch"
+    }
+  ]
+}

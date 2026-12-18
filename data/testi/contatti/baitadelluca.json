@@ -1,0 +1,20 @@
+{
+  "etichetta": "Responsabile",
+  "nomi": [
+    "Priska Deluigi, 6960 Odogno"
+  ],
+  "recapiti": [
+    {
+      "tipo": "Cellulare",
+      "valore": "+41 79 203 30 84"
+    },
+    {
+      "tipo": "E-mail",
+      "valore": "pristh@bluewin.ch"
+    },
+    {
+      "tipo": "Prenotazioni",
+      "valore": "baitaluca@casticino.ch"
+    }
+  ]
+}

@@ -10,6 +10,7 @@ const PERCORSI = [
   /^data\/avviso\.json$/,
   /^data\/(avvisi-capanne|testi\/capanne)\/[a-z]+\.json$/,
   /^data\/persone\/[a-z-]+\.json$/,
+  /^data\/testi\/contatti\/[a-z]+\.json$/,
   /^data\/capigita\.json$/,
 ];
 const CARICATI = /^(assets\/img\/(news|mercatino|guardiani|persone\/caricate)\/[a-z0-9-]+\.(jpg|png|webp)|docs\/news\/[a-z0-9-]+\.pdf)$/;

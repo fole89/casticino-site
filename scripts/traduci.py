@@ -1,7 +1,8 @@
 """Traduce in tedesco, francese e inglese, con DeepL, i testi che la redazione scrive in italiano: l'avviso in cima al sito
 (data/avviso.json), gli avvisi delle capanne (data/avvisi-capanne/*.json) e la parte dei guardiani
 (data/testi/capanne/*.json: «guardiani», Markdown, la descrizione della foto «foto_alt» e quella di ogni persona, «ruolo»),
-comitato e dicasteri (data/persone/*.json: il testo del dicastero, «testo», e il «ruolo» di ogni persona).
+comitato e dicasteri (data/persone/*.json: il testo del dicastero, «testo», e il «ruolo» di ogni persona) e le note dei
+recapiti delle capanne (data/testi/contatti/*.json, «recapiti» › «nota»).
 
 Gira in .github/workflows/news.yml prima di rigenerare le pagine. Regole, campo per campo (es. testo → testo_de):
 - campo tradotto vuoto e italiano presente → si traduce;
@@ -38,6 +39,7 @@ FILE = [(os.path.join(RADICE, "data", "avviso.json"), ["testo"])]
 FILE += [(f, ["testo"]) for f in sorted(glob.glob(os.path.join(RADICE, "data", "avvisi-capanne", "*.json")))]
 FILE += [(f, ["guardiani", "foto_alt"]) for f in sorted(glob.glob(os.path.join(RADICE, "data", "testi", "capanne", "*.json")))]
 FILE += [(f, ["testo"]) for f in sorted(glob.glob(os.path.join(RADICE, "data", "persone", "*.json")))]   # comitato e dicasteri
+FILE += [(f, []) for f in sorted(glob.glob(os.path.join(RADICE, "data", "testi", "contatti", "*.json")))]   # contatti: solo le note dei recapiti
 
 # nomi propri che DeepL non deve tradurre («Capanna Campo Tencia» resta così anche in tedesco, francese e inglese, come nel sito)
 NOMI = re.compile(r"\b(?:Capanna|Capanne|Baita)(?:\s+(?:del|della|dei|di|d’|d')?\s*[A-ZÀ-Ý][\w’'-]*)+")
@@ -158,6 +160,8 @@ def main():
         errori += traduci_campi(chiave, d, campi, adotta, dove)
         for p in d.get("persone") or []:
             errori += traduci_campi(chiave, p, ["ruolo"], adotta, f"{dove} › {p.get('nome')}")
+        for r in d.get("recapiti") or []:
+            errori += traduci_campi(chiave, r, ["nota"], adotta, f"{dove} › {r.get('tipo')}")
         if json.dumps(d, ensure_ascii=False, sort_keys=True) != prima:
             with open(percorso, "w", encoding="utf-8", newline="\n") as f:
                 json.dump(d, f, ensure_ascii=False, indent=2)

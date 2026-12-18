@@ -1,0 +1,16 @@
+{
+  "etichetta": "Guardiano",
+  "nomi": [
+    "Emanuele Vellati"
+  ],
+  "recapiti": [
+    {
+      "tipo": "Telefono",
+      "valore": "+41 91 869 23 30"
+    },
+    {
+      "tipo": "E-mail",
+      "valore": "cristallina@casticino.ch"
+    }
+  ]
+}

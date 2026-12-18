@@ -34,11 +34,7 @@ HUT_PAGES = {
               ("Locale invernale", "Sempre aperto, con bibite e legna")],
         reach=[("Accesso estivo", "Da Dalpe 3h; dal Lago Tremorgio (funivia da Rodi) 3h30; da Fusio per il Passo Campolungo 6h"),
                ("Accesso invernale", "Da Dalpe 3h, con gli sci per la Val Piumogna"),
-               ("Cartina", 'CNS 1272 Campo Tencia, coordinate <span class="num">699.430 / 144.480</span>')],
-        contact=[("Guardiani", "Valeria Grandi e Paco Porcu"),
-                 ("Telefono capanna", '<a class="num" href="tel:+41918671544">+41 91 867 15 44</a>'),
-                 ("Cellulare", '<a class="num" href="tel:+41767212572">+41 76 721 25 72</a>'),
-                 ("E-mail", '<a href="mailto:campotencia@casticino.ch">campotencia@casticino.ch</a>')]),
+               ("Cartina", 'CNS 1272 Campo Tencia, coordinate <span class="num">699.430 / 144.480</span>')]),
     "cristallina.html": dict(
         portale="2147000069",
         name="Cristallina", where="Passo Cristallina, Valle Bedretto", alt_m="2575", beds="100", custody="da giugno a metà ottobre; d’inverno nei fine settimana e nei festivi",
@@ -53,10 +49,7 @@ HUT_PAGES = {
               ("Bibite", "Disponibili anche in assenza del guardiano")],
         reach=[("Accesso estivo", "Da Ossasco 3h30; da Robiei 3h; dal Lago del Narèt 2h30; dal Passo San Giacomo 4h"),
                ("Accesso invernale", "Da Ossasco 3h; da All’Acqua 4h"),
-               ("Cartina", 'CNS 1251 Bedretto, coordinate <span class="num">683.550 / 147.300</span>')],
-        contact=[("Guardiano", "Emanuele Vellati"),
-                 ("Telefono", '<a class="num" href="tel:+41918692330">+41 91 869 23 30</a>'),
-                 ("E-mail", '<a href="mailto:cristallina@casticino.ch">cristallina@casticino.ch</a>')]),
+               ("Cartina", 'CNS 1251 Bedretto, coordinate <span class="num">683.550 / 147.300</span>')]),
     "adula.html": dict(
         portale="2147000002",
         name="Adula", where="Alta Val Carassino, Val Soi, Blenio", alt_m="2012", beds="24", custody="da fine maggio a metà ottobre",
@@ -71,11 +64,7 @@ HUT_PAGES = {
               ("Bibite", "Disponibili anche in assenza del guardiano")],
         reach=[("Accesso estivo", "Da Compietto per la Val Carassino 2h40 (in mountain bike circa 1h); da Dangio per la Val Soi 3h; da Cusiè (Val Malvaglia) per il Passo del Laghetto 5h"),
                ("Accesso invernale", "Da Dangio 3h30; da Ghirone 5h"),
-               ("Cartina", 'CNS 1253 Olivone, coordinate <span class="num">719.510 / 150.950</span>')],
-        contact=[("Guardiano", "Raffaele «Lele» Demaldi"),
-                 ("Telefono capanna", '<a class="num" href="tel:+41918721532">+41 91 872 15 32</a>'),
-                 ("Cellulare", '<a class="num" href="tel:+41795352112">+41 79 535 21 12</a>'),
-                 ("E-mail", '<a href="mailto:adula@casticino.ch">adula@casticino.ch</a>')]),
+               ("Cartina", 'CNS 1253 Olivone, coordinate <span class="num">719.510 / 150.950</span>')]),
     "motterascio.html": dict(
         portale="2147000183",
         name="Motterascio", where="Alpe Motterascio, Greina, Blenio", alt_m="2172", beds="70", custody="da metà giugno a metà ottobre",
@@ -90,11 +79,7 @@ HUT_PAGES = {
               ("Bibite", "Disponibili anche in assenza del guardiano")],
         reach=[("Accesso estivo", "Dall’Alpe Garzott (Lago di Luzzone) 2h; dalla diga del Luzzone 3h30; da Pian Geirètt 3h30; da Ghirone per la Val Camadra 6h"),
                ("Accesso invernale", "Da Ghirone per la Val Camadra e il Passo della Greina, 5-6h, solo con neve assestata"),
-               ("Cartina", 'CNS 1233 Greina, coordinate <span class="num">720.075 / 161.425</span>')],
-        contact=[("Guardiano", "Fabio Merzaghi"),
-                 ("Prenotazioni", '<a class="num" href="tel:+41918721622">+41 91 872 16 22</a> (da metà giugno a metà ottobre)'),
-                 ("Cellulare", '<a class="num" href="tel:+41797276905">+41 79 727 69 05</a>'),
-                 ("E-mail", '<a href="mailto:motterascio@casticino.ch">motterascio@casticino.ch</a>')]),
+               ("Cartina", 'CNS 1233 Greina, coordinate <span class="num">720.075 / 161.425</span>')]),
     "montebar.html": dict(
         portale="2147000180",
         name="Monte Bar", where="Alta Capriasca, Luganese", alt_m="1602", beds="42", custody="tutto l’anno",
@@ -110,10 +95,7 @@ HUT_PAGES = {
         reach=[("Accesso estivo", "Da Corticiasca 1h30; da Bidogno 2h; da Isone per Val Serdena e Piandanazzo 3h; da Gola di Lago 2h30"),
                ("Mountain bike", "Strada forestale Bidogno-Rompiago con discesa verso Scareglia o Signora; Piandanazzo-Al Matro-Serdena-Isone; Piandanazzo-Alpe Pietra Rossa-San Lucio-Bogno"),
                ("Accesso invernale", "Da Corticiasca e da Gola di Lago"),
-               ("Cartina", 'CNS 1333 Tesserete, coordinate <span class="num">721.800 / 106.610</span>')],
-        contact=[("Guardiani", "James Mauri e Serge Santese"),
-                 ("Telefono", '<a class="num" href="tel:+41919663322">+41 91 966 33 22</a>'),
-                 ("E-mail", '<a href="mailto:montebar@casticino.ch">montebar@casticino.ch</a>')]),
+               ("Cartina", 'CNS 1333 Tesserete, coordinate <span class="num">721.800 / 106.610</span>')]),
     "baitadelluca.html": dict(
         name="Baita del Luca", where="Cioascio, Sonvico", alt_m="1070", beds="16", custody="su riservazione",
         mail="baitaluca@casticino.ch",
@@ -126,11 +108,7 @@ HUT_PAGES = {
               ("Bibite", "Disponibili in quantità limitata"),
               ("Prenotazioni", "Il codice d’accesso viene dato dopo il versamento anticipato")],
         reach=[("Accesso estivo", "Da Rosone 45 min; da Lovarescia (sopra Sonvico) 60 min; da Car e da Luss (Villa Luganese) 60 min"),
-               ("Cartina", 'CNS 1333 Tesserete, coordinate <span class="num">722.980 / 102.600</span>')],
-        contact=[("Responsabile", "Priska Deluigi, 6960 Odogno"),
-                 ("Cellulare", '<a class="num" href="tel:+41792033084">+41 79 203 30 84</a>'),
-                 ("E-mail", '<a href="mailto:pristh@bluewin.ch">pristh@bluewin.ch</a>'),
-                 ("Prenotazioni", '<a href="mailto:baitaluca@casticino.ch">baitaluca@casticino.ch</a>')]),
+               ("Cartina", 'CNS 1333 Tesserete, coordinate <span class="num">722.980 / 102.600</span>')]),
 }
 
 
@@ -567,6 +545,44 @@ def facebook(d):
 """
 
 
+# «Senti il guardiano prima di partire»: data/testi/contatti/<cartella>.json, scritto dall'amministrazione nell'area riservata
+# (Amministrazione › Persone sul sito › Guardiani; raccolta «contatti» in scripts/monitori/redazione.js, stesse etichette).
+# etichetta: chi sono; nomi: uno per persona; recapiti: tipo, valore (telefono o e-mail), nota facoltativa (+ _de/_fr/_en, traduci.py)
+ETICHETTE_CONTATTI = {"Guardiano": ("Hüttenwart", "Hut keeper", "Gardien"), "Guardiana": ("Hüttenwartin", "Hut keeper", "Gardienne"),
+                      "Guardiani": ("Hüttenwarte", "Hut keepers", "Gardiens"), "Responsabile": ("Verantwortliche", "Manager", "Responsable")}
+TIPI_RECAPITO = {"Telefono capanna": ("Telefon Hütte", "Hut phone", "Téléphone de la cabane"), "Telefono": ("Telefon", "Phone", "Téléphone"),
+                 "Cellulare": ("Mobile", "Mobile", "Portable"), "Prenotazioni": ("Reservation", "Booking", "Réservation"), "E-mail": ("E-Mail", "E-mail", "E-mail")}
+
+
+def contatti_capanna(file):
+    d = testi("contatti/" + file.removesuffix(".html"))
+    lang = LINGUA["lang"]
+
+    def l(it, voci):
+        """etichetta fissa nella lingua della pagina (voci: tedesco, inglese, francese); se non è tra quelle note resta com'è"""
+        return tr(it, *voci) if voci else it
+
+    def nome(n):
+        # virgolette alla maniera di ogni lingua: « Lele » in francese, “Lele” in inglese
+        n = esc(n)
+        if lang == "fr":
+            n = re.sub(r"«\s*(.*?)\s*»", r"« \1 »", n)
+        elif lang == "en":
+            n = re.sub(r"«\s*(.*?)\s*»", r"“\1”", n)
+        return n
+
+    nomi = [nome(n) for n in d["nomi"]]
+    e = tr(" e ", " und ", " and ", " et ")
+    righe = [(l(d["etichetta"], ETICHETTE_CONTATTI.get(d["etichetta"], ())), ", ".join(nomi[:-1]) + e + nomi[-1] if len(nomi) > 1 else nomi[0])]
+    for r in d["recapiti"]:
+        v = esc(r["valore"])
+        link = (f'<a href="mailto:{v}">{v}</a>' if "@" in v else
+                f'<a class="num" href="tel:{re.sub(r"[^0-9+]", "", r["valore"])}">{v}</a>')
+        nota = testo_campo(r, "nota") if r.get("nota") else ""
+        righe.append((l(r["tipo"], TIPI_RECAPITO.get(r["tipo"], ())), link + (f" ({nota})" if nota else "")))
+    return facts(righe)
+
+
 def avviso_capanna(file):
     """Avviso della capanna sotto la foto (data/avvisi-capanne/<capanna>.json, redazione › «Avvisi»):
     scuro, rosso se importante; uno solo per capanna. Dopo la scadenza lo toglie site.js (data-scade),
@@ -672,7 +688,7 @@ def hut(file):
 <h2 id="contatti-h" class="h2">{tc('contatti_h')}</h2>
 <p>{tc('contatti_p')}</p>
 </div>
-{facts(d['contact'])}
+{contatti_capanna(file)}
 </div>
 </div>
 </section>
