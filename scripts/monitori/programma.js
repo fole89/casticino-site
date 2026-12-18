@@ -60,7 +60,6 @@ export async function paginaMieGite(c) {
   const anni = [...Map.groupBy(mie, (x) => x.dal.slice(0, 4))];
   return pagina(c, "Le mie gite", html`
     <h1>Le mie gite</h1>
-    <p class="lead">Le gite del programma che guidi, come capogita o co-capogita.</p>
     ${anni.length ? anni.map(([anno, righe]) => {
       const n = conta(righe);
       return html`
@@ -69,8 +68,7 @@ export async function paginaMieGite(c) {
         x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal > oggi() ? "in programma" : ""}</span></li>`)}</ul>
     </section>`;
     }) : html`<p class="muted">Nel programma non c’è nessuna gita con il tuo nome come capogita o co-capogita.</p>`}
-    <p class="muted">Le gite arrivano dal programma di Droptour, con i nomi dei capigita; l’archivio comincia il ${ARCHIVIO_DAL}. Se ne manca una, controlla su Droptour che ci sia il tuo nome.</p>
-    <p><a href="/calendario">Mettile nel calendario del telefono</a></p>`);
+    <p><a href="/impostazioni#calendario">Mettile nel calendario del telefono</a></p>`);
 }
 
 // per chi gestisce: gite e giorni di ogni capogita in un anno

@@ -279,7 +279,7 @@ export const PERSONALI = [
   ["/quota", "Quota d’iscrizione", "Dichiara le quote raccolte nelle tue gite e versale alla sezione.", "", "Gite"],
   ["/spese", "Spese", "Chiedi il rimborso delle spese avute come capogita.", "Spese delle gite", "Gite"],
   ["/proposte", "Proposte programma", "Il calendario del prossimo programma: vedi cosa c’è già e proponi le tue gite."],
-  ["/formazione", "Corsi", "Chiedi l’iscrizione a un corso e tieni traccia di quelli fatti.", "La mia formazione", "Formazione"],
+  ["/formazione", "Corsi", "Tieni traccia dei tuoi corsi e delle scadenze, chiedi l’iscrizione a un corso.", "La mia formazione", "Formazione"],
   ["/rimborsi", "Rimborsi", "Chiedi un contributo per un corso e segui le tue domande.", "Rimborsi formazione", "Formazione"],
   ["/impostazioni", "Impostazioni", "Scegli quali e-mail ricevere e metti le tue gite e scadenze nel calendario del telefono.", "Le mie impostazioni"],
 ];

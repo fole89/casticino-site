@@ -257,7 +257,7 @@ async function paginaMia(c, { d = {}, quale = "", errore = "" } = {}) {
   const dati = (q) => quale === q ? d : {}, apri = (q) => quale === q ? crudo(" open") : "", errato = (q) => quale === q ? html`<p class="errore" role="alert">${errore}</p>` : "";
   return pagina(c, "La mia formazione", html`
     <h1>La mia formazione</h1>
-    <p class="lead">Chiedi l’iscrizione a un corso e tieni traccia di quelli fatti. All’iscrizione pensa il responsabile formazione.</p>
+    <p class="lead">Tieni traccia dei tuoi corsi e delle scadenze. Per i corsi a cui ci si iscrive tramite la sezione usa il modulo apposito: dell’iscrizione si occupa il coach.</p>
     <details class="apri"${apri("richiesta")}><summary>Chiedi un’iscrizione</summary>
       <form method="post" action="/formazione">
         ${errato("richiesta")}
