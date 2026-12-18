@@ -7,6 +7,7 @@
 //   /gestione/persone-sito                           comitato, dicasteri e capigita (ruolo «amministrazione»): elenco
 //   /gestione/persone-sito/<gruppo>                  comitato o un dicastero, tutte le persone in un modulo
 //   /gestione/persone-sito/capigita[/<nome>|/nuova]  i capigita, uno per uno
+//   /gestione/persone-sito/guardiani[/<capanna>]     i guardiani, come /redazione/capanne (anteprima: /gestione/persone-sito/anteprima)
 //   /redazione/modifiche                             chi ha pubblicato cosa
 //   /redazione/anteprima                             la news o il testo come apparirà, senza pubblicare niente
 // Le pagine funzionano anche senza JavaScript: redazione-browser.js aggiunge i pulsanti del testo e rimpicciolisce le foto.
@@ -60,7 +61,7 @@ const RACCOLTE = {
   capanne: {
     percorso: (voce) => Object.hasOwn(CAPANNE, voce) && !SENZA_GUARDIANI.includes(voce) ? `data/testi/capanne/${voce}.json` : null,
     modifica: "Guardiani", rientro: 2, cosa: ["", "Modificati guardiani"], nome: (d, voce) => CAPANNE[voce],
-    elenco: elencoCapanne, campi: campiGuardiani, bozza: bozzaGuardiani, controlla: controllaGuardiani, carica: caricaGuardiani, anteprima: true,
+    elenco: elencoCapanne("/redazione/capanne"), campi: campiGuardiani, bozza: bozzaGuardiani, controlla: controllaGuardiani, carica: caricaGuardiani, anteprima: true,
   },
   persone: {
     percorso: (voce) => Object.hasOwn(GRUPPI, voce) ? `data/persone/${voce}.json` : null,
@@ -100,11 +101,16 @@ export async function personeSito(c) {
   const [voce, sotto, altro] = c.url.pathname.split("/").slice(3);
   if (altro !== undefined) throw new Errore("Pagina non trovata.", 404);
   if (voce === "capigita") return raccolta(c, "capigita", sotto);
+  if (voce === "guardiani") return raccolta(c, "guardiani", sotto);
+  if (voce === "anteprima" && sotto === undefined && c.request.method === "POST") return anteprima(c);
   if (sotto !== undefined) throw new Errore("Pagina non trovata.", 404);
   return raccolta(c, "persone", voce);
 }
 
-const DOVE = { mercatino: "/gestione/mercatino", persone: "/gestione/persone-sito", capigita: "/gestione/persone-sito/capigita" };
+const DOVE = { mercatino: "/gestione/mercatino", persone: "/gestione/persone-sito", capigita: "/gestione/persone-sito/capigita", guardiani: "/gestione/persone-sito/guardiani" };
+// i guardiani anche in «Persone sul sito»: stessa raccolta della redazione, ma si torna lì e l'anteprima passa da lì
+RACCOLTE.guardiani = { ...RACCOLTE.capanne, elenco: elencoCapanne(DOVE.guardiani) };
+const ANTEPRIMA = { guardiani: "/gestione/persone-sito/anteprima" };
 const dove = (sezione) => DOVE[sezione] || `/redazione/${sezione}`;
 
 async function raccolta(c, sezione, voce) {
@@ -172,7 +178,7 @@ function mostra(c, sezione, r, voce, d, sha, errore = "", stato = 200) {
       ${r.campi(c, d, voce)}
       <div class="azioni">
         <button class="primario" name="azione" value="pubblica">Pubblica</button>
-        ${r.anteprima ? html`<button name="sezione" value="${sezione}" formaction="/redazione/anteprima" formtarget="_blank" formnovalidate>Anteprima</button>` : ""}
+        ${r.anteprima ? html`<button name="sezione" value="${sezione}" formaction="${ANTEPRIMA[sezione] || "/redazione/anteprima"}" formtarget="_blank" formnovalidate>Anteprima</button>` : ""}
         <a href="${dove(sezione)}">Annulla</a>
       </div>
     </form>
@@ -530,12 +536,13 @@ function svuotaAvviso(d) {
 
 const DOVE_GUARDIANI = "assets/img/guardiani", MAX_PERSONE = 6;
 
-function elencoCapanne(c) {
-  return pagina(c, "Testi guardiani", html`
+// base: da dove si aprono (redazione o «Persone sul sito»)
+function elencoCapanne(base) {
+  return (c) => pagina(c, "Testi guardiani", html`
     <h1>Testi guardiani</h1>
     <p>«Chi vi accoglie», sulla pagina di ogni capanna: una foto con il testo e, se serve, le persone con la loro piccola foto.</p>
     <ul class="elenco">${Object.entries(CAPANNE).filter(([k]) => !SENZA_GUARDIANI.includes(k)).map(([k, nome]) => html`
-      <li><a href="/redazione/capanne/${k}">${nome}</a></li>`)}</ul>`);
+      <li><a href="${base}/${k}">${nome}</a></li>`)}</ul>`);
 }
 
 function campiGuardiani(c, d, voce) {
@@ -648,10 +655,13 @@ async function elencoPersone(c) {
   const quante = (n) => n === 1 ? "1 persona" : `${n} persone`;
   return pagina(c, "Persone sul sito", html`
     <h1>Persone sul sito</h1>
-    <p class="lead">Nomi, ruoli e foto delle pagine Comitato, Organizzazione e Capigita. Ogni modifica è sul sito in un paio di minuti; i ruoli si traducono da soli.</p>
+    <p class="lead">Nomi, ruoli e foto delle pagine Comitato, Organizzazione e Capigita, e i guardiani delle capanne. Ogni modifica è sul sito in un paio di minuti; i ruoli si traducono da soli.</p>
     <section><h2>La sezione</h2>
       <ul class="elenco">${chiavi.map((k, i) => html`
         <li><a href="/gestione/persone-sito/${k}">${GRUPPI[k]}</a> <span class="muted">${file[i] ? quante(file[i].dati.persone.length) : "manca il file"}</span></li>`)}</ul>
+    </section>
+    <section><h2>Capanne</h2>
+      <ul class="elenco"><li><a href="/gestione/persone-sito/guardiani">Guardiani</a> <span class="muted">«Chi vi accoglie» di ogni capanna: foto, testo e persone</span></li></ul>
     </section>
     <section><h2>Capigita</h2>
       <ul class="elenco"><li><a href="/gestione/persone-sito/capigita">Capigita</a> <span class="muted">${file.at(-1) ? quante(file.at(-1).dati.capigita.length) : "manca il file"}</span></li></ul>

@@ -50,7 +50,8 @@ pubblicare. Il titolo è uguale per tutte; tariffe e note per prenotare si cambi
 ## Persone sul sito
 
 Solo per chi ha il ruolo *Amministratore*, in Amministrazione › «Persone sul sito»: nomi, ruoli e foto delle pagine
-Comitato, Organizzazione (i cinque dicasteri, con il loro testo) e Capigita.
+Comitato, Organizzazione (i cinque dicasteri, con il loro testo) e Capigita, e i guardiani delle capanne (lo stesso
+modulo di «Guardiani» qui sopra, aperto anche all’amministrazione).
 - **Comitato e dicasteri**: un modulo per gruppo con tutte le persone. Il numero «Posizione» decide l’ordine; nei dicasteri
   un nome vuoto compare come «Da definire». Ruoli e testo si scrivono in italiano: il resto si traduce da solo.
 - **Capigita**: uno per uno, con l’anno «Capogita dal», i ruoli (sono i filtri della pagina), la presentazione facoltativa

@@ -128,7 +128,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Redazione** (`/redazione`, solo con il ruolo *Redattore*): news, avvisi e testi dei
   guardiani, e le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`.
 - **Persone sul sito** (`/gestione/persone-sito`, ruolo *Amministratore*; `personeSito()` in `redazione.js`): comitato, dicasteri e capigita delle
-  pagine del sito, con gli stessi moduli e la stessa pubblicazione della redazione (`data/persone/*.json`, `data/capigita.json`; foto in
+  pagine del sito e i guardiani delle capanne (`/gestione/persone-sito/guardiani`: la stessa raccolta di `/redazione/capanne`, anteprima da `/gestione/persone-sito/anteprima`), con gli stessi moduli e la stessa pubblicazione della redazione (`data/persone/*.json`, `data/capigita.json`; foto in
   `assets/img/persone/caricate/`, poi `scripts/prepara_persone.py`). Chi ha questo ruolo, come chi pubblica sul sito, ha sessioni più corte.
 - **Da fare**: nella pagina iniziale le cose che aspettano la persona (comande da pagare o ritirare, corsi finiti, rimborsi da concludere, quote da dichiarare) e quelle di gestione; le stesse personali hanno il numero anche sulla loro voce del menu (`mieDaFare()` in `worker.js`).
 - **Menu di gestione**: per temi (`GESTIONE` in `comune.js`): Materiale, Gite, Formazione, Redazione, Amministrazione. Ognuno vede solo le voci dei suoi ruoli. I numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
