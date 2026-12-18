@@ -25,7 +25,7 @@ const FATTO = {
   noleggio: "Richiesta aggiornata.",
   spesa_chiesta: "Richiesta inviata: ti abbiamo mandato un riassunto per e-mail.", spesa_ritirata: "Richiesta ritirata.", spesa: "Richiesta aggiornata.",
   pagamenti: "Segnati come versati: ogni capogita riceve la sua e-mail.", pagamenti_parte: "Alcuni pagamenti erano già cambiati nel frattempo: controlla l’elenco.",
-  calendario: "Calendario pronto: aggiungilo con uno dei pulsanti.", calendario_tolto: "Calendario spento: l’indirizzo non funziona più.",
+  preferenze: "Scelta delle e-mail salvata.", calendario: "Calendario pronto: aggiungilo con uno dei pulsanti.", calendario_tolto: "Calendario spento: l’indirizzo non funziona più.",
   proposta_inviata: "Gita inserita nel programma. Grazie!", proposta_salvata: "Modifiche salvate.", proposta_eliminata: "Gita eliminata dal programma.",
   impostazioni: "Impostazioni salvate.", avviso: "Avviso pubblicato: si vede da subito.", avviso_tolto: "Avviso tolto.",
   gita_dichiarata: "Gita dichiarata.", versamento_annullato: "Versamento annullato: le gite sono di nuovo da versare.", versamento: "Versamento aggiornato.", gite_aggiornate: "Gite aggiornate.",
@@ -75,6 +75,33 @@ export async function mail({ env, url }, a, nome, oggetto, corpo, rispondiA, da 
   });
   if (!r.ok) console.log("e-mail non inviata", r.status, await r.text());
   return r.ok;
+}
+
+// le e-mail che ognuno può spegnere nelle sue «Impostazioni» (preferenze.js): tipo, nome, spiegazione, la voce del menu che le fa vedere
+// (null = chi ha almeno un ruolo di gestione). Il codice per entrare e l'accesso dato partono sempre; senza riga in `mail_spente` sono accese.
+// Le e-mail del noleggio partono dal suo servizio, che ha una sua copia della scelta (silenzia() in scripts/noleggio)
+export const TIPI_MAIL = [
+  ["comande", "Acquisto materiale", "Ricevuta e ogni passo delle tue comande.", "/materiale"],
+  ["noleggio", "Noleggio materiale", "Ricevuta, conferma e cambi delle tue richieste di materiale per gite e corsi.", "/materiale-gite"],
+  ["formazione", "Corsi", "Risposte alle tue richieste di corso e iscrizioni fatte per te.", "/formazione"],
+  ["scadenze", "Scadenze delle qualifiche", "Promemoria quando una tua qualifica sta per scadere.", "/formazione"],
+  ["rimborsi", "Rimborsi formazione", "Ricevuta, decisioni e versamenti delle tue domande, promemoria per l’attestato.", "/rimborsi"],
+  ["quota", "Quota d’iscrizione", "Versamenti ricevuti o annullati, promemoria quando il termine si avvicina.", "/quota"],
+  ["spese", "Spese delle gite", "Ricevuta, decisioni e versamenti delle tue richieste.", "/spese"],
+  ["gestione", "Pratiche da gestire", "Le nuove richieste per i tuoi ruoli e, il lunedì, quelle ferme da tempo. Le trovi comunque in «Da fare».", null],
+];
+export const tipiMail = (io, imp) => {
+  const vie = personali(io, imp).map(([via]) => via), gestisce = temiGestione(io).length > 0;
+  return TIPI_MAIL.filter(([, , , via]) => via ? vie.includes(via) : gestisce);
+};
+export const mailSpente = async (env, persona) =>
+  new Set((await env.DB.prepare("SELECT tipo FROM mail_spente WHERE persona = ?").bind(persona).all()).results.map((r) => r.tipo));
+
+// come mail(), ma non parte se chi la riceve ha spento quel tipo: allora dà true, come se fosse partita (i promemoria non la riprovano)
+export async function mailA(c, tipo, a, nome, oggetto, corpo, rispondiA) {
+  const spenta = await c.env.DB.prepare("SELECT 1 FROM mail_spente s JOIN monitori m ON m.id = s.persona WHERE m.email = ? AND s.tipo = ?")
+    .bind(String(a).toLowerCase(), tipo).first();
+  return spenta ? true : mail(c, a, nome, oggetto, corpo, rispondiA);
 }
 
 // chi ha un ruolo e riceve gli avvisi
@@ -249,12 +276,12 @@ export const PERSONALI = [
   ["/materiale-gite", "Noleggio", "Chiedi corde, caschi e altro materiale della sezione per le tue gite e i tuoi corsi.", "Noleggio materiale", "Materiale"],
   ["/materiale", "Acquisto", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande.", "Acquisto materiale", "Materiale"],
   ["/gite", "Le mie gite", "Le gite che guidi, come capogita o co-capogita, anno per anno.", "", "Gite"],
-  ["/calendario", "Calendario", "Le tue gite e le tue scadenze nel calendario del telefono.", "Il mio calendario", "Gite"],
   ["/quota", "Quota d’iscrizione", "Dichiara le quote raccolte nelle tue gite e versale alla sezione.", "", "Gite"],
   ["/spese", "Spese", "Chiedi il rimborso delle spese avute come capogita.", "Spese delle gite", "Gite"],
   ["/proposte", "Proposte programma", "Il calendario del prossimo programma: vedi cosa c’è già e proponi le tue gite."],
   ["/formazione", "Corsi", "Chiedi l’iscrizione a un corso e tieni traccia di quelli fatti.", "La mia formazione", "Formazione"],
   ["/rimborsi", "Rimborsi", "Chiedi un contributo per un corso e segui le tue domande.", "Rimborsi formazione", "Formazione"],
+  ["/impostazioni", "Impostazioni", "Scegli quali e-mail ricevere e metti le tue gite e scadenze nel calendario del telefono.", "Le mie impostazioni"],
 ];
 // le voci che la persona vede: «Quota d’iscrizione» e «Spese» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js e spese.js)
 // «Proposte programma» solo con la spunta accesa in Impostazioni (proposte.js)

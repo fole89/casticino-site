@@ -5,7 +5,7 @@
 //   inviata → (accetta: totale, pagamento, termine) → da_pagare → (pagata) → confermata → (arrivata) → arrivata → (consegnata) → consegnata
 //   annullata: dal responsabile fino a «confermata», dal capogita solo finché è «inviata»
 
-import { Errore, html, crudo, pagina, modulo, vai, testo, mail, oggi, piuGiorni, dataCh, dataValida, franchi, centesimi, responsabili, passa, registro, storia } from "./comune.js";
+import { Errore, html, crudo, pagina, modulo, vai, testo, mailA, oggi, piuGiorni, dataCh, dataValida, franchi, centesimi, responsabili, passa, registro, storia } from "./comune.js";
 
 const DATE = ["01-31", "04-30", "07-31", "10-31"];   // giorni in cui parte l'ordine, mese-giorno
 const CHIUDE_GIORNI = 14;    // chi ordina negli ultimi giorni prima di una data passa alla successiva: serve il tempo per pagare
@@ -117,12 +117,12 @@ async function ordina(c) {
     "INSERT INTO comande (monitore, nome, email, giorno, stato, righe, note, creata, aggiornata) VALUES (?, ?, ?, ?, 'inviata', ?, ?, ?, ?) RETURNING id"
   ).bind(io.id, io.nome, io.email, data, JSON.stringify(ordine), note, adesso, adesso).first();
 
-  ctx.waitUntil(mail(c, io.email, io.nome, `Comanda n. ${id} ricevuta`,
+  ctx.waitUntil(mailA(c, "comande", io.email, io.nome, `Comanda n. ${id} ricevuta`,
     `Ciao ${io.nome},\n\nabbiamo ricevuto la tua comanda n. ${id}:\n\n${elencoRighe(ordine)}\n\n` +
     `L’ordine parte il ${dataCh(data)}. Prima ti scriviamo il totale e come pagare: la comanda è confermata solo quando riceviamo il pagamento.\n\n` +
     `Le tue comande: ${url.origin}/materiale\n\nCAS Ticino`));
   for (const r of await responsabili(env, "materiale")) {
-    ctx.waitUntil(mail(c, r.email, r.nome, `Nuova comanda n. ${id} di ${io.nome}`,
+    ctx.waitUntil(mailA(c, "gestione", r.email, r.nome, `Nuova comanda n. ${id} di ${io.nome}`,
       `${io.nome} (${io.email}) ha inviato la comanda n. ${id} per l’ordine del ${dataCh(data)}:\n\n${elencoRighe(ordine)}\n` +
       `${note ? `\nOsservazioni: ${note}\n` : ""}\nPer accettarla: ${url.origin}/gestione/materiale`, io.email));
   }
@@ -257,7 +257,7 @@ function messaggio(f) {
 }
 
 function avvisa(c, x, oggetto, frase) {
-  c.ctx.waitUntil(mail(c, x.email, x.nome, `Comanda n. ${x.id} ${oggetto}`,
+  c.ctx.waitUntil(mailA(c, "comande", x.email, x.nome, `Comanda n. ${x.id} ${oggetto}`,
     `Ciao ${x.nome},\n\n${frase}\n\nLe tue comande: ${c.url.origin}/materiale\n\nCAS Ticino`, c.io.email));
 }
 

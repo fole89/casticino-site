@@ -49,3 +49,8 @@ CREATE TABLE IF NOT EXISTS prezzi (
   chi TEXT NOT NULL,
   quando TEXT NOT NULL
 );
+
+-- chi nell'area riservata ha spento le e-mail del noleggio (le sue Impostazioni): nessuna e-mail per le sue richieste
+CREATE TABLE IF NOT EXISTS senza_mail (
+  persona INTEGER PRIMARY KEY        -- id nella tabella monitori dell'area riservata
+);

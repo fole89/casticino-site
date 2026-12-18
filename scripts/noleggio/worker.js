@@ -63,7 +63,7 @@ export default {
       const nota = `${r.nota_gestore ? r.nota_gestore + "\n" : ""}${dataCh(oggi())} Scaduta: non confermata entro ${SCADE_GIORNI} giorni`;
       await env.DB.prepare("UPDATE richieste SET stato = 'scaduta', aggiornata = ?, nota_gestore = ? WHERE id = ? AND stato = 'attesa'")
         .bind(ora.toISOString(), nota, r.id).run();
-      ctx.waitUntil(mail(env, r.email, r.nome, testi(r).oggetto("scaduta"),
+      ctx.waitUntil(allaPersona(env, r, testi(r).oggetto("scaduta"),
         mailSocio({ ...r, righe: JSON.parse(r.righe) }, "scaduta", ""), env.MAIL_GESTORE));
     }
     // prima di cancellarle, restano i totali dell'anno (senza nomi), nello stesso colpo
@@ -286,6 +286,13 @@ async function turnstile(env, token, ip) {
 
 // ------------------------------------------------------------------ e-mail (Brevo)
 
+// a chi ha chiesto dall'area riservata, se non ha spento le e-mail del noleggio nelle sue Impostazioni (silenzia() di Gestione)
+async function allaPersona(env, r, oggetto, corpo, rispondiA) {
+  if (r.persona != null && await env.DB.prepare("SELECT 1 FROM senza_mail WHERE persona = ?").bind(r.persona).first()) return;
+  return mail(env, r.email, r.nome, oggetto, corpo, rispondiA);
+}
+
+
 async function mail(env, a, nome, oggetto, corpo, rispondiA) {
   if (!env.BREVO_API_KEY || !env.MAIL_MITTENTE || !a) return;
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
@@ -442,6 +449,13 @@ const VISTE = {
 };
 
 export class Gestione extends WorkerEntrypoint {
+  // la scelta di una persona dell'area riservata sulle e-mail del noleggio (preferenze.js là): spento = non le riceve
+  async silenzia(persona, spento) {
+    const q = spento ? "INSERT INTO senza_mail (persona) VALUES (?) ON CONFLICT DO NOTHING" : "DELETE FROM senza_mail WHERE persona = ?";
+    await this.env.DB.prepare(q).bind(Number(persona)).run();
+    return {};
+  }
+
   async daConfermare() {
     return (await this.env.DB.prepare("SELECT COUNT(*) AS n FROM richieste WHERE stato = 'attesa'").first()).n;
   }
@@ -488,7 +502,7 @@ export class Gestione extends WorkerEntrypoint {
       .bind(nuovo, new Date().toISOString(), nota, r.totale, id, r.stato).run();
     if (!meta.changes) return giaCambiata;
     if (tipoMail) {
-      ctx.waitUntil(mail(env, r.email, r.nome, testi(r).oggetto(tipoMail),
+      ctx.waitUntil(allaPersona(env, r, testi(r).oggetto(tipoMail),
         mailSocio({ ...r, righe: JSON.parse(r.righe) }, tipoMail, messaggio), env.MAIL_GESTORE));
     }
     return {};
@@ -528,11 +542,11 @@ export class Gestione extends WorkerEntrypoint {
     };
     r.id = await inserisci(env, r);
     if (d.gestore) {
-      if (d.avvisa && r.email) ctx.waitUntil(mail(env, r.email, r.nome, testi(r).oggetto("confermata"), mailSocio(r, "confermata", ""), env.MAIL_GESTORE));
+      if (d.avvisa && r.email) ctx.waitUntil(allaPersona(env, r, testi(r).oggetto("confermata"), mailSocio(r, "confermata", ""), env.MAIL_GESTORE));
     } else {
       ctx.waitUntil(Promise.all([
         mail(env, env.MAIL_GESTORE, "Responsabile materiale", `Materiale: nuova richiesta n. ${r.id} di ${r.nome}`, mailGestore(r, env.GESTIONE), r.email),
-        mail(env, r.email, r.nome, testi(r).oggetto("ricevuta"), mailSocio(r, "ricevuta", ""), env.MAIL_GESTORE),
+        allaPersona(env, r, testi(r).oggetto("ricevuta"), mailSocio(r, "ricevuta", ""), env.MAIL_GESTORE),
       ]));
     }
     return { id: r.id };

@@ -26,7 +26,8 @@ import { CONSERVA_PROGRAMMA, paginaMieGite, paginaCapigita } from "./programma.j
 import { RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
 import { pagamenti } from "./pagamenti.js";
-import { calendario, calendarioIcs } from "./calendario.js";
+import { calendarioIcs } from "./calendario.js";
+import { preferenze } from "./preferenze.js";
 import { proposte } from "./proposte.js";
 import { impostazioni, avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso } from "./impostazioni.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
@@ -66,7 +67,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|formazione|rimborsi|quota|spese|pagamenti|capigita|avviso|impostazioni|mercatino)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|spese|gite|calendario|proposte|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone|documenti|materiale|noleggio|formazione|rimborsi|quota|spese|pagamenti|capigita|avviso|impostazioni|mercatino)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|spese|gite|impostazioni|proposte|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -180,7 +181,8 @@ async function instrada(c) {
     return gestioneSpese(c);
   }
   if (via === "/gite" && metodo === "GET") return paginaMieGite(c);
-  if (via === "/calendario") return calendario(c);
+  if (via === "/impostazioni") return preferenze(c);
+  if (via === "/calendario") return vai("/impostazioni#calendario");   // la pagina di prima
   if (via === "/proposte" || via.startsWith("/proposte/")) return proposte(c);
   if (via === "/gestione/capigita" && metodo === "GET") {
     if (!["amministrazione", "formazione", "rimborsi"].some((r) => haRuolo(c.io, r))) throw new Errore("Questa pagina è riservata a chi gestisce.", 403);
@@ -609,7 +611,7 @@ async function decidiAccesso(c, id) {
 }
 
 async function cambiaPersona(c, id) {
-  const { env } = c, f = await modulo(c);
+  const { env, ctx } = c, f = await modulo(c);
   const p = await env.DB.prepare("SELECT * FROM monitori WHERE id = ?").bind(id).first();
   if (!p) throw new Errore("Persona non trovata.", 404);
   const via = f.get("azione") === "elimina";
@@ -630,6 +632,7 @@ async function cambiaPersona(c, id) {
     const [, { results }] = await env.DB.batch([esci, env.DB.prepare("DELETE FROM corsi WHERE persona = ? RETURNING attestato").bind(id), env.DB.prepare("DELETE FROM monitori WHERE id = ?").bind(id)]);
     const file = results.map((r) => r.attestato).filter(Boolean);
     if (file.length) await env.ARCHIVIO.delete(file);
+    ctx.waitUntil(env.NOLEGGIO.silenzia(id, false).catch((e) => console.log("noleggio", e.message)));   // la sua scelta sulle e-mail del noleggio
     return vai("/gestione/persone?ok=eliminata");
   }
   const nome = testo(f.get("nome"), 100), email = leggiEmail(f.get("email"));

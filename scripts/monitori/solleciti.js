@@ -4,7 +4,7 @@
 //   - al capogita: le gite con la quota d'iscrizione da dichiarare o da versare, QUOTA giorni prima del termine della stagione;
 //   - a chi gestisce, il lunedì: le pratiche che aspettano un suo passo da più di FERME giorni.
 
-import { haRuolo, mail, oggi, piuGiorni, dataCh, franchi } from "./comune.js";
+import { haRuolo, mailA, oggi, piuGiorni, dataCh, franchi } from "./comune.js";
 import { gite, fatta, termine, mia, vede as vedeQuota } from "./tasse.js";
 import { quandoGita } from "./programma.js";
 
@@ -38,9 +38,9 @@ export async function mandaSolleciti(env) {
   const persone = (await env.DB.prepare("SELECT id, nome, email, ruoli FROM monitori WHERE attivo = 1").all()).results;
   const gia = new Set((await env.DB.prepare("SELECT chiave FROM solleciti").all()).results.map((r) => r.chiave));
   const nuove = [];
-  const manda = async (chiave, p, oggetto, testo) => {
+  const manda = async (tipo, chiave, p, oggetto, testo) => {
     if (gia.has(chiave) || nuove.length >= MAX_NOTTE) return;
-    const partita = await mail(c, p.email, p.nome, oggetto, `Ciao ${p.nome.split(" ")[0]},\n\n${testo}\n\nCAS Ticino`).catch((e) => console.log("sollecito", e.message));
+    const partita = await mailA(c, tipo, p.email, p.nome, oggetto, `Ciao ${p.nome.split(" ")[0]},\n\n${testo}\n\nCAS Ticino`).catch((e) => console.log("sollecito", e.message));
     if (partita) { nuove.push(chiave); gia.add(chiave); }
   };
 
@@ -49,7 +49,7 @@ export async function mandaSolleciti(env) {
     .bind(piuGiorni(adesso, -ATTESTATO[0])).all();
   for (const x of corsi) {
     const p = persone.find((y) => y.id === x.persona), tappa = [...ATTESTATO].reverse().find((n) => x.al <= piuGiorni(adesso, -n));
-    if (p) await manda(`attestato/${x.id}/${tappa}`, p, "Rimborso formazione: carica l’attestato",
+    if (p) await manda("rimborsi", `attestato/${x.id}/${tappa}`, p, "Rimborso formazione: carica l’attestato",
       `il corso «${x.corso}» è finito il ${dataCh(x.al)}: carica l’attestato per il rimborso. Le attività per la Sezione le puoi aggiungere dopo, durante l’anno.\n\n${area}/rimborsi`);
   }
 
@@ -60,7 +60,7 @@ export async function mandaSolleciti(env) {
     const sue = aperte.filter((x) => x.stato === "attesa" ? mia(p, x) : x.persona === p.id);
     if (!sue.length) continue;
     const entro = sue.map(termine).sort()[0];
-    await manda(`quota/${p.id}/${entro}`, p, "Quota d’iscrizione: il termine si avvicina",
+    await manda("quota", `quota/${p.id}/${entro}`, p, "Quota d’iscrizione: il termine si avvicina",
       `entro il ${dataCh(entro)} vanno dichiarate e versate le quote d’iscrizione di queste gite:\n\n${sue.map((x) => `- ${quandoGita(x)}: ${x.titolo}${x.stato === "attesa" ? " (da dichiarare)" : ` (${franchi(x.importo)} da versare)`}`).join("\n")}\n\n${area}/quota`);
   }
 
@@ -71,7 +71,7 @@ export async function mandaSolleciti(env) {
     const ferme = FERME_PER_RUOLO.map(([ruolo, , testo, via], i) => ({ ruolo, testo, via, n: conti[i].results[0].n })).filter((x) => x.n);
     for (const p of persone) {
       const sue = ferme.filter((x) => haRuolo(p, x.ruolo));
-      if (sue.length) await manda(`ferme/${p.id}/${adesso}`, p, "Area riservata: pratiche in attesa",
+      if (sue.length) await manda("gestione", `ferme/${p.id}/${adesso}`, p, "Area riservata: pratiche in attesa",
         `da più di ${FERME} giorni aspettano un tuo passo:\n\n${sue.map((x) => `- ${x.testo(x.n)}: ${area}${x.via}`).join("\n")}`);
     }
   }

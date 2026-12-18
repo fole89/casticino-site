@@ -9,7 +9,7 @@
 
 import {
   haRuolo, crudo,
-  Errore, html, pagina, modulo, vai, testo, mail, oggi, piuGiorni, dataCh, dataValida, franchi, centesimi, controllaIban, giorno,
+  Errore, html, pagina, modulo, vai, testo, mailA, oggi, piuGiorni, dataCh, dataValida, franchi, centesimi, controllaIban, giorno,
   responsabili, passa, registro, storia, archivia, invia,
 } from "./comune.js";
 import { DISCIPLINE } from "./corsi-gs.js";
@@ -197,7 +197,7 @@ async function chiedi(c) {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inviata', ?, ?) RETURNING id`
   ).bind(io.id, io.nome, io.email, d.tipo, d.corso, d.ente, d.dal, d.al, costo, iban, d.conto, d.note, adesso, adesso).first();
   const x = { ...d, id, costo };
-  ctx.waitUntil(mail(c, io.email, io.nome, `Rimborso formazione: domanda n. ${id} ricevuta`,
+  ctx.waitUntil(mailA(c, "rimborsi", io.email, io.nome, `Rimborso formazione: domanda n. ${id} ricevuta`,
     `Ciao ${io.nome},\n\nabbiamo ricevuto la tua domanda n. ${id}:\n\n${riassunto(x)}\n\n` +
     `La decisione spetta al comitato: ti scriviamo appena c’è.\n\nLe tue domande: ${url.origin}/rimborsi\n\nCAS Ticino`));
   await avvisaResponsabili(c, `Rimborso formazione: nuova domanda n. ${id} di ${io.nome}`,
@@ -214,7 +214,7 @@ const riassunto = (x) => `${x.corso}\n${TIPI[x.tipo][0]}\nEnte: ${x.ente}\nData:
 async function avvisaResponsabili(c, oggetto, frase, ruoli = ["rimborsi"]) {
   const chi = (await Promise.all(ruoli.map((r) => responsabili(c.env, r)))).flat();
   for (const r of new Map(chi.map((x) => [x.email, x])).values()) {   // chi ha due ruoli riceve un'e-mail sola
-    c.ctx.waitUntil(mail(c, r.email, r.nome, oggetto, `${frase}\n\nPer gestirla: ${c.url.origin}/gestione/rimborsi`, c.io.email));
+    c.ctx.waitUntil(mailA(c, "gestione", r.email, r.nome, oggetto, `${frase}\n\nPer gestirla: ${c.url.origin}/gestione/rimborsi`, c.io.email));
   }
 }
 
@@ -417,7 +417,7 @@ async function cambia(c, id) {
     return vai("/gestione/rimborsi?ok=rimborso");
   }
   if (!(await passa(c, "rimborsi", x, fatto, nuovi, condizione))) throw new Errore("La domanda o il budget sono cambiati nel frattempo: ricarica la pagina.", 409);
-  c.ctx.waitUntil(mail(c, x.email, x.nome, `Rimborso formazione: domanda n. ${id} ${oggetto}`,
+  c.ctx.waitUntil(mailA(c, "rimborsi", x.email, x.nome, `Rimborso formazione: domanda n. ${id} ${oggetto}`,
     `Ciao ${x.nome},\n\n${frase}\n\nLe tue domande: ${c.url.origin}/rimborsi\n\nCAS Ticino`, c.io.email));
   if (azione === "convalida") await avvisaResponsabili(c, `Rimborso formazione: domanda n. ${id} da versare`,
     `${c.io.nome} ha verificato la domanda n. ${id} di ${x.nome} per «${x.corso}»: da versare ${franchi(x.contributo)}.`, ["cassiere"]);
@@ -427,7 +427,7 @@ async function cambia(c, id) {
 // da_versare → versata, con l'e-mail al capogita; anche dalla pagina dei pagamenti (pagamenti.js). false: è già cambiata
 export async function versaRimborso(c, x, contributo = x.contributo) {
   if (x.stato !== "da_versare" || !(await passa(c, "rimborsi", x, `Versati ${franchi(contributo)}`, { stato: "versata", contributo }))) return false;
-  c.ctx.waitUntil(mail(c, x.email, x.nome, `Rimborso formazione: domanda n. ${x.id} contributo versato`,
+  c.ctx.waitUntil(mailA(c, "rimborsi", x.email, x.nome, `Rimborso formazione: domanda n. ${x.id} contributo versato`,
     `Ciao ${x.nome},
 
 abbiamo versato il contributo di ${franchi(contributo)} per «${x.corso}» (domanda n. ${x.id}). Grazie per il tuo impegno!

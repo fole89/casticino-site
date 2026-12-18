@@ -7,7 +7,7 @@
 //   un corso già fatto, o inserito dal responsabile, entra direttamente come concluso o iscritto
 
 import {
-  haRuolo, Errore, html, crudo, pagina, modulo, vai, testo, mail, oggi, dataCh, dataValida, giorno, piuGiorni,
+  haRuolo, Errore, html, crudo, pagina, modulo, vai, testo, mailA, oggi, dataCh, dataValida, giorno, piuGiorni,
   responsabili, passa, registro, storia, archivia, invia, elimina,
 } from "./comune.js";
 import { DISCIPLINE, NOMI_GS, CORSI_GS, CONTINUA } from "./corsi-gs.js";
@@ -114,7 +114,7 @@ export async function mandaPromemoria(c) {
   const { env, url } = c, [resp] = await responsabili(env, "formazione"), fatti = [];
   for (const righe of (await daRicordare(env)).slice(0, PROMEMORIA_NOTTE)) {
     const { nome, email } = righe[0];
-    const partita = await mail(c, email, nome, "Formazione: una tua qualifica scade presto",
+    const partita = await mailA(c, "scadenze", email, nome, "Formazione: una tua qualifica scade presto",
       `Ciao ${nome},\n\nqueste qualifiche hanno bisogno di un aggiornamento:\n\n${righe.map((x) => `- ${nomeAmbito(x)}: scade il ${dataCh(x.scade)}${x.ambito === "cas" ? ` (giorni di aggiornamento fatti: ${Math.min(x.fatti, CAS_GIORNI)} su ${CAS_GIORNI})` : ""}`).join("\n")}\n\n` +
       `Chiedi l’iscrizione a un corso, o aggiungi quello che hai già fatto: ${url.origin}/formazione\n\nCAS Ticino`, resp && resp.email).catch((e) => console.log("promemoria", e.message));
     if (partita) fatti.push(...righe);
@@ -204,10 +204,10 @@ const riassunto = (x) => `${x.corso}\n${tipo(x)}\nData: ${periodo(x)}`;
 
 async function avvisaResponsabili(c, oggetto, frase) {
   for (const r of await responsabili(c.env, "formazione")) {
-    c.ctx.waitUntil(mail(c, r.email, r.nome, oggetto, `${frase}\n\nPer gestirla: ${c.url.origin}/gestione/formazione\n\nCAS Ticino`, c.io.email));
+    c.ctx.waitUntil(mailA(c, "gestione", r.email, r.nome, oggetto, `${frase}\n\nPer gestirla: ${c.url.origin}/gestione/formazione\n\nCAS Ticino`, c.io.email));
   }
 }
-const avvisa = (c, x, oggetto, frase) => c.ctx.waitUntil(mail(c, x.email, x.nome, `Formazione: ${oggetto}`,
+const avvisa = (c, x, oggetto, frase) => c.ctx.waitUntil(mailA(c, "formazione", x.email, x.nome, `Formazione: ${oggetto}`,
   `Ciao ${x.nome},\n\n${frase}\n\n${riassunto(x)}\n\nLa tua formazione: ${c.url.origin}/formazione\n\nCAS Ticino`, c.io.email));
 
 // cambia il corso e, se c'è, sostituisce l'attestato: restano solo i file in uso

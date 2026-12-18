@@ -1,10 +1,10 @@
-// Area riservata: calendario personale da abbonare nel telefono o nel computer (formato iCalendar). Ognuno ha un indirizzo segreto,
+// Area riservata: calendario personale (nelle «Impostazioni» di ognuno, preferenze.js) da abbonare nel telefono o nel computer (formato iCalendar). Ognuno ha un indirizzo segreto,
 // senza accesso: chi lo conosce vede solo quel calendario, niente altro. Si può cambiare o spegnere quando si vuole.
 // Dentro: le gite del programma guidate come capogita o co-capogita (programma.js), i termini della quota d'iscrizione (tasse.js,
 // solo per chi la vede) e le scadenze delle qualifiche (formazione.js). Il gettone resta in chiaro nel database perché la pagina
 // possa mostrare di nuovo l'indirizzo: apre solo date di gite e di corsi.
 
-import { Errore, html, pagina, modulo, vai, oggi, piuGiorni, casuale, dataCh } from "./comune.js";
+import { Errore, html, vai, oggi, piuGiorni, casuale, dataCh } from "./comune.js";
 import { gitePersona, chiave } from "./programma.js";
 import { gite, fatta, termine, mia, vede as vedeQuota } from "./tasse.js";
 import { mieScadenze } from "./formazione.js";
@@ -14,25 +14,25 @@ const DROPTOUR = "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&to
 
 const indirizzo = (c, gettone) => `${c.url.origin}/calendario/${gettone}.ics`;
 
-// ------------------------------------------------------------------ pagina personale
+// ------------------------------------------------------------------ nelle impostazioni personali (preferenze.js)
 
-export async function calendario(c) {
-  const { env, io, request } = c;
-  if (request.method === "POST") {
-    const azione = (await modulo(c)).get("azione");
-    if (azione === "crea") await env.DB.prepare("INSERT INTO calendari (persona, gettone, creato) VALUES (?, ?, ?) ON CONFLICT (persona) DO UPDATE SET gettone = excluded.gettone, creato = excluded.creato")
-      .bind(io.id, casuale(), new Date().toISOString()).run();
-    else if (azione === "togli") await env.DB.prepare("DELETE FROM calendari WHERE persona = ?").bind(io.id).run();
-    else throw new Errore("Azione non prevista.");
-    return vai(`/calendario?ok=${azione === "crea" ? "calendario" : "calendario_tolto"}`);
-  }
+// i pulsanti della sezione: crea (o rifà) l'indirizzo, o lo toglie
+export async function cambiaCalendario({ env, io }, azione) {
+  if (azione === "crea") await env.DB.prepare("INSERT INTO calendari (persona, gettone, creato) VALUES (?, ?, ?) ON CONFLICT (persona) DO UPDATE SET gettone = excluded.gettone, creato = excluded.creato")
+    .bind(io.id, casuale(), new Date().toISOString()).run();
+  else if (azione === "togli") await env.DB.prepare("DELETE FROM calendari WHERE persona = ?").bind(io.id).run();
+  else throw new Errore("Azione non prevista.");
+  return vai(`/impostazioni?ok=${azione === "crea" ? "calendario" : "calendario_tolto"}`);
+}
+
+export async function sezioneCalendario(c) {
+  const { env, io } = c;
   const r = await env.DB.prepare("SELECT gettone, creato FROM calendari WHERE persona = ?").bind(io.id).first();
   const link = r && indirizzo(c, r.gettone), webcal = link && link.replace(/^https:/, "webcal:");
-  return pagina(c, "Il mio calendario", html`
-    <h1>Il mio calendario</h1>
-    <p class="lead">Le tue gite del programma, i termini della quota d’iscrizione e le scadenze delle tue qualifiche, nel calendario del telefono o del computer. Si aggiorna da solo.</p>
-    ${r ? html`
-    <section><h2>Il tuo indirizzo</h2>
+  const spiega = html`<p>Le tue gite del programma, i termini della quota d’iscrizione e le scadenze delle tue qualifiche, nel calendario del telefono o del computer. Si aggiorna da solo.</p>`;
+  return r ? html`
+    <section id="calendario"><h2>Calendario</h2>
+      ${spiega}
       <label>Indirizzo del calendario <input readonly value="${link}"></label>
       <p><a class="bottone" href="${webcal}">Aggiungi al calendario</a> <a class="bottone" href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}">Google Calendar</a></p>
       <p class="muted">«Aggiungi al calendario» apre il calendario di iPhone, Mac o Outlook. Con Google Calendar si aggiunge dal computer e poi compare anche sul telefono.
@@ -40,13 +40,16 @@ export async function calendario(c) {
       <p class="muted">Creato il ${dataCh(r.creato.slice(0, 10))}. L’indirizzo è segreto: chi lo conosce vede il calendario senza entrare nell’area.</p>
     </section>
     <section><h2>Cambiarlo o spegnerlo</h2>
-      <form method="post" action="/calendario"><button name="azione" value="crea">Crea un indirizzo nuovo</button></form>
+      <form method="post" action="/impostazioni"><button name="azione" value="crea">Crea un indirizzo nuovo</button></form>
       <p class="muted">Quello di adesso smette di funzionare: dovrai aggiungere di nuovo il calendario.</p>
       <details class="elimina"><summary>Spegni il calendario…</summary>
-        <form method="post" action="/calendario"><p>L’indirizzo smette di funzionare. Toglilo anche dal tuo calendario.</p><button name="azione" value="togli">Sì, spegni</button></form>
+        <form method="post" action="/impostazioni"><p>L’indirizzo smette di funzionare. Toglilo anche dal tuo calendario.</p><button name="azione" value="togli">Sì, spegni</button></form>
       </details>
     </section>` : html`
-    <form method="post" action="/calendario"><button name="azione" value="crea" class="primario">Crea il mio calendario</button></form>`}`);
+    <section id="calendario"><h2>Calendario</h2>
+      ${spiega}
+      <form method="post" action="/impostazioni"><button name="azione" value="crea" class="primario">Crea il mio calendario</button></form>
+    </section>`;
 }
 
 // ------------------------------------------------------------------ il file .ics, senza accesso

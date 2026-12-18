@@ -95,7 +95,11 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   dopo il pagamento «Segna come versati» fa come «Versato» nelle singole pratiche, e-mail comprese. Mai le proprie pratiche. Provare il primo file con la banca prima di usarlo davvero.
 - **Le mie gite** (`/gite`, tutti) e **Capigita** (`/gestione/capigita`, ruoli *Amministratore*, *Formazione*, *Rimborsi e spese*; `programma.js`): dall’archivio del programma, le gite
   guidate come capogita o co-capogita anno per anno, e per chi gestisce una tabella per anno con gite e giorni di ogni capogita. Contano le gite fatte e non annullate.
-- **Il mio calendario** (`/calendario`, tutti; `calendario.js`): un indirizzo segreto `/calendario/<gettone>.ics` (iCalendar, senza accesso) da abbonare in Google, Apple o Outlook:
+- **Le mie impostazioni** (`/impostazioni`, tutti, ultima voce del menu personale; `preferenze.js`): quali e-mail ricevere, per tipologia (`TIPI_MAIL` in `comune.js`:
+  comande, noleggio, corsi, scadenze delle qualifiche, rimborsi, quota, spese, pratiche da gestire; ognuno vede solo quelle delle sue voci e dei suoi ruoli), tutte **accese** di base:
+  la tabella `mail_spente` tiene solo quelle spente. Le e-mail a una persona partono con `mailA(c, tipo, …)`, che salta quelle spente; codice per entrare e accesso dato
+  partono sempre. Le e-mail del noleggio le manda il suo servizio: la scelta va anche là (`silenzia()` di `Gestione`, tabella `senza_mail`). Sotto, il calendario personale:
+- **Calendario** (nelle impostazioni; `/calendario` rimanda lì; `calendario.js`): un indirizzo segreto `/calendario/<gettone>.ics` (iCalendar, senza accesso) da abbonare in Google, Apple o Outlook:
   le gite guidate dell’ultimo anno e future (anche annullate, segnate così), i termini della quota d’iscrizione per chi la vede, le scadenze delle qualifiche. Si crea, cambia o spegne
   dalla pagina; il gettone sta in chiaro nella tabella `calendari` perché la pagina possa mostrarlo di nuovo.
 - **Noleggio per le gite dal programma**: in `/materiale-gite` il capogita vede le sue gite da una settimana a tre mesi da oggi; scegliendone una, date, nome e tipologia

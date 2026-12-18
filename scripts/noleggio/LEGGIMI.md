@@ -89,6 +89,8 @@ Poi commit e push dalla radice del repository.
 Le pagine sono nell’area riservata (`scripts/monitori/noleggio.js`), che usa la classe `Gestione` di `worker.js` con un collegamento
 interno tra i due servizi (`[[services]]` nel suo `wrangler.toml`). Se cambia `Gestione`, pubblica prima questo servizio e poi l’area.
 L’indirizzo della pagina, per il link nell’e-mail al responsabile, è `GESTIONE` in `wrangler.toml`.
+Chi nell’area riservata spegne le e-mail del noleggio (sue Impostazioni) finisce nella tabella `senza_mail` (`silenzia()`): per le sue richieste
+non parte nessuna e-mail; quelle al responsabile e quelle dal modulo del sito restano.
 
 ## Quando `noleggio@casticino.ch` sarà attiva
 - In `wrangler.toml`: `MAIL_GESTORE` e `MAIL_MITTENTE` = `noleggio@casticino.ch`, poi `npx wrangler deploy`.

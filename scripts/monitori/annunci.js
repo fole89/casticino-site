@@ -7,7 +7,7 @@
 //   POST /annuncio             modulo del sito: risponde in JSON { ok } o { errore }, solo al sito (SITO)
 //   /annuncio/<gettone>        pagina «Venduto, togli l'annuncio»
 
-import { Errore, html, pagina, modulo, testo, leggiEmail, mail, responsabili, casuale, impronta, annota } from "./comune.js";
+import { Errore, html, pagina, modulo, testo, leggiEmail, mail, mailA, responsabili, casuale, impronta, annota } from "./comune.js";
 import { leggiFile, salva } from "./github.js";
 
 export const TIPI = ["Vendo", "Cerco", "Regalo"];
@@ -76,7 +76,7 @@ async function ricevi(c) {
 
   scriviAutore(c, a, "ricevuto");
   for (const r of await responsabili(env, "materiale")) {
-    ctx.waitUntil(mail(c, r.email, r.nome, `Mercatino: nuovo annuncio da approvare`,
+    ctx.waitUntil(mailA(c, "gestione", r.email, r.nome, `Mercatino: nuovo annuncio da approvare`,
       `È arrivato un annuncio per il mercatino:\n\n${a.tipo}: ${a.titolo}\n${a.prezzo ? `Prezzo: ${a.prezzo}\n` : ""}${a.luogo ? `Luogo: ${a.luogo}\n` : ""}\n${a.testo}\n\n` +
       `Foto: ${foto.length}\nNome: ${a.nome}\n\nPer controllarlo e pubblicarlo: ${url.origin}/gestione/mercatino/ricevuti/${id}`));
   }

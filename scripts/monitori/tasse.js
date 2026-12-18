@@ -7,7 +7,7 @@
 //
 // Le gite vengono da data/gite.json del sito (Droptour), attraverso l'archivio del programma (programma.js): copiaGite() copia qui ogni notte quelle soggette.
 
-import { Errore, haRuolo, html, pagina, modulo, vai, testo, mail, oggi, piuGiorni, dataCh, franchi, giorno, passa, registro, storia } from "./comune.js";
+import { Errore, haRuolo, html, pagina, modulo, vai, testo, mailA, oggi, piuGiorni, dataCh, franchi, giorno, passa, registro, storia } from "./comune.js";
 import { svgQr, testoQrFattura, riferimentoRf } from "./qr.js";
 import { copiaProgramma, guidata } from "./programma.js";
 
@@ -272,7 +272,7 @@ async function cambia(c, id) {
   const frase = azione === "annulla" ? "è stato annullato. Le gite sono di nuovo tra quelle da versare: controllale e prepara un versamento nuovo."
     : `di ${franchi(v.importo)} è arrivato sul conto della sezione. Grazie!`;
   const a = await env.DB.prepare("SELECT nome, email FROM monitori WHERE id = ?").bind(v.persona).first() || v;
-  ctx.waitUntil(mail(c, a.email, a.nome, `Quota d’iscrizione: versamento n. ${id} ${azione === "annulla" ? "annullato" : "ricevuto"}`,
+  ctx.waitUntil(mailA(c, "quota", a.email, a.nome, `Quota d’iscrizione: versamento n. ${id} ${azione === "annulla" ? "annullato" : "ricevuto"}`,
     `Ciao ${a.nome},\n\nil tuo versamento n. ${id} ${frase}\n\nLe tue quote: ${url.origin}/quota\n\nCAS Ticino`, io.email));
   return vai("/gestione/quota?ok=versamento");
 }

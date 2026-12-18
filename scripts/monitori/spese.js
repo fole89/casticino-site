@@ -5,7 +5,7 @@
 //   inviata → (approva, con l'importo riconosciuto) → approvata → (versa) → versata; rifiutata: con un motivo, prima dell'approvazione; ritirata: dal capogita
 
 import {
-  haRuolo, Errore, html, crudo, pagina, modulo, vai, testo, mail, oggi, piuGiorni, dataCh, dataValida, franchi, centesimi, controllaIban, giorno,
+  haRuolo, Errore, html, crudo, pagina, modulo, vai, testo, mailA, oggi, piuGiorni, dataCh, dataValida, franchi, centesimi, controllaIban, giorno,
   responsabili, passa, registro, storia, archivia, invia,
 } from "./comune.js";
 import { totali } from "./riepilogo.js";
@@ -143,11 +143,11 @@ async function chiedi(c) {
     throw e;
   }
   const x = { ...d, ...importi, km, auto, totale };
-  ctx.waitUntil(mail(c, io.email, io.nome, `Spese gite: richiesta n. ${id} ricevuta`,
+  ctx.waitUntil(mailA(c, "spese", io.email, io.nome, `Spese gite: richiesta n. ${id} ricevuta`,
     `Ciao ${io.nome},\n\nabbiamo ricevuto la tua richiesta n. ${id}:\n\n${riassunto(x)}\n\nTi scriviamo quando è stata controllata.\n\nLe tue spese: ${url.origin}/spese\n\nCAS Ticino`));
   // nelle e-mail mai l'IBAN
   for (const r of await responsabili(env, "rimborsi")) {
-    ctx.waitUntil(mail(c, r.email, r.nome, `Spese gite: nuova richiesta n. ${id} di ${io.nome}`,
+    ctx.waitUntil(mailA(c, "gestione", r.email, r.nome, `Spese gite: nuova richiesta n. ${id} di ${io.nome}`,
       `${io.nome} (${io.email}) chiede il rimborso di queste spese:\n\n${riassunto(x)}\n\n${d.note}\n\nPer approvarla: ${url.origin}/gestione/spese\n\nCAS Ticino`, io.email));
   }
   return vai("/spese?ok=spesa_chiesta");
@@ -249,7 +249,7 @@ async function paginaGestione(c) {
 // approvata → versata, con l'e-mail al capogita; anche dalla pagina dei pagamenti (pagamenti.js). false: è già cambiata
 export async function versaSpesa(c, x) {
   if (x.stato !== "approvata" || !(await passa(c, "spese", x, `Versati ${franchi(x.versato)}`, { stato: "versata" }))) return false;
-  c.ctx.waitUntil(mail(c, x.email, x.nome, `Spese gite: richiesta n. ${x.id} versata`,
+  c.ctx.waitUntil(mailA(c, "spese", x.email, x.nome, `Spese gite: richiesta n. ${x.id} versata`,
     `Ciao ${x.nome},
 
 abbiamo versato ${franchi(x.versato)} per le spese della gita «${x.gita}» (richiesta n. ${x.id}). Grazie per il tuo impegno!
@@ -284,11 +284,11 @@ async function cambia(c, id) {
       `la tua richiesta n. ${id} per la gita «${x.gita}» non è stata accolta.\n\n${messaggio}`, "non accolta"],
   }[azione];
   if (!(await passa(c, "spese", x, fatto, nuovi))) throw new Errore(`La richiesta n. ${id} è già cambiata: ricarica la pagina.`, 409);
-  ctx.waitUntil(mail(c, x.email, x.nome, `Spese gite: richiesta n. ${id} ${oggetto}`,
+  ctx.waitUntil(mailA(c, "spese", x.email, x.nome, `Spese gite: richiesta n. ${id} ${oggetto}`,
     `Ciao ${x.nome},\n\n${frase}\n\nLe tue spese: ${url.origin}/spese\n\nCAS Ticino`, io.email));
   // nelle e-mail mai l'IBAN
   if (azione === "approva") for (const r of await responsabili(env, "cassiere")) {
-    ctx.waitUntil(mail(c, r.email, r.nome, `Spese gite: richiesta n. ${id} da versare`,
+    ctx.waitUntil(mailA(c, "gestione", r.email, r.nome, `Spese gite: richiesta n. ${id} da versare`,
       `${io.nome} ha approvato la richiesta n. ${id} di ${x.nome} per la gita «${x.gita}»: da versare ${franchi(importo)}.\n\nPer versarla: ${url.origin}/gestione/spese\n\nCAS Ticino`, io.email));
   }
   return vai("/gestione/spese?ok=spesa");
