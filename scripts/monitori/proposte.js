@@ -241,4 +241,14 @@ const STILE = `
 .pg-barra:hover{filter:brightness(.88);color:#fff}
 .pg-barra span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pg-barra span+span{font-weight:450;opacity:.92}
+.pg-elenco{display:grid;gap:24px}
+.pg-mese-elenco h3{margin:0 0 8px;font-size:20px}
+.pg-mese-elenco ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.pg-mese-elenco li{border-bottom:1px solid var(--line)}
+.pg-mese-elenco a{display:grid;gap:2px;padding:10px 0 10px 14px;border-left:5px solid var(--pg-colore);text-decoration:none;color:var(--ink)}
+.pg-mese-elenco a:hover{background:var(--surface)}
+.pg-mese-elenco strong{font-weight:650;overflow-wrap:anywhere}
+.pg-quando{font-size:14px;font-weight:550}
+.pg-chi{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+@media (max-width:720px){.pg-legenda{display:none}}
 `;

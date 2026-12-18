@@ -2,7 +2,9 @@
 // - Modulo: la difficoltà mostra solo la scala della tipologia scelta; gli asterischi seguono i campi obbligatori; la data fine
 //   parte dalla data d'inizio (come gita_form.html di cas-calendario). Senza JavaScript si vedono tutte le scale e controlla il servizio.
 // - Calendario: i dodici mesi uno sotto l'altro, a tutta larghezza, con le gite come barre su più giorni, come calendario.js di
-//   cas-calendario senza la proiezione (quella resta là). Senza JavaScript resta l'elenco delle gite.
+//   cas-calendario senza la proiezione (quella resta là). Su schermo stretto (STRETTO) le barre non si leggono più: allora un
+//   elenco per mese, con il colore della tipologia; cambia da solo se la finestra si allarga o si stringe. Senza JavaScript resta
+//   l'elenco delle gite.
 
 function browser() {
   const nodo = (tag, classe, testo) => { const e = document.createElement(tag); if (classe) e.className = classe; if (testo !== undefined) e.textContent = testo; return e; };
@@ -33,7 +35,7 @@ function browser() {
   // ------------------------------------------------ calendario
   const dove = document.getElementById("calendario"), datiNodo = document.getElementById("dati-calendario");
   if (!dove || !datiNodo) return;
-  const { anno, colori, gite } = JSON.parse(datiNodo.textContent);
+  const { anno, colori, nomi, gite } = JSON.parse(datiNodo.textContent);
   const MESI = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
   const SETT = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
   const iso = (d) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
@@ -88,9 +90,36 @@ function browser() {
     }
     return carta;
   };
-  const anni = nodo("div", "pg-anno");
-  for (let m = 0; m < 12; m++) anni.append(meseCarta(m));
-  dove.replaceChildren(anni);
+  // elenco: ogni gita sotto il mese in cui comincia (quelle cominciate l'anno prima sotto gennaio)
+  const SETT_LUNGA = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
+  const giorno = (d) => `${SETT_LUNGA[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}.`;
+  const quando = (t) => { const a = leggi(t.dal), b = piu(leggi(t.fine), -1); return iso(a) === iso(b) ? giorno(a) : `${giorno(a)} – ${giorno(b)}`; };
+  const elenco = () => {
+    const tutto = nodo("div", "pg-elenco"), inizio = `${anno}-01-01`, fine = `${anno + 1}-01-01`;
+    const dellAnno = gite.filter((t) => t.dal < fine && t.fine > inizio);
+    for (let m = 0; m < 12; m++) {
+      const sue = dellAnno.filter((t) => (t.dal < inizio ? 0 : Number(t.dal.slice(5, 7)) - 1) === m);
+      if (!sue.length) continue;
+      const mese = nodo("div", "pg-mese-elenco");
+      mese.append(nodo("h3", "", `${MESI[m]} ${anno}`));
+      const ul = nodo("ul", "");
+      for (const t of sue) {
+        const li = nodo("li", ""), a = nodo("a", "");
+        a.href = t.url;
+        li.style.setProperty("--pg-colore", colori[t.tipo] || "#537c70");
+        a.append(nodo("strong", "", t.nome), nodo("span", "pg-quando", quando(t)), nodo("span", "pg-chi", `${nomi[t.tipo] || t.tipo} · ${capi(t)}`));
+        li.append(a); ul.append(li);
+      }
+      mese.append(ul); tutto.append(mese);
+    }
+    if (!tutto.children.length) tutto.append(nodo("p", "muted", `Ancora nessuna gita per il ${anno}.`));
+    return tutto;
+  };
+  const calendario = () => { const anni = nodo("div", "pg-anno"); for (let m = 0; m < 12; m++) anni.append(meseCarta(m)); return anni; };
+  const STRETTO = matchMedia("(max-width: 720px)");
+  const disegna = () => dove.replaceChildren(STRETTO.matches ? elenco() : calendario());
+  STRETTO.addEventListener("change", disegna);
+  disegna();
 }
 
 export const SCRIPT = `(${browser})();`;

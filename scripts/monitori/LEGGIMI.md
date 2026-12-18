@@ -95,7 +95,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   dopo il pagamento «Segna come versati» fa come «Versato» nelle singole pratiche, e-mail comprese. Mai le proprie pratiche. Provare il primo file con la banca prima di usarlo davvero.
 - **Le mie gite** (`/gite`, tutti) e **Capigita** (`/gestione/capigita`, ruoli *Amministratore*, *Formazione*, *Rimborsi e spese*; `programma.js`): dall’archivio del programma, le gite
   guidate come capogita o co-capogita anno per anno, e per chi gestisce una tabella per anno con gite e giorni di ogni capogita. Contano le gite fatte e non annullate.
-- **Le mie impostazioni** (`/impostazioni`, tutti, ultima voce del menu personale; `preferenze.js`): quali e-mail ricevere, per tipologia (`TIPI_MAIL` in `comune.js`:
+- **Le mie impostazioni** (`/impostazioni`, tutti, ultima voce del menu personale; nella barra larga è la rotella accanto al nome; `preferenze.js`): quali e-mail ricevere, per tipologia (`TIPI_MAIL` in `comune.js`:
   comande, noleggio, corsi, scadenze delle qualifiche, rimborsi, quota, spese, pratiche da gestire; ognuno vede solo quelle delle sue voci e dei suoi ruoli), tutte **accese** di base:
   la tabella `mail_spente` tiene solo quelle spente. Le e-mail a una persona partono con `mailA(c, tipo, …)`, che salta quelle spente; codice per entrare e accesso dato
   partono sempre. Le e-mail del noleggio le manda il suo servizio: la scelta va anche là (`silenzia()` di `Gestione`, tabella `senza_mail`). Sotto, il calendario personale:
@@ -104,12 +104,16 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   dalla pagina; il gettone sta in chiaro nella tabella `calendari` perché la pagina possa mostrarlo di nuovo.
 - **Noleggio per le gite dal programma**: in `/materiale-gite` il capogita vede le sue gite da una settimana a tre mesi da oggi; scegliendone una, date, nome e tipologia
   (corso per i COR, giovani per le gite solo Giovani, altrimenti gita) si compilano da soli (`?gita=<numero Droptour>`).
-- **Proposte programma** (`/proposte`, voce del menu a sé, tutti, solo con la spunta *Programma gite e proposte* in Impostazioni; `proposte.js`, `proposte-browser.js`, `neon.js`): il calendario del
+- **Proposte programma** (`/proposte`, nel menu sotto Gite, tutti, solo con la spunta *Programma gite e proposte* in Impostazioni; `proposte.js`, `proposte-browser.js`, `neon.js`): il calendario del
   prossimo programma e il modulo per proporre le gite, sullo stesso database di **cas-calendario** (github.com/fole89/cas-calendario: app Flask su Render, Postgres su Neon), che resta
   per la proiezione alla serata capigita, le impostazioni (anno, chiusura dell’inserimento) e l’export Excel. L’area legge e scrive con l’interfaccia HTTP di Neon; la stringa di
   connessione è il segreto `NEON_URL` (`npx wrangler secret put NEON_URL`). Le gite inserite qui hanno `autore = area:<numero della persona>`: le modifica o elimina solo chi le ha
   inserite, finché l’inserimento è aperto. Le liste di tipologie (con i colori), difficoltà, gruppi e condizione fisica sono **copiate** da `config.py` di cas-calendario in cima
-  a `proposte.js`: se cambiano là, vanno cambiate anche qui. Il calendario è quello di cas-calendario senza la proiezione; i dati sono nella pagina, niente aggiornamento continuo.
+  a `proposte.js`: se cambiano là, vanno cambiate anche qui. Il calendario è quello di cas-calendario senza la proiezione; i dati sono nella pagina, niente aggiornamento continuo. Fino a 720px di larghezza
+  `proposte-browser.js` lo mostra come elenco per mese (le barre non si leggerebbero più).
+- **Idee e suggerimenti** (`/idee`, tutti; `idee.js`): la casella delle idee. Si manda con il proprio nome o in forma anonima: allora nella tabella `idee` restano vuoti
+  numero, nome ed e-mail, la data è solo il giorno e il registro non ne tiene traccia. Chi ha il ruolo *Amministratore* riceve un’e-mail (tipo «Pratiche da gestire», senza il testo),
+  le legge in Amministrazione › **Idee** (`/gestione/idee`, contate in «Da fare» finché non sono segnate come lette) e può eliminarle; si cancellano da sole dopo 24 mesi (`CONSERVA_IDEE`).
 - **Ruoli in due**: in Gestione persone un avviso rosso se *Rimborsi e spese* ha meno di due persone (`IN_DUE` in `worker.js`). Il cassiere può essere uno solo: fa solo il cassiere.
 - **Archivio del programma** (`programma.js`, tabella `programma`): ogni notte si copiano tutte le gite di `data/gite.json` del sito, di tutti i gruppi, con i nomi dei capigita, perché Droptour toglie
   quelle passate. Lo usano i rimborsi (attività), le spese e la quota d’iscrizione; il capogita è riconosciuto dal nome, senza badare ad accenti e ordine. Dopo 30 mesi le gite si cancellano.

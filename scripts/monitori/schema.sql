@@ -275,3 +275,14 @@ CREATE TABLE IF NOT EXISTS mail_spente (
   tipo TEXT NOT NULL,                -- comande, noleggio, formazione, scadenze, rimborsi, quota, spese, gestione
   PRIMARY KEY (persona, tipo)
 );
+
+-- casella delle idee (idee.js): in forma anonima persona, nome ed e-mail restano vuoti; creata è solo il giorno. Si cancellano dopo 24 mesi
+CREATE TABLE IF NOT EXISTS idee (
+  id INTEGER PRIMARY KEY,
+  persona INTEGER,                   -- per mostrare a ognuno le sue; senza legame: se la persona va via, l'idea resta con il nome
+  nome TEXT,
+  email TEXT,
+  testo TEXT NOT NULL,
+  creata TEXT NOT NULL,              -- AAAA-MM-GG
+  letta INTEGER NOT NULL DEFAULT 0
+);

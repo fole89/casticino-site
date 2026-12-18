@@ -29,6 +29,7 @@ import { pagamenti } from "./pagamenti.js";
 import { calendarioIcs } from "./calendario.js";
 import { preferenze } from "./preferenze.js";
 import { proposte } from "./proposte.js";
+import { idee, gestioneIdee, CONSERVA_IDEE } from "./idee.js";
 import { impostazioni, avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso } from "./impostazioni.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi, PROPRIE } from "./rimborsi.js";
@@ -67,7 +68,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|formazione|rimborsi|quota|spese|pagamenti|capigita|avviso|impostazioni|mercatino)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|spese|gite|impostazioni|proposte|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|formazione|rimborsi|quota|spese|pagamenti|capigita|avviso|impostazioni|mercatino|idee)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|spese|gite|impostazioni|proposte|idee|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -85,6 +86,7 @@ export default {
       env.DB.prepare("DELETE FROM sessioni WHERE scade < ?").bind(adesso),
       env.DB.prepare("DELETE FROM accessi WHERE creata < ?").bind(new Date(adesso - CONSERVA_ACCESSI * 24 * ORA).toISOString()),
       env.DB.prepare("DELETE FROM registro WHERE tabella = 'redazione' AND quando < datetime('now', ?)").bind(`-${CONSERVA_REDAZIONE} months`),
+      env.DB.prepare("DELETE FROM idee WHERE creata < date('now', ?)").bind(`-${CONSERVA_IDEE} months`),
       conserva(env, "comande", "aggiornata < ?", comandePrima),
       env.DB.prepare("DELETE FROM comande WHERE stato IN ('consegnata', 'annullata') AND aggiornata < ?").bind(comandePrima),
     ]);
@@ -184,6 +186,7 @@ async function instrada(c) {
   if (via === "/impostazioni") return preferenze(c);
   if (via === "/calendario") return vai("/impostazioni#calendario");   // la pagina di prima
   if (via === "/proposte" || via.startsWith("/proposte/")) return proposte(c);
+  if (via === "/idee") return idee(c);
   if (via === "/gestione/capigita" && metodo === "GET") {
     if (!["amministrazione", "formazione", "rimborsi"].some((r) => haRuolo(c.io, r))) throw new Errore("Questa pagina è riservata a chi gestisce.", 403);
     return paginaCapigita(c);
@@ -215,6 +218,7 @@ async function instrada(c) {
     if (!haRuolo(c.io, "amministrazione")) throw new Errore("Questa pagina è riservata all’amministrazione.", 403);
     if (via === "/gestione/impostazioni") return impostazioni(c);
     if (via === "/gestione/avviso") return avvisoInterno(c);
+    if (via === "/gestione/idee") return gestioneIdee(c);
     if (via === "/gestione/persone-sito" || via.startsWith("/gestione/persone-sito/")) return personeSito(c);
     if (via === "/gestione/persone") return metodo === "POST" ? aggiungiPersona(c) : paginaPersone(c);
     m = via.match(/^\/gestione\/persone\/richieste\/(\d+)$/);
@@ -250,7 +254,8 @@ async function daElaborare({ env, io }) {
             (SELECT COUNT(*) FROM spese WHERE (stato = 'inviata' AND ?) OR (stato = 'approvata' AND ?)) AS spese,
             (SELECT COUNT(*) FROM annunci WHERE stato = 'attesa') AS mercatino,
             (SELECT COUNT(*) FROM corsi WHERE stato IN ('inviata', 'approvata')) AS formazione,
-            (SELECT COUNT(*) FROM accessi) AS accessi`
+            (SELECT COUNT(*) FROM accessi) AS accessi,
+            (SELECT COUNT(*) FROM idee WHERE letta = 0) AS idee`
   ).bind(oggi(), haRuolo(io, "cassiere") ? 1 : 0, haRuolo(io, "rimborsi") ? 1 : 0, PROPRIE ? -1 : io.id, haRuolo(io, "rimborsi") ? 1 : 0, haRuolo(io, "cassiere") ? 1 : 0).first();
   return { ...conti, noleggio: await noleggio };
 }

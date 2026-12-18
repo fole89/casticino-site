@@ -4,7 +4,7 @@
 export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale", formazione: "Formazione", rimborsi: "Rimborsi e spese", cassiere: "Cassiere", redazione: "Redattore" };
 // cosa può fare ognuno, per Gestione persone
 export const COSA_FANNO = {
-  amministrazione: "Dà gli accessi e i ruoli, scrive l’avviso interno, cambia le impostazioni e le persone sul sito (comitato, dicasteri, capigita).",
+  amministrazione: "Dà gli accessi e i ruoli, scrive l’avviso interno, cambia le impostazioni e le persone sul sito (comitato, dicasteri, capigita), legge le idee mandate dalla casella delle idee.",
   materiale: "Gestisce il noleggio, le comande di materiale scontato e gli annunci del mercatino.",
   formazione: "Approva le richieste di corso, iscrive i capigita e segue le scadenze.",
   rimborsi: "Riporta le decisioni del comitato sui rimborsi formazione e approva le spese dei capigita.",
@@ -26,6 +26,7 @@ const FATTO = {
   spesa_chiesta: "Richiesta inviata: ti abbiamo mandato un riassunto per e-mail.", spesa_ritirata: "Richiesta ritirata.", spesa: "Richiesta aggiornata.",
   pagamenti: "Segnati come versati: ogni capogita riceve la sua e-mail.", pagamenti_parte: "Alcuni pagamenti erano già cambiati nel frattempo: controlla l’elenco.",
   preferenze: "Scelta delle e-mail salvata.", calendario: "Calendario pronto: aggiungilo con uno dei pulsanti.", calendario_tolto: "Calendario spento: l’indirizzo non funziona più.",
+  idea_inviata: "Idea inviata. Grazie!", idea_anonima: "Idea inviata in forma anonima. Grazie!", idea_letta: "Idea aggiornata.", idea_eliminata: "Idea eliminata.",
   proposta_inviata: "Gita inserita nel programma. Grazie!", proposta_salvata: "Modifiche salvate.", proposta_eliminata: "Gita eliminata dal programma.",
   impostazioni: "Impostazioni salvate.", avviso: "Avviso pubblicato: si vede da subito.", avviso_tolto: "Avviso tolto.",
   gita_dichiarata: "Gita dichiarata.", versamento_annullato: "Versamento annullato: le gite sono di nuovo da versare.", versamento: "Versamento aggiornato.", gite_aggiornate: "Gite aggiornate.",
@@ -279,9 +280,10 @@ export const PERSONALI = [
   ["/gite", "Le mie gite", "Le gite che guidi, come capogita o co-capogita, anno per anno.", "", "Gite"],
   ["/quota", "Quota d’iscrizione", "Dichiara le quote raccolte nelle tue gite e versale alla sezione.", "", "Gite"],
   ["/spese", "Spese", "Chiedi il rimborso delle spese avute come capogita.", "Spese delle gite", "Gite"],
-  ["/proposte", "Proposte programma", "Il calendario del prossimo programma: vedi cosa c’è già e proponi le tue gite."],
+  ["/proposte", "Proposte programma", "Il calendario del prossimo programma: vedi cosa c’è già e proponi le tue gite.", "", "Gite"],
   ["/formazione", "Corsi", "Tieni traccia dei tuoi corsi e delle scadenze, chiedi l’iscrizione a un corso.", "La mia formazione", "Formazione"],
   ["/rimborsi", "Rimborsi", "Chiedi un contributo per un corso e segui le tue domande.", "Rimborsi formazione", "Formazione"],
+  ["/idee", "Idee", "Manda al comitato un’idea o un suggerimento, con il tuo nome o in forma anonima.", "Idee e suggerimenti"],
   ["/impostazioni", "Impostazioni", "Scegli quali e-mail ricevere e metti le tue gite e scadenze nel calendario del telefono.", "Le mie impostazioni"],
 ];
 // le voci che la persona vede: «Quota d’iscrizione» e «Spese» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js e spese.js)
@@ -314,6 +316,7 @@ const GESTIONE = [
   { tema: "Amministrazione", voci: [
     ["/gestione/persone", "Accesso e ruoli", "Chi può entrare e con quali ruoli.", "amministrazione", "accessi", ["Richiesta di accesso da approvare", "Richieste di accesso da approvare"]],
     ["/gestione/persone-sito", "Persone sul sito", "Comitato, dicasteri e capigita sulle pagine del sito: nomi, ruoli e foto.", "amministrazione"],
+    ["/gestione/idee", "Idee", "Le idee e i suggerimenti mandati dalla casella delle idee.", "amministrazione", "idee", ["Idea da leggere", "Idee da leggere"]],
     ["/gestione/avviso", "Avviso interno", "La barra in cima all’area riservata.", "amministrazione"],
     ["/gestione/impostazioni", "Impostazioni dell’area", "Accendi e spegni le e-mail automatiche e le funzioni dell’area.", "amministrazione"],
     ["/gestione/pagamenti", "Pagamenti", "Spese e rimborsi da versare, in un file per l’e-banking.", "cassiere"],
@@ -364,7 +367,9 @@ export function pagina({ env, url, io, avviso, conti = {}, fare = [], imp = {} }
     const voci = g.map(([via, nome]) => ({ via, nome, n: mieN(via) }));
     return { tema: g[0][4], voci, n: voci.reduce((s, v) => s + v.n, 0) };
   });
-  const mie = (tutte) => miei.map((t, i) => !t.tema ? sue(t) : tutte ? html`<p>${t.tema}</p><div class="dentro">${sue(t)}</div>` : apre(t, `mio-${i}`));
+  // nella barra larga «Impostazioni» è la rotella accanto al nome (rotella()); nel menu stretto resta una voce
+  const mie = (tutte) => miei.map((t, i) => !t.tema ? (tutte || t.voci[0].via !== "/impostazioni" ? sue(t) : "") : tutte ? html`<p>${t.tema}</p><div class="dentro">${sue(t)}</div>` : apre(t, `mio-${i}`));
+  const rotella = () => html`<a class="rotella" href="/impostazioni" title="Le mie impostazioni"${dentro(url, "/impostazioni") ? crudo(' aria-current="page"') : ""}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span class="nascosto">Le mie impostazioni</span></a>`;
   const esci = () => html`<form class="esci" method="post" action="/esci"><span>${io.nome}</span><button>Esci</button></form>`;
   const ok = url.searchParams.get("ok") || "", fatto = stato === 200 && io && Object.hasOwn(FATTO, ok) ? FATTO[ok] : "";
   const tutta = html`<!doctype html>
@@ -384,7 +389,7 @@ export function pagina({ env, url, io, avviso, conti = {}, fare = [], imp = {} }
   ${pubblica ? html`<span class="qui">${nome}</span><a class="torna" href="${pubblica.dove}">${pubblica.torna}</a>`
     : io ? html`<a class="qui" href="/"${url.pathname === "/" ? crudo(' aria-current="page"') : ""}>${nome}</a>` : html`<span class="qui">${nome}</span><a class="torna torna--area" href="${env.SITO}">Torna al sito</a>`}
   ${io ? html`<nav class="voci" aria-label="Area riservata">${mie(false)}</nav>
-  <div class="uscita">${esci()}</div>
+  <div class="uscita">${rotella()}${esci()}</div>
   <details class="menu"><summary><span class="riga-menu">Menu</span>${numero(attesa)}</summary>
     <div class="tendina"><nav aria-labelledby="menu-mio"><p class="capo" id="menu-mio">Per te</p>${mie(true)}</nav>
     ${gestione.length ? html`<nav aria-labelledby="menu-gestione"><p class="capo" id="menu-gestione">Gestione</p>${gestione.map((t) => t.unica ? sue(t) : html`<p>${t.tema}</p><div class="dentro">${sue(t)}</div>`)}</nav>` : ""}
@@ -457,7 +462,11 @@ p{margin:0 0 16px;text-wrap:pretty}
 .voci a:hover{color:var(--ink)}
 .voci a[aria-current],.tendina a[aria-current]{color:var(--accent)}
 .testata .voci{margin-left:8px}
-.uscita{min-width:0;margin-left:auto}
+.uscita{display:flex;align-items:center;gap:6px;min-width:0;margin-left:auto}
+.rotella{display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;color:var(--ink-2);transition:color .2s var(--ease)}
+.rotella:hover{color:var(--ink)}
+.rotella[aria-current]{color:var(--accent)}
+.rotella svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .esci span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .esci{display:flex;min-width:0;align-items:center;gap:14px;font-size:15px;color:var(--muted)}
 .esci button{flex:none;min-height:44px}
