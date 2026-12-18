@@ -362,7 +362,7 @@ def noleggio():
 # inseriti lì dalla redazione; stanno in data/mercatino/*.json:
 # campi e scadenza in mercatino_util.py. La pagina si rigenera ogni mattina (update-gite.yml): gli scaduti escono da soli.
 
-MERCATINO_MAIL = "mercatino@casticino.ch"
+MERCATINO_MAIL = "mercatino@casticino.ch"   # non è sul sito finché la casella non è attiva (le risposte vanno a MAIL_MERCATINO di scripts/monitori/wrangler.toml)
 MERCATINO_API = MONITORI + "annuncio"   # riceve gli annunci (scripts/monitori/annunci.js); i redattori li approvano nell'area riservata
 # tipi d'annuncio nelle altre lingue (il testo degli annunci resta come è stato scritto)
 TIPI_L = {"it": {}, "de": {"Vendo": "Verkaufe", "Cerco": "Suche", "Regalo": "Zu verschenken"},
@@ -451,7 +451,8 @@ def mercatino():
        "<strong>Il n’y a pas d’annonces pour le moment.</strong> Vous avez du matériel que vous n’utilisez plus, ou vous cherchez quelque chose ? Envoyez-nous votre annonce.")}</p>
 {bottone.replace("btn--primary", "btn--secondary")}
 </div>"""
-    mail = f'<a href="mailto:{MERCATINO_MAIL}">{MERCATINO_MAIL}</a>'
+    # senza JavaScript il modulo non va: si scrive al segretariato
+    mail = '<a href="mailto:info@casticino.ch">info@casticino.ch</a>'
     responsabilita = tr("Si accordano direttamente le persone interessate: la sezione pubblica gli annunci ma non partecipa alla vendita e non risponde del materiale.",
                         "Die Interessierten einigen sich direkt: Die Sektion veröffentlicht die Inserate, ist aber nicht am Verkauf beteiligt und haftet nicht für das Material.",
                         "The people concerned deal directly with each other: the section publishes the listings but takes no part in the sale and is not liable for the gear.",
