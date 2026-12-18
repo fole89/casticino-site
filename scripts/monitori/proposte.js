@@ -281,7 +281,7 @@ async function paginaGestione(c, errore = "", d = null) {
           <label>Anno del programma <input type="number" name="anno" min="2000" max="2100" required value="${v.anno}"></label>
           <label>Chiusura dell’inserimento <input type="datetime-local" name="chiusura" value="${v.chiusura}"></label>
         </div>
-        <p class="nota">Dopo la chiusura i capigita vedono ancora il calendario ma non possono più proporre né correggere le loro gite; tu sì. Vuota: sempre aperto.</p>
+        <p class="nota">Dopo la chiusura i capigita vedono ancora il calendario ma non possono più proporre né correggere le loro gite; tu sì.</p>
         <p><button class="primario">Salva</button></p>
       </form>
     </section>
