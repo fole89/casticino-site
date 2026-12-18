@@ -580,6 +580,9 @@ section.piena>h2{margin-bottom:16px}
 .schede a::after{content:"→";grid-area:1/2;line-height:1.3;font-weight:600;transition:transform .25s var(--ease)}
 .temi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px 10px}
 .temi h3{margin:0 0 10px;font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--muted)}
+.elenco.da-fare{border-top:0}
+.elenco.da-fare li:first-child{padding-top:0}
+.elenco.da-fare li:last-child{border-bottom:0;padding-bottom:0}
 .da-fare a{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;font-weight:600;text-decoration:none}
 .da-fare a::after{content:"→";color:var(--accent);transition:transform .25s var(--ease)}
 .da-fare .numero{margin:0 12px 0 0}
