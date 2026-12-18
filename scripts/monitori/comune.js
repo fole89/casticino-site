@@ -300,7 +300,6 @@ const GESTIONE = [
     ["/gestione/quota", "Quota d’iscrizione", "Versamenti dei capigita e gite ancora da dichiarare.", "cassiere", "tasse", ["Versamento di quote d’iscrizione da controllare", "Versamenti di quote d’iscrizione da controllare"]],
     ["/gestione/spese", "Spese", "Approva e versa le spese dei capigita.", ["rimborsi", "cassiere"], "spese", ["Richiesta di spese gite da elaborare", "Richieste di spese gite da elaborare"]],
     ["/gestione/capigita", "Capigita", "Gite e giorni di ogni capogita, anno per anno.", ["amministrazione", "formazione", "rimborsi"]],
-    ["/gestione/pagamenti", "Pagamenti", "Spese e rimborsi da versare, in un file per l’e-banking.", "cassiere"],
   ] },
   { tema: "Formazione", voci: [
     ["/gestione/formazione", "Corsi", "Approva le richieste, iscrivi i capigita e segui le scadenze.", "formazione", "formazione", ["Richiesta di corso da elaborare", "Richieste di corso da elaborare"]],
@@ -317,6 +316,7 @@ const GESTIONE = [
     ["/gestione/persone-sito", "Persone sul sito", "Comitato, dicasteri e capigita sulle pagine del sito: nomi, ruoli e foto.", "amministrazione"],
     ["/gestione/avviso", "Avviso interno", "La barra in cima all’area riservata.", "amministrazione"],
     ["/gestione/impostazioni", "Impostazioni", "Accendi e spegni le e-mail automatiche.", "amministrazione"],
+    ["/gestione/pagamenti", "Pagamenti", "Spese e rimborsi da versare, in un file per l’e-banking.", "cassiere"],
   ] },
 ];
 // solo i temi e le voci che la persona può aprire; n: quante cose aspettano

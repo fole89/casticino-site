@@ -89,7 +89,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   Finché `PROVA` è `true` la vede solo chi ha uno dei due ruoli, che può gestire anche le proprie. **Per attivarla**: `PROVA = false` in `spese.js` (nessuno
   approva o versa più a sé stesso: servono due persone per ruolo); togli `/spese` dal filtro di `personali()` in `comune.js`; svuota la tabella `spese`; aggiungi spese, ricevute e IBAN ai
   quattro testi sulla privacy.
-- **Pagamenti** (`/gestione/pagamenti`, ruolo *Cassiere*; `pagamenti.js`): le spese gite approvate e i rimborsi formazione da versare, insieme. Il cassiere sceglie
+- **Pagamenti** (`/gestione/pagamenti`, nel menu sotto Amministrazione ma con il ruolo *Cassiere*; `pagamenti.js`): le spese gite approvate e i rimborsi formazione da versare, insieme. Il cassiere sceglie
   quali e scarica un file pain.001 (ISO 20022, SPS 2022) da caricare nell’e-banking della sezione: dal conto `CONTO` di `tasse.js`, banca presa dall’IBAN, intestatario = prima riga
   di «Intestatario del conto e indirizzo», nessun indirizzo. Solo conti CH/LI: quelli esteri si pagano a mano. Il file non cambia lo stato (nel registro resta «Nel file per l’e-banking»);
   dopo il pagamento «Segna come versati» fa come «Versato» nelle singole pratiche, e-mail comprese. Mai le proprie pratiche. Provare il primo file con la banca prima di usarlo davvero.
