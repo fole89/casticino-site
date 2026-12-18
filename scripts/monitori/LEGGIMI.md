@@ -110,10 +110,8 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   hanno `autore = area:<numero della persona>` e le modifica o elimina solo chi le ha inserite, finché l’inserimento è aperto. Le liste di tipologie (con i colori),
   difficoltà, gruppi e condizione fisica sono in cima a `proposte.js`. I nomi suggeriti per capogita e co-capogita vengono da `data/capigita.json` del sito, da chi è
   nell’area e dai nomi già usati. Fino a 720px di larghezza `proposte-browser.js` mostra il calendario come elenco per mese (le barre non si leggerebbero più).
-  Fino a dicembre 2026 i dati stavano nel Postgres (Neon) di **cas-calendario** (github.com/fole89/cas-calendario, app Flask su Render): `neon.js` li copia una volta sola
-  in D1, con gli stessi numeri, alla prima pagina del programma aperta o di notte (segreto `NEON_URL`; fatta la copia, `impostazioni.proposte_copiate` = numero di gite
-  copiate). Controllata la copia, si tolgono `neon.js`, le sue due chiamate (`proposte.js`, `scheduled()` in `worker.js`) e il segreto (`npx wrangler secret delete NEON_URL`);
-  poi si possono chiudere il servizio su Render, il database su Neon e il repository cas-calendario.
+  Fino a dicembre 2026 i dati stavano nel Postgres (Neon) di **cas-calendario**, un’app Flask su Render: le 179 gite del programma 2027 sono state copiate qui con gli
+  stessi numeri (`impostazioni.proposte_copiate`) e l’app è stata chiusa.
 - **Programma gite** (`/gestione/programma`, ruolo *Programma gite*, nel menu sotto Gite): apre e chiude le proposte (spunta `proposte_gite` in D1), imposta anno e chiusura,
   corregge ed elimina tutte le gite anche a inserimento chiuso (l’autore resta quello di prima; la scheda dice chi l’ha inserita), inserisce anche a inserimento chiuso,
   esporta l’Excel (`/gestione/programma/export.xlsx`, file fatto da `xlsx.js` senza librerie) e apre la **proiezione** a schermo intero per la serata capigita

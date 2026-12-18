@@ -1,5 +1,5 @@
 // Area riservata: proposte di gite e calendario del prossimo programma. Si propone, si corregge, si esporta e si proietta solo qui;
-// le gite stanno nella tabella «proposte» di D1 (prima nel Postgres di cas-calendario: la prima volta si copiano da lì, neon.js).
+// le gite stanno nella tabella «proposte» di D1 (fino a dicembre 2026 nel Postgres di cas-calendario, l'app su Render ora chiusa).
 // Chi ha il ruolo «programma» (Gestione › Programma gite, /gestione/programma): accende le proposte (spunta «proposte_gite»: spenta,
 // i capigita non vedono voce e pagine), imposta anno e chiusura dell'inserimento (programma_anno, programma_chiusura), corregge o
 // elimina tutte le gite anche a inserimento chiuso, esporta l'Excel e apre la proiezione a schermo intero per la serata capigita
@@ -10,7 +10,6 @@
 import { Errore, html, crudo, pagina, modulo, vai, testo, dataCh, dataValida, haRuolo, casuale, politica } from "./comune.js";
 import { salva as salvaImpostazione, ultima } from "./impostazioni.js";
 import { xlsx } from "./xlsx.js";
-import { daNeon } from "./neon.js";
 import { SCRIPT } from "./proposte-browser.js";
 import { PROIEZIONE } from "./proiezione-browser.js";
 
@@ -71,7 +70,6 @@ const puoModificare = (io, g, s) => gestisce(io) || s.aperto && g.autore === aut
 export async function proposte(c) {
   const { url, request, imp } = c, via = url.pathname, post = request.method === "POST";
   if (!accese(imp) && !gestisce(c.io)) throw new Errore("Pagina non trovata.", 404);
-  await daNeon(c);
   if (via === "/proposte" && !post) return paginaProgramma(c);
   if (via === "/proposte/nuova") return post ? salva(c) : paginaModulo(c, {});
   const m = via.match(/^\/proposte\/(\d{1,9})(\/modifica|\/elimina)?$/);
@@ -255,7 +253,6 @@ async function elimina(c, id) {
 
 export async function gestioneProgramma(c) {
   const { env, url, request } = c;
-  await daNeon(c);
   if (url.pathname === "/gestione/programma/export.xlsx" && request.method === "GET") return esporta(env);
   if (url.pathname === "/gestione/programma/proiezione" && request.method === "GET") return paginaProiezione(c);
   if (url.pathname === "/gestione/programma/proiezione.json" && request.method === "GET") return giteProiezione(c);
