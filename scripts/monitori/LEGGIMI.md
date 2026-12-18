@@ -116,7 +116,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   corregge ed elimina tutte le gite anche a inserimento chiuso (l’autore resta quello di prima; la scheda dice chi l’ha inserita), inserisce anche a inserimento chiuso,
   esporta l’Excel (`/gestione/programma/export.xlsx`, file fatto da `xlsx.js` senza librerie) e apre la **proiezione** a schermo intero per la serata capigita
   (`/gestione/programma/proiezione`, una pagina a sé senza menu; `proiezione-browser.js`, la proiezione di cas-calendario): un mese per riga, due righe sullo schermo, che
-  scorrono da sole; a destra le ultime gite inserite, che lampeggiano per un minuto, l’indirizzo per inserirle, la legenda e il numero di gite. Rilegge le gite ogni 3 secondi
+  scorrono da sole; calendario, proiezione ed Excel mostrano solo le gite che cominciano nell’anno del programma (le altre restano salvate: per rivederle si rimette quell’anno); a destra le ultime gite inserite, che lampeggiano per un minuto, l’indirizzo per inserirle, la legenda e il numero di gite. Rilegge le gite ogni 3 secondi
   (`/gestione/programma/proiezione.json`, con l’ETag). Spazio: pausa; frecce: un mese avanti o indietro; Esc: esce. Tempi in `TEMPI` di `proposte.js`.
 - **Idee e suggerimenti** (`/idee`, tutti; `idee.js`): la casella delle idee. Si manda con il proprio nome o in forma anonima: allora nella tabella `idee` restano vuoti
   numero, nome ed e-mail, la data è solo il giorno e il registro non ne tiene traccia. Chi ha il ruolo *Redattore* riceve un’e-mail (tipo «Pratiche da gestire», senza il testo),

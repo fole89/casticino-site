@@ -286,7 +286,7 @@ async function paginaGestione(c, errore = "", d = null) {
       <p>${n === 1 ? "1 gita proposta" : `${n} gite proposte`} per il ${s.anno}. ${s.aperto ? (s.chiusura ? `Inserimento aperto fino al ${dataCh(s.chiusura.slice(0, 10))} alle ${s.chiusura.slice(11)}.` : "Inserimento aperto.") : "Inserimento chiuso."}</p>
       <ul class="elenco">
         <li><a href="/proposte">Calendario e gite</a> <span class="muted">Apri una gita per correggerla o eliminarla.</span></li>
-        <li><a href="/gestione/programma/export.xlsx">Esporta in Excel</a> <span class="muted">Tutte le gite, una riga per gita.</span></li>
+        <li><a href="/gestione/programma/export.xlsx">Esporta in Excel</a> <span class="muted">Le gite del ${s.anno}, una riga per gita.</span></li>
         <li><a href="/gestione/programma/proiezione" target="_blank">Proiezione a schermo intero</a> <span class="muted">Per la serata capigita: i mesi scorrono da soli e le gite appena inserite lampeggiano. Spazio per fermare, frecce per andare avanti e indietro, Esc per uscire.</span></li>
       </ul>
     </section>`, errore ? 400 : 200);
@@ -325,7 +325,8 @@ function cellaExcel(r, k) {
 }
 
 async function esporta(env) {
-  const [{ results: righe }, s] = await Promise.all([env.DB.prepare("SELECT * FROM proposte ORDER BY data_inizio, id").all(), impostazioni(env)]);
+  const s = await impostazioni(env);
+  const { results: righe } = await env.DB.prepare("SELECT * FROM proposte WHERE data_inizio LIKE ? ORDER BY data_inizio, id").bind(`${s.anno}-%`).all();
   const file = xlsx("Lista gite", COLONNE.map(([titolo, k, larghezza]) => ({ titolo, larghezza, a_capo: A_CAPO.includes(k) })),
     righe.map((r) => COLONNE.map(([, k]) => cellaExcel(r, k))));
   const nome = `gite_${s.anno}_${adessoLocale().replace(/-/g, "").replace("T", "-").replace(":", "")}.xlsx`;
@@ -368,9 +369,11 @@ async function paginaProiezione(c) {
   } });
 }
 
-// le gite per la proiezione; l'ETag fa rispondere 304 se non è cambiato niente
+// le gite per la proiezione, l'ETag fa rispondere 304 se non è cambiato niente; solo le gite che cominciano nell'anno del programma: quelle degli anni prima restano salvate ma non contano
 async function giteProiezione({ env, request }) {
-  const { results } = await env.DB.prepare("SELECT id, titolo, capogita, co_capogita, data_inizio, data_fine, tipologia, creata_il, modificata_il FROM proposte ORDER BY data_inizio, id").all();
+  const s = await impostazioni(env);
+  const { results } = await env.DB.prepare("SELECT id, titolo, capogita, co_capogita, data_inizio, data_fine, tipologia, creata_il, modificata_il FROM proposte WHERE data_inizio LIKE ? ORDER BY data_inizio, id")
+    .bind(`${s.anno}-%`).all();
   const corpo = JSON.stringify(results.map((r) => {
     const agg = r.modificata_il > r.creata_il ? r.modificata_il : r.creata_il;
     return { id: r.id, nome: r.titolo, capogita: r.capogita, co: r.co_capogita, dal: r.data_inizio, fine: dopo(r.data_fine), tipo: r.tipologia,
