@@ -116,9 +116,7 @@ def link():
 <div class="container">
 {linkgroups(gruppi, "↗")}
 </div>
-</section>
-
-{subnav(SERVIZI_MENU(), L("link.html"))}"""
+</section>"""
     if de():
         return sezione_page("link.html", "Nützliche Links | CAS Ticino",
                             "Nützliche Links für die Berge: Wetter und Lawinenbulletins, Verhältnisse, Karten, Tessiner Bergsteigervereine, Ausbildung und Rettung.", body)
@@ -214,9 +212,7 @@ def documenti():
 <div class="actions"><a class="btn btn--secondary" href="annuari.html">{tr("Annuari", "Jahrbücher", "Yearbooks", "Annuaires")}</a><a class="btn btn--secondary" href="informazione.html">Informazione</a></div>
 </div>
 </div>
-</section>
-
-{subnav(SERVIZI_MENU(), L("documenti.html"))}"""
+</section>"""
     return sezione_page("documenti.html", tr("Documenti", "Dokumente", "Documents", "Documents") + " | CAS Ticino", tr(
         "Documenti del CAS Ticino da scaricare: scale di difficoltà, promemoria tecnici, promemoria capigita, obiettivi ed equipaggiamento dei corsi, pianificazione e cartine.",
         "Dokumente der SAC-Sektion Ticino zum Herunterladen (italienisch): Statuten, Tourenreglement, Schwierigkeitsskalen, Merkblätter, Formulare und Karten.",
@@ -346,9 +342,7 @@ def noleggio():
 <script type="application/json" id="nol-dati">{dati}</script>
 </div>
 </div>
-</section>
-
-{subnav(SERVIZI_MENU(), L("noleggio.html"))}"""
+</section>"""
     return sezione_page("noleggio.html", tr("Noleggio", "Materialvermietung", "Equipment hire", "Location de matériel") + " | CAS Ticino", tr(
         "Noleggio materiale del CAS Ticino: alpinismo, sci alpinismo, arrampicata, racchette e altro, con ritiro al magazzino di Manno.",
         "Materialvermietung der SAC-Sektion Ticino: Hochtouren, Skitouren, Klettern, Schneeschuhe und mehr, Abholung im Lager in Manno.",
@@ -524,9 +518,7 @@ def mercatino():
 </form>
 </div>
 </div>
-</section>
-
-{subnav(SERVIZI_MENU(), L("mercatino.html"))}"""
+</section>"""
     return sezione_page("mercatino.html", titolo + " | CAS Ticino", tr(
         "Il mercatino del CAS Ticino: annunci di attrezzatura di montagna tra privati, da vendere, cercare o regalare.",
         "Der Marktplatz der SAC-Sektion Ticino: Inserate für Bergausrüstung unter Privaten, zum Verkaufen, Suchen oder Verschenken.",
