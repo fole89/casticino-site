@@ -588,6 +588,10 @@ main>.scorre.calendario{max-width:none;margin-bottom:16px}
 
 /* pagina iniziale: titolo sopra e schede basse su tutta la larghezza */
 section.piena{display:block;padding-block:clamp(24px,2.6vw,36px)}
+section.richiamo{margin-block:8px clamp(16px,2vw,28px);padding:clamp(20px,2.4vw,32px);background:var(--surface);border-left:4px solid var(--accent)}
+.richiamo h2{margin-top:0}
+.richiamo p{max-width:64ch}
+.richiamo p:last-child{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:0}
 section.piena>h2{margin-bottom:16px}
 .schede{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin:0;padding:0;list-style:none}
 .schede li{display:grid;margin:0}

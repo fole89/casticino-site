@@ -28,7 +28,7 @@ import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
 import { pagamenti } from "./pagamenti.js";
 import { calendarioIcs } from "./calendario.js";
 import { preferenze } from "./preferenze.js";
-import { proposte, gestioneProgramma } from "./proposte.js";
+import { proposte, gestioneProgramma, richiamoProposte } from "./proposte.js";
 import { idee, gestioneIdee, CONSERVA_IDEE } from "./idee.js";
 import { avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso } from "./impostazioni.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
@@ -424,8 +424,10 @@ async function paginaIniziale(c) {
   const insieme = ["Gite", "Formazione"], uniti = insieme.every((x) => gestione.some((t) => t.tema === x));
   const colonne = [...Map.groupBy(gestione, (t) => uniti && insieme.includes(t.tema) ? "Gite e formazione" : t.tema)].map(([tema, g]) => ({ tema, voci: g.flatMap((t) => t.voci) }));
   const scheda = (via, nome, spiega) => html`<li><a href="${via}"><strong>${nome}</strong><span>${spiega}</span></a></li>`;
+  const richiamo = await richiamoProposte(c.env, c.imp);
   return pagina(c, "Inizio", html`
     <h1>Ciao ${io.nome.split(" ")[0]}</h1>
+    ${richiamo}
     ${fare.length ? html`
     <section class="piena"><h2>Da fare</h2>
       <ul class="elenco da-fare">${fare.map(([via, n, [uno, molti]]) => html`<li><a href="${via}"><span><span class="numero">${n}</span>${n === 1 ? uno : molti}</span></a></li>`)}</ul>

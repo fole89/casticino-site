@@ -106,7 +106,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   (corso per i COR, giovani per le gite solo Giovani, altrimenti gita) si compilano da soli (`?gita=<numero Droptour>`).
 - **Proposte programma** (`/proposte`, nel menu sotto Gite; `proposte.js`, `proposte-browser.js`, `proiezione-browser.js`, `xlsx.js`): il calendario del prossimo
   programma e il modulo per proporre le gite. **Tutto si fa qui**: proporre, correggere, esportare, proiettare, anno e chiusura dell’inserimento. Le gite stanno nella tabella
-  `proposte` di D1; anno e chiusura in `impostazioni` (`programma_anno`, `programma_chiusura`). I capigita vedono la voce solo con le proposte aperte; le gite inserite qui
+  `proposte` di D1; anno e chiusura in `impostazioni` (`programma_anno`, `programma_chiusura`). I capigita vedono la voce solo con le proposte aperte; finché sono aperte e la chiusura non è passata, la pagina iniziale mostra in cima il riquadro «Programma gite <anno>» (`richiamoProposte()`); le gite inserite qui
   hanno `autore = area:<numero della persona>` e le modifica o elimina solo chi le ha inserite, finché l’inserimento è aperto. Le liste di tipologie (con i colori),
   difficoltà, gruppi e condizione fisica sono in cima a `proposte.js`. I nomi suggeriti per capogita e co-capogita vengono da `data/capigita.json` del sito, da chi è
   nell’area e dai nomi già usati. Fino a 720px di larghezza `proposte-browser.js` mostra il calendario come elenco per mese (le barre non si leggerebbero più).

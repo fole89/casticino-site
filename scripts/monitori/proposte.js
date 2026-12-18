@@ -61,6 +61,17 @@ async function impostazioni(env) {
   return { anno: Number(d.anno) || new Date().getFullYear(), chiusura, aperto: !chiusura || adessoLocale() < chiusura };
 }
 
+// per la pagina iniziale: il riquadro in evidenza finché le proposte sono accese e l'inserimento è aperto (worker.js)
+export async function richiamoProposte(env, imp) {
+  if (!accese(imp)) return "";
+  const s = await impostazioni(env);
+  if (!s.aperto) return "";
+  return html`<section class="piena richiamo"><h2>Programma gite ${s.anno}</h2>
+      <p>Le proposte per il programma ${s.anno} sono aperte${s.chiusura ? html` fino al <strong>${dataCh(s.chiusura.slice(0, 10))} alle ${s.chiusura.slice(11)}</strong>` : ""}: guarda il calendario e proponi le tue gite.</p>
+      <p><a class="bottone" href="/proposte/nuova">Proponi una gita</a> <a href="/proposte">Vedi il calendario</a></p>
+    </section>`;
+}
+
 const leggiGita = (r) => r && { ...r, id: Number(r.id), gruppi: JSON.parse(r.gruppi || "[]") };
 const gita = async (env, id) => leggiGita(await env.DB.prepare("SELECT * FROM proposte WHERE id = ?").bind(id).first());
 const puoModificare = (io, g, s) => gestisce(io) || s.aperto && g.autore === autore(io);
