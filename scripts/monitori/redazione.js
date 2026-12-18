@@ -842,7 +842,7 @@ function campiContatti(c, d, voce) {
     ${scelta("Chi sono", "etichetta", d.etichetta, ETICHETTE, "La parola prima dei nomi; nelle altre lingue si traduce da sola.")}
     ${area("Nomi", "nomi", (d.nomi || []).join("\n"), { righe: 3, max: 400, richiesto: true, aiuto: "Uno per riga, come devono apparire. Sul sito diventano «Anna e Paolo»." })}
     <fieldset class="gruppo"><legend>Telefoni ed e-mail</legend>
-      <small>Nell’ordine della pagina: per spostarne uno cambia il suo numero. I telefoni si toccano per chiamare, le e-mail per scrivere.</small>
+      <small>Nell’ordine della pagina: per spostarne uno cambia il suo numero. I telefoni si toccano per chiamare, le e-mail per scrivere. La prima e-mail @casticino.ch è anche quella della capanna nella rubrica della pagina Sede.</small>
       ${(d.recapiti || []).map((r, i) => campiRecapito(r, i))}
       ${campiRecapito({}, -1)}
     </fieldset>`;

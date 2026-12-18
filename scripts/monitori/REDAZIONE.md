@@ -53,6 +53,7 @@ Solo per chi ha il ruolo *Amministratore*, in Amministrazione › «Persone sul 
 Comitato, Organizzazione (i cinque dicasteri, con il loro testo) e Capigita, e i contatti delle capanne.
 - **Guardiani**: per ogni capanna il riquadro «Senti il guardiano prima di partire»: chi sono (guardiano, guardiana,
   guardiani o responsabile), i nomi (uno per riga) e telefoni ed e-mail, con una nota facoltativa che si traduce da sola.
+  La prima e-mail @casticino.ch vale anche per la rubrica della pagina Sede (e per «Prenota» della Baita del Luca).
   Foto e testo «Chi vi accoglie» restano alla redazione (Guardiani, qui sopra).
 - **Comitato e dicasteri**: un modulo per gruppo con tutte le persone. Il numero «Posizione» decide l’ordine; nei dicasteri
   un nome vuoto compare come «Da definire». Ruoli e testo si scrivono in italiano: il resto si traduce da solo.
