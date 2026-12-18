@@ -236,7 +236,7 @@ for gruppo, file in [("Obiettivi corsi", "obiettivi"), ("Equipaggiamento", "mate
 # Niente listino a parte: prezzi e taglie si vedono nel modulo.
 # Il modulo (assets/noleggio.js) chiede la disponibilità e invia le richieste al Worker in scripts/noleggio/.
 
-NOLEGGIO_MAIL = "noleggio@casticino.ch"   # indirizzo pubblico; finché la casella non è attiva il servizio usa ancora MAIL_GESTORE/MAIL_MITTENTE di scripts/noleggio/wrangler.toml
+NOLEGGIO_MAIL = "noleggio@casticino.ch"   # non è sul sito finché la casella non è attiva (il servizio usa ancora MAIL_GESTORE/MAIL_MITTENTE di scripts/noleggio/wrangler.toml)
 NOLEGGIO_API = "https://casticino-noleggio.fole89.workers.dev/"   # indirizzo del Worker (scripts/noleggio/LEGGIMI.md)
 NOLEGGIO_TURNSTILE = "0x4AAAAAAFOZV05i6cz8NupF"   # chiave pubblica (Site Key) di Cloudflare Turnstile
 NOLEGGIO_MAX_GIORNI = 30   # come MAX_GIORNI in scripts/noleggio/worker.js
@@ -255,7 +255,8 @@ def nome_l(d, chiave="nome"):
 
 def noleggio():
     gruppi = inventario_noleggio()
-    mail = f'<a href="mailto:{NOLEGGIO_MAIL}">{NOLEGGIO_MAIL}</a>'
+    # senza il modulo (o se il servizio non risponde, noleggio.js prende l'indirizzo da #nol-alt) si scrive al segretariato
+    mail = '<a href="mailto:info@casticino.ch">info@casticino.ch</a>'
     rows = [(tr("In breve", "Kurz gesagt", "In short", "En bref"), tr(
                 "Scegli le date e il materiale nel modulo qui sotto: vedi subito cosa è libero. La conferma alla tua richiesta avverrà tramite e-mail. Si paga in contanti o TWINT alla riconsegna.",
                 "Wählen Sie im Formular unten die Daten und das Material: Sie sehen sofort, was frei ist. Die Bestätigung Ihrer Anfrage erhalten Sie per E-Mail. Bezahlt wird bei der Rückgabe, bar oder mit TWINT.",
@@ -271,8 +272,7 @@ def noleggio():
             (tr("Ritiro e riconsegna", "Abholung und Rückgabe", "Pick-up and return", "Retrait et retour"), tr(
                 "Al magazzino di Manno, al giorno e all’orario indicato nella conferma", "Im Lager in Manno, an dem Tag und zu der Zeit, die in der Bestätigung stehen",
                 "At the store in Manno, on the day and at the time given in the confirmation",
-                "Au dépôt de Manno, le jour et à l’heure indiqués dans la confirmation")),
-            ("E-mail", mail)]
+                "Au dépôt de Manno, le jour et à l’heure indiqués dans la confirmation"))]
     # dati del modulo nella lingua della pagina: le quantità le dà il servizio, con la disponibilità per le date scelte
     dati = [{"nome": nome_l(g, "gruppo"), "articoli": [
         {"id": a["id"], "nome": nome_l(a), "prezzo": a["prezzo"], "taglie": list(a["taglie"]) if a.get("taglie") else None,
