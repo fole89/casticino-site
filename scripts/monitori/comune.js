@@ -414,7 +414,7 @@ ${script ? html`<script nonce="${nonce}">${crudo(script)}</script>` : ""}
   } });
 }
 
-function politica(env) {
+export function politica(env) {
   const sito = new URL(env.SITO).origin;
   return `default-src 'none'; style-src 'unsafe-inline'; img-src 'self' ${sito}; font-src ${sito}; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`;
 }

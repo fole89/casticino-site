@@ -1,19 +1,20 @@
-// Area riservata: proposte di gite e calendario del prossimo programma. Si propone, si corregge e si esporta solo qui; i dati stanno
-// nel database Postgres (Neon) di cas-calendario (github.com/fole89/cas-calendario, su Render), letto e scritto con neon.js.
-// cas-calendario resta solo per la proiezione a schermo intero alla serata capigita (CALENDARIO_URL in wrangler.toml).
-// Chi ha il ruolo «programma» (Gestione › Programma gite, /gestione/programma): accende le proposte (spunta «proposte_gite» nella
-// tabella impostazioni di D1: spenta, i capigita non vedono voce e pagine), imposta anno e chiusura dell'inserimento (tabella
-// impostazioni di Neon, come le legge cas-calendario), corregge o elimina tutte le gite anche a inserimento chiuso ed esporta l'Excel.
+// Area riservata: proposte di gite e calendario del prossimo programma. Si propone, si corregge, si esporta e si proietta solo qui;
+// le gite stanno nella tabella «proposte» di D1 (prima nel Postgres di cas-calendario: la prima volta si copiano da lì, neon.js).
+// Chi ha il ruolo «programma» (Gestione › Programma gite, /gestione/programma): accende le proposte (spunta «proposte_gite»: spenta,
+// i capigita non vedono voce e pagine), imposta anno e chiusura dell'inserimento (programma_anno, programma_chiusura), corregge o
+// elimina tutte le gite anche a inserimento chiuso, esporta l'Excel e apre la proiezione a schermo intero per la serata capigita
+// (/gestione/programma/proiezione, proiezione-browser.js).
 // Le gite inserite qui hanno autore «area:<numero della persona>»: gli altri le correggono o eliminano solo se le hanno inserite loro,
 // finché l'inserimento è aperto.
 
-import { Errore, html, crudo, pagina, modulo, vai, testo, dataCh, dataValida, haRuolo } from "./comune.js";
+import { Errore, html, crudo, pagina, modulo, vai, testo, dataCh, dataValida, haRuolo, casuale, politica } from "./comune.js";
 import { salva as salvaImpostazione, ultima } from "./impostazioni.js";
 import { xlsx } from "./xlsx.js";
-import { neon } from "./neon.js";
+import { daNeon } from "./neon.js";
 import { SCRIPT } from "./proposte-browser.js";
+import { PROIEZIONE } from "./proiezione-browser.js";
 
-// ---- copia di config.py di cas-calendario: se cambia là, va cambiata anche qui ----
+// ---- liste del programma (erano in config.py di cas-calendario) ----
 const GRUPPI = ["Attivi", "Giovani", "Senior", "Monitori", "Capigita", "Soccorso", "Tutti"];
 const TIPOLOGIE = {
   ALP: ["Alpinismo", "#355b94"], ARR: ["Arrampicata", "#cf6b42"], SA: ["Scialpinismo", "#4f84bd"], RA: ["Racchette", "#83a966"],
@@ -55,14 +56,14 @@ const adessoLocale = () => new Intl.DateTimeFormat("sv-SE", { timeZone: FUSO, ye
 const utc = () => new Date().toISOString().slice(0, 19).replace("T", " ");
 
 async function impostazioni(env) {
-  const righe = await neon(env, "SELECT chiave, valore FROM impostazioni");
-  const d = Object.fromEntries(righe.map((r) => [r.chiave, r.valore]));
+  const { results } = await env.DB.prepare("SELECT nome, valore FROM impostazioni WHERE nome IN ('programma_anno', 'programma_chiusura')").all();
+  const d = Object.fromEntries(results.map((r) => [r.nome.slice(10), r.valore]));
   const chiusura = d.chiusura || "";
   return { anno: Number(d.anno) || new Date().getFullYear(), chiusura, aperto: !chiusura || adessoLocale() < chiusura };
 }
 
 const leggiGita = (r) => r && { ...r, id: Number(r.id), gruppi: JSON.parse(r.gruppi || "[]") };
-const gita = async (env, id) => leggiGita((await neon(env, "SELECT * FROM gite WHERE id = ?", [id]))[0]);
+const gita = async (env, id) => leggiGita(await env.DB.prepare("SELECT * FROM proposte WHERE id = ?").bind(id).first());
 const puoModificare = (io, g, s) => gestisce(io) || s.aperto && g.autore === autore(io);
 
 // ------------------------------------------------------------------ pagine
@@ -70,6 +71,7 @@ const puoModificare = (io, g, s) => gestisce(io) || s.aperto && g.autore === aut
 export async function proposte(c) {
   const { url, request, imp } = c, via = url.pathname, post = request.method === "POST";
   if (!accese(imp) && !gestisce(c.io)) throw new Errore("Pagina non trovata.", 404);
+  await daNeon(c);
   if (via === "/proposte" && !post) return paginaProgramma(c);
   if (via === "/proposte/nuova") return post ? salva(c) : paginaModulo(c, {});
   const m = via.match(/^\/proposte\/(\d{1,9})(\/modifica|\/elimina)?$/);
@@ -83,10 +85,9 @@ export async function proposte(c) {
 
 async function paginaProgramma(c) {
   const { env, io } = c, s = await impostazioni(env);
-  const righe = (await neon(env, "SELECT id, titolo, capogita, co_capogita, data_inizio, data_fine, tipologia, autore FROM gite ORDER BY data_inizio, id"))
-    .map((r) => ({ ...r, id: Number(r.id) }));
+  const righe = (await env.DB.prepare("SELECT id, titolo, capogita, co_capogita, data_inizio, data_fine, tipologia, autore FROM proposte ORDER BY data_inizio, id").all()).results;
   const mie = righe.filter((r) => r.autore === autore(io));
-  // per lo script del calendario: la fine è esclusiva, come in /api/gite di cas-calendario
+  // per lo script del calendario: la fine è esclusiva
   const dati = { anno: s.anno, colori: Object.fromEntries(Object.entries(TIPOLOGIE).map(([k, [, colore]]) => [k, colore])),
     nomi: Object.fromEntries(Object.entries(TIPOLOGIE).map(([k, [nome]]) => [k, nome])),
     gite: righe.map((r) => ({ id: r.id, nome: r.titolo, capogita: r.capogita, co: r.co_capogita, dal: r.data_inizio, fine: dopo(r.data_fine), tipo: r.tipologia, url: `/proposte/${r.id}` })) };
@@ -131,7 +132,7 @@ async function paginaGita(c, id) {
     </details>` : ""}`);
 }
 
-// per chi gestisce: le gite dell'area portano il numero della persona; le altre vengono da cas-calendario o dall'import Excel
+// per chi gestisce: le gite dell'area portano il numero della persona; le altre vengono da cas-calendario o dall'import Excel di allora
 async function chiHaInserito(env, g) {
   const m = /^area:(\d+)$/.exec(g.autore || "");
   if (!m) return g.autore ? "cas-calendario" : "import da Excel";
@@ -144,11 +145,18 @@ const locale = (t) => { const [d, h] = t.split(" "); const x = new Date(`${d}T${
     .formatToParts(x).map((p) => [p.type, p.value])); };
 const quando = (t) => { const p = locale(t); return `${p.day}.${p.month}.${p.year} ${p.hour}:${p.minute}`; };
 
+// i suggerimenti: i capigita della pagina Capigita del sito (data/capigita.json), chi è nell'area e i nomi già usati
+async function capigitaSito(env) {
+  try {
+    const r = await fetch(`${env.SITO}data/capigita.json`, { cf: { cacheTtl: 3600 } });
+    return r.ok ? (await r.json()).capigita.map((p) => p.nome) : [];
+  } catch (e) { console.log("capigita.json", e.message); return []; }
+}
+
 async function nomiCapigita(env) {
-  const [elenco, usati, monitori] = await Promise.all([
-    neon(env, "SELECT nome FROM capigita"), neon(env, "SELECT capogita, co_capogita FROM gite"),
-    env.DB.prepare("SELECT nome FROM monitori WHERE attivo = 1").all()]);
-  const nomi = new Set([...elenco.map((r) => r.nome), ...usati.flatMap((r) => [r.capogita, r.co_capogita]), ...monitori.results.map((r) => r.nome)]);
+  const [elenco, usati, monitori] = await Promise.all([capigitaSito(env),
+    env.DB.prepare("SELECT capogita, co_capogita FROM proposte").all(), env.DB.prepare("SELECT nome FROM monitori WHERE attivo = 1").all()]);
+  const nomi = new Set([...elenco, ...usati.results.flatMap((r) => [r.capogita, r.co_capogita]), ...monitori.results.map((r) => r.nome)]);
   return [...nomi].filter((n) => n && !/[\d,@]/.test(n)).sort((a, b) => a.localeCompare(b, "it"));
 }
 
@@ -200,7 +208,7 @@ async function paginaModulo(c, d, id = null, errore = "") {
     </form>`, errore ? 400 : 200, { script: SCRIPT });
 }
 
-// le stesse regole di incoming() in cas-calendario
+// le stesse regole di incoming() di cas-calendario
 function leggi(f) {
   const d = Object.fromEntries(CAMPI.filter((k) => k !== "gruppi").map((k) => [k, testo(f.get(k), MAX[k] || 20, ["descrizione", "alloggio", "titolo"].includes(k))]));
   d.gruppi = [...new Set(f.getAll("gruppi"))];
@@ -226,20 +234,20 @@ async function salva(c, id = null) {
     const g = await gita(env, id);
     if (!g || !puoModificare(io, g, s)) throw new Errore("Questa gita non la puoi modificare: l’ha inserita un’altra persona o l’inserimento è chiuso.", 403);
     // chi gestisce corregge anche le gite degli altri: l'autore resta quello di prima
-    await neon(env, `UPDATE gite SET ${CAMPI.map((k) => `${k} = ?`).join(", ")}, modificata_il = ? WHERE id = ?${gestisce(io) ? "" : " AND autore = ?"}`,
-      [...valori, utc(), id, ...(gestisce(io) ? [] : [autore(io)])]);
+    await env.DB.prepare(`UPDATE proposte SET ${CAMPI.map((k) => `${k} = ?`).join(", ")}, modificata_il = ? WHERE id = ?${gestisce(io) ? "" : " AND autore = ?"}`)
+      .bind(...valori, utc(), id, ...(gestisce(io) ? [] : [autore(io)])).run();
     return vai(`/proposte/${id}?ok=proposta_salvata`);
   }
   if (!s.aperto && !gestisce(io)) throw new Errore("L’inserimento delle gite è chiuso.", 409);
-  const [r] = await neon(env, `INSERT INTO gite (${[...CAMPI, "autore", "creata_il"].join(", ")}) VALUES (${[...CAMPI, "", ""].map(() => "?").join(", ")}) RETURNING id`,
-    [...valori, autore(io), utc()]);
+  const r = await env.DB.prepare(`INSERT INTO proposte (${[...CAMPI, "autore", "creata_il"].join(", ")}) VALUES (${[...CAMPI, "", ""].map(() => "?").join(", ")}) RETURNING id`)
+    .bind(...valori, autore(io), utc()).first();
   return vai(`/proposte/${r.id}?ok=proposta_inviata`);
 }
 
 async function elimina(c, id) {
   const { env, io } = c, [g, s] = await Promise.all([gita(env, id), impostazioni(env)]);
   if (!g || !puoModificare(io, g, s)) throw new Errore("Questa gita non la puoi eliminare.", 403);
-  await neon(env, `DELETE FROM gite WHERE id = ?${gestisce(io) ? "" : " AND autore = ?"}`, [id, ...(gestisce(io) ? [] : [autore(io)])]);
+  await env.DB.prepare(`DELETE FROM proposte WHERE id = ?${gestisce(io) ? "" : " AND autore = ?"}`).bind(id, ...(gestisce(io) ? [] : [autore(io)])).run();
   return vai("/proposte?ok=proposta_eliminata");
 }
 
@@ -247,7 +255,10 @@ async function elimina(c, id) {
 
 export async function gestioneProgramma(c) {
   const { env, url, request } = c;
+  await daNeon(c);
   if (url.pathname === "/gestione/programma/export.xlsx" && request.method === "GET") return esporta(env);
+  if (url.pathname === "/gestione/programma/proiezione" && request.method === "GET") return paginaProiezione(c);
+  if (url.pathname === "/gestione/programma/proiezione.json" && request.method === "GET") return giteProiezione(c);
   if (url.pathname !== "/gestione/programma") throw new Errore("Pagina non trovata.", 404);
   if (request.method === "POST") return salvaProgramma(c);
   return paginaGestione(c);
@@ -255,9 +266,8 @@ export async function gestioneProgramma(c) {
 
 async function paginaGestione(c, errore = "", d = null) {
   const { env, imp } = c, s = await impostazioni(env);
-  const [{ n }] = await neon(env, "SELECT COUNT(*) AS n FROM gite WHERE data_inizio LIKE ?", [`${s.anno}-%`]);
+  const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM proposte WHERE data_inizio LIKE ?").bind(`${s.anno}-%`).first();
   const v = d || { anno: s.anno, chiusura: s.chiusura, accese: accese(imp) };
-  const proiezione = env.CALENDARIO_URL ? new URL("proiezione", env.CALENDARIO_URL).href : "";
   return pagina(c, "Programma gite", html`
     <h1>Programma gite</h1>
     <p class="lead">Le proposte dei capigita per il prossimo programma: si inseriscono, si correggono e si esportano qui.</p>
@@ -275,11 +285,11 @@ async function paginaGestione(c, errore = "", d = null) {
       </form>
     </section>
     <section><h2>Programma ${s.anno}</h2>
-      <p>${n === "1" || n === 1 ? "1 gita proposta" : `${n} gite proposte`} per il ${s.anno}. ${s.aperto ? (s.chiusura ? `Inserimento aperto fino al ${dataCh(s.chiusura.slice(0, 10))} alle ${s.chiusura.slice(11)}.` : "Inserimento aperto.") : "Inserimento chiuso."}</p>
+      <p>${n === 1 ? "1 gita proposta" : `${n} gite proposte`} per il ${s.anno}. ${s.aperto ? (s.chiusura ? `Inserimento aperto fino al ${dataCh(s.chiusura.slice(0, 10))} alle ${s.chiusura.slice(11)}.` : "Inserimento aperto.") : "Inserimento chiuso."}</p>
       <ul class="elenco">
         <li><a href="/proposte">Calendario e gite</a> <span class="muted">Apri una gita per correggerla o eliminarla.</span></li>
-        <li><a href="/gestione/programma/export.xlsx">Esporta in Excel</a> <span class="muted">Tutte le gite, con le colonne che legge l’import di cas-calendario.</span></li>
-        ${proiezione ? html`<li><a href="${proiezione}" target="_blank" rel="noopener">Proiezione a schermo intero</a> <span class="muted">Per la serata capigita: si apre cas-calendario, entra con la password dell’admin.</span></li>` : ""}
+        <li><a href="/gestione/programma/export.xlsx">Esporta in Excel</a> <span class="muted">Tutte le gite, una riga per gita.</span></li>
+        <li><a href="/gestione/programma/proiezione" target="_blank">Proiezione a schermo intero</a> <span class="muted">Per la serata capigita: i mesi scorrono da soli e le gite appena inserite lampeggiano. Spazio per fermare, frecce per andare avanti e indietro, Esc per uscire.</span></li>
       </ul>
     </section>`, errore ? 400 : 200);
 }
@@ -289,13 +299,13 @@ async function salvaProgramma(c) {
   const d = { anno: testo(f.get("anno"), 4), chiusura: testo(f.get("chiusura"), 16), accese: f.get("accese") === "1" };
   if (!/^\d{4}$/.test(d.anno) || +d.anno < 2000 || +d.anno > 2100) return paginaGestione(c, "Scrivi un anno valido.", d);
   if (d.chiusura && !(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(d.chiusura) && dataValida(d.chiusura.slice(0, 10)))) return paginaGestione(c, "Controlla la data di chiusura.", d);
-  await neon(env, "INSERT INTO impostazioni (chiave, valore) VALUES (?, ?), (?, ?) ON CONFLICT (chiave) DO UPDATE SET valore = excluded.valore",
-    ["anno", d.anno, "chiusura", d.chiusura]);
+  await salvaImpostazione(c, "programma_anno", d.anno);
+  await salvaImpostazione(c, "programma_chiusura", d.chiusura);
   if (d.accese !== accese(imp)) await salvaImpostazione(c, "proposte_gite", d.accese ? "1" : "0");
   return vai("/gestione/programma?ok=programma");
 }
 
-// come esporta_excel.py di cas-calendario: stesse intestazioni, così il file si può reimportare
+// come esporta_excel.py di cas-calendario: stesse intestazioni
 const COLONNE = [["Attività", "titolo", 45], ["Gruppo", "gruppi", 20], ["Data di inizio", "data_inizio", 13], ["Data finale", "data_fine", 13],
   ["Data di riserva", "data_alternativa", 13], ["Tipo di gita", "tipologia", 10], ["Tipologia", "tipologia_nome", 16], ["Esigenze tecniche", "difficolta", 10],
   ["Esigenze cond. fisica", "condizione", 10], ["Capogita", "capogita", 25], ["Capogita 2", "co_capogita", 25], ["Guida alpina", "guida", 20],
@@ -317,7 +327,7 @@ function cellaExcel(r, k) {
 }
 
 async function esporta(env) {
-  const [righe, s] = await Promise.all([neon(env, "SELECT * FROM gite ORDER BY data_inizio, id"), impostazioni(env)]);
+  const [{ results: righe }, s] = await Promise.all([env.DB.prepare("SELECT * FROM proposte ORDER BY data_inizio, id").all(), impostazioni(env)]);
   const file = xlsx("Lista gite", COLONNE.map(([titolo, k, larghezza]) => ({ titolo, larghezza, a_capo: A_CAPO.includes(k) })),
     righe.map((r) => COLONNE.map(([, k]) => cellaExcel(r, k))));
   const nome = `gite_${s.anno}_${adessoLocale().replace(/-/g, "").replace("T", "-").replace(":", "")}.xlsx`;
@@ -325,6 +335,109 @@ async function esporta(env) {
     "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="${nome}"`,
   } });
 }
+
+// ------------------------------------------------------------------ proiezione (ruolo «programma»)
+
+// tempi in millisecondi (erano in config.py di cas-calendario)
+const TEMPI = { aggiorna: 3000, lampeggia: 60000, pausa: 100, scorre: 20000 };
+
+// una pagina a sé, senza menu: tutto lo schermo è per il calendario (proiezione-browser.js)
+async function paginaProiezione(c) {
+  const { env, url } = c, s = await impostazioni(env), nonce = casuale();
+  const dati = { anno: s.anno, tempi: TEMPI, dati: "/gestione/programma/proiezione.json", esci: "/gestione/programma",
+    logo: `${env.SITO}assets/logo-cas-stemma.webp`, indirizzo: `${url.host}/proposte`,
+    colori: Object.fromEntries(Object.entries(TIPOLOGIE).map(([k, [, colore]]) => [k, colore])),
+    nomi: Object.fromEntries(Object.entries(TIPOLOGIE).map(([k, [nome]]) => [k, nome])) };
+  const corpo = html`<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Programma gite ${s.anno} · Proiezione · CAS Ticino</title>
+<link rel="icon" href="${env.SITO}assets/logo-cas.webp">
+<style>${crudo(STILE_PROIEZIONE(env.SITO))}</style>
+</head>
+<body>
+<main id="calendario"><p class="attendi">Carico il programma…</p></main>
+<div class="comandi"><button type="button" id="schermo-intero" hidden>⛶ Schermo intero</button><button type="button" id="esci">■ Esci</button></div>
+<script type="application/json" id="dati-proiezione">${crudo(JSON.stringify(dati).replace(/</g, "\\u003c"))}</script>
+<script nonce="${nonce}">${crudo(PROIEZIONE)}</script>
+</body>
+</html>`;
+  return new Response(corpo.s, { headers: {
+    "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": `${politica(env)}; script-src 'nonce-${nonce}'; connect-src 'self'`,
+  } });
+}
+
+// le gite per la proiezione; l'ETag fa rispondere 304 se non è cambiato niente
+async function giteProiezione({ env, request }) {
+  const { results } = await env.DB.prepare("SELECT id, titolo, capogita, co_capogita, data_inizio, data_fine, tipologia, creata_il, modificata_il FROM proposte ORDER BY data_inizio, id").all();
+  const corpo = JSON.stringify(results.map((r) => {
+    const agg = r.modificata_il > r.creata_il ? r.modificata_il : r.creata_il;
+    return { id: r.id, nome: r.titolo, capogita: r.capogita, co: r.co_capogita, dal: r.data_inizio, fine: dopo(r.data_fine), tipo: r.tipologia,
+      url: `/proposte/${r.id}`, agg: `${agg.replace(" ", "T")}Z`, modificata: !!r.modificata_il };
+  }));
+  const impronta = [...new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(corpo)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const etag = `"${impronta}"`;
+  if (request.headers.get("If-None-Match") === etag) return new Response(null, { status: 304, headers: { ETag: etag } });
+  return new Response(corpo, { headers: { "Content-Type": "application/json; charset=utf-8", ETag: etag } });
+}
+
+// come calendario.css di cas-calendario (la parte della proiezione), con i caratteri e gli spigoli vivi dell'area
+const STILE_PROIEZIONE = (sito) => `
+@font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(${sito}assets/fonts/geist-latin.woff2) format("woff2")}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#F0F2F0;color:#121816;font-family:Geist,system-ui,sans-serif}
+#calendario{height:100vh;height:100dvh;padding:8px 10px}
+.attendi{margin:40px;font-size:20px}
+.proiezione{height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,19vw,380px);gap:10px}
+.scorre{position:relative;height:100%;min-height:0;overflow:hidden}
+.traccia{will-change:transform}
+.riga{height:var(--riga);display:grid;padding-bottom:10px}
+.mese{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:8px 10px;background:#fff;border:1px solid rgba(18,24,22,.14)}
+.mese h2{font-size:clamp(15px,1.3vw,25px);margin:0 0 2px;line-height:1.1}
+.giorni,.barre{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.nomi span{text-align:center;font-size:clamp(9px,.7vw,13px);font-weight:700;color:#5B6661;padding:0 0 2px}
+.settimane{flex:1;min-height:0;display:grid;grid-auto-rows:auto;align-content:stretch}
+.settimana{display:flex;flex-direction:column;border-bottom:1px solid rgba(18,24,22,.1)}
+.giorno{height:clamp(14px,2.2vh,24px);padding:1px 4px;margin:0 1px 0 0;background:#F0F2F0;font-size:clamp(9px,.75vw,14px);font-weight:700;color:#36403C;line-height:1.3}
+.giorno.fuori{background:transparent;color:transparent}
+.giorno small{float:right;font-size:inherit;background:#E2E6E2;padding:0 3px}
+.barre{flex:none;grid-auto-rows:minmax(clamp(16px,2.8vh,30px),auto);align-content:start;overflow:hidden}
+.barra{display:flex;flex-direction:column;justify-content:center;min-width:0;margin:1px 2px;padding:2px 6px;background:var(--colore);color:#fff;text-decoration:none;font-size:clamp(10px,.8vw,16px);font-weight:650;line-height:1.12;overflow:hidden}
+.barra span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barra .capi{font-weight:450;font-size:.92em;opacity:.92}
+.mese.fitto .barra{font-size:clamp(9px,.68vw,14px);padding:1px 5px}
+.mese.fitto .barre{grid-auto-rows:minmax(clamp(14px,2.3vh,26px),auto)}
+.settimana.corta .capi{display:none}
+.pausa{position:absolute;top:8px;right:8px;z-index:2;background:#121816;color:#fff;padding:4px 10px;font-size:clamp(11px,.8vw,15px);font-weight:700}
+.lato{min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden;background:#fff;border:1px solid rgba(18,24,22,.14);padding:10px}
+.testa{display:flex;align-items:center;gap:10px}
+.testa img{height:clamp(34px,3.2vw,60px);width:auto;flex:none}
+.testa h1{margin:0;font-size:clamp(18px,1.6vw,30px);line-height:1.1}
+.lato h2{margin:4px 0 0;font-size:clamp(13px,1vw,19px)}
+.entra{background:#121816;color:#fff;padding:10px 12px;font-size:clamp(11px,.8vw,15px)}
+.entra strong{display:block;font-size:clamp(15px,1.3vw,24px);word-break:break-all;margin-top:3px}
+.ultime{list-style:none;margin:0;padding:0;flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:5px}
+.ultime li{border-left:6px solid;background:#F0F2F0;padding:5px 8px;font-size:clamp(10px,.75vw,14px);display:flex;flex-direction:column;gap:1px}
+.ultime b{font-size:clamp(11px,.85vw,16px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ultime small{color:#5B6661}
+.ultime li.arrivata{animation:arriva 1.1s ease-in-out infinite}
+@keyframes arriva{50%{background:#ffe38a}}
+.legenda{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px;font-size:clamp(9px,.65vw,12px);color:#36403C}
+.legenda span{display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden}
+.legenda i{width:8px;height:8px;display:inline-block;flex:none}
+.conto{display:flex;align-items:baseline;gap:10px;background:#F0F2F0;padding:8px 12px}
+.conto strong{font-size:clamp(28px,2.6vw,52px);line-height:1;font-weight:800}
+.conto span{font-size:clamp(12px,.9vw,17px);font-weight:700}
+.conto.cresciuto{animation:arriva 1.1s ease-in-out 5}
+.stato{margin:0;font-size:clamp(9px,.65vw,12px);color:#5B6661}.stato.male{color:#C9141B;font-weight:700}
+.comandi{position:fixed;right:16px;bottom:10px;z-index:5;display:flex;gap:7px}
+.comandi button{font:inherit;font-size:12px;padding:4px 10px;border:0;background:#121816;color:#fff;opacity:.55;cursor:pointer}
+.comandi button:hover,.comandi button:focus-visible{opacity:1}
+@media (prefers-reduced-motion:reduce){.ultime li.arrivata,.conto.cresciuto{animation:none;background:#ffe38a}}
+`;
 
 // calendario: come calendario.css di cas-calendario, con i colori dell'area
 const STILE = `

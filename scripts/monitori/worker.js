@@ -29,6 +29,7 @@ import { pagamenti } from "./pagamenti.js";
 import { calendarioIcs } from "./calendario.js";
 import { preferenze } from "./preferenze.js";
 import { proposte, gestioneProgramma } from "./proposte.js";
+import { copiaDaNeon } from "./neon.js";
 import { idee, gestioneIdee, CONSERVA_IDEE } from "./idee.js";
 import { avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso } from "./impostazioni.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
@@ -78,6 +79,8 @@ export default {
   },
 
   async scheduled(event, env) {
+    // la copia delle proposte da cas-calendario, se nessuno ha ancora aperto il programma (neon.js; da togliere poi)
+    if (env.NEON_URL && !(await env.DB.prepare("SELECT 1 FROM impostazioni WHERE nome = 'proposte_copiate'").first())) await copiaDaNeon(env).catch((e) => console.log("neon", e.message));
     const adesso = Date.now(), mesiFa = async (n) => (await env.DB.prepare("SELECT datetime('now', ?) AS d").bind(`-${n} months`).first()).d;
     const comandePrima = await mesiFa(CONSERVA_COMANDE), rimborsiPrima = await mesiFa(CONSERVA_RIMBORSI);
     // di quello che si cancella restano i totali dell'anno (conserva())

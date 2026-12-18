@@ -68,7 +68,7 @@ Si fa **prima** di toccare i `wrangler.toml`: lo script prende da lì i database
   | File | Cosa |
   |---|---|
   | `scripts/noleggio/wrangler.toml` | `database_id`, `ALLOWED_ORIGINS`, `INVENTARIO_URL`, `MAIL_GESTORE`, `MAIL_MITTENTE`, `GESTIONE` |
-  | `scripts/monitori/wrangler.toml` | `database_id`, `REPO`, `SITO`, `AREA`, `MAIL_MITTENTE`, `MAIL_MERCATINO`, `MAIL_AIUTO`, `CALENDARIO_URL`; e `AREA_PROPOSTE` in `config.py` di cas-calendario (`GITHUB_APP_ID` resta uguale se l’applicazione è stata trasferita) |
+  | `scripts/monitori/wrangler.toml` | `database_id`, `REPO`, `SITO`, `AREA`, `MAIL_MITTENTE`, `MAIL_MERCATINO`, `MAIL_AIUTO` (`GITHUB_APP_ID` resta uguale se l’applicazione è stata trasferita) |
   | `scripts/redesign/pagine_servizi.py` | `NOLEGGIO_API`, `NOLEGGIO_TURNSTILE` |
   | `scripts/redesign/shared.py` | `MONITORI`, `SITO` (punto 5); `NOTIFICHE_API` solo se si riattivano le notifiche |
   | `admin/index.html` | i due indirizzi dell’area riservata |

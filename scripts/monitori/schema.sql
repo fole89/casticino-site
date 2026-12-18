@@ -286,3 +286,17 @@ CREATE TABLE IF NOT EXISTS idee (
   creata TEXT NOT NULL,              -- AAAA-MM-GG
   letta INTEGER NOT NULL DEFAULT 0
 );
+
+-- proposte per il prossimo programma gite (proposte.js); fino a dicembre 2026 stavano nel Postgres (Neon) di cas-calendario.
+-- gruppi: JSON; creata_il e modificata_il: UTC «AAAA-MM-GG HH:MM:SS»; autore: «area:<numero della persona>», vuoto = import da Excel.
+-- Anno e chiusura dell'inserimento sono in impostazioni (programma_anno, programma_chiusura)
+CREATE TABLE IF NOT EXISTS proposte (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  titolo TEXT NOT NULL, capogita TEXT NOT NULL, co_capogita TEXT NOT NULL DEFAULT '',
+  data_inizio TEXT NOT NULL, data_fine TEXT NOT NULL, data_alternativa TEXT NOT NULL DEFAULT '',
+  gruppi TEXT NOT NULL DEFAULT '[]', tipologia TEXT NOT NULL, difficolta TEXT NOT NULL DEFAULT '',
+  condizione TEXT NOT NULL DEFAULT '', guida TEXT NOT NULL DEFAULT '', numero_partecipanti TEXT NOT NULL DEFAULT '',
+  descrizione TEXT NOT NULL DEFAULT '', alloggio TEXT NOT NULL DEFAULT '', ritrovo TEXT NOT NULL DEFAULT '',
+  creata_il TEXT NOT NULL, modificata_il TEXT NOT NULL DEFAULT '', autore TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS proposte_inizio ON proposte (data_inizio);

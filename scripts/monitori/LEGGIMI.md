@@ -104,18 +104,22 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   dalla pagina; il gettone sta in chiaro nella tabella `calendari` perché la pagina possa mostrarlo di nuovo.
 - **Noleggio per le gite dal programma**: in `/materiale-gite` il capogita vede le sue gite da una settimana a tre mesi da oggi; scegliendone una, date, nome e tipologia
   (corso per i COR, giovani per le gite solo Giovani, altrimenti gita) si compilano da soli (`?gita=<numero Droptour>`).
-- **Proposte programma** (`/proposte`, nel menu sotto Gite; `proposte.js`, `proposte-browser.js`, `neon.js`, `xlsx.js`): il calendario del prossimo programma e il modulo
-  per proporre le gite. **Tutto si fa qui**: proporre, correggere, esportare, anno e chiusura dell’inserimento. I dati stanno nel database Postgres (Neon) di **cas-calendario**
-  (github.com/fole89/cas-calendario, app Flask su Render), che resta solo per la **proiezione** a schermo intero alla serata capigita (solo con la password admin, in sola
-  lettura; le sue gite aprono la scheda qui). L’area legge e scrive con l’interfaccia HTTP di Neon; la stringa di connessione è il segreto `NEON_URL`
-  (`npx wrangler secret put NEON_URL`). I capigita vedono la voce solo con le proposte aperte; le gite inserite qui hanno `autore = area:<numero della persona>` e le modifica
-  o elimina solo chi le ha inserite, finché l’inserimento è aperto. Le liste di tipologie (con i colori), difficoltà, gruppi e condizione fisica sono **copiate** da `config.py` di
-  cas-calendario in cima a `proposte.js`: se cambiano là, vanno cambiate anche qui. I dati sono nella pagina, niente aggiornamento continuo. Fino a 720px di larghezza
-  `proposte-browser.js` mostra il calendario come elenco per mese (le barre non si leggerebbero più).
-- **Programma gite** (`/gestione/programma`, ruolo *Programma gite*, nel menu sotto Gite): apre e chiude le proposte (spunta `proposte_gite` in D1), imposta anno e chiusura
-  (tabella `impostazioni` di Neon, letta anche dalla proiezione), corregge ed elimina tutte le gite anche a inserimento chiuso (l’autore resta quello di prima; la scheda dice chi
-  l’ha inserita), inserisce anche a inserimento chiuso, esporta l’Excel (`/gestione/programma/export.xlsx`: stesse colonne dell’import di cas-calendario, file fatto da
-  `xlsx.js` senza librerie) e apre la proiezione (`CALENDARIO_URL` in `wrangler.toml`; vuoto = niente link).
+- **Proposte programma** (`/proposte`, nel menu sotto Gite; `proposte.js`, `proposte-browser.js`, `proiezione-browser.js`, `xlsx.js`): il calendario del prossimo
+  programma e il modulo per proporre le gite. **Tutto si fa qui**: proporre, correggere, esportare, proiettare, anno e chiusura dell’inserimento. Le gite stanno nella tabella
+  `proposte` di D1; anno e chiusura in `impostazioni` (`programma_anno`, `programma_chiusura`). I capigita vedono la voce solo con le proposte aperte; le gite inserite qui
+  hanno `autore = area:<numero della persona>` e le modifica o elimina solo chi le ha inserite, finché l’inserimento è aperto. Le liste di tipologie (con i colori),
+  difficoltà, gruppi e condizione fisica sono in cima a `proposte.js`. I nomi suggeriti per capogita e co-capogita vengono da `data/capigita.json` del sito, da chi è
+  nell’area e dai nomi già usati. Fino a 720px di larghezza `proposte-browser.js` mostra il calendario come elenco per mese (le barre non si leggerebbero più).
+  Fino a dicembre 2026 i dati stavano nel Postgres (Neon) di **cas-calendario** (github.com/fole89/cas-calendario, app Flask su Render): `neon.js` li copia una volta sola
+  in D1, con gli stessi numeri, alla prima pagina del programma aperta o di notte (segreto `NEON_URL`; fatta la copia, `impostazioni.proposte_copiate` = numero di gite
+  copiate). Controllata la copia, si tolgono `neon.js`, le sue due chiamate (`proposte.js`, `scheduled()` in `worker.js`) e il segreto (`npx wrangler secret delete NEON_URL`);
+  poi si possono chiudere il servizio su Render, il database su Neon e il repository cas-calendario.
+- **Programma gite** (`/gestione/programma`, ruolo *Programma gite*, nel menu sotto Gite): apre e chiude le proposte (spunta `proposte_gite` in D1), imposta anno e chiusura,
+  corregge ed elimina tutte le gite anche a inserimento chiuso (l’autore resta quello di prima; la scheda dice chi l’ha inserita), inserisce anche a inserimento chiuso,
+  esporta l’Excel (`/gestione/programma/export.xlsx`, file fatto da `xlsx.js` senza librerie) e apre la **proiezione** a schermo intero per la serata capigita
+  (`/gestione/programma/proiezione`, una pagina a sé senza menu; `proiezione-browser.js`, la proiezione di cas-calendario): un mese per riga, due righe sullo schermo, che
+  scorrono da sole; a destra le ultime gite inserite, che lampeggiano per un minuto, l’indirizzo per inserirle, la legenda e il numero di gite. Rilegge le gite ogni 3 secondi
+  (`/gestione/programma/proiezione.json`, con l’ETag). Spazio: pausa; frecce: un mese avanti o indietro; Esc: esce. Tempi in `TEMPI` di `proposte.js`.
 - **Idee e suggerimenti** (`/idee`, tutti; `idee.js`): la casella delle idee. Si manda con il proprio nome o in forma anonima: allora nella tabella `idee` restano vuoti
   numero, nome ed e-mail, la data è solo il giorno e il registro non ne tiene traccia. Chi ha il ruolo *Redattore* riceve un’e-mail (tipo «Pratiche da gestire», senza il testo),
   le legge in Redazione › **Idee** (`/gestione/idee`, contate in «Da fare» finché non sono segnate come lette) e può eliminarle; si cancellano da sole dopo 24 mesi (`CONSERVA_IDEE`).
