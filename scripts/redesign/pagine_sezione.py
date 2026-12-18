@@ -3,7 +3,6 @@ from html import escape as html_escape
 from storia_oggetti import oggetto
 from comune import *
 from pagine_capanne import HUT_PAGES
-from pagine_servizi import MERCATINO_MAIL, NOLEGGIO_MAIL
 from pagine_home import tx_tradotte
 
 
@@ -457,8 +456,9 @@ def soccorso():
 
 
 def rubrica():
-    """Indirizzi e-mail @casticino.ch della sezione (pagina Sede, in tutte le lingue): segretariato, dicasteri,
-    servizi e capanne. Gli indirizzi vengono da MAIL_DICASTERI, MERCATINO_MAIL e HUT_PAGES."""
+    """Indirizzi e-mail @casticino.ch della sezione (pagina Sede, in tutte le lingue): segretariato, dicasteri e capanne.
+    Gli indirizzi vengono da MAIL_DICASTERI e HUT_PAGES (mail_capanna()). Noleggio e mercatino non ci sono finché le loro
+    caselle non sono attive (NOLEGGIO_MAIL, MERCATINO_MAIL in pagine_servizi.py)."""
     def riga(etichetta, mail):
         return (etichetta, f'<a href="mailto:{mail}">{mail}</a>')
 
@@ -470,9 +470,6 @@ def rubrica():
          [riga(tr("Segretariato e informazioni", "Sekretariat und Auskünfte", "Secretariat and information", "Secrétariat et informations"), "info@casticino.ch"),
           riga(tr("Sito web", "Website", "Website", "Site web"), "webmaster@casticino.ch")]),
         (tr("Dicasteri", "Ressorts", "Departments", "Départements"), [riga(nome_dicastero(k), m) for k, m in MAIL_DICASTERI.items()]),
-        (tr("Servizi", "Dienste", "Services", "Services"),
-         [riga(tr("Noleggio materiale", "Materialvermietung", "Equipment hire", "Location de matériel"), NOLEGGIO_MAIL),
-          riga(tr("Mercatino", "Mercatino (Marktplatz)", "Mercatino (gear exchange)", "Mercatino (petites annonces)"), MERCATINO_MAIL)]),
         (tr("Capanne", "Hütten", "Huts", "Cabanes"), [riga(d["name"], d["mail"]) for d in HUT_PAGES.values()]),
     ]
     blocchi = "\n".join(f'<div>\n<h3 class="h3">{titolo}</h3>\n{facts(righe)}\n</div>' for titolo, righe in gruppi)
