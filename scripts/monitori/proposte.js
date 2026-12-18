@@ -168,7 +168,9 @@ async function paginaModulo(c, d, id = null, errore = "") {
     if (!puoModificare(io, g, s)) throw new Errore("Questa gita non la puoi modificare: l’ha inserita un’altra persona o l’inserimento è chiuso.", 403);
     if (!errore) d = g;
   } else if (!s.aperto && !gestisce(io)) throw new Errore("L’inserimento delle gite è chiuso.", 409);
-  const v = (k) => d[k] ?? (k === "capogita" && !id ? io.nome : "");
+  // una gita nuova parte dal 1° gennaio dell'anno del programma, di un giorno solo, e comincia dentro quell'anno
+  const nuova = !id, primo = `${s.anno}-01-01`, limiti = nuova ? html` min="${primo}" max="${s.anno}-12-31"` : "";
+  const v = (k) => d[k] ?? (!nuova ? "" : k === "capogita" ? io.nome : k === "data_inizio" || k === "data_fine" ? primo : "");
   const gruppi = d.gruppi || [];
   const obbl = (k) => html`<span data-obbligo="${k}"> *</span>`;
   return pagina(c, id ? "Modifica la gita" : "Proponi una gita", html`
@@ -183,10 +185,11 @@ async function paginaModulo(c, d, id = null, errore = "") {
       </div>
       <datalist id="capigita">${(await nomiCapigita(env)).map((n) => html`<option value="${n}"></option>`)}</datalist>
       <div class="coppia">
-        <label>Data inizio * <input type="date" name="data_inizio" required value="${v("data_inizio")}"></label>
-        <label>Data fine * <input type="date" name="data_fine" required value="${v("data_fine")}"></label>
+        <label>Data inizio * <input type="date" name="data_inizio" required${limiti} value="${v("data_inizio")}"></label>
+        <label>Data fine * <input type="date" name="data_fine" required${nuova ? html` min="${primo}"` : ""} value="${v("data_fine")}"></label>
       </div>
-      <label>Data alternativa * <input type="date" name="data_alternativa" required value="${v("data_alternativa")}"></label>
+      <p class="nota">La data fine segue la data inizio: per una gita di più giorni spostala dopo.</p>
+      <label>Data alternativa * <input type="date" name="data_alternativa" required${nuova ? html` min="${primo}"` : ""} value="${v("data_alternativa")}"></label>
       <fieldset class="scegli"><legend>Gruppo *</legend>${GRUPPI.map((x) => html`
         <label class="spunta"><input type="checkbox" name="gruppi" value="${x}"${gruppi.includes(x) ? crudo(" checked") : ""}> <span>${x}</span></label>`)}</fieldset>
       <label>Tipologia * <select name="tipologia" required><option value="">Scegli…</option>${Object.entries(TIPOLOGIE).map(([k, [nome]]) => html`
@@ -202,7 +205,7 @@ async function paginaModulo(c, d, id = null, errore = "") {
       <label>Descrizione itinerario e materiale${obbl("descrizione")} <textarea name="descrizione" rows="5" maxlength="${MAX.descrizione}">${v("descrizione")}</textarea></label>
       <label>Alloggio, capanna e costi <textarea name="alloggio" rows="3" maxlength="${MAX.alloggio}">${v("alloggio")}</textarea></label>
       <label>Orario e luogo di ritrovo <input name="ritrovo" maxlength="${MAX.ritrovo}" value="${v("ritrovo")}"></label>
-      <p class="muted">Difficoltà, condizione fisica, partecipanti e descrizione sono obbligatori tranne che per gli eventi.</p>
+      <p class="muted">Difficoltà, condizione fisica, numero di partecipanti e descrizione sono obbligatori per tutte le tipologie tranne gli eventi.</p>
       <button class="primario">${id ? "Salva le modifiche" : "Inserisci la gita"}</button> <a href="/proposte">Annulla</a>
     </form>`, errore ? 400 : 200, { script: SCRIPT });
 }

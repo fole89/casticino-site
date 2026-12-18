@@ -1,6 +1,6 @@
 // Proposte di gite, nel browser. proposte.js mette la funzione nella pagina così com'è: non può usare niente che stia fuori da lei.
 // - Modulo: la difficoltà mostra solo la scala della tipologia scelta; gli asterischi seguono i campi obbligatori; la data fine
-//   parte dalla data d'inizio (come gita_form.html di cas-calendario). Senza JavaScript si vedono tutte le scale e controlla il servizio.
+//   segue la data d'inizio tenendo la durata (una gita di un giorno resta di un giorno; allungata a mano, resta lunga così). Senza JavaScript si vedono tutte le scale e controlla il servizio.
 // - Calendario: i dodici mesi uno sotto l'altro, a tutta larghezza, con le gite come barre su più giorni, come calendario.js di
 //   cas-calendario senza la proiezione (quella resta là). Su schermo stretto (STRETTO) le barre non si leggono più: allora un
 //   elenco per mese, con il colore della tipologia; cambia da solo se la finestra si allarga o si stringe. Senza JavaScript resta
@@ -15,19 +15,28 @@ function browser() {
     const tipo = form.elements.tipologia, dif = form.elements.difficolta, scale = JSON.parse(dif.dataset.scale), vecchia = dif.dataset.valore;
     const obbligo = (nome, si) => { form.elements[nome].required = si; const s = form.querySelector(`[data-obbligo="${nome}"]`); if (s) s.hidden = !si; };
     const aggiorna = (tieni) => {
-      const a = scale[tipo.value] || [], serve = !!tipo.value && tipo.value !== "EVE";
+      // obbligatori finché non si sceglie «Evento», anche prima di scegliere la tipologia
+      const a = scale[tipo.value] || [], serve = tipo.value !== "EVE";
       const prima = tieni ? vecchia : dif.value;
       dif.replaceChildren(new Option(a.length ? "Scegli…" : "Non prevista", ""));
       a.forEach((x) => dif.add(new Option(x, x)));
       dif.disabled = !a.length;
       if (a.includes(prima)) dif.value = prima;
-      obbligo("difficolta", serve && !!a.length);
+      obbligo("difficolta", serve && (!tipo.value || !!a.length));
       for (const n of ["condizione", "numero_partecipanti", "descrizione"]) obbligo(n, serve);
     };
     tipo.addEventListener("change", () => aggiorna(false));
     aggiorna(true);
     const inizio = form.elements.data_inizio, fine = form.elements.data_fine;
-    const sincro = () => { if (!inizio.value) return; fine.min = inizio.value; if (!fine.value || fine.value < inizio.value) fine.value = inizio.value; };
+    const giorno = (x) => Date.parse(`${x}T00:00:00Z`), adIso = (t) => new Date(t).toISOString().slice(0, 10);
+    let prima = inizio.value;
+    const sincro = () => {
+      if (!inizio.value) return;
+      const durata = prima && fine.value && fine.value >= prima ? giorno(fine.value) - giorno(prima) : 0;
+      fine.min = inizio.value;
+      fine.value = adIso(giorno(inizio.value) + durata);
+      prima = inizio.value;
+    };
     inizio.addEventListener("change", sincro);
     if (inizio.value) fine.min = inizio.value;
   }
