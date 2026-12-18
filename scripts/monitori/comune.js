@@ -382,8 +382,8 @@ export function pagina({ env, url, io, avviso, conti = {}, fare = [], imp = {} }
   ${io ? html`<nav class="voci" aria-label="Area riservata">${mie(false)}</nav>
   <div class="uscita">${esci()}</div>
   <details class="menu"><summary><span class="riga-menu">Menu</span>${numero(attesa)}</summary>
-    <div class="tendina"><nav aria-label="Area riservata">${mie(true)}</nav>
-    ${gestione.length ? html`<nav aria-label="Gestione">${gestione.map((t) => html`${t.unica ? "" : html`<p>${t.tema}</p>`}${sue(t)}`)}</nav>` : ""}
+    <div class="tendina"><nav aria-labelledby="menu-mio"><p class="capo" id="menu-mio">Per te</p>${mie(true)}</nav>
+    ${gestione.length ? html`<nav aria-labelledby="menu-gestione"><p class="capo" id="menu-gestione">Gestione</p>${gestione.map((t) => t.unica ? sue(t) : html`<p>${t.tema}</p><div class="dentro">${sue(t)}</div>`)}</nav>` : ""}
     ${esci()}</div>
   </details>` : ""}
 </div>
@@ -488,6 +488,7 @@ p{margin:0 0 16px;text-wrap:pretty}
 .tendina a+p{margin-top:18px}
 .tendina .dentro{display:grid;margin-bottom:8px;padding-left:14px;border-left:1px solid var(--line-strong)}
 .tendina p{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--muted)}
+.tendina .capo{margin-bottom:10px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
 .tendina a{display:flex;align-items:center;min-height:46px;font-size:18px;font-weight:550;text-decoration:none}
 .tendina .esci{justify-content:space-between;margin-top:12px;padding-top:16px;border-top:1px solid var(--line)}
 @media (max-width:1240px){.testata .voci,.uscita,.gestione{display:none}.menu{display:block}}

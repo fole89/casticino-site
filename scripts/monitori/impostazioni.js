@@ -57,7 +57,7 @@ export async function impostazioni(c) {
     <section><h2>Funzioni</h2>
       <label class="spunta"><input type="checkbox" name="${proposte}" value="1" form="impostazioni"${acceso(imp, proposte) ? crudo(" checked") : ""}> <span>Programma gite e proposte<small>${PROPOSTE}${env.NEON_URL ? "" : " Manca il segreto NEON_URL: per ora non funzionerebbe."}</small></span></label>
       ${ultima(imp[proposte])}
-      <button class="primario" form="impostazioni">Salva</button>
+      <p><button class="primario" form="impostazioni">Salva</button></p>
     </section>`);
 }
 
