@@ -187,6 +187,7 @@ async function paginaGestione(c) {
   };
   return pagina(c, "Gestione comande", html`
     <h1>Gestione comande</h1>
+    <p>Le comande di materiale personale a prezzo scontato dei capigita: partono verso il fornitore nelle date degli ordini, in fondo alla pagina.</p>
     ${gruppo("inviata", "Da accettare")}
     ${gruppo("da_pagare", "In attesa del pagamento")}
     ${gruppo("confermata", "Pagate e confermate")}

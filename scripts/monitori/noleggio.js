@@ -7,7 +7,6 @@ import { Errore, html, crudo, pagina, modulo, vai, testo, leggiEmail, dataCh, da
 import { SCRIPT } from "./noleggio-browser.js";
 import { mieGite, gitaProgramma, quandoGita } from "./programma.js";
 
-const VISTE = { attesa: "Da confermare", corso: "Confermate e fuori", concluse: "Concluse" };
 const STATI = {
   attesa: ["Da confermare", "da_pagare"], confermata: ["Confermata", "confermata"], ritirata: ["Ritirata", "arrivata"],
   riconsegnata: ["Riconsegnata", ""], rifiutata: ["Rifiutata", ""], annullata: ["Annullata", ""], scaduta: ["Scaduta", ""],
@@ -29,27 +28,31 @@ export async function gestioneNoleggio(c) {
   const m = via.match(/^\/(\d+)$/);
   if (!m || !post) throw new Errore("Pagina non trovata.", 404);
 
-  const f = await modulo(c), vista = Object.hasOwn(VISTE, f.get("vista")) ? f.get("vista") : "attesa";
+  const f = await modulo(c);
   const r = await env.NOLEGGIO.cambia(Number(m[1]), testo(f.get("azione"), 20), testo(f.get("messaggio"), 2000, true), io.nome, franchiInteri(f.get("totale")));
   if (r.errore) throw new Errore(r.errore, 409);
-  return vai(`/gestione/noleggio?vista=${vista}&ok=noleggio`);
+  return vai(`/gestione/noleggio?ok=noleggio#n${m[1]}`);
 }
 
+// come Gestione comande, rimborsi e corsi: le richieste aperte divise per stato, le concluse in fondo, richiuse
 async function paginaNoleggio(c) {
-  const scelta = c.url.searchParams.get("vista"), vista = Object.hasOwn(VISTE, scelta || "") ? scelta : "attesa";
-  const { richieste, conti } = await c.env.NOLEGGIO.elenco(vista);
-  const quante = { attesa: conti.attesa || 0, corso: (conti.confermata || 0) + (conti.ritirata || 0) };
+  const [attesa, corso, concluse] = await Promise.all(["attesa", "corso", "concluse"].map((v) => c.env.NOLEGGIO.elenco(v).then((x) => x.richieste)));
+  const gruppo = (titolo, elenco) => html`<section><h2>${titolo} (${elenco.length})</h2>${elenco.length ? "" : html`<p class="muted">Nessuna.</p>`}${elenco.map((r) => scheda(r))}</section>`;
+  const ultime = concluse.slice(0, 50);
   return pagina(c, "Gestione noleggio", html`
     <h1>Gestione noleggio</h1>
-    ${sezioni(vista, quante)}
+    <p>Le richieste di noleggio del materiale della sezione: dei soci dal sito, dei capigita per le gite e quelle inserite da te.</p>
+    ${sezioni("richieste")}
     <p><a class="bottone" href="/gestione/noleggio/nuova">Inserisci una richiesta</a></p>
-    ${richieste.length ? richieste.map((r) => scheda(r, vista)) : html`<p class="muted">Nessuna richiesta.</p>`}`);
+    ${gruppo("Da confermare", attesa)}
+    ${gruppo("Confermate, da ritirare", corso.filter((r) => r.stato === "confermata"))}
+    ${gruppo("Fuori, da riconsegnare", corso.filter((r) => r.stato === "ritirata"))}
+    ${ultime.length ? html`<section><h2>Ultime concluse</h2>${ultime.map((r) => html`<details class="voce" id="n${r.id}"><summary><strong>n. ${r.id} · ${r.nome}</strong> <span class="muted">${STATI[r.stato][0]} · ${dataCh(r.dal)}</span></summary>${scheda(r, true)}</details>`)}</section>` : ""}`);
 }
 
-function sezioni(vista, quante = {}) {
-  const voce = (via, nome, qui) => html`<a href="/gestione/noleggio${via}"${qui ? crudo(' aria-current="page"') : ""}>${nome}</a>`;
-  return html`<nav class="sezioni" aria-label="Noleggio">${Object.entries(VISTE).map(([k, nome]) => voce(`?vista=${k}`, `${nome}${k in quante ? ` (${quante[k]})` : ""}`, k === vista))}
-    ${voce("/calendario", "Calendario", vista === "calendario")}${voce("/quantita", "Quantità e prezzi", vista === "quantita")}</nav>`;
+function sezioni(qui) {
+  const voce = (via, nome, k) => html`<a href="/gestione/noleggio${via}"${k === qui ? crudo(' aria-current="page"') : ""}>${nome}</a>`;
+  return html`<nav class="sezioni" aria-label="Noleggio">${voce("", "Richieste", "richieste")}${voce("/calendario", "Calendario", "calendario")}${voce("/quantita", "Quantità e prezzi", "quantita")}</nav>`;
 }
 
 // «120», «120.–», «Fr. 120.00» → 120; null se vuoto
@@ -77,15 +80,16 @@ function periodo(r) {
 
 const elencoRighe = (r) => html`<ul>${r.righe.map((x) => html`<li>${x.quantita} × ${x.nome}${x.taglia ? ` (${x.taglia})` : ""}</li>`)}</ul>`;
 
-function scheda(r, vista) {
+// conclusa: dentro «Ultime concluse», senza la cornice e con il pulsante per eliminarla
+function scheda(r, conclusa = false) {
   const [stato, classe] = STATI[r.stato];
   const bottone = (azione, nome, tipo = "primario") => html`<button name="azione" value="${azione}" class="${tipo}">${nome}</button>`;
-  const invia = (contenuto) => html`<form method="post" action="/gestione/noleggio/${r.id}"><input type="hidden" name="vista" value="${vista}">${contenuto}</form>`;
+  const invia = (contenuto) => html`<form method="post" action="/gestione/noleggio/${r.id}">${contenuto}</form>`;
   const messaggio = (etichetta, esempio = "") => html`<label>${etichetta} <textarea name="messaggio" rows="2" maxlength="2000" placeholder="${esempio}"></textarea></label>`;
   const giorni = contaGiorni(r), pagato = (aiuto = "") => html`<label>Importo pagato in franchi <input name="totale" required inputmode="numeric" maxlength="12" value="${r.totale}">${aiuto && html`<span class="muted">${aiuto}</span>`}</label>`;
   return html`
-    <article class="comanda" id="n${r.id}">
-      <p class="testa"><strong>n. ${r.id} · ${r.nome}</strong> <span class="stato${classe ? ` stato--${classe}` : ""}">${stato}</span></p>
+    <article class="comanda${conclusa ? " comanda--dentro" : ""}"${conclusa ? "" : crudo(` id="n${r.id}"`)}>
+      ${conclusa ? "" : html`<p class="testa"><strong>n. ${r.id} · ${r.nome}</strong> <span class="stato${classe ? ` stato--${classe}` : ""}">${stato}</span></p>`}
       ${r.tipo === "noleggio" ? "" : html`<p><strong>${TIPI[r.tipo]}${r.attivita ? `: ${r.attivita}` : ""}</strong></p>`}
       ${r.email || r.telefono ? html`<p class="muted">${r.email ? html`<a href="mailto:${r.email}">${r.email}</a>` : ""}${r.email && r.telefono ? " · " : ""}${r.telefono ? html`<a href="tel:${r.telefono.replace(/[^+0-9]/g, "")}">${r.telefono}</a>` : ""}</p>` : ""}
       <p>${periodo(r)}</p>
@@ -107,7 +111,7 @@ function scheda(r, vista) {
       ${r.stato === "ritirata" ? invia(r.tipo === "giovani" ? bottone("riconsegna", "Materiale riconsegnato") : html`${
         pagato(`Previsto: Fr. ${r.totale}.–${r.tipo !== "corso" && giorni > 1 ? ` per ${giorni} giorni` : ""}. Correggilo se il costo è diverso, per esempio per meno giorni.`)}${bottone("riconsegna", "Riconsegnato e pagato")}`) : ""}
       ${r.stato === "riconsegnata" && r.tipo !== "giovani" ? html`<details class="elimina"><summary>Correggi l’importo…</summary>${invia(html`${pagato()}${bottone("correggi", "Salva l’importo", "")}`)}</details>` : ""}
-      ${vista === "concluse" ? elimina(`/gestione/noleggio/${r.id}`, "Eliminare la richiesta? Non si può annullare, e non conterà più nel riepilogo dell’anno.", html`<input type="hidden" name="vista" value="concluse">`) : ""}
+      ${conclusa ? elimina(`/gestione/noleggio/${r.id}`, "Eliminare la richiesta? Non si può annullare, e non conterà più nel riepilogo dell’anno.") : ""}
     </article>`;
 }
 
@@ -125,7 +129,7 @@ async function paginaCalendario(c) {
   // ritiri e riconsegne del mese, per giorno; chi è in ritardo sta in cima
   const movimenti = richieste.flatMap((r) => [["Ritiro", r.dal, r], ["Riconsegna", r.al, r]]).filter(([, g]) => g.startsWith(mese)).sort((a, b) => a[1].localeCompare(b[1]));
   const ritardi = richieste.filter((r) => r.stato === "ritirata" && r.al < oggi());
-  const chi = (r) => html`<a href="/gestione/noleggio?vista=${r.stato === "attesa" ? "attesa" : "corso"}#n${r.id}">n. ${r.id} · ${r.nome}</a> <span class="muted">${
+  const chi = (r) => html`<a href="/gestione/noleggio#n${r.id}">n. ${r.id} · ${r.nome}</a> <span class="muted">${
     TIPI[r.tipo]}${r.attivita ? `: ${r.attivita}` : ""}${r.stato === "attesa" ? " · da confermare" : ""}</span>`;
   const freccia = (n, segno) => { const m = meseTra(mese, n); return html`<a href="?mese=${m}${tutti ? "&tutti=1" : ""}" aria-label="${nomeMese(m)}">${segno}</a>`; };
   return pagina(c, "Calendario", html`
@@ -286,7 +290,7 @@ async function inserisci(c) {
     if (!(e instanceof Errore)) throw e;
     return paginaInserisci(c, { d, errore: e.message });
   }
-  return vai("/gestione/noleggio?vista=corso&ok=inserita");
+  return vai("/gestione/noleggio?ok=inserita");
 }
 
 // ------------------------------------------------------------------ capigita: materiale per gite e corsi

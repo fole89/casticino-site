@@ -697,6 +697,7 @@ li+li{margin-top:6px}
 .ruoli:empty{display:none}
 .comanda{margin-bottom:16px;padding:clamp(18px,2.2vw,26px) clamp(18px,2.2vw,26px) 8px;border:1px solid var(--line-strong)}
 .comanda>form{margin-bottom:20px}
+.comanda--dentro{margin:0;padding:4px 0 8px;border:0}
 .comanda ul{margin:0 0 16px;padding-left:20px}
 .passo{margin-bottom:16px;padding-top:12px;border-top:1px solid var(--line)}
 .passo h3{margin:0 0 6px;font-size:17px;font-weight:650}

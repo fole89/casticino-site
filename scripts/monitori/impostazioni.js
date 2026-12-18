@@ -45,7 +45,6 @@ export async function sezioneArea(c) {
   return html`
     <section id="area"><h2>Per tutta l’area</h2>
       <form method="post" action="/impostazioni">
-        <p>Solo per gli amministratori: valgono per tutti. Le e-mail automatiche, all’inizio spente.</p>
         <label class="spunta"><input type="checkbox" name="${NOME}" value="1"${si ? crudo(" checked") : ""}> <span>Promemoria per le scadenze di formazione<small>${REGOLA_PROMEMORIA}</small></span></label>
         <p class="nota">${!n ? "In questo momento non c’è nessun promemoria da mandare." : si ? `In partenza da stanotte: ${quanti}.` : `Se li attivi adesso, da stanotte partono per ${quanti}.`}</p>
         ${ultima(imp[NOME])}

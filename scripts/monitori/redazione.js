@@ -365,15 +365,20 @@ function statoAnnuncio(d) {
   return dal > oggi() ? [`Dal ${dataCh(dal)}`, ""] : [`Online fino al ${dataCh(scade)}`, " stato--confermata"];
 }
 
+// come Gestione noleggio e comande: introduzione, pulsante per aggiungere, quelli da approvare come schede, poi l'elenco
 async function elencoMercatino(c) {
   const [{ voci, pagine }, nuovi] = await Promise.all([paginaDiElenco(c, "mercatino"), daApprovare(c.env)]);
-  return pagina(c, "Mercatino", html`
-    <h1>Mercatino</h1>
-    ${nuovi.length ? html`<section><h2>Da approvare (${nuovi.length})</h2>
-    <ul class="elenco">${nuovi.map((x) => html`
-      <li><span><a href="/gestione/mercatino/ricevuti/${x.id}">${x.titolo}</a> <span class="muted">${x.tipo} · ${x.nome} · ${ora(x.creata)}</span></span> <span class="stato stato--da_pagare">Da approvare</span></li>`)}</ul></section>` : ""}
-    <section><h2>Sul sito</h2>
+  return pagina(c, "Gestione mercatino", html`
+    <h1>Gestione mercatino</h1>
+    <p>Gli annunci di materiale tra privati sulla pagina Mercatino del sito: quelli mandati con il modulo aspettano la tua approvazione.</p>
     <p><a class="bottone" href="/gestione/mercatino/nuova">Aggiungi un annuncio</a></p>
+    <section><h2>Da approvare (${nuovi.length})</h2>${nuovi.length ? "" : html`<p class="muted">Nessuno.</p>`}${nuovi.map((x) => html`
+      <article class="comanda">
+        <p class="testa"><strong>n. ${x.id} · ${x.titolo}</strong> <span class="stato stato--da_pagare">Da approvare</span></p>
+        <p class="muted">${x.tipo} · mandato da ${x.nome} il ${ora(x.creata)}</p>
+        <p><a class="bottone" href="/gestione/mercatino/ricevuti/${x.id}">Controlla e approva</a></p>
+      </article>`)}</section>
+    <section><h2>Sul sito</h2>
     ${voci.length ? html`<ul class="elenco">${voci.map(({ voce, d }) => {
       const [stato, classe] = statoAnnuncio(d);
       return html`<li><span><a href="/gestione/mercatino/${voce}">${d.title}</a> <span class="muted">${d.tipo}</span></span> <span class="stato${classe}">${stato}</span></li>`;
