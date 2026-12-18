@@ -1,17 +1,12 @@
 {
   "etichetta": "Guardiani",
   "nomi": [
-    "Valeria Grandi",
-    "Paco Porcu"
+    "Nuova gestione 2027"
   ],
   "recapiti": [
     {
       "tipo": "Telefono capanna",
       "valore": "+41 91 867 15 44"
-    },
-    {
-      "tipo": "Cellulare",
-      "valore": "+41 76 721 25 72"
     },
     {
       "tipo": "E-mail",
