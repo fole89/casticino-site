@@ -161,6 +161,13 @@ npx wrangler dev                  # http://localhost:8787
 ```
 Dati e documenti di prova restano in `.wrangler/`, ignorata da git.
 
+## Indirizzo
+
+Il Worker si chiama `casticino` ed è online su `https://casticino.fole89.workers.dev/`; database e archivio hanno ancora il nome
+`casticino-monitori`. Fino al 18.12.2026 l'indirizzo era `casticino-monitori.fole89.workers.dev`: quel Worker ora è solo un rimando 308
+allo stesso percorso (`vecchio.js`, pubblicato con `npx wrangler deploy -c vecchio.toml`), così link nelle e-mail e calendari personali
+già aggiunti continuano a funzionare.
+
 ## Area di prova (dimostrazione)
 
 `https://casticino-demo.fole89.workers.dev/`: la stessa area con persone e dati inventati, per presentarla al comitato e ai capigita

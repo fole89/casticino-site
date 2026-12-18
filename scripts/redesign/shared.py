@@ -27,7 +27,7 @@ NOTIFICHE_API = "https://casticino-notifiche.fole89.workers.dev/"
 NOTIFICHE_ATTIVE = False
 NOTIFICHE_CHIAVE = "BA9DQYS64NlrmnvBazBF-ARUH_6zoi8xFpxTj7jHu_4pAVsjGbzM5tQlE84_BpTdhZzwY5MdYpVhSsFCLw4IVy8"
 
-MONITORI = "https://casticino-monitori.fole89.workers.dev/"   # area riservata (scripts/monitori/), solo in italiano: «Accedi» nel menu
+MONITORI = "https://casticino.fole89.workers.dev/"   # area riservata (scripts/monitori/), solo in italiano: «Accedi» nel menu
 
 MENU = [
     ("La Sezione", "introduzione.html", [

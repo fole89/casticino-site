@@ -1,0 +1,7 @@
+# Vecchio indirizzo dell'area riservata (vecchio.js): solo un rimando, senza database né pulizia notturna.
+name = "casticino-monitori"
+main = "vecchio.js"
+compatibility_date = "2026-10-01"
+
+[triggers]
+crons = []

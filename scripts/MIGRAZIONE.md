@@ -44,7 +44,7 @@ Se dominio e account si cambiano lo stesso giorno, fare subito anche il punto 5:
 Si fa **prima** di toccare i `wrangler.toml`: lo script prende da lì i database da copiare.
 
 - [ ] Prova generale qualche giorno prima: `esporta` e `controlla`, poi cancellare la copia.
-- [ ] Fermare i due servizi, così nessuno scrive dopo la copia: Cloudflare › Workers › `casticino-monitori` e `casticino-noleggio` › **Settings ›
+- [ ] Fermare i due servizi, così nessuno scrive dopo la copia: Cloudflare › Workers › `casticino` e `casticino-noleggio` › **Settings ›
       Domains & Routes** › disattivare `workers.dev`.
 - [ ] Copiare in una cartella fuori dal repository, su un disco cifrato:
   ```bash
@@ -92,7 +92,7 @@ Si fa **prima** di toccare i `wrangler.toml`: lo script prende da lì i database
 - [ ] Area di prova (facoltativa, `monitori/LEGGIMI.md` › «Area di prova»): `npx wrangler d1 create casticino-demo`, `npx wrangler d1 create casticino-noleggio-demo`,
   `npx wrangler r2 bucket create casticino-demo`, i nuovi `database_id` nelle sezioni `[env.demo]` dei due `wrangler.toml` (con `SITO`, `AREA`, `GESTIONE`),
   `schema.sql` su entrambi con `--env demo --remote`, poi `npx wrangler deploy --env demo`, il noleggio per primo. Non si copia niente: si riempie da sola.
-- [ ] Solo con la strada A: `casticino-monitori` › **Settings › Domains & Routes › Add › Custom domain** › `intranet.casticino.ch`.
+- [ ] Solo con la strada A: `casticino` › **Settings › Domains & Routes › Add › Custom domain** › `intranet.casticino.ch`.
 - [ ] `python scripts/redesign/pages.py`, commit e push.
 
 ## 5. Dominio casticino.ch
@@ -118,6 +118,8 @@ I passi e i record sono nel `README.md`, punto 2. In più, rispetto a quella lis
 Quello che i soci hanno scritto nel frattempo nel nuovo non torna indietro: per questo i controlli si fanno prima di avvisare tutti.
 
 ## 7. Pulizia, dopo due settimane senza problemi
+
+- [ ] Nel vecchio account resta anche il Worker `casticino-monitori`, il rimando dal primo indirizzo (`vecchio.toml`): si elimina con il resto.
 
 - [ ] Cancellare la copia dal computer, cestino compreso, e i file `.pem` e `.segreti-*`.
 - [ ] Nel vecchio account Cloudflare eliminare i tre servizi `casticino-*`, i loro database, l’archivio R2 e il widget di Turnstile. **Non** gli altri progetti personali.
