@@ -581,7 +581,7 @@
    "iscrizione_dal": "2026-11-18",
    "iscrizione_al": "2026-12-31",
    "modalita": "Gli interessati sono invitati ad iscriversi e partecipare alla serata di presentazione di mercoledì 18 novembre 2026. L'iscrizione alla prima uscita è valida per tutto il corso.",
-   "iscritti": 10,
+   "iscritti": 12,
    "posti": 18,
    "stato": "",
    "scheda": [
@@ -2793,7 +2793,7 @@
    "iscrizione_dal": "2026-12-01",
    "iscrizione_al": "2027-01-31",
    "modalita": "",
-   "iscritti": 0,
+   "iscritti": 24,
    "posti": 0,
    "stato": "",
    "scheda": [
@@ -3628,49 +3628,6 @@
    ]
   },
   {
-   "id": "2318",
-   "titolo": "Alba al Monte Boglia 1516 m - Lugano",
-   "link": "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=2318",
-   "dal": "2027-04-08",
-   "al": "",
-   "tipo": "Escursionismo",
-   "sigla": "ESC",
-   "gruppi": [
-    "Seniori"
-   ],
-   "capigita": [
-    "Piergiorgio Gin Vassalli"
-   ],
-   "cond": "B",
-   "tecn": "T2",
-   "descrizione": "Salita in notturna da Brè al monte Boglia",
-   "iscrizione": true,
-   "iscrizione_dal": "2026-11-01",
-   "iscrizione_al": "2027-04-06",
-   "modalita": "",
-   "iscritti": 0,
-   "posti": 0,
-   "stato": "",
-   "scheda": [
-    [
-     "Esigenze",
-     "Cond. B (abbastanza impegnativo)\nTecn. T2 (Escursione di montagna)"
-    ],
-    [
-     "Tempo della gita, salita/discesa",
-     "5 h"
-    ],
-    [
-     "Carte",
-     "1353 Lugano"
-    ],
-    [
-     "Percorso / Dettagli",
-     "Salita in notturna da Brè al monte Boglia"
-    ]
-   ]
-  },
-  {
    "id": "2389",
    "titolo": "MTB SOS on Trail - Serata riparazione MTB & e-MTB",
    "link": "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=2389",
@@ -4213,6 +4170,49 @@
     [
      "Equipaggiamento",
      "Dotazione completa da ferrata."
+    ]
+   ]
+  },
+  {
+   "id": "2318",
+   "titolo": "Alba al Monte Boglia 1516 m - Lugano",
+   "link": "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=2318",
+   "dal": "2027-04-21",
+   "al": "",
+   "tipo": "Escursionismo",
+   "sigla": "ESC",
+   "gruppi": [
+    "Seniori"
+   ],
+   "capigita": [
+    "Piergiorgio Gin Vassalli"
+   ],
+   "cond": "B",
+   "tecn": "T2",
+   "descrizione": "Salita in notturna da Brè al monte Boglia",
+   "iscrizione": true,
+   "iscrizione_dal": "2026-11-01",
+   "iscrizione_al": "2027-04-19",
+   "modalita": "",
+   "iscritti": 0,
+   "posti": 0,
+   "stato": "",
+   "scheda": [
+    [
+     "Esigenze",
+     "Cond. B (abbastanza impegnativo)\nTecn. T2 (Escursione di montagna)"
+    ],
+    [
+     "Tempo della gita, salita/discesa",
+     "5 h"
+    ],
+    [
+     "Carte",
+     "1353 Lugano"
+    ],
+    [
+     "Percorso / Dettagli",
+     "Salita in notturna da Brè al monte Boglia"
     ]
    ]
   },
