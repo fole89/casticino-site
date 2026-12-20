@@ -61,17 +61,24 @@ const conta = (righe) => { const f = righe.filter((x) => !x.annullata && x.dal <
 // «Le mie gite»: quelle guidate come capogita o co-capogita, anno per anno
 export async function paginaMieGite(c) {
   const { env, io } = c, mie = (await tutte(env)).filter((x) => guidata(io, x.capigita));
-  const anni = [...Map.groupBy(mie, (x) => x.dal.slice(0, 4))];
+  // in cima quelle in programma, dalla più vicina; sotto quelle fatte, anno per anno dalla più recente
+  const future = mie.filter((x) => x.dal >= oggi()).reverse(), anni = [...Map.groupBy(mie.filter((x) => x.dal < oggi()), (x) => x.dal.slice(0, 4))];
+  const elenco = (righe) => html`<ul class="elenco">${righe.map((x) => html`<li><span class="lungo"><strong>${x.titolo}</strong><br><span class="muted">${quandoGita(x)} · ${giorniTesto(x.giorni)}${
+    x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal >= oggi() ? iscrittiTesto(x) || "in programma" : ""}</span></li>`)}</ul>`;
   return pagina(c, "Le mie gite", html`
     <h1>Le mie gite</h1>
-    ${anni.length ? anni.map(([anno, righe]) => {
+    ${future.length ? html`
+    <section><h2>In programma</h2>
+      ${elenco(future)}
+    </section>` : ""}
+    ${anni.map(([anno, righe]) => {
       const n = conta(righe);
       return html`
     <section><h2>${anno} <span class="muted">· ${giteTesto(n.gite)}, ${giorniTesto(n.giorni)}</span></h2>
-      <ul class="elenco">${righe.map((x) => html`<li><span class="lungo"><strong>${x.titolo}</strong><br><span class="muted">${quandoGita(x)} · ${giorniTesto(x.giorni)}${
-        x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal >= oggi() ? iscrittiTesto(x) || "in programma" : ""}</span></li>`)}</ul>
+      ${elenco(righe)}
     </section>`;
-    }) : html`<p class="muted">Nel programma non c’è nessuna gita con il tuo nome come capogita o co-capogita.</p>`}
+    })}
+    ${mie.length ? "" : html`<p class="muted">Nel programma non c’è nessuna gita con il tuo nome come capogita o co-capogita.</p>`}
     <p><a href="/impostazioni#calendario">Mettile nel calendario del telefono</a></p>`);
 }
 
