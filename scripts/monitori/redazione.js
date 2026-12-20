@@ -657,7 +657,9 @@ const ritratto = ({ env }, src) => src ? html`<div class="foto foto--persona"><i
 const slugNome = (nome) => nome.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
 async function elencoPersone(c) {
-  const chiavi = Object.keys(GRUPPI), file = await leggiFile(c.env, [...chiavi.map((k) => `data/persone/${k}.json`), "data/capigita.json"]);
+  const chiavi = Object.keys(GRUPPI), capanne = Object.keys(CAPANNE);
+  const tutti = await leggiFile(c.env, [...capanne.map((k) => `data/testi/contatti/${k}.json`), ...chiavi.map((k) => `data/persone/${k}.json`), "data/capigita.json"]);
+  const file = tutti.slice(capanne.length), guardiani = tutti.slice(0, capanne.length).reduce((n, f) => n + (f?.dati.nomi.length || 0), 0);
   const quante = (n) => n === 1 ? "1 persona" : `${n} persone`;
   return pagina(c, "Persone sul sito", html`
     <h1>Persone sul sito</h1>
@@ -667,7 +669,7 @@ async function elencoPersone(c) {
         <li><a href="/gestione/persone-sito/${k}">${GRUPPI[k]}</a> <span class="muted">${file[i] ? quante(file[i].dati.persone.length) : "manca il file"}</span></li>`)}</ul>
     </section>
     <section><h2>Capanne</h2>
-      <ul class="elenco"><li><a href="/gestione/persone-sito/guardiani">Guardiani</a> <span class="muted">«Senti il guardiano prima di partire»: nomi, telefoni ed e-mail</span></li></ul>
+      <ul class="elenco"><li><a href="/gestione/persone-sito/guardiani">Guardiani</a> <span class="muted">${guardiani === 1 ? "1 guardiano" : `${guardiani} guardiani`}</span></li></ul>
     </section>
     <section><h2>Capigita</h2>
       <ul class="elenco"><li><a href="/gestione/persone-sito/capigita">Capigita</a> <span class="muted">${file.at(-1) ? quante(file.at(-1).dati.capigita.length) : "manca il file"}</span></li></ul>
@@ -777,8 +779,7 @@ async function elencoCapigita(c) {
     <ul class="elenco">${capi.map((p) => html`
       <li><span class="lungo"><a href="/gestione/persone-sito/capigita/${slugNome(p.nome)}">${p.nome}</a><br><span class="muted">${
         p.ruoli.map((r) => nomi[r] || r).join(" · ") || "Nessun ruolo"}${p.dal ? ` · dal ${p.dal}` : ""}</span></span>
-        <span class="muted">${[p.foto ? "" : "senza foto", p.presentazione ? "presentazione" : ""].filter(Boolean).join(" · ")}</span></li>`)}</ul>
-    <p class="muted">L’elenco si può anche rifare dall’export dei capigita attivi di Droptour (scripts/capigita.py): foto e presentazioni restano, chi non è nell’export sparisce.</p>`);
+        <span class="muted">${[p.foto ? "" : "senza foto", p.presentazione ? "presentazione" : ""].filter(Boolean).join(" · ")}</span></li>`)}</ul>`);
 }
 
 function campiCapogita(c, d, voce) {
