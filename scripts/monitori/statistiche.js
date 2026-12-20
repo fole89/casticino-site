@@ -214,7 +214,7 @@ async function vistaCapigita(c, righe, f) {
     ${moduloFiltri(f, "capigita", righe, { anno: false, altri: html`
       <label>Ruolo ${sel("ruolo", Object.entries(RUOLI), ruolo, ["", "Tutti"])}</label>
       <label>Stato ${sel("stato", STATI_CAPOGITA.map((s) => [s, s]), stato, ["", "Tutti"])}</label>` })}
-    <p class="lead">Per ogni anno, le attività guidate come capogita o co-capogita, senza le annullate. Giorni di attività: i giorni delle attività del ${quest} già fatte. In programma: le attività non ancora fatte.</p>
+    <p class="lead">Per ogni anno, le attività guidate come capogita o co-capogita, senza le annullate.</p>
     <p>${persone.length === 1 ? "1 persona" : `${persone.length} persone`}.</p>
     <div class="scorre" tabindex="0" role="region" aria-label="Capigita"><table class="totali">
       <thead><tr><th scope="col">Capogita</th><th scope="col" class="testo">Ruoli</th><th scope="col" class="testo">Stato</th>${anni.map((a) => html`<th scope="col">${a}</th>`)}<th scope="col">Totale</th><th scope="col">Giorni di attività ${quest}</th><th scope="col">In programma</th><th scope="col">Ultima</th></tr></thead>
