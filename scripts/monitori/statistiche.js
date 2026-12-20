@@ -204,14 +204,15 @@ const STATI_CAPOGITA = ["Nuovo", "Attivo", `Inattivo da ${INATTIVO}+ anni`];
 // sempre gli ultimi anni del programma, tutti i tipi e gruppi; si filtra per ruolo e stato
 async function vistaCapigita(c, righe, f) {
   const ultimo_ = f.anni[0], anni = Array.from({ length: ANNI_CAPIGITA }, (_, i) => String(+ultimo_ - ANNI_CAPIGITA + 1 + i));
-  const quest = oggi().slice(0, 4), ruolo = testo(c.url.searchParams.get("ruolo"), 20), stato = testo(c.url.searchParams.get("stato"), 30);
+  const quest = oggi().slice(0, 4), ruolo = testo(c.url.searchParams.get("ruolo"), 20), stato = testo(c.url.searchParams.get("stato"), 30), perNome = c.url.searchParams.get("ordine") === "nome";
   const tutte = scelte(righe, { ...f, anno: "", tipo: "", gruppo: "" }, false);
   const persone = (await capigitaPerAnno(c.env, tutte)).filter((p) => (inElenco(p) || anni.some((a) => p.anni[a]))
     && (!ruolo || (inElenco(p) ? p.ruoli : ["aiuto"]).includes(ruolo)) && (!stato || statoCapogita(p, quest) === stato));
   const totale = (p) => anni.reduce((s, a) => s + (p.anni[a] || 0), 0);
-  persone.sort((p, q) => totale(q) - totale(p) || p.nome.localeCompare(q.nome));
+  persone.sort((p, q) => (perNome ? 0 : totale(q) - totale(p)) || p.nome.localeCompare(q.nome, "it"));
   return html`
     ${moduloFiltri(f, "capigita", righe, { anno: false, altri: html`
+      <label>Ordine ${sel("ordine", [["", "Più attività"], ["nome", "Alfabetico"]], perNome ? "nome" : "")}</label>
       <label>Ruolo ${sel("ruolo", Object.entries(RUOLI), ruolo, ["", "Tutti"])}</label>
       <label>Stato ${sel("stato", STATI_CAPOGITA.map((s) => [s, s]), stato, ["", "Tutti"])}</label>` })}
     <p class="lead">Per ogni anno, le attività guidate come capogita o co-capogita, senza le annullate.</p>
