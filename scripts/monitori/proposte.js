@@ -302,7 +302,6 @@ async function paginaGestione(c, errore = "", d = null) {
       <ul class="elenco">
         <li><a href="/proposte">Calendario e gite</a> <span class="muted">Apri una gita per correggerla o eliminarla.</span></li>
         <li><a href="/gestione/programma/export.xlsx">Esporta in Excel</a> <span class="muted">Le gite del ${s.anno}, una riga per gita.</span></li>
-        <li><a href="/gestione/statistiche">Statistiche</a> <span class="muted">Le gite dal 2017: tipologie, mesi, gruppi, andamento per anno, lista con export in Excel, attività dei capigita e chi non ha gite.</span></li>
         <li><a href="/gestione/programma/proiezione" target="_blank">Proiezione a schermo intero</a> <span class="muted">Per la serata capigita: i mesi scorrono da soli e le gite appena inserite lampeggiano. Spazio per fermare, frecce per andare avanti e indietro, Esc per uscire.</span></li>
       </ul>
     </section>`, errore ? 400 : 200);
