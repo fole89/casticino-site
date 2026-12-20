@@ -115,7 +115,8 @@ function panoramica(c, righe, f) {
 
 function andamento(c, righe, f) {
   const sel = scelte(righe, f, false), anni = [...f.anni].reverse();
-  const perAnno = (k) => anni.map((a) => [a, k(sel.filter((x) => x.anno === a))]);
+  const gruppi = Map.groupBy(sel, (x) => x.anno), perAnno = (k) => anni.map((a) => [a, k(gruppi.get(a) || [])]);
+  const perTipo = conta(sel.filter((x) => !annullata(x)), (x) => `${x.anno}|${x.tipo || x.sigla}`);   // una passata sola per la tabella
   const tipi = ordinate(conta(sel.filter((x) => !annullata(x)), (x) => x.tipo || x.sigla)).map(([t]) => t);
   return html`
     ${moduloFiltri(f, "anni", righe, { anno: false })}
@@ -128,7 +129,7 @@ function andamento(c, righe, f) {
     <section class="piena"><h2>Tipologie per anno</h2>
       <div class="scorre" tabindex="0" role="region" aria-label="Tipologie per anno"><table class="totali tipi-anni">
         <thead><tr><th scope="col">Tipo</th>${anni.map((a) => html`<th scope="col">${a}</th>`)}</tr></thead>
-        <tbody>${tipi.map((t) => html`<tr><th scope="row">${t}</th>${anni.map((a) => html`<td>${sel.filter((x) => x.anno === a && !annullata(x) && (x.tipo || x.sigla) === t).length || ""}</td>`)}</tr>`)}</tbody>
+        <tbody>${tipi.map((t) => html`<tr><th scope="row">${t}</th>${anni.map((a) => html`<td>${perTipo.get(`${a}|${t}`) || ""}</td>`)}</tr>`)}</tbody>
       </table></div>
     </section>`;
 }
@@ -165,9 +166,10 @@ function esporta(righe, f) {
 
 // per ogni capogita (chiave del nome): nome, ruoli e «dal» da capigita.json, gite non annullate per anno
 async function capigitaPerAnno(env, sel) {
-  const elenco = await capigitaSito(env), persone = new Map();
+  const elenco = await capigitaSito(env), persone = new Map(), adesso = oggi(), chiavi = new Map();   // oggi() e chiave() costano: una volta sola
   const persona = (nome) => {
-    const k = chiave(nome);
+    if (!chiavi.has(nome)) chiavi.set(nome, chiave(nome));
+    const k = chiavi.get(nome);
     if (!persone.has(k)) persone.set(k, { nome, ruoli: null, dal: "", anni: {}, giorni: {}, future: {} });
     return persone.get(k);
   };
@@ -176,7 +178,7 @@ async function capigitaPerAnno(env, sel) {
     const p = persona(n);
     p.anni[x.anno] = (p.anni[x.anno] || 0) + 1;
     // fatte (iniziate entro oggi): i giorni; non ancora: in programma
-    if (x.dal <= oggi()) p.giorni[x.anno] = (p.giorni[x.anno] || 0) + x.giorni;
+    if (x.dal <= adesso) p.giorni[x.anno] = (p.giorni[x.anno] || 0) + x.giorni;
     else p.future[x.anno] = (p.future[x.anno] || 0) + 1;
   }
   return [...persone.values()];
