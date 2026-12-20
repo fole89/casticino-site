@@ -439,6 +439,8 @@ async function paginaIniziale(c) {
   // qui, non nel menu, gite e formazione stanno in una colonna sola: così i temi sono al massimo quattro
   const insieme = ["Gite", "Formazione"], uniti = insieme.every((x) => gestione.some((t) => t.tema === x));
   const colonne = [...Map.groupBy(gestione, (t) => uniti && insieme.includes(t.tema) ? "Gite e formazione" : t.tema)].map(([tema, g]) => ({ tema, voci: g.flatMap((t) => t.voci) }));
+  // «Per te» per temi come la gestione (il tema è il quinto campo di PERSONALI); le voci senza tema in fondo, sotto «Altro»
+  const per = [...Map.groupBy(personali(io, c.imp), (v) => v[4] || "Altro")].sort(([a], [b]) => (a === "Altro") - (b === "Altro"));
   const scheda = (via, nome, spiega) => html`<li><a href="${via}"><strong>${nome}</strong><span>${spiega}</span></a></li>`;
   const [richiamo, prossime] = await Promise.all([richiamoProposte(c.env, c.imp), prossimeGite(c.env, io)]);
   return pagina(c, "Inizio", html`
@@ -450,7 +452,7 @@ async function paginaIniziale(c) {
     </section>` : voci.some((v) => v.attesa) ? html`<p class="lead">Niente in attesa: è tutto fatto.</p>` : ""}
     ${prossime}
     <section class="piena"><h2>Per te</h2>
-      <ul class="schede">${personali(io, c.imp).map(([via, nome, spiega, titolo]) => scheda(via, titolo || nome, spiega))}</ul>
+      <div class="temi">${per.map(([tema, v]) => html`<div><h3>${tema}</h3><ul class="schede">${v.map(([via, nome, spiega, titolo]) => scheda(via, titolo || nome, spiega))}</ul></div>`)}</div>
     </section>
     ${gestione.length ? html`
     <section class="piena"><h2>Gestione</h2>
