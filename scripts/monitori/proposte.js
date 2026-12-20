@@ -351,7 +351,7 @@ async function esporta(env) {
 // ------------------------------------------------------------------ proiezione (ruolo «programma»)
 
 // tempi in millisecondi (erano in config.py di cas-calendario)
-const TEMPI = { aggiorna: 3000, lampeggia: 60000, pausa: 100, scorre: 20000 };
+const TEMPI = { aggiorna: 3000, lampeggia: 60000, pausa: 100, scorre: 30000 };
 
 // una pagina a sé, senza menu: tutto lo schermo è per il calendario (proiezione-browser.js)
 async function paginaProiezione(c) {
@@ -410,19 +410,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F0F2F0;color:#121816;
 .traccia{will-change:transform}
 .riga{height:var(--riga);display:grid;padding-bottom:10px}
 .mese{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:8px 10px;background:#fff;border:1px solid rgba(18,24,22,.14)}
-.mese h2{font-size:clamp(15px,1.3vw,25px);margin:0 0 2px;line-height:1.1}
+.mese h2{font-size:clamp(18px,1.6vw,31px);margin:0 0 2px;line-height:1.1}
 .giorni,.barre{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.nomi span{text-align:center;font-size:clamp(9px,.7vw,13px);font-weight:700;color:#5B6661;padding:0 0 2px}
+.nomi span{text-align:center;font-size:clamp(11px,.88vw,16px);font-weight:700;color:#5B6661;padding:0 0 2px}
 .settimane{flex:1;min-height:0;display:grid;grid-auto-rows:auto;align-content:stretch}
 .settimana{display:flex;flex-direction:column;border-bottom:1px solid rgba(18,24,22,.1)}
-.giorno{height:clamp(14px,2.2vh,24px);padding:1px 4px;margin:0 1px 0 0;background:#F0F2F0;font-size:clamp(9px,.75vw,14px);font-weight:700;color:#36403C;line-height:1.3}
+.giorno{height:clamp(17px,2.7vh,30px);padding:1px 4px;margin:0 1px 0 0;background:#F0F2F0;font-size:clamp(11px,.94vw,17px);font-weight:700;color:#36403C;line-height:1.3}
 .giorno.fuori{background:transparent;color:transparent}
-.barre{flex:none;grid-auto-rows:minmax(clamp(16px,2.8vh,30px),auto);align-content:start;overflow:hidden}
-.barra{display:flex;flex-direction:column;justify-content:center;min-width:0;margin:1px 2px;padding:2px 6px;border-radius:5px;background:var(--colore);color:#fff;text-decoration:none;font-size:clamp(10px,.8vw,16px);font-weight:650;line-height:1.12;overflow:hidden}
+.barre{flex:none;grid-auto-rows:minmax(clamp(20px,3.5vh,38px),auto);align-content:start;overflow:hidden}
+.barra{display:flex;flex-direction:column;justify-content:center;min-width:0;margin:1px 2px;padding:2px 6px;border-radius:5px;background:var(--colore);color:#fff;text-decoration:none;font-size:clamp(12px,1vw,20px);font-weight:650;line-height:1.12;overflow:hidden}
 .barra span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .barra .capi{font-weight:450;font-size:.92em;opacity:.92}
-.mese.fitto .barra{font-size:clamp(9px,.68vw,14px);padding:1px 5px}
-.mese.fitto .barre{grid-auto-rows:minmax(clamp(14px,2.3vh,26px),auto)}
+.mese.fitto .barra{font-size:clamp(11px,.86vw,17px);padding:1px 5px}
+.mese.fitto .barre{grid-auto-rows:minmax(clamp(17px,2.9vh,32px),auto)}
 .settimana.corta .capi{display:none}
 .pausa{position:absolute;top:8px;right:8px;z-index:2;background:#121816;color:#fff;padding:4px 10px;font-size:clamp(11px,.8vw,15px);font-weight:700}
 .lato{min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden;background:#fff;border:1px solid rgba(18,24,22,.14);padding:10px}

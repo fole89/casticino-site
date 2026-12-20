@@ -2,14 +2,14 @@
 // calendario.js di cas-calendario, solo la parte della proiezione. proposte.js mette la funzione nella pagina così com'è: non può
 // usare niente che stia fuori da lei. I dati fissi sono nel JSON #dati-proiezione; le gite si rileggono ogni TEMPI.aggiorna
 // da /gestione/programma/proiezione.json (con l'ETag: se non è cambiato niente torna 304, senza corpo).
-// Un mese per riga, due righe sullo schermo: ogni mese resta fermo TEMPI.pausa, poi scorre di una riga in TEMPI.scorre; dopo
+// Un mese per riga, una riga e mezza sullo schermo (VISTE): ogni mese resta fermo TEMPI.pausa, poi scorre di una riga in TEMPI.scorre; dopo
 // dicembre ricomincia da gennaio senza salti. A destra le ultime gite inserite (lampeggiano per TEMPI.lampeggia), la legenda e il
 // numero di gite. Spazio: pausa; frecce: un mese avanti o indietro; Esc o «Esci»: torna a Gestione › Programma gite.
 
 function proiezione() {
   const D = JSON.parse(document.getElementById("dati-proiezione").textContent), T = D.tempi;
   const MESI = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
-  const SETTIMANA = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"], RIGHE = 12, GRIGIO = "#537c70";
+  const SETTIMANA = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"], RIGHE = 12, VISTE = 1.5, GRIGIO = "#537c70";
   const cal = document.getElementById("calendario"), schermo = document.getElementById("schermo-intero");
   let gite = [], etag = "", primo = true, ultimo = null, errore = "", cresciute = false, richiesta = 0;
   let passo = 0, inizio = null, pos = 0, ferma = false, traccia = null, altezza = 0;
@@ -136,7 +136,7 @@ function proiezione() {
   }
   function misura() {
     if (!traccia) return;
-    altezza = traccia.parentElement.clientHeight / 2;
+    altezza = traccia.parentElement.clientHeight / VISTE;
     traccia.style.setProperty("--riga", `${altezza}px`);
     stringi();
     sposta();
