@@ -557,7 +557,12 @@ async function paginaPersone(c) {
   const { results } = await c.env.DB.prepare("SELECT * FROM monitori ORDER BY attivo DESC, nome COLLATE NOCASE").all();
   const attivi = results.filter((p) => p.attivo).length;
   const cerca = testo(c.url.searchParams.get("cerca"), 100), piano = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-  const trovate = cerca ? results.filter((p) => piano(`${p.nome} ${p.email}`).includes(piano(cerca))) : results;
+  const trovate = cerca ? results.filter((p) => piano(`${p.nome} ${p.email}`).includes(piano(cerca))) : [...results];
+  // ?ordina=accesso: prima chi è entrato più di recente, chi non è mai entrato in fondo (le date ISO si ordinano come testo)
+  const perAccesso = c.url.searchParams.get("ordina") === "accesso";
+  if (perAccesso) trovate.sort((a, b) => (b.ultimo_accesso || "").localeCompare(a.ultimo_accesso || ""));
+  const ordina = (accesso, nome) => (accesso === perAccesso ? html`<strong>${nome}</strong>`
+    : html`<a href="/gestione/persone?${new URLSearchParams({ ...(cerca && { cerca }), ...(accesso && { ordina: "accesso" }) }).toString()}">${nome}</a>`);
   // il super-amministratore vede bloccata la propria scheda, che comunque non si può cambiare (cambiaPersona())
   const ferma = (p) => p.id === c.io.id && eSuper(p), blocco = (p) => (ferma(p) ? crudo(" disabled") : "");
   const richieste = (await c.env.DB.prepare("SELECT * FROM accessi ORDER BY id").all()).results;
@@ -596,7 +601,8 @@ async function paginaPersone(c) {
     <section>
       <h2>Con accesso: ${attivi}${results.length > attivi ? ` · senza: ${results.length - attivi}` : ""}</h2>
       ${results.length > 10 ? html`
-      <form class="cerca" method="get" action="/gestione/persone"><label><span class="nascosto">Cerca per nome o e-mail</span><input type="search" name="cerca" maxlength="100" placeholder="Cerca per nome o e-mail" value="${cerca}"></label><button>Cerca</button></form>` : ""}
+      <form class="cerca" method="get" action="/gestione/persone"><label><span class="nascosto">Cerca per nome o e-mail</span><input type="search" name="cerca" maxlength="100" placeholder="Cerca per nome o e-mail" value="${cerca}"></label>${perAccesso ? html`<input type="hidden" name="ordina" value="accesso">` : ""}<button>Cerca</button></form>` : ""}
+      <p class="muted">Ordina: ${ordina(false, "per nome")} · ${ordina(true, "per ultimo accesso")}</p>
       ${cerca ? html`<p>${trovate.length === 1 ? "1 persona trovata" : `${trovate.length} persone trovate`} per «${cerca}». <a href="/gestione/persone">Mostra tutte</a></p>` : ""}
       ${trovate.map((p) => html`
       <details class="voce">
