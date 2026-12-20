@@ -72,7 +72,6 @@ export async function paginaMieGite(c) {
         x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal >= oggi() ? iscrittiTesto(x) || "in programma" : ""}</span></li>`)}</ul>
     </section>`;
     }) : html`<p class="muted">Nel programma non c’è nessuna gita con il tuo nome come capogita o co-capogita.</p>`}
-    ${anni.length ? html`<p class="muted">Iscritti come su Droptour stanotte; quelli di adesso sono nella pagina della gita su Droptour.</p>` : ""}
     <p><a href="/impostazioni#calendario">Mettile nel calendario del telefono</a></p>`);
 }
 
@@ -82,7 +81,7 @@ export async function prossimeGite(env, io) {
   return prossime.length ? html`
     <section class="piena"><h2>Le tue prossime gite</h2>
       <ul class="elenco">${prossime.map((x) => html`<li><span class="lungo"><a href="${DROPTOUR}${x.id}"><strong>${x.titolo}</strong></a><br><span class="muted">${quandoGita(x)}</span></span> <span>${iscrittiTesto(x)}</span></li>`)}</ul>
-      <p class="muted">Iscritti come su Droptour stanotte. <a href="/gite">Tutte le mie gite</a></p>
+      <p><a href="/gite">Tutte le mie gite</a></p>
     </section>` : "";
 }
 

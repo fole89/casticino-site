@@ -80,6 +80,7 @@ export default {
 
   async scheduled(event, env) {
     if (env.DEMO === "1") return azzera(env);   // area di prova: ogni notte si riparte da capo
+    if (event.cron === "0 8 * * *") return copiaGite(env);   // solo il programma aggiornato di stamattina (iscritti), wrangler.toml
     const adesso = Date.now(), mesiFa = async (n) => (await env.DB.prepare("SELECT datetime('now', ?) AS d").bind(`-${n} months`).first()).d;
     const comandePrima = await mesiFa(CONSERVA_COMANDE), rimborsiPrima = await mesiFa(CONSERVA_RIMBORSI);
     // di quello che si cancella restano i totali dell'anno (conserva())

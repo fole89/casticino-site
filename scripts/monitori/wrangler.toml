@@ -32,9 +32,9 @@ name = "LIMITE_ANNUNCI"
 namespace_id = "1003"
 simple = { limit = 5, period = 60 }
 
-# pulizia notturna: via i codici e le sessioni scaduti
+# pulizia notturna: via i codici e le sessioni scaduti; alle 8 UTC di nuovo la copia del programma, dopo che update-gite.yml (04:47 UTC, a volte in ritardo) ha aggiornato data/gite.json
 [triggers]
-crons = ["40 2 * * *"]
+crons = ["40 2 * * *", "0 8 * * *"]
 
 [vars]
 REPO = "fole89/casticino-site"                       # dove salva la redazione
