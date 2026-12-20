@@ -225,6 +225,7 @@ async function richiesta(request, env, ctx) {
   if (x.errore) return json({ errore: x.errore, articoli: x.articoli, disponibili: x.disponibili }, x.errore === "esaurito" ? 409 : 400);
   const { righe, totale } = x;
   const id = await inserisci(env, { ...periodo, ...x, stato: "attesa", tipo, attivita, persona: null, nome, email, telefono, note, lingua, nota: null });
+  if (id === null) return json({ errore: "esaurito", articoli: [], disponibili: (await calcolaLiberi(env, periodo.dal, periodo.al)).disp }, 409);
   const r = { id, tipo, attivita, persona: null, dal: periodo.dal, al: periodo.al, nome, email, telefono, note, lingua, righe, totale };
 
   ctx.waitUntil(Promise.all([
@@ -265,7 +266,24 @@ async function componi(env, periodo, chiesti, gite) {
   return { righe, pezzi, totale };
 }
 
+// i pezzi di una richiesta che in qualche giorno del periodo superano quelli a magazzino, contando tutte le richieste attive
+// (lei compresa, se è già attiva): nomi da mostrare, vuoto se va tutto bene
+async function sovraccarichi(env, dal, al, pezzi) {
+  const inv = await inventario(env), tot = totali(inv), occ = await occupati(env, dal, al);
+  return Object.keys(pezzi).filter((k) => (occ[k] || 0) > (tot[k] || 0))
+    .map((k) => { const [id, taglia] = k.split(":"); return `${inv[id] ? inv[id].nome : id}${taglia ? ` ${taglia}` : ""}`; });
+}
+
+// scrive la richiesta e poi ricontrolla: se nel frattempo un'altra ha preso gli stessi pezzi la toglie e restituisce null.
+// Così due richieste arrivate insieme non prenotano mai lo stesso pezzo (al peggio una delle due va rifatta)
 async function inserisci(env, r) {
+  const id = await scrivi(env, r);
+  if (!(await sovraccarichi(env, r.dal, r.al, r.pezzi)).length) return id;
+  await env.DB.prepare("DELETE FROM richieste WHERE id = ?").bind(id).run();
+  return null;
+}
+
+async function scrivi(env, r) {
   const ora = new Date().toISOString();
   const res = await env.DB.prepare(
     `INSERT INTO richieste (creata, aggiornata, dal, al, stato, nome, email, telefono, note, lingua, righe, pezzi, totale, nota_gestore, tipo, attivita, persona)
@@ -527,6 +545,11 @@ export class Gestione extends WorkerEntrypoint {
     if (deciso && r.tipo === "corso" && totale === null) return { errore: "Scrivi il prezzo forfettario del corso (0 se è gratis)." };
     const saldo = ["riconsegna", "correggi"].includes(nome) && r.tipo !== "giovani", prima = r.totale;
     if (saldo && totale === null) return { errore: "Scrivi l’importo pagato (0 se non è stato pagato niente)." };
+    // confermando si ricontrolla: le quantità a magazzino possono essere scese da quando è arrivata
+    if (nome === "conferma") {
+      const troppi = await sovraccarichi(env, r.dal, r.al, JSON.parse(r.pezzi));
+      if (troppi.length) return { errore: `Non ci sono abbastanza pezzi per confermarla: ${troppi.join(", ")}. Controlla quantità e altre richieste di quei giorni.` };
+    }
     if ((deciso || saldo) && totale !== null) r.totale = totale;
     const cosa = `${nome === "correggi" ? "Importo corretto" : STATI[nuovo]}${saldo ? `, pagati Fr. ${r.totale}.–${r.totale !== prima ? ` (prima Fr. ${prima}.–)` : ""}` : ""}`;
     const nota = `${r.nota_gestore ? `${r.nota_gestore}\n` : ""}${dataCh(oggi())} ${cosa} · ${chi}${messaggio ? `: ${messaggio}` : ""}`;
@@ -574,6 +597,7 @@ export class Gestione extends WorkerEntrypoint {
       stato: d.gestore ? "confermata" : "attesa", nota: d.gestore ? `${dataCh(oggi())} Inserita e confermata · ${d.gestore}` : null,
     };
     r.id = await inserisci(env, r);
+    if (r.id === null) return { errore: "Nel frattempo un’altra richiesta ha preso lo stesso materiale: controlla le quantità e riprova." };
     if (d.gestore) {
       if (d.avvisa && r.email) ctx.waitUntil(allaPersona(env, r, testi(r).oggetto("confermata"), mailSocio(r, "confermata", ""), env.MAIL_GESTORE));
     } else {
@@ -583,6 +607,16 @@ export class Gestione extends WorkerEntrypoint {
       ]));
     }
     return { id: r.id };
+  }
+
+  // per la ricerca dell'area riservata (cerca.js): per numero, nome, e-mail o attività; le più recenti, al massimo 20
+  async cerca(q) {
+    const n = /^\d{1,9}$/.test(q) ? Number(q) : -1, simile = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+    const { results } = await this.env.DB.prepare(
+      `SELECT id, nome, email, attivita, tipo, dal, al, stato FROM richieste
+       WHERE id = ?1 OR nome LIKE ?2 ESCAPE '\\' OR email LIKE ?2 ESCAPE '\\' OR attivita LIKE ?2 ESCAPE '\\' ORDER BY id DESC LIMIT 20`
+    ).bind(n, simile).all();
+    return results.map((r) => ({ ...r, stato: STATI[r.stato] || r.stato }));
   }
 
   // le richieste di una persona, dalla più recente

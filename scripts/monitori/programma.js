@@ -75,6 +75,7 @@ export async function paginaMieGite(c) {
     x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal >= oggi() ? iscrittiTesto(x) || "in programma" : ""}</span></li>`)}</ul>`;
   return pagina(c, "Le mie gite", html`
     <h1>Le mie gite</h1>
+    <p class="lead">Le gite del programma che guidi come capogita o co-capogita, anno per anno.</p>
     ${future.length ? html`
     <section><h2>In programma</h2>
       ${elenco(future)}

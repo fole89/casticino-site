@@ -288,8 +288,8 @@ export async function statistiche(c) {
   if (url.pathname !== VIA) throw new Errore("Pagina non trovata.", 404);
   const vista = url.searchParams.get("vista") || "";
   if (!Object.hasOwn(VISTE, vista)) throw new Errore("Pagina non trovata.", 404);
-  return pagina(c, "Statistiche del programma", html`
-    <h1>Statistiche del programma</h1>
+  return pagina(c, "Statistiche", html`
+    <h1>Statistiche</h1>
     <nav class="sezioni" aria-label="Statistiche">${Object.entries(VISTE).map(([k, [nome]]) => html`
       <a href="${VIA}?${parametri(f, k)}"${k === vista ? crudo(' aria-current="page"') : ""}>${nome}</a>`)}</nav>
     ${righe.length ? await VISTE[vista][1](c, righe, f) : html`<p class="muted">Nessuna gita nello storico.</p>`}`,

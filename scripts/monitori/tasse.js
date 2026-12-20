@@ -22,7 +22,7 @@ const MAX_PERSONE = 200;
 export const CONSERVA_TASSE = 24;    // mesi
 // il conto della sezione (IBAN in scripts/redesign/comune.py) e il recapito postale
 export const CONTO = { iban: "CH09 0076 4128 9526 1200 6", nome: "Club Alpino Svizzero Sezione Ticino", via: "Casella postale", numero: "112", cap: "6998", luogo: "Monteggio 2" };
-const STATI = { aperto: "Da versare", versato: "Ricevuto", annullato: "Annullato" };
+export const STATI = { aperto: "Da versare", versato: "Ricevuto", annullato: "Annullato" };
 
 export const vede = (io) => !PROVA || haRuolo(io, "cassiere");
 
@@ -196,10 +196,10 @@ async function paginaVersamento(c, id) {
     </details>` : ""}`);
 }
 
-// il versamento annullato lascia libere le sue gite
+// il versamento annullato lascia libere le sue gite, nella stessa transazione: o tutte e due le cose o nessuna
 async function annulla(c, v) {
-  if (v.stato !== "aperto" || !(await passa(c, "versamenti", v, "Annullato", { stato: "annullato" }))) throw new Errore("Questo versamento non si può più annullare.", 409);
-  await c.env.DB.prepare("UPDATE tasse SET versamento = NULL WHERE versamento = ?").bind(v.id).run();
+  const libera = c.env.DB.prepare("UPDATE tasse SET versamento = NULL WHERE versamento = ?1 AND EXISTS (SELECT 1 FROM versamenti WHERE id = ?1 AND stato = 'annullato')").bind(v.id);
+  if (v.stato !== "aperto" || !(await passa(c, "versamenti", v, "Annullato", { stato: "annullato" }, undefined, [libera]))) throw new Errore("Questo versamento non si può più annullare.", 409);
 }
 
 async function ritira(c, id) {
@@ -235,8 +235,9 @@ async function paginaGestione(c) {
   const corpo = (v) => html`
     <p class="muted"><a href="mailto:${v.email}">${v.email}</a> · preparato il ${giorno(v.creata)}<br>Riferimento ${riferimento(v)}</p>
     ${elencoGite(sue.get(v.id) || [])}${storia(v, passi.get(v.id), "Preparato")}`;
-  return pagina(c, "Gestione quota d’iscrizione", html`
-    <h1>Gestione quota d’iscrizione</h1>
+  return pagina(c, "Quota d’iscrizione", html`
+    <h1>Quota d’iscrizione</h1>
+    <p class="lead">Le quote raccolte dai capigita nelle gite: controlla i versamenti e le gite ancora da dichiarare.</p>
     ${avvisoProva()}
     <section><h2>Stagioni</h2>
       ${stagioni.length ? html`
@@ -246,7 +247,7 @@ async function paginaGestione(c) {
     </section>
     <section><h2>Versamenti da controllare (${aperti.length})</h2>
       ${aperti.length ? aperti.map((v) => html`
-      <article class="comanda">
+      <article class="comanda" id="n${v.id}">
         <p class="testa"><strong>n. ${v.id} · ${v.nome}</strong><span>${franchi(v.importo)}</span></p>
         ${corpo(v)}
         <form method="post" action="/gestione/quota/${v.id}"><button name="azione" value="ricevuto" class="primario">Ricevuto sul conto</button></form>
@@ -258,7 +259,7 @@ async function paginaGestione(c) {
     <section><h2>Gite non ancora dichiarate (${attesa.length})</h2>
       ${attesa.length ? html`<ul class="elenco">${attesa.map((x) => html`<li><span class="lungo"><strong>${x.titolo}</strong><br><span class="muted">${quando(x)} · ${x.capigita.join(", ")}</span></span> <span class="muted">${x.iscritti === 1 ? "1 iscritto" : `${x.iscritti} iscritti`}</span></li>`)}</ul>` : html`<p class="muted">Nessuna.</p>`}
     </section>
-    ${versati.length ? html`<section><h2>Ricevuti</h2>${versati.slice(0, 50).map((v) => html`<details class="voce"><summary><strong>n. ${v.id} · ${v.nome}</strong> <span class="muted">${franchi(v.importo)}</span></summary>${corpo(v)}</details>`)}</section>` : ""}`);
+    ${versati.length ? html`<section><h2>Ricevuti</h2>${versati.slice(0, 50).map((v) => html`<details class="voce" id="n${v.id}"><summary><strong>n. ${v.id} · ${v.nome}</strong> <span class="muted">${franchi(v.importo)}</span></summary>${corpo(v)}</details>`)}</section>` : ""}`);
 }
 
 async function cambia(c, id) {

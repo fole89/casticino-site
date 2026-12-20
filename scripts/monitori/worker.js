@@ -30,6 +30,7 @@ import { calendarioIcs } from "./calendario.js";
 import { preferenze } from "./preferenze.js";
 import { proposte, gestioneProgramma, richiamoProposte } from "./proposte.js";
 import { statistiche, RUOLI_STATISTICHE } from "./statistiche.js";
+import { paginaCerca } from "./cerca.js";
 import { idee, gestioneIdee, CONSERVA_IDEE } from "./idee.js";
 import { avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso } from "./impostazioni.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
@@ -206,6 +207,7 @@ async function instrada(c) {
     if (!haRuolo(c.io, "programma")) throw new Errore("Questa pagina è riservata a chi gestisce il programma gite.", 403);
     return gestioneProgramma(c);
   }
+  if (via === "/cerca") return paginaCerca(c);
   if (via === "/idee") return idee(c);
   if (via === "/gestione/capigita") return vai(`/gestione/statistiche?vista=capigita${c.url.searchParams.get("anno") ? `&anno=${encodeURIComponent(c.url.searchParams.get("anno"))}` : ""}`);   // la pagina di prima
   if (via === "/gestione/pagamenti") {
@@ -261,7 +263,7 @@ async function chiSono({ request, env }) {
      WHERE s.id = ? AND s.scade > ? AND m.attivo = 1`
   ).bind(id, Date.now()).first();
   if (!r) return null;
-  // ultimo accesso per Gestione persone: le sessioni durano giorni, quindi conta la visita, non il login; al massimo una scrittura all'ora
+  // ultimo accesso per Accesso e ruoli: le sessioni durano giorni, quindi conta la visita, non il login; al massimo una scrittura all'ora
   const adesso = new Date().toISOString();
   if (!r.ultimo_accesso || Date.parse(r.ultimo_accesso) < Date.now() - ORA) {
     await env.DB.prepare("UPDATE monitori SET ultimo_accesso = ? WHERE id = ?").bind(adesso, r.id).run();
@@ -374,7 +376,7 @@ function paginaCodice(c, errore = "", stato = 200) {
 
 const ingresso = (contenuto) => html`<div class="ingresso">${contenuto}</div>`;
 
-// chi non è nell'elenco chiede l'accesso: l'amministrazione lo approva in Gestione persone
+// chi non è nell'elenco chiede l'accesso: l'amministrazione lo approva in Accesso e ruoli
 function paginaRichiesta(c, d = {}, errore = "", stato = 200) {
   if (c.url.searchParams.has("inviata")) return pagina(c, "Richiesta inviata", ingresso(html`
       <h1>Richiesta inviata</h1>
@@ -474,6 +476,7 @@ async function paginaDocumenti(c) {
   const gruppi = Map.groupBy(await elencoDocumenti(c.env), (d) => d.categoria);
   return pagina(c, "Documenti", html`
     <h1>Documenti</h1>
+    <p class="lead">Manuali, moduli e regolamenti della sezione, da consultare e scaricare.</p>
     ${gruppi.size ? [...gruppi].map(([categoria, documenti]) => html`
       <section>
         <h2>${categoria}</h2>
@@ -490,8 +493,8 @@ async function scarica({ env }, id) {
 
 async function paginaGestioneDocumenti(c) {
   const documenti = await elencoDocumenti(c.env);
-  return pagina(c, "Gestione documenti", html`
-    <h1>Gestione documenti</h1>
+  return pagina(c, "Documenti interni", html`
+    <h1>Documenti interni</h1>
     <p class="lead">Li vede chiunque può entrare nell’area riservata.</p>
     <datalist id="categorie">${[...new Set(documenti.map((d) => d.categoria))].map((x) => html`<option value="${x}"></option>`)}</datalist>
     <details class="apri"><summary>Carica un documento</summary>
@@ -573,8 +576,9 @@ async function paginaPersone(c) {
   // il super-amministratore vede bloccata la propria scheda, che comunque non si può cambiare (cambiaPersona())
   const ferma = (p) => p.id === c.io.id && eSuper(p), blocco = (p) => (ferma(p) ? crudo(" disabled") : "");
   const richieste = (await c.env.DB.prepare("SELECT * FROM accessi ORDER BY id").all()).results;
-  return pagina(c, "Gestione persone", html`
-    <h1>Gestione persone</h1>
+  return pagina(c, "Accesso e ruoli", html`
+    <h1>Accesso e ruoli</h1>
+    <p class="lead">Chi può entrare nell’area riservata e con quali ruoli.</p>
     <details class="apri"><summary>Aggiungi una persona</summary>
       <form method="post" action="/gestione/persone">
         <div class="coppia">

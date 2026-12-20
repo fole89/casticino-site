@@ -39,9 +39,9 @@ async function paginaNoleggio(c) {
   const [attesa, corso, concluse] = await Promise.all(["attesa", "corso", "concluse"].map((v) => c.env.NOLEGGIO.elenco(v).then((x) => x.richieste)));
   const gruppo = (titolo, elenco) => html`<section><h2>${titolo} (${elenco.length})</h2>${elenco.length ? "" : html`<p class="muted">Nessuna.</p>`}${elenco.map((r) => scheda(r))}</section>`;
   const ultime = concluse.slice(0, 50);
-  return pagina(c, "Gestione noleggio", html`
-    <h1>Gestione noleggio</h1>
-    <p>Le richieste di noleggio del materiale della sezione: dei soci dal sito, dei capigita per le gite e quelle inserite da te.</p>
+  return pagina(c, "Noleggio", html`
+    <h1>Noleggio</h1>
+    <p class="lead">Le richieste di noleggio del materiale della sezione: dei soci dal sito, dei capigita per le gite e quelle inserite da te.</p>
     ${sezioni("richieste")}
     <p><a class="bottone" href="/gestione/noleggio/nuova">Inserisci una richiesta</a></p>
     ${gruppo("Da confermare", attesa)}
@@ -134,6 +134,7 @@ async function paginaCalendario(c) {
   const freccia = (n, segno) => { const m = meseTra(mese, n); return html`<a href="?mese=${m}${tutti ? "&tutti=1" : ""}" aria-label="${nomeMese(m)}">${segno}</a>`; };
   return pagina(c, "Calendario", html`
     <h1>Calendario</h1>
+    <p class="lead">I pezzi occupati giorno per giorno e le richieste che li tengono.</p>
     ${sezioni("calendario")}
     <div class="mese">${freccia(-1, "←")} <h2>${nomeMese(mese)}</h2> ${freccia(1, "→")}</div>
     ${ritardi.length ? html`<div class="errore"><p>Non ancora tornati:</p><ul>${ritardi.map((r) => html`<li>${chi(r)}, entro il ${dataCh(r.al)}</li>`)}</ul></div>` : ""}
@@ -161,6 +162,7 @@ async function paginaQuantita(c, errore = "") {
           <input type="number" name="q ${p.chiave}" required min="0" max="999" inputmode="numeric" value="${p.quantita}" aria-label="Pezzi: ${a.nome}, ${p.taglia}"></label>`)}</div></li>`;
   return pagina(c, "Quantità e prezzi", html`
     <h1>Quantità e prezzi</h1>
+    <p class="lead">Quanti pezzi ha la sezione e quanto costano al giorno. Valgono subito, anche sul sito; con 0 pezzi un articolo non si può chiedere.</p>
     ${sezioni("quantita")}
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
     ${troppi.length ? html`<div class="errore"><p>Già prenotati più pezzi di quelli a magazzino:</p><ul>${troppi.map((p) => html`<li>${p.nome}: prenotati ${p.prenotati}, a magazzino ${p.quantita}</li>`)}</ul></div>` : ""}

@@ -12,6 +12,12 @@ import {
 } from "./comune.js";
 import { DISCIPLINE, NOMI_GS, CORSI_GS, CONTINUA } from "./corsi-gs.js";
 
+// In prova finché il comitato non approva le regole: «La mia formazione» la vede solo chi ha il ruolo «formazione», niente promemoria,
+// niente scadenze in «Da fare» e nel calendario. Per toglierla dalla prova: PROVA = false
+const PROVA = true;
+export const vedeFormazione = (io) => !PROVA || haRuolo(io, "formazione");
+const avvisoProva = () => PROVA ? html`<p class="errore">In prova: da validare con il comitato. Le richieste fatte qui non valgono ancora come iscrizioni.</p>` : "";
+
 // le scadenze si calcolano quando servono, quindi cambiando qui cambiano anche per i corsi già inseriti. Vedi scadenze()
 const VALIDITA_ANNI = 2;         // G+S, sanitario e altro
 const CAS_ANNI = 6, CAS_GIORNI = 3;   // Capogita CAS: almeno 3 giorni di aggiornamento ogni 6 anni
@@ -26,7 +32,7 @@ const ACCETTA = ".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";
 const AMBITI = { cas: "Capogita CAS", gs: "Capogita G+S", sanitario: "Sanitario", altro: "Altro" };
 const PER_AMBITO = { cas: DISCIPLINE, gs: NOMI_GS };   // discipline tra cui si sceglie; gli altri ambiti non ne hanno
 const FUORI_ELENCO = "*";        // corso G+S che non è in CORSI_GS: il nome si scrive
-const STATI = { inviata: "Da approvare", approvata: "Approvata, da iscrivere", iscritto: "Iscritto", concluso: "Concluso", rifiutata: "Non accolta", annullata: "Annullata" };
+export const STATI = { inviata: "Da approvare", approvata: "Approvata, da iscrivere", iscritto: "Iscritto", concluso: "Concluso", rifiutata: "Non accolta", annullata: "Annullata" };
 const APERTI = ["inviata", "approvata", "iscritto"];
 
 const SCELTA = "SELECT c.*, m.nome, m.email FROM corsi c JOIN monitori m ON m.id = c.persona";
@@ -87,12 +93,14 @@ function senzaBase(elenco) {
 
 // per «Da fare» della pagina iniziale: corsi finiti da concludere e scadenze vicine o passate senza un nuovo corso in vista
 export async function formazioneDaFare(env, io) {
+  if (!vedeFormazione(io)) return { concludere: 0, scadenze: 0 };
   const miei = await corsi(env, "c.persona = ?", io.id);
   return { concludere: miei.filter(finito).length, scadenze: scadenze(miei).filter((x) => x.come !== "valido" && !x.rinnovo).length };
 }
 
 // per il calendario personale (calendario.js): le qualifiche con la data in cui scadono
 export async function mieScadenze(env, io) {
+  if (!vedeFormazione(io)) return [];
   return scadenze(await corsi(env, "c.persona = ?", io.id)).map((x) => ({ titolo: nomeAmbito(x), scade: x.scade, rinnovo: !!x.rinnovo }));
 }
 
@@ -111,6 +119,7 @@ export async function daRicordare(env) {
 
 // di notte: c = { env, url } con l'indirizzo dell'area
 export async function mandaPromemoria(c) {
+  if (PROVA) return;
   const { env, url } = c, [resp] = await responsabili(env, "formazione"), fatti = [];
   for (const righe of (await daRicordare(env)).slice(0, PROMEMORIA_NOTTE)) {
     const { nome, email } = righe[0];
@@ -235,6 +244,7 @@ async function cancella({ env }, x) {
 
 export async function formazione(c) {
   const { request, url, env, io } = c, via = url.pathname, post = request.method === "POST";
+  if (!vedeFormazione(io)) throw new Errore("Pagina non trovata.", 404);
   if (via === "/formazione") return post ? chiedi(c) : paginaMia(c);
   const m = via.match(/^\/formazione\/(\d{1,9})(\/attestato)?$/);
   if (!m || post === !!m[2]) throw new Errore("Pagina non trovata.", 404);
@@ -257,6 +267,7 @@ async function paginaMia(c, { d = {}, quale = "", errore = "" } = {}) {
   const dati = (q) => quale === q ? d : {}, apri = (q) => quale === q ? crudo(" open") : "", errato = (q) => quale === q ? html`<p class="errore" role="alert">${errore}</p>` : "";
   return pagina(c, "La mia formazione", html`
     <h1>La mia formazione</h1>
+    ${avvisoProva()}
     <p class="lead">Tieni traccia dei tuoi corsi e delle scadenze. Per i corsi a cui ci si iscrive tramite la sezione usa il modulo apposito: dell’iscrizione si occupa il coach.</p>
     <details class="apri"${apri("richiesta")}><summary>Chiedi un’iscrizione</summary>
       <form method="post" action="/formazione">
@@ -376,8 +387,10 @@ export async function gestioneFormazione(c) {
 
 async function mostra(c, vista, opzioni = {}) {
   if (!Object.hasOwn(VISTE, vista)) throw new Errore("Pagina non trovata.", 404);
-  return pagina(c, "Gestione corsi", html`
-    <h1>Gestione corsi</h1>
+  return pagina(c, "Corsi", html`
+    <h1>Corsi</h1>
+    <p class="lead">Le richieste di corso dei capigita: approvale, iscrivi chi parte e segui le scadenze delle qualifiche.</p>
+    ${avvisoProva()}
     <nav class="sezioni" aria-label="Formazione">${Object.entries(VISTE).map(([k, [nome]]) => html`
       <a href="/gestione/formazione${k ? `?vista=${k}` : ""}"${k === vista ? crudo(' aria-current="page"') : ""}>${nome}</a>`)}</nav>
     ${await VISTE[vista][1](c, opzioni)}`, opzioni.errore ? 400 : 200);
@@ -400,7 +413,7 @@ function scheda(x, passi = [], conNome = true) {
   const bottone = (azione, nome, classe = "primario") => html`<button name="azione" value="${azione}" class="${classe}">${nome}</button>`;
   const nuova = x.stato === "inviata", aperto = APERTI.includes(x.stato);
   return html`
-    <article class="comanda">
+    <article class="comanda" id="n${x.id}">
       ${conNome ? html`
       <p class="testa"><strong>${x.nome}</strong><span class="stato stato--${x.stato}">${stato(x)}</span></p>` : ""}
       <p class="muted"><a href="mailto:${x.email}">${x.email}</a> · ${{ richiesta: "richiesta del", dichiarata: "aggiunto dal capogita il", responsabile: "inserito il" }[x.origine]} ${giorno(x.creata)}</p>
@@ -449,7 +462,7 @@ async function tutti(c) {
     </form>
     ${gruppi.length ? gruppi.map((g) => html`
     <section><h2>${g[0].nome}</h2><div>${g.map((x) => html`
-      <details class="voce"><summary><strong>${x.corso}</strong> <span class="muted">${tipo(x)} · ${dataCh(x.al)}</span> <span class="stato stato--${x.stato}">${stato(x)}</span></summary>${scheda(x, passi.get(x.id), false)}</details>`)}</div>
+      <details class="voce" id="n${x.id}"><summary><strong>${x.corso}</strong> <span class="muted">${tipo(x)} · ${dataCh(x.al)}</span> <span class="stato stato--${x.stato}">${stato(x)}</span></summary>${scheda(x, passi.get(x.id), false)}</details>`)}</div>
     </section>`) : html`<p class="muted">Nessun corso.</p>`}`;
 }
 

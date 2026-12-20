@@ -11,9 +11,9 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   collegato 30 giorni su quel dispositivo, 7 se può pubblicare sul sito (*Redattore* o *Materiale*). Chi non è nell’elenco vede la stessa pagina, ma non riceve nulla.
   Ogni indirizzo può chiedere al massimo 5 codici all’ora.
 - **Richiesta di accesso** (`/richiesta`, dalla pagina di login): chi non è nell’elenco scrive nome, e-mail e di cosa si occupa. Arriva
-  un’e-mail a `MAIL_AIUTO` e la richiesta compare in *Gestione persone*: «Approva e avvisa» aggiunge la persona, senza ruoli, e le scrive;
+  un’e-mail a `MAIL_AIUTO` e la richiesta compare in *Accesso e ruoli*: «Approva e avvisa» aggiunge la persona, senza ruoli, e le scrive;
   «Elimina» la toglie senza avvisare. Quelle non elaborate si cancellano dopo 60 giorni.
-- **Gestione persone** (`/gestione/persone`, solo con il ruolo *Amministratore*): si aggiunge una persona con
+- **Accesso e ruoli** (`/gestione/persone`, solo con il ruolo *Amministratore*): si aggiunge una persona con
   nome, cognome ed e-mail, si danno i ruoli e si vede chi ha quali. Togliendo la spunta «Può entrare» l’accesso finisce subito, su tutti i dispositivi.
   L’ultimo amministratore non si può togliere: conviene averne almeno due.
   Chi ha nel database anche il ruolo `super` ha sempre tutti i ruoli: nelle pagine appare come un normale amministratore, ma
@@ -122,7 +122,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Idee e suggerimenti** (`/idee`, tutti; `idee.js`): la casella delle idee. Si manda con il proprio nome o in forma anonima: allora nella tabella `idee` restano vuoti
   numero, nome ed e-mail, la data è solo il giorno e il registro non ne tiene traccia. Chi ha il ruolo *Redattore* riceve un’e-mail (tipo «Pratiche da gestire», senza il testo),
   le legge in Redazione › **Idee** (`/gestione/idee`, contate in «Da fare» finché non sono segnate come lette) e può eliminarle; si cancellano da sole dopo 24 mesi (`CONSERVA_IDEE`).
-- **Ruoli in due**: in Gestione persone un avviso rosso se *Rimborsi e spese* ha meno di due persone (`IN_DUE` in `worker.js`). Il cassiere può essere uno solo: fa solo il cassiere.
+- **Ruoli in due**: in Accesso e ruoli un avviso rosso se *Rimborsi e spese* ha meno di due persone (`IN_DUE` in `worker.js`). Il cassiere può essere uno solo: fa solo il cassiere.
 - **Archivio del programma** (`programma.js`, tabella `programma`): ogni notte si copiano tutte le gite di `data/gite.json` del sito, di tutti i gruppi, con i nomi dei capigita, perché Droptour toglie
   quelle passate. Lo usano i rimborsi (attività), le spese e la quota d’iscrizione; il capogita è riconosciuto dal nome, senza badare ad accenti e ordine. Dopo 30 mesi le gite si cancellano.
   Anche il pulsante «Aggiorna le gite dal programma» della quota lo aggiorna.
@@ -206,7 +206,7 @@ npx wrangler d1 execute casticino-monitori --remote --command "INSERT INTO monit
 npx wrangler deploy
 npx wrangler secret put BREVO_API_KEY
 ```
-Poi entra e, in *Gestione persone*, dai i ruoli *Materiale*, *Formazione*, *Rimborsi e spese* e *Cassiere* a chi se ne occupa.
+Poi entra e, in *Accesso e ruoli*, dai i ruoli *Materiale*, *Formazione*, *Rimborsi e spese* e *Cassiere* a chi se ne occupa.
 
 ### Collegare la redazione
 
@@ -226,7 +226,7 @@ La redazione salva su GitHub attraverso un’applicazione che può scrivere solo
    npx wrangler deploy
    ```
    Poi cancella il file `.pem`: se serve di nuovo si genera un’altra chiave.
-6. In *Gestione persone* dai il ruolo *Redattore* a chi scrive.
+6. In *Accesso e ruoli* dai il ruolo *Redattore* a chi scrive.
 
 `REPO` in `wrangler.toml` è il repository del sito. Se passa a un’organizzazione, si trasferisce anche l’applicazione
 (**Advanced › Transfer ownership**) e la si installa lì.

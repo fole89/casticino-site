@@ -127,6 +127,7 @@ async function paginaModifiche(c) {
   const { results } = await c.env.DB.prepare("SELECT quando, chi, fatto FROM registro WHERE tabella = 'redazione' ORDER BY id DESC LIMIT 60").all();
   return pagina(c, "Ultime modifiche", html`
     <h1>Ultime modifiche</h1>
+    <p class="lead">Chi ha cambiato cosa sul sito dalla Redazione, dalla modifica più recente.</p>
     ${results.length ? html`<ul class="elenco">${results.map((r) => html`
       <li><span>${r.fatto}</span> <span class="muted">${r.chi} · ${ora(r.quando)}</span></li>`)}</ul>` : html`<p class="muted">Ancora nessuna.</p>`}`);
 }
@@ -279,6 +280,7 @@ async function elencoNews(c) {
   const { voci, pagine } = await paginaDiElenco(c, "news");
   return pagina(c, "News", html`
     <h1>News</h1>
+    <p class="lead">Le news del sito, dalla più recente: scrivine una nuova o correggi quelle che ci sono.</p>
     <p><a class="bottone" href="/redazione/news/nuova">Scrivi una news</a></p>
     <ul class="elenco">${voci.map(({ voce, d }) => html`
       <li><a href="/redazione/news/${voce}">${d.title}</a> <span class="muted">${dataCh(d.date.slice(0, 10))}${d.category ? ` · ${d.category}` : ""}</span></li>`)}</ul>
@@ -368,9 +370,9 @@ function statoAnnuncio(d) {
 // come Gestione noleggio e comande: introduzione, pulsante per aggiungere, quelli da approvare come schede, poi l'elenco
 async function elencoMercatino(c) {
   const [{ voci, pagine }, nuovi] = await Promise.all([paginaDiElenco(c, "mercatino"), daApprovare(c.env)]);
-  return pagina(c, "Gestione mercatino", html`
-    <h1>Gestione mercatino</h1>
-    <p>Gli annunci di materiale tra privati sulla pagina Mercatino del sito: quelli mandati con il modulo aspettano la tua approvazione.</p>
+  return pagina(c, "Mercatino", html`
+    <h1>Mercatino</h1>
+    <p class="lead">Gli annunci di materiale tra privati sulla pagina Mercatino del sito: quelli mandati con il modulo aspettano la tua approvazione.</p>
     <p><a class="bottone" href="/gestione/mercatino/nuova">Aggiungi un annuncio</a></p>
     <section><h2>Da approvare (${nuovi.length})</h2>${nuovi.length ? "" : html`<p class="muted">Nessuno.</p>`}${nuovi.map((x) => html`
       <article class="comanda">
@@ -501,7 +503,7 @@ async function elencoAvvisi(c) {
   const chiavi = ["sito", ...Object.keys(CAPANNE)], letti = await leggiFile(c.env, chiavi.map(RACCOLTE.avvisi.percorso));
   return pagina(c, "Avvisi", html`
     <h1>Avvisi</h1>
-    <p>Uno per tutto il sito, in cima alle pagine, e uno per capanna, sotto la sua foto.</p>
+    <p class="lead">Uno per tutto il sito, in cima alle pagine, e uno per capanna, sotto la sua foto.</p>
     <ul class="elenco">${chiavi.map((k, i) => {
       const d = letti[i] ? letti[i].dati : {}, t = (d.testo || "").trim(), fino = (d.scadenza || "").slice(0, 10), scaduto = fino && fino < oggi();
       return html`<li><span class="lungo"><a href="/redazione/avvisi/${k}">${nomeAvviso(k)}</a>${t ? html`<br>${t.length > 100 ? `${t.slice(0, 100)}…` : t}` : ""}</span> ${
@@ -547,7 +549,7 @@ const DOVE_GUARDIANI = "assets/img/guardiani", MAX_PERSONE = 6;
 function elencoCapanne(c) {
   return pagina(c, "Testi guardiani", html`
     <h1>Testi guardiani</h1>
-    <p>«Chi vi accoglie», sulla pagina di ogni capanna: una foto con il testo e, se serve, le persone con la loro piccola foto.</p>
+    <p class="lead">«Chi vi accoglie», sulla pagina di ogni capanna: una foto con il testo e, se serve, le persone con la loro piccola foto.</p>
     <ul class="elenco">${Object.entries(CAPANNE).filter(([k]) => !SENZA_GUARDIANI.includes(k)).map(([k, nome]) => html`
       <li><a href="/redazione/capanne/${k}">${nome}</a></li>`)}</ul>`);
 }

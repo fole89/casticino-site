@@ -22,7 +22,7 @@ const MAX_KM = 5000;
 const GITE_GIORNI = 365;          // quanto indietro si propongono le gite del programma
 
 const VOCI = { mezzi: "Mezzi pubblici e biglietti", pernottamento: "Pernottamento e pasti", altro: "Altro" };   // anche nomi delle colonne
-const STATI = { inviata: "Da approvare", approvata: "Da versare", versata: "Versata", rifiutata: "Non accolta", ritirata: "Ritirata" };
+export const STATI = { inviata: "Da approvare", approvata: "Da versare", versata: "Versata", rifiutata: "Non accolta", ritirata: "Ritirata" };
 
 const approva = (io) => haRuolo(io, "rimborsi");
 const versa = (io) => haRuolo(io, "cassiere");
@@ -198,7 +198,7 @@ async function paginaGestione(c) {
   const quote = new Map((await env.DB.prepare(
     "SELECT CAST(substr(dal, 1, 4) AS INTEGER) AS anno, SUM(importo) AS n FROM tasse WHERE versamento IN (SELECT id FROM versamenti WHERE stato = 'versato') GROUP BY 1").all()).results.map((r) => [r.anno, r.n]));
   const scheda = (x, azioni) => html`
-      <article class="comanda">
+      <article class="comanda" id="n${x.id}">
         ${testata(x, x.nome)}
         <p class="muted"><a href="mailto:${x.email}">${x.email}</a> · ricevuta il ${giorno(x.creata)}</p>
         <p><strong>${x.gita}</strong></p>
@@ -232,8 +232,9 @@ async function paginaGestione(c) {
       ${righe.length ? righe.map((x) => scheda(x, azioni(x))) : html`<p class="muted">Nessuna.</p>`}</div>
     </section>`;
   const fasi = [gruppo("Da approvare", inviate, daApprovare), gruppo("Approvate, da versare", approvate, daVersare)];
-  return pagina(c, "Gestione spese gite", html`
-    <h1>Gestione spese gite</h1>
+  return pagina(c, "Spese", html`
+    <h1>Spese</h1>
+    <p class="lead">Le spese dei capigita per le gite: approvale, poi versale.</p>
     ${avvisoProva()}
     <section><h2>Quote e spese</h2>
       <div class="scorre stretta" tabindex="0" role="region" aria-label="Quote e spese"><table class="totali"><thead><tr><th scope="col">Anno della gita</th><th scope="col">Quote ricevute</th><th scope="col">Spese versate</th></tr></thead><tbody>${[anno, anno - 1].map((a) => html`
@@ -242,7 +243,7 @@ async function paginaGestione(c) {
     ${approva(io) ? fasi : fasi.reverse()}
     ${concluse.length ? html`
     <section><h2>Ultime concluse</h2><div>${concluse.map((x) => html`
-      <details class="voce"><summary><strong>n. ${x.id} · ${x.nome}</strong> <span class="muted">${STATI[x.stato]} · ${franchi(x.versato ?? x.totale)}</span></summary><p><strong>${x.gita}</strong></p>${corpo(x)}${storia(x, passi.get(x.id))}</details>`)}</div>
+      <details class="voce" id="n${x.id}"><summary><strong>n. ${x.id} · ${x.nome}</strong> <span class="muted">${STATI[x.stato]} · ${franchi(x.versato ?? x.totale)}</span></summary><p><strong>${x.gita}</strong></p>${corpo(x)}${storia(x, passi.get(x.id))}</details>`)}</div>
     </section>` : ""}`);
 }
 

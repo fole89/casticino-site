@@ -2,7 +2,7 @@
 
 // ruoli oltre a quello di capogita semplice
 export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale", formazione: "Formazione", rimborsi: "Rimborsi e spese", cassiere: "Cassiere", redazione: "Redattore", programma: "Programma gite" };
-// cosa può fare ognuno, per Gestione persone
+// cosa può fare ognuno, per Accesso e ruoli
 export const COSA_FANNO = {
   amministrazione: "Dà gli accessi e i ruoli, scrive l’avviso interno, cambia le impostazioni dell’area e le persone sul sito (comitato, dicasteri, capigita).",
   materiale: "Gestisce il noleggio, le comande di materiale scontato e gli annunci del mercatino.",
@@ -148,13 +148,15 @@ export async function responsabili(env, ruolo) {
 // cambia una comanda o una domanda solo se nel frattempo non è cambiata (un doppio clic non manda due e-mail) e,
 // nello stesso colpo, scrive nel registro chi l'ha fatto. tabella e nomi dei campi li scrive sempre il codice, mai chi
 // usa la pagina; fatto: testo per il registro; condizione: [sql, …valori]
-export async function passa({ env, io }, tabella, x, fatto, campi, [sql, ...valori] = ["1"]) {
+// altri: scritture in più nella stessa transazione (devono controllare da sole che il cambio sia avvenuto)
+export async function passa({ env, io }, tabella, x, fatto, campi, [sql, ...valori] = ["1"], altri = []) {
   const k = Object.keys(campi), adesso = new Date().toISOString();
   const [r] = await env.DB.batch([
     env.DB.prepare(`UPDATE ${tabella} SET ${k.map((y) => `${y} = ?`).join(", ")}, aggiornata = ? WHERE id = ? AND stato = ? AND aggiornata = ? AND ${sql}`)
       .bind(...k.map((y) => campi[y]), adesso, x.id, x.stato, x.aggiornata, ...valori),
     env.DB.prepare("INSERT INTO registro (tabella, riga, quando, chi, fatto) SELECT ?, ?, ?, ?, ? WHERE changes() > 0")
       .bind(tabella, x.id, adesso, io.nome, fatto),
+    ...altri,
   ]);
   return r.meta.changes > 0;
 }
@@ -318,10 +320,10 @@ export const PERSONALI = [
   ["/idee", "Idee", "Manda alla sezione un’idea o un suggerimento, con il tuo nome o in forma anonima.", "Idee e suggerimenti"],
   ["/impostazioni", "Impostazioni", "Scegli quali e-mail ricevere e metti le tue gite e scadenze nel calendario del telefono.", "Le mie impostazioni"],
 ];
-// le voci che la persona vede: «Quota d’iscrizione» e «Spese» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js e spese.js)
+// le voci che la persona vede: «Quota d’iscrizione», «Spese» e «Corsi» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js, spese.js e formazione.js)
 // «Proposte programma» solo con la spunta accesa in Gestione › Programma gite, o per chi ha il ruolo «programma» (proposte.js)
 export const personali = (io, imp = {}) => PERSONALI.filter(([via]) =>
-  via === "/quota" ? haRuolo(io, "cassiere") : via === "/spese" ? ["rimborsi", "cassiere"].some((r) => haRuolo(io, r))
+  via === "/quota" ? haRuolo(io, "cassiere") : via === "/formazione" ? haRuolo(io, "formazione") : via === "/spese" ? ["rimborsi", "cassiere"].some((r) => haRuolo(io, r))
     : via === "/proposte" ? haRuolo(io, "programma") || !!imp.proposte_gite && imp.proposte_gite.valore === "1" : true);
 // la gestione per temi; un tema con `unica` ha una pagina sola e nel menu porta subito lì
 const GESTIONE = [
@@ -402,6 +404,7 @@ export function pagina({ env, url, io, avviso, conti = {}, fare = [], imp = {} }
   // nella barra larga «Impostazioni» è la rotella accanto al nome (rotella()); nel menu stretto resta una voce
   const mie = (tutte) => miei.map((t, i) => !t.tema ? (tutte || t.voci[0].via !== "/impostazioni" ? sue(t) : "") : tutte ? html`<p>${t.tema}</p><div class="dentro">${sue(t)}</div>` : apre(t, `mio-${i}`));
   const rotella = () => html`<a class="rotella" href="/impostazioni" title="Le mie impostazioni"${dentro(url, "/impostazioni") ? crudo(' aria-current="page"') : ""}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span class="nascosto">Le mie impostazioni</span></a>`;
+  const lente = () => html`<a class="rotella" href="/cerca" title="Cerca"${dentro(url, "/cerca") ? crudo(' aria-current="page"') : ""}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="nascosto">Cerca</span></a>`;
   const esci = () => html`<form class="esci" method="post" action="/esci"><span>${io.nome}</span><button>Esci</button></form>`;
   const ok = url.searchParams.get("ok") || "", fatto = stato === 200 && io && Object.hasOwn(FATTO, ok) ? FATTO[ok] : "";
   const tutta = html`<!doctype html>
@@ -421,9 +424,9 @@ export function pagina({ env, url, io, avviso, conti = {}, fare = [], imp = {} }
   ${pubblica ? html`<span class="qui">${nome}</span><a class="torna" href="${pubblica.dove}">${pubblica.torna}</a>`
     : io ? html`<a class="qui" href="/"${url.pathname === "/" ? crudo(' aria-current="page"') : ""}>${nome}</a>` : html`<span class="qui">${nome}</span><a class="torna torna--area" href="${env.SITO}">Torna al sito</a>`}
   ${io ? html`<nav class="voci" aria-label="Area riservata">${mie(false)}</nav>
-  <div class="uscita">${rotella()}${esci()}</div>
+  <div class="uscita">${lente()}${rotella()}${esci()}</div>
   <details class="menu"><summary><span class="riga-menu">Menu</span>${numero(attesa)}</summary>
-    <div class="tendina"><nav aria-labelledby="menu-mio"><p class="capo" id="menu-mio">Per te</p>${mie(true)}</nav>
+    <div class="tendina"><nav aria-labelledby="menu-mio"><p class="capo" id="menu-mio">Per te</p>${voce("/cerca", "Cerca", 0)}${mie(true)}</nav>
     ${gestione.length ? html`<nav aria-labelledby="menu-gestione"><p class="capo" id="menu-gestione">Gestione</p>${gestione.map((t) => t.unica ? sue(t) : html`<p>${t.tema}</p><div class="dentro">${sue(t)}</div>`)}</nav>` : ""}
     ${esci()}</div>
   </details>` : ""}
@@ -637,7 +640,7 @@ section.piena>h2{margin-bottom:16px}
 .demo-riga{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-block:8px}
 .demo-riga p{margin:0;padding:0;flex:1 1 320px}
 .demo-riga form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
-.demo-riga label{display:flex;align-items:center;gap:8px;margin:0;font-weight:550}
+.demo-riga label{display:flex;align-items:center;gap:8px;width:auto;margin:0;font-weight:550}
 .demo-riga select{min-height:40px;width:auto}
 .demo-riga button{min-height:40px;padding:0 14px;background:var(--bg);border-color:var(--ink);color:var(--ink)}
 .demo-riga button:hover{background:var(--ink);color:#fff}

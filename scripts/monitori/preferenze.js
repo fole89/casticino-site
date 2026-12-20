@@ -34,6 +34,7 @@ export async function preferenze(c) {
   const spente = await mailSpente(env, io.id);
   return pagina(c, "Le mie impostazioni", html`
     <h1>Le mie impostazioni</h1>
+    <p class="lead">Quali e-mail ricevere e il calendario da mettere sul telefono.</p>
     <section id="email"><h2>E-mail</h2>
       <form method="post" action="/impostazioni">
         <p>Scegli quali e-mail ricevere. Quelle spente non arrivano più, ma tutto resta da vedere qui nell’area riservata.

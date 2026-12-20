@@ -35,7 +35,7 @@ const TIPI = {
   rzb: ["Centro regionale sport di montagna (RZB)", 100, 30000],
   altro: ["Altro o caso particolare", null],
 };
-const STATI = {
+export const STATI = {
   inviata: "In attesa del comitato", lista: "In lista d’attesa", approvata: "Approvata", verifica: "In verifica", da_versare: "Da versare",
   versata: "Versata", rifiutata: "Non accolta", ritirata: "Ritirata",
 };
@@ -327,15 +327,15 @@ async function paginaGestione(c) {
   const concluse = await domande(env, `r.stato IN (${tutto ? "'versata', 'rifiutata', 'ritirata'" : "'versata'"}) ORDER BY r.aggiornata DESC LIMIT 50`);
   const passi = await registro(env, "rimborsi", [...decidere, ...aperte, ...concluse]);
   const gruppo = (titolo, elenco, sotto = "") => html`<section><h2>${titolo} (${elenco.length})</h2>${elenco.length ? sotto : html`<p class="muted">Nessuna.</p>`}${elenco.map((x) => scheda(x, io, passi.get(x.id)))}</section>`;
-  return pagina(c, "Gestione rimborsi", html`
-    <h1>Gestione rimborsi</h1>
-    <p>Le domande di rimborso per la formazione: corsi e attività sostenuti dal fondo della sezione.</p>
+  return pagina(c, "Rimborsi", html`
+    <h1>Rimborsi</h1>
+    <p class="lead">Le domande di rimborso per la formazione: corsi e attività sostenuti dal fondo della sezione.</p>
     <section><h2>Budget</h2>${await budget(env)}</section>
     ${tutto ? gruppo("Da approvare", decidere, decidere.length ? html`<p><a href="/gestione/rimborsi/comitato">Elenco per la seduta</a>, senza IBAN</p>` : "") : ""}
     ${tutto ? gruppo("Da verificare", aperte.filter((x) => x.stato === "verifica")) : ""}
     ${gruppo("Da versare", aperte.filter((x) => x.stato === "da_versare"))}
     ${tutto ? gruppo("Approvate", aperte.filter((x) => x.stato === "approvata")) : ""}
-    ${concluse.length ? html`<section><h2>Ultime concluse</h2>${concluse.map((x) => html`<details class="voce"><summary><strong>n. ${x.id} · ${x.nome}</strong> <span class="muted">${STATI[x.stato]}</span></summary>${corpo(x, true)}${storia(x, passi.get(x.id))}</details>`)}</section>` : ""}`);
+    ${concluse.length ? html`<section><h2>Ultime concluse</h2>${concluse.map((x) => html`<details class="voce" id="n${x.id}"><summary><strong>n. ${x.id} · ${x.nome}</strong> <span class="muted">${STATI[x.stato]}</span></summary>${corpo(x, true)}${storia(x, passi.get(x.id))}</details>`)}</section>` : ""}`);
 }
 
 function scheda(x, io, passi) {
@@ -343,7 +343,7 @@ function scheda(x, io, passi) {
   const bottone = (azione, nome, classe = "primario") => html`<button name="azione" value="${azione}" class="${classe}">${nome}</button>`;
   const c = proposto(x.tipo, x.costo), mia = propria(io, x);
   return html`
-    <article class="comanda">
+    <article class="comanda" id="n${x.id}">
       ${testata(x, true)}
       ${corpo(x, true)}
       ${storia(x, passi)}

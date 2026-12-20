@@ -12,7 +12,7 @@ const CHIUDE_GIORNI = 14;    // chi ordina negli ultimi giorni prima di una data
 const PAGA_GIORNI = 14;      // termine di pagamento proposto
 const MAX_RIGHE = 30;
 const MAX_APERTE = 10;       // comande ancora da accettare per persona
-const STATI = {
+export const STATI = {
   inviata: "Ricevuta, da accettare", da_pagare: "In attesa del pagamento", confermata: "Pagata e confermata",
   arrivata: "Pronta per il ritiro", consegnata: "Consegnata", annullata: "Annullata",
 };
@@ -88,6 +88,7 @@ async function paginaMateriale(c, { righe = [{}, {}, {}], note = "", errore = ""
   // prima le comande in corso, se ce ne sono: si torna qui per vedere a che punto sono
   return pagina(c, "Acquisto materiale", html`
     <h1>Acquisto materiale</h1>
+    <p class="lead">Materiale Petzl per te a prezzo scontato: ordinalo qui e segui le tue comande fino alla consegna.</p>
     ${mie.some((x) => !["consegnata", "annullata"].includes(x.stato)) ? [elenco, nuova] : [nuova, elenco]}`, errore ? 400 : 200);
 }
 
@@ -185,9 +186,9 @@ async function paginaGestione(c) {
     const x = aperte.filter((y) => y.stato === stato);
     return html`<section><h2>${titolo} (${x.length})</h2>${x.length ? "" : html`<p class="muted">Nessuna.</p>`}${x.map((y) => scheda(y, ultimo ? ultimo.pagamento : "", passi.get(y.id)))}</section>`;
   };
-  return pagina(c, "Gestione comande", html`
-    <h1>Gestione comande</h1>
-    <p>Le comande di materiale personale a prezzo scontato dei capigita: partono verso il fornitore nelle date degli ordini, in fondo alla pagina.</p>
+  return pagina(c, "Comande", html`
+    <h1>Comande</h1>
+    <p class="lead">Le comande di materiale personale a prezzo scontato dei capigita: partono verso il fornitore nelle date degli ordini, in fondo alla pagina.</p>
     ${gruppo("inviata", "Da accettare")}
     ${gruppo("da_pagare", "In attesa del pagamento")}
     ${gruppo("confermata", "Pagate e confermate")}
@@ -198,7 +199,7 @@ async function paginaGestione(c) {
       <ul class="elenco">${date.map((g) => { const x = aperte.filter((y) => y.giorno === g); return html`
         <li><a href="/gestione/materiale/ordine/${g}">${dataCh(g)}</a> <span class="muted">comande aperte: ${x.length} · confermate: ${x.filter((y) => y.stato === "confermata").length}</span></li>`; })}</ul>
     </section>
-    ${concluse.length ? html`<section><h2>Ultime concluse</h2>${concluse.map((x) => html`<details class="voce"><summary><strong>n. ${x.id} · ${x.nome}</strong> <span class="muted">${STATI[x.stato]}</span></summary>${corpo(x)}${storia(x, passi.get(x.id))}</details>`)}</section>` : ""}`);
+    ${concluse.length ? html`<section><h2>Ultime concluse</h2>${concluse.map((x) => html`<details class="voce" id="n${x.id}"><summary><strong>n. ${x.id} · ${x.nome}</strong> <span class="muted">${STATI[x.stato]}</span></summary>${corpo(x)}${storia(x, passi.get(x.id))}</details>`)}</section>` : ""}`);
 }
 
 function scheda(x, pagamento, passi) {
@@ -206,7 +207,7 @@ function scheda(x, pagamento, passi) {
   const modulo = (contenuto) => html`<form method="post" action="/gestione/materiale/${x.id}">${contenuto}</form>`;
   const proposto = [piuGiorni(oggi(), PAGA_GIORNI), x.giorno].sort()[0];
   return html`
-    <article class="comanda">
+    <article class="comanda" id="n${x.id}">
       ${testata(x, true)}
       ${corpo(x)}
       ${storia(x, passi)}
