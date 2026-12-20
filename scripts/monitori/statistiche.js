@@ -17,6 +17,8 @@ const INATTIVO = 3;                  // anni senza gite (l'anno scelto compreso)
 const NON_GUIDANO = ["aiuto", "soccorso"];   // ruoli di capigita.json che da soli non chiedono di guidare gite
 const RUOLI = { estivo: "Estivo", invernale: "Invernale", arrampicata: "Arrampicata", escursionismo: "Escursionismo", seniori: "Seniori",
   aiuto: "Aiuto capogita", soccorso: "Soccorso alpino" };   // come RUOLI_CAPIGITA in redazione.js
+// capigita che non ci sono più: le loro gite contano negli anni passati, ma non compaiono negli elenchi delle persone
+const NON_PIU = ["Stefano Larghi", "Michela Albisetti"].map(chiave);
 const MESI = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
 const STATI = { annullata: "Annullata", completa: "Completa", "nuova data": "Nuova data" };
 
@@ -181,17 +183,17 @@ async function capigitaPerAnno(env, sel) {
     if (x.dal <= adesso) p.giorni[x.anno] = (p.giorni[x.anno] || 0) + x.giorni;
     else p.future[x.anno] = (p.future[x.anno] || 0) + 1;
   }
+  for (const k of NON_PIU) persone.delete(k);
   return [...persone.values()];
 }
 const inElenco = (p) => p.ruoli !== null;
 const guida = (p) => inElenco(p) && p.ruoli.some((r) => !NON_GUIDANO.includes(r));
 const ultimo = (p) => Object.keys(p.anni).sort().at(-1) || "";
-const ruoli = (p) => inElenco(p) ? p.ruoli.map((r) => RUOLI[r] || r).join(", ") : "";
+// chi guida gite senza essere nella pagina Capigita del sito è un aiuto capogita
+const ruoli = (p) => inElenco(p) ? p.ruoli.map((r) => RUOLI[r] || r).join(", ") : RUOLI.aiuto;
 
 function statoCapogita(p, anno) {
-  if (!inElenco(p)) return "Non in elenco";
-  if (!guida(p)) return "";
-  if (p.dal && +p.dal >= +anno - 1) return "Nuovo";
+  if (inElenco(p) && p.dal && +p.dal >= +anno - 1) return "Nuovo";
   return ultimo(p) && +ultimo(p) >= +anno - INATTIVO + 1 ? "Attivo" : `Inattivo da ${INATTIVO}+ anni`;
 }
 
@@ -207,7 +209,7 @@ async function vistaCapigita(c, righe, f) {
       <tbody>${persone.map((p) => html`<tr><th scope="row">${p.nome}</th><td class="testo">${ruoli(p)}</td><td class="testo">${statoCapogita(p, anno)}</td>
         ${anni.map((a) => html`<td>${p.anni[a] || ""}</td>`)}<td>${totale(p) || ""}</td><td>${p.giorni[anno] ? numero(p.giorni[anno]) : ""}</td><td>${p.future[anno] || ""}</td><td>${ultimo(p)}</td></tr>`)}</tbody>
     </table></div>
-    <p class="muted">«Non in elenco»: ha guidato gite ma non è nella pagina Capigita del sito. Nuovo: capogita dal ${+anno - 1} o dopo. Inattivo: nessuna attività dal ${+anno - INATTIVO + 1} al ${anno}.</p>`;
+    <p class="muted">Aiuto capogita: ha guidato attività ma non è nella pagina Capigita del sito. Nuovo: capogita dal ${+anno - 1} o dopo. Inattivo: nessuna attività dal ${+anno - INATTIVO + 1} al ${anno}.</p>`;
 }
 
 async function daSeguire(c, righe, f) {
