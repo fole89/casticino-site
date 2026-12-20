@@ -11,6 +11,7 @@ export const chiave = (nome) => nome.normalize("NFD").replace(/\p{M}/gu, "").toL
 export const guidata = (io, capigita) => capigita.some((n) => chiave(n) === chiave(io.nome));
 
 export const giorniGita = (x) => Math.round((Date.parse(x.al || x.dal) - Date.parse(x.dal)) / 864e5) + 1;
+const DROPTOUR_CAPIGITA = "https://ssl.dropnet.ch/casticino/manager/touren/index.php";   // dove il capogita gestisce le sue gite
 export const DROPTOUR = "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=";
 // «12 iscritti su 15 posti»; posti 0 = senza limite
 export const iscrittiTesto = (x) => x.iscritti == null ? "" : `${x.iscritti === 1 ? "1 iscritto" : `${x.iscritti} iscritti`}${x.posti ? ` su ${x.posti} posti` : ""}`;
@@ -76,6 +77,8 @@ export async function paginaMieGite(c) {
   return pagina(c, "Le mie gite", html`
     <h1>Le mie gite</h1>
     <p class="lead">Le gite del programma che guidi come capogita o co-capogita, anno per anno.</p>
+    <p><a class="bottone" href="${DROPTOUR_CAPIGITA}" rel="noopener">Gestisci le tue gite su Droptour</a></p>
+    <p class="muted">Iscritti, comunicazioni ai partecipanti e resoconto si gestiscono su Droptour, con il tuo accesso da capogita.</p>
     ${future.length ? html`
     <section><h2>In programma</h2>
       ${elenco(future)}
