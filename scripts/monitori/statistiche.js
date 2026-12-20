@@ -17,8 +17,8 @@ const INATTIVO = 3;                  // anni senza gite (l'anno scelto compreso)
 const NON_GUIDANO = ["aiuto", "soccorso"];   // ruoli di capigita.json che da soli non chiedono di guidare gite
 const RUOLI = { estivo: "Estivo", invernale: "Invernale", arrampicata: "Arrampicata", escursionismo: "Escursionismo", seniori: "Seniori",
   aiuto: "Aiuto capogita", soccorso: "Soccorso alpino" };   // come RUOLI_CAPIGITA in redazione.js
-// capigita che non ci sono più: le loro gite contano negli anni passati, ma non compaiono negli elenchi delle persone
-const NON_PIU = ["Stefano Larghi", "Michela Albisetti"].map(chiave);
+// non negli elenchi delle persone (le loro gite contano comunque): capigita che non ci sono più e capigita che non sono persone
+const ESCLUSI = ["Stefano Larghi", "Michela Albisetti", "Comitato CAS Ticino"].map(chiave);
 const MESI = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
 const STATI = { annullata: "Annullata", completa: "Completa", "nuova data": "Nuova data" };
 
@@ -170,22 +170,19 @@ function esporta(righe, f) {
 
 // per ogni capogita (chiave del nome): nome, ruoli e «dal» da capigita.json, gite non annullate per anno
 async function capigitaPerAnno(env, sel) {
-  const elenco = await capigitaSito(env), persone = new Map(), adesso = oggi(), chiavi = new Map();   // oggi() e chiave() costano: una volta sola
+  const elenco = await capigitaSito(env), persone = new Map(), chiavi = new Map();   // chiave() costa: una volta per nome
   const persona = (nome) => {
     if (!chiavi.has(nome)) chiavi.set(nome, chiave(nome));
     const k = chiavi.get(nome);
-    if (!persone.has(k)) persone.set(k, { nome, ruoli: null, dal: "", anni: {}, giorni: {}, future: {} });
+    if (!persone.has(k)) persone.set(k, { nome, ruoli: null, dal: "", anni: {} });
     return persone.get(k);
   };
   for (const p of elenco) Object.assign(persona(p.nome), { nome: p.nome, ruoli: p.ruoli || [], dal: String(p.dal || "") });
   for (const x of sel.filter((y) => !annullata(y))) for (const n of new Set(x.capigita.map((y) => y.trim()).filter(Boolean))) {
     const p = persona(n);
     p.anni[x.anno] = (p.anni[x.anno] || 0) + 1;
-    // fatte (iniziate entro oggi): i giorni; non ancora: in programma
-    if (x.dal <= adesso) p.giorni[x.anno] = (p.giorni[x.anno] || 0) + x.giorni;
-    else p.future[x.anno] = (p.future[x.anno] || 0) + 1;
   }
-  for (const k of NON_PIU) persone.delete(k);
+  for (const k of ESCLUSI) persone.delete(k);
   return [...persone.values()];
 }
 const inElenco = (p) => p.ruoli !== null;
@@ -194,8 +191,11 @@ const ultimo = (p) => Object.keys(p.anni).sort().at(-1) || "";
 // chi guida gite senza essere nella pagina Capigita del sito è un aiuto capogita
 const ruoli = (p) => inElenco(p) ? p.ruoli.map((r) => RUOLI[r] || r).join(", ") : RUOLI.aiuto;
 
+// anno: quello in corso. Nuovo: prime attività quest'anno; attivo: qualche attività negli ultimi anni (o già in programma);
+// inattivo: nessuna, anche chi non ne ha mai guidate
+const primo = (p) => Object.keys(p.anni).sort()[0] || "";
 function statoCapogita(p, anno) {
-  if (inElenco(p) && p.dal && +p.dal >= +anno - 1) return "Nuovo";
+  if (primo(p) === anno) return "Nuovo";
   return ultimo(p) && +ultimo(p) >= +anno - INATTIVO + 1 ? "Attivo" : `Inattivo da ${INATTIVO}+ anni`;
 }
 
@@ -207,8 +207,8 @@ async function vistaCapigita(c, righe, f) {
   const quest = oggi().slice(0, 4), ruolo = testo(c.url.searchParams.get("ruolo"), 20), stato = testo(c.url.searchParams.get("stato"), 30);
   const tutte = scelte(righe, { ...f, anno: "", tipo: "", gruppo: "" }, false);
   const persone = (await capigitaPerAnno(c.env, tutte)).filter((p) => (inElenco(p) || anni.some((a) => p.anni[a]))
-    && (!ruolo || (inElenco(p) ? p.ruoli : ["aiuto"]).includes(ruolo)) && (!stato || statoCapogita(p, ultimo_) === stato));
-  const totale = (p) => anni.reduce((s, a) => s + (p.anni[a] || 0), 0), future = (p) => Object.values(p.future).reduce((s, n) => s + n, 0);
+    && (!ruolo || (inElenco(p) ? p.ruoli : ["aiuto"]).includes(ruolo)) && (!stato || statoCapogita(p, quest) === stato));
+  const totale = (p) => anni.reduce((s, a) => s + (p.anni[a] || 0), 0);
   persone.sort((p, q) => totale(q) - totale(p) || p.nome.localeCompare(q.nome));
   return html`
     ${moduloFiltri(f, "capigita", righe, { anno: false, altri: html`
@@ -217,18 +217,18 @@ async function vistaCapigita(c, righe, f) {
     <p class="lead">Per ogni anno, le attività guidate come capogita o co-capogita, senza le annullate.</p>
     <p>${persone.length === 1 ? "1 persona" : `${persone.length} persone`}.</p>
     <div class="scorre larga" tabindex="0" role="region" aria-label="Capigita"><table class="totali capi">
-      <thead><tr><th scope="col">Capogita</th><th scope="col" class="testo">Ruoli</th><th scope="col" class="testo">Stato</th>${anni.map((a) => html`<th scope="col">${a}</th>`)}<th scope="col">Totale</th><th scope="col">Giorni di attività ${quest}</th><th scope="col">In programma</th><th scope="col">Ultima</th></tr></thead>
-      <tbody>${persone.map((p) => html`<tr><th scope="row">${p.nome}</th><td class="testo">${ruoli(p)}</td><td class="testo">${statoCapogita(p, ultimo_)}</td>
-        ${anni.map((a) => html`<td>${p.anni[a] || ""}</td>`)}<td>${totale(p) || ""}</td><td>${p.giorni[quest] ? numero(p.giorni[quest]) : ""}</td><td>${future(p) || ""}</td><td>${ultimo(p)}</td></tr>`)}</tbody>
+      <thead><tr><th scope="col">Capogita</th><th scope="col" class="testo">Ruoli</th><th scope="col" class="testo">Stato</th>${anni.map((a) => html`<th scope="col">${a}</th>`)}<th scope="col">Totale</th><th scope="col">Ultima</th></tr></thead>
+      <tbody>${persone.map((p) => html`<tr><th scope="row">${p.nome}</th><td class="testo">${ruoli(p)}</td><td class="testo">${statoCapogita(p, quest)}</td>
+        ${anni.map((a) => html`<td>${p.anni[a] || ""}</td>`)}<td>${totale(p) || ""}</td><td>${ultimo(p)}</td></tr>`)}</tbody>
     </table></div>
-    <p class="muted">Aiuto capogita: ha guidato attività ma non è nella pagina Capigita del sito. Nuovo: capogita dal ${+ultimo_ - 1} o dopo. Inattivo: nessuna attività dal ${+ultimo_ - INATTIVO + 1} al ${ultimo_}.</p>`;
+    <p class="muted">Aiuto capogita: ha guidato attività ma non è nella pagina Capigita del sito. Nuovo: prime attività nel ${quest}. Inattivo: nessuna attività dal ${+quest - INATTIVO + 1}, o mai.</p>`;
 }
 
 async function daSeguire(c, righe, f) {
   const anno = f.anno || f.anni[0], prima = Array.from({ length: INATTIVO }, (_, i) => String(+anno - INATTIVO + i));
   const persone = (await capigitaPerAnno(c.env, scelte(righe, f, false))).filter(guida).sort((p, q) => p.nome.localeCompare(q.nome));
   const senza = persone.filter((p) => !p.anni[anno] && prima.some((a) => p.anni[a]));
-  const inattivi = persone.filter((p) => ![...prima, anno].some((a) => p.anni[a]) && !(p.dal && +p.dal >= +anno - 1));
+  const inattivi = persone.filter((p) => !(ultimo(p) && +ultimo(p) >= +prima[0]));   // anche chi ha gite solo negli anni dopo conta come attivo
   const senzaCapo = scelte(righe, f).filter((x) => !annullata(x) && !x.capigita.some((n) => n.trim()));
   return html`
     ${moduloFiltri(f, "problemi", righe, { tutti: false })}
@@ -241,7 +241,7 @@ async function daSeguire(c, righe, f) {
       </table></div>` : html`<p class="muted">Nessuno.</p>`}
     </div></section>
     <section><h2>Inattivi da ${INATTIVO}+ anni (${inattivi.length})</h2><div>
-      <p>Nella pagina Capigita del sito, ma senza attività dal ${prima[0]} al ${anno}. Non contano i nuovi capigita né chi è solo aiuto capogita o soccorso.</p>
+      <p>Nella pagina Capigita del sito, ma senza attività dal ${prima[0]} al ${anno}. Anche chi non ne ha mai guidate; non conta chi è solo aiuto capogita o soccorso.</p>
       ${inattivi.length ? html`<div class="scorre" tabindex="0" role="region" aria-label="Inattivi"><table class="totali">
         <thead><tr><th scope="col">Capogita</th><th scope="col" class="testo">Ruoli</th><th scope="col">Capogita dal</th><th scope="col">Ultima attività</th></tr></thead>
         <tbody>${inattivi.map((p) => html`<tr><th scope="row">${p.nome}</th><td class="testo">${ruoli(p)}</td><td>${p.dal}</td><td>${ultimo(p) || "–"}</td></tr>`)}</tbody>
