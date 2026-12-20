@@ -1,4 +1,4 @@
-// Area riservata: statistiche del programma gite (Gestione › Programma gite › Statistiche, ruolo «programma»).
+// Area riservata: statistiche del programma gite (Gestione › Gite › Statistiche, ruolo «programma»).
 // Rifà la vecchia dashboard (fole89.github.io/CAS) senza dati personali: solo le gite e i nomi dei capigita.
 // I dati sono nella tabella storico_gite: le gite 2017–2027 importate una volta dalla vecchia dashboard, poi ogni notte
 // copiaProgramma() (programma.js) aggiunge e aggiorna quelle di Droptour. Non si cancellano: servono gli anni passati.
@@ -9,7 +9,7 @@ import { chiave, giorniGita, DROPTOUR } from "./programma.js";
 import { capigitaSito } from "./proposte.js";
 import { xlsx } from "./xlsx.js";
 
-const VIA = "/gestione/programma/statistiche";
+const VIA = "/gestione/statistiche";
 const ANNI_CAPIGITA = 6;             // colonne della vista Capigita: l'anno scelto e i 5 prima
 const INATTIVO = 3;                  // anni senza gite (l'anno scelto compreso) per contare come inattivo
 const NON_GUIDANO = ["aiuto", "soccorso"];   // ruoli di capigita.json che da soli non chiedono di guidare gite

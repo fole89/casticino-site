@@ -29,6 +29,7 @@ import { pagamenti } from "./pagamenti.js";
 import { calendarioIcs } from "./calendario.js";
 import { preferenze } from "./preferenze.js";
 import { proposte, gestioneProgramma, richiamoProposte } from "./proposte.js";
+import { statistiche } from "./statistiche.js";
 import { idee, gestioneIdee, CONSERVA_IDEE } from "./idee.js";
 import { avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso } from "./impostazioni.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
@@ -196,6 +197,11 @@ async function instrada(c) {
   if (via === "/impostazioni") return preferenze(c);
   if (via === "/calendario") return vai("/impostazioni#calendario");   // la pagina di prima
   if (via === "/proposte" || via.startsWith("/proposte/")) return proposte(c);
+  if (via === "/gestione/statistiche" || via.startsWith("/gestione/statistiche/")) {
+    if (!haRuolo(c.io, "programma")) throw new Errore("Questa pagina è riservata a chi gestisce il programma gite.", 403);
+    return statistiche(c);
+  }
+  if (via.startsWith("/gestione/programma/statistiche")) return vai(`/gestione/statistiche${via.slice(31)}${c.url.search}`);   // il primo indirizzo
   if (via === "/gestione/programma" || via.startsWith("/gestione/programma/")) {
     if (!haRuolo(c.io, "programma")) throw new Errore("Questa pagina è riservata a chi gestisce il programma gite.", 403);
     return gestioneProgramma(c);

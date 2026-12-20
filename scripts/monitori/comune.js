@@ -334,6 +334,7 @@ const GESTIONE = [
     ["/gestione/quota", "Quota d’iscrizione", "Versamenti dei capigita e gite ancora da dichiarare.", "cassiere", "tasse", ["Versamento di quote d’iscrizione da controllare", "Versamenti di quote d’iscrizione da controllare"]],
     ["/gestione/spese", "Spese", "Approva e versa le spese dei capigita.", ["rimborsi", "cassiere"], "spese", ["Richiesta di spese gite da elaborare", "Richieste di spese gite da elaborare"]],
     ["/gestione/programma", "Programma gite", "Apri e chiudi le proposte, anno e chiusura, esporta in Excel e proietta il calendario.", "programma"],
+    ["/gestione/statistiche", "Statistiche", "Le gite dal 2017: tipologie, andamento per anno, lista in Excel, attività dei capigita.", "programma"],
     ["/gestione/capigita", "Capigita", "Gite e giorni di ogni capogita, anno per anno.", ["amministrazione", "formazione", "rimborsi"]],
   ] },
   { tema: "Formazione", voci: [
