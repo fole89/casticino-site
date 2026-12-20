@@ -261,6 +261,27 @@ CREATE TABLE IF NOT EXISTS programma (
 -- database già creati: ALTER TABLE programma ADD COLUMN iscritti INTEGER; ALTER TABLE programma ADD COLUMN posti INTEGER;
 CREATE INDEX IF NOT EXISTS programma_dal ON programma (dal);
 
+-- storico del programma per le statistiche (statistiche.js): le gite 2017–2027 importate una volta dalla vecchia dashboard,
+-- poi aggiornato ogni notte da copiaProgramma(); non si cancella. Solo dati delle gite e nomi dei capigita
+CREATE TABLE IF NOT EXISTS storico_gite (
+  id INTEGER PRIMARY KEY,            -- numero Droptour
+  titolo TEXT NOT NULL,
+  dal TEXT NOT NULL,
+  al TEXT NOT NULL DEFAULT '',       -- vuoto: un giorno solo
+  sigla TEXT NOT NULL DEFAULT '',    -- ESC, SA, COR, SOC…
+  tipo TEXT NOT NULL DEFAULT '',     -- il nome del tipo («Escursionismo»)
+  gruppi TEXT NOT NULL DEFAULT '[]', -- JSON
+  capigita TEXT NOT NULL DEFAULT '[]',-- JSON: nomi
+  cond TEXT NOT NULL DEFAULT '',     -- condizione fisica A–D
+  tecn TEXT NOT NULL DEFAULT '',     -- difficoltà tecnica (T2, PD, 5a…)
+  stato TEXT NOT NULL DEFAULT '',    -- '', annullata, completa, nuova data
+  posti INTEGER,                     -- 0 o vuoto = senza limite
+  iscritti INTEGER,                  -- solo dalla copia della notte (dicembre 2026)
+  durata TEXT,                       -- solo nelle gite importate: «Sera», «2 Giorni»…; se manca contano le date
+  aggiornata TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS storico_gite_dal ON storico_gite (dal);
+
 -- promemoria sulle pratiche già spediti (solleciti.js): uno per chiave; si cancellano dopo 24 mesi
 CREATE TABLE IF NOT EXISTS solleciti (
   chiave TEXT PRIMARY KEY,           -- attestato/<domanda>/<tappa>, quota/<persona>/<termine>, ferme/<persona>/<giorno>

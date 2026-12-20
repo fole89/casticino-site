@@ -12,6 +12,7 @@ import { salva as salvaImpostazione, ultima } from "./impostazioni.js";
 import { xlsx } from "./xlsx.js";
 import { SCRIPT } from "./proposte-browser.js";
 import { PROIEZIONE } from "./proiezione-browser.js";
+import { statistiche } from "./statistiche.js";
 
 // ---- liste del programma (erano in config.py di cas-calendario) ----
 const GRUPPI = ["Attivi", "Giovani", "Senior", "Monitori", "Capigita", "Soccorso", "Tutti"];
@@ -155,18 +156,19 @@ const locale = (t) => { const [d, h] = t.split(" "); const x = new Date(`${d}T${
     .formatToParts(x).map((p) => [p.type, p.value])); };
 const quando = (t) => { const p = locale(t); return `${p.day}.${p.month}.${p.year} ${p.hour}:${p.minute}`; };
 
-// i suggerimenti: i capigita della pagina Capigita del sito (data/capigita.json), chi è nell'area e i nomi già usati
-async function capigitaSito(env) {
+// i capigita della pagina Capigita del sito (data/capigita.json): { nome, dal, ruoli, … }; anche per le statistiche (statistiche.js)
+export async function capigitaSito(env) {
   try {
     const r = await fetch(`${env.SITO}data/capigita.json`, { cf: { cacheTtl: 3600 } });
-    return r.ok ? (await r.json()).capigita.map((p) => p.nome) : [];
+    return r.ok ? (await r.json()).capigita : [];
   } catch (e) { console.log("capigita.json", e.message); return []; }
 }
 
+// i suggerimenti: i capigita del sito, chi è nell'area e i nomi già usati
 async function nomiCapigita(env) {
   const [elenco, usati, monitori] = await Promise.all([capigitaSito(env),
     env.DB.prepare("SELECT capogita, co_capogita FROM proposte").all(), env.DB.prepare("SELECT nome FROM monitori WHERE attivo = 1").all()]);
-  const nomi = new Set([...elenco, ...usati.results.flatMap((r) => [r.capogita, r.co_capogita]), ...monitori.results.map((r) => r.nome)]);
+  const nomi = new Set([...elenco.map((p) => p.nome), ...usati.results.flatMap((r) => [r.capogita, r.co_capogita]), ...monitori.results.map((r) => r.nome)]);
   return [...nomi].filter((n) => n && !/[\d,@]/.test(n)).sort((a, b) => a.localeCompare(b, "it"));
 }
 
@@ -271,6 +273,7 @@ export async function gestioneProgramma(c) {
   if (url.pathname === "/gestione/programma/export.xlsx" && request.method === "GET") return esporta(env);
   if (url.pathname === "/gestione/programma/proiezione" && request.method === "GET") return paginaProiezione(c);
   if (url.pathname === "/gestione/programma/proiezione.json" && request.method === "GET") return giteProiezione(c);
+  if (url.pathname.startsWith("/gestione/programma/statistiche")) return statistiche(c);
   if (url.pathname !== "/gestione/programma") throw new Errore("Pagina non trovata.", 404);
   if (request.method === "POST") return salvaProgramma(c);
   return paginaGestione(c);
@@ -301,6 +304,7 @@ async function paginaGestione(c, errore = "", d = null) {
       <ul class="elenco">
         <li><a href="/proposte">Calendario e gite</a> <span class="muted">Apri una gita per correggerla o eliminarla.</span></li>
         <li><a href="/gestione/programma/export.xlsx">Esporta in Excel</a> <span class="muted">Le gite del ${s.anno}, una riga per gita.</span></li>
+        <li><a href="/gestione/programma/statistiche">Statistiche</a> <span class="muted">Le gite dal 2017: tipologie, mesi, gruppi, andamento per anno, lista con export in Excel, attività dei capigita e chi non ha gite.</span></li>
         <li><a href="/gestione/programma/proiezione" target="_blank">Proiezione a schermo intero</a> <span class="muted">Per la serata capigita: i mesi scorrono da soli e le gite appena inserite lampeggiano. Spazio per fermare, frecce per andare avanti e indietro, Esc per uscire.</span></li>
       </ul>
     </section>`, errore ? 400 : 200);

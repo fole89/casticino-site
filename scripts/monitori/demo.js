@@ -107,7 +107,7 @@ export async function salvaDemo(env, { percorso, sha, testo }, Cambiato) {
 
 // ------------------------------------------------------------------ dati di partenza
 
-const TABELLE = ["sessioni", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "idee", "proposte", "programma",
+const TABELLE = ["sessioni", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "idee", "proposte", "programma", "storico_gite",
   "tasse", "versamenti", "spese", "rimborsi", "corsi", "comande", "annunci", "documenti", "impostazioni", "posta", "demo_file", "monitori"];
 
 const riga = (env, tabella, o) => env.DB.prepare(`INSERT INTO ${tabella} (${Object.keys(o).join(", ")}) VALUES (${Object.keys(o).map(() => "?").join(", ")})`)
@@ -139,6 +139,13 @@ export async function azzera(env) {
   for (const [id, titolo, dal, al, sigla, gruppi, capi] of GITE) righe.push(riga(env, "programma", {
     id, titolo, dal: g(dal), al: dal === al ? "" : g(al), sigla, gruppi, capigita: capi.map((x) => P[x].nome), annullata: 0, aggiornata: adesso,
     ...(dal >= 0 && { iscritti: (id % 7) + 4, posti: id % 2 ? 12 : 0 }) }));
+  // storico delle statistiche: le stesse gite quest'anno e, spostate di un anno alla volta, nei tre anni prima (una su sei annullata)
+  const TIPI = { SA: "Scialpinismo", CASC: "Cascate di ghiaccio", ESC: "Escursionismo", COR: "Corso di formazione", FER: "Ferrata", RA: "Racchette", ARR: "Arrampicata" };
+  const DIFF = { SA: ["B", "PD"], CASC: ["C", "WI3"], ESC: ["A", "T2"], COR: ["", ""], FER: ["B", "K3"], RA: ["A", "WT2"], ARR: ["B", "5a"] };
+  for (let k = 0; k <= 3; k++) for (const [id, titolo, dal, al, sigla, gruppi, capi] of GITE) righe.push(riga(env, "storico_gite", {
+    id: id + k * 1000, titolo, dal: g(dal - 365 * k), al: dal === al ? "" : g(al - 365 * k), sigla, tipo: TIPI[sigla], gruppi,
+    capigita: capi.map((x) => P[x].nome), cond: DIFF[sigla][0], tecn: DIFF[sigla][1], stato: (id + k) % 6 ? "" : "annullata",
+    posti: id % 2 ? 12 : null, iscritti: k === 0 && dal >= 0 ? (id % 7) + 4 : null, durata: null, aggiornata: adesso }));
 
   // comande di materiale: una per stato, sulla prossima data d'ordine
   const giorno = prossimaData(g(14));

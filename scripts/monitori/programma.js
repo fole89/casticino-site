@@ -22,11 +22,20 @@ export async function copiaProgramma(env) {
   const r = await fetch(`${env.SITO}data/gite.json`);
   if (!r.ok) throw new Errore("Il programma delle gite non risponde: riprova più tardi.", 502);
   const tutte = (await r.json()).gite.filter((g) => /^\d+$/.test(g.id));
-  await env.DB.prepare(`INSERT INTO programma (id, titolo, dal, al, sigla, gruppi, capigita, annullata, aggiornata, iscritti, posti)
+  const dati = JSON.stringify(tutte), adesso = new Date().toISOString();
+  await env.DB.batch([env.DB.prepare(`INSERT INTO programma (id, titolo, dal, al, sigla, gruppi, capigita, annullata, aggiornata, iscritti, posti)
     SELECT CAST(value ->> 'id' AS INTEGER), value ->> 'titolo', value ->> 'dal', value ->> 'al', value ->> 'sigla', value -> 'gruppi', value -> 'capigita',
       value ->> 'stato' = 'annullata', ?2, value ->> 'iscritti', value ->> 'posti' FROM json_each(?1) WHERE 1
     ON CONFLICT (id) DO UPDATE SET titolo = excluded.titolo, dal = excluded.dal, al = excluded.al, sigla = excluded.sigla, gruppi = excluded.gruppi,
-      capigita = excluded.capigita, annullata = excluded.annullata, aggiornata = excluded.aggiornata, iscritti = excluded.iscritti, posti = excluded.posti`).bind(JSON.stringify(tutte), new Date().toISOString()).run();
+      capigita = excluded.capigita, annullata = excluded.annullata, aggiornata = excluded.aggiornata, iscritti = excluded.iscritti, posti = excluded.posti`).bind(dati, adesso),
+    // lo storico delle statistiche (statistiche.js): stesse gite, con tipo e difficoltà, mai cancellate; la durata delle importate resta
+    env.DB.prepare(`INSERT INTO storico_gite (id, titolo, dal, al, sigla, tipo, gruppi, capigita, cond, tecn, stato, posti, iscritti, aggiornata)
+    SELECT CAST(value ->> 'id' AS INTEGER), value ->> 'titolo', value ->> 'dal', coalesce(value ->> 'al', ''), coalesce(value ->> 'sigla', ''), coalesce(value ->> 'tipo', ''),
+      value -> 'gruppi', value -> 'capigita', coalesce(value ->> 'cond', ''), coalesce(value ->> 'tecn', ''), coalesce(value ->> 'stato', ''), value ->> 'posti', value ->> 'iscritti', ?2
+      FROM json_each(?1) WHERE 1
+    ON CONFLICT (id) DO UPDATE SET titolo = excluded.titolo, dal = excluded.dal, al = excluded.al, sigla = excluded.sigla, tipo = excluded.tipo, gruppi = excluded.gruppi,
+      capigita = excluded.capigita, cond = excluded.cond, tecn = excluded.tecn, stato = excluded.stato, posti = excluded.posti, iscritti = excluded.iscritti,
+      aggiornata = excluded.aggiornata`).bind(dati, adesso)]);
   return tutte;
 }
 
