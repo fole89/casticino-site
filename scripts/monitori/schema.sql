@@ -8,8 +8,10 @@ CREATE TABLE IF NOT EXISTS monitori (
   email TEXT NOT NULL UNIQUE,        -- sempre minuscola
   ruoli TEXT NOT NULL DEFAULT '',    -- separati da virgola, vedi RUOLI in worker.js; vuoto = capogita semplice
   attivo INTEGER NOT NULL DEFAULT 1, -- 0 = accesso tolto
-  creato TEXT NOT NULL
+  creato TEXT NOT NULL,
+  ultimo_accesso TEXT              -- data e ora ISO, al massimo una scrittura all'ora (chiSono() in worker.js); vuoto = mai entrato
 );
+-- database già creati: ALTER TABLE monitori ADD COLUMN ultimo_accesso TEXT;
 
 -- chi ha chiesto l'accesso dalla pagina di login, finché l'amministrazione non approva o elimina
 CREATE TABLE IF NOT EXISTS accessi (

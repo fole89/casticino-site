@@ -253,10 +253,16 @@ async function chiSono({ request, env }) {
   if (!gettone) return null;
   const id = await impronta(gettone);
   const r = await env.DB.prepare(
-    `SELECT m.id, m.nome, m.email, m.ruoli FROM sessioni s JOIN monitori m ON m.id = s.monitore
+    `SELECT m.id, m.nome, m.email, m.ruoli, m.ultimo_accesso FROM sessioni s JOIN monitori m ON m.id = s.monitore
      WHERE s.id = ? AND s.scade > ? AND m.attivo = 1`
   ).bind(id, Date.now()).first();
-  return r && { ...r, sessione: id };
+  if (!r) return null;
+  // ultimo accesso per Gestione persone: le sessioni durano giorni, quindi conta la visita, non il login; al massimo una scrittura all'ora
+  const adesso = new Date().toISOString();
+  if (!r.ultimo_accesso || Date.parse(r.ultimo_accesso) < Date.now() - ORA) {
+    await env.DB.prepare("UPDATE monitori SET ultimo_accesso = ? WHERE id = ?").bind(adesso, r.id).run();
+  }
+  return { ...r, sessione: id };
 }
 
 // numeri nel menu di gestione: solo quello che aspetta un'azione di chi gestisce
@@ -594,7 +600,7 @@ async function paginaPersone(c) {
       ${cerca ? html`<p>${trovate.length === 1 ? "1 persona trovata" : `${trovate.length} persone trovate`} per «${cerca}». <a href="/gestione/persone">Mostra tutte</a></p>` : ""}
       ${trovate.map((p) => html`
       <details class="voce">
-        <summary><strong>${p.nome}</strong> <span class="muted">${p.email}${p.attivo ? "" : " · accesso tolto"}</span> <span class="ruoli">${
+        <summary><strong>${p.nome}</strong> <span class="muted">${p.email}${p.attivo ? "" : " · accesso tolto"} · ${p.ultimo_accesso ? `ultimo accesso ${giorno(p.ultimo_accesso)}` : "mai entrato"}</span> <span class="ruoli">${
           p.ruoli.split(",").filter((r) => RUOLI[r]).map((r) => html`<span class="stato">${RUOLI[r]}</span>`)}</span></summary>
         <form method="post" action="/gestione/persone/${p.id}">
           <label>Nome <input name="nome" required maxlength="100" value="${p.nome}"${blocco(p)}></label>
