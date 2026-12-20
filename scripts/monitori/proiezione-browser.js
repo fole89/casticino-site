@@ -141,16 +141,16 @@ function proiezione() {
     stringi();
     sposta();
   }
-  // mesi troppo pieni: prima il carattere più piccolo, poi solo il nome della gita nelle settimane più affollate
+  // mesi troppo pieni: prima il carattere più piccolo, per tutti i mesi insieme (stessa misura dappertutto), poi solo il nome
+  // della gita nelle settimane più affollate
   function stringi() {
-    for (const card of traccia.querySelectorAll(".mese")) {
-      const esce = () => card.scrollHeight > card.clientHeight + 1;
-      card.classList.remove("fitto");
-      card.querySelectorAll(".corta").forEach((w) => w.classList.remove("corta"));
-      if (!esce()) continue;
-      card.classList.add("fitto");
+    const mesi = [...traccia.querySelectorAll(".mese")], esce = (card) => card.scrollHeight > card.clientHeight + 1;
+    for (const card of mesi) { card.classList.remove("fitto"); card.querySelectorAll(".corta").forEach((w) => w.classList.remove("corta")); }
+    if (mesi.some(esce)) for (const card of mesi) card.classList.add("fitto");
+    for (const card of mesi) {
+      if (!esce(card)) continue;
       const piene = [...card.querySelectorAll(".settimana")].sort((a, b) => b.querySelectorAll(".barra").length - a.querySelectorAll(".barra").length);
-      for (const w of piene) { if (!esce()) break; w.classList.add("corta"); }
+      for (const w of piene) { if (!esce(card)) break; w.classList.add("corta"); }
     }
   }
   const sposta = () => { if (traccia) traccia.style.transform = `translateY(${-pos * altezza}px)`; };
