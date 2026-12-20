@@ -152,7 +152,7 @@ function lista(c, righe, f) {
   return html`
     ${moduloFiltri(f, "gite", righe, { cerca: true })}
     <p>${elenco.length === 1 ? "1 gita" : `${elenco.length} gite`}. <a href="${VIA}/gite.xlsx?${parametri(f, "gite")}">Scarica in Excel</a></p>
-    ${elenco.length ? html`<div class="scorre" tabindex="0" role="region" aria-label="Gite"><table class="gite">
+    ${elenco.length ? html`<div class="scorre larga" tabindex="0" role="region" aria-label="Gite"><table class="gite">
       <thead><tr><th scope="col">Data</th><th scope="col">Gita</th><th scope="col">Tipo</th><th scope="col">Gruppi</th><th scope="col">Capigita</th><th scope="col">Difficoltà</th><th scope="col">Iscritti / posti</th><th scope="col">Stato</th></tr></thead>
       <tbody>${elenco.map((x) => html`<tr${annullata(x) ? crudo(' class="annullata"') : ""}><td>${quando(x)}</td><td><a href="${DROPTOUR}${x.id}" rel="noopener">${x.titolo}</a></td>
         <td>${x.tipo || x.sigla}</td><td>${x.gruppi.join(", ")}</td><td>${x.capigita.join(", ")}</td><td>${difficolta(x)}</td><td>${posti(x)}</td><td>${STATI[x.stato] || ""}</td></tr>`)}</tbody>
@@ -216,7 +216,7 @@ async function vistaCapigita(c, righe, f) {
       <label>Stato ${sel("stato", STATI_CAPOGITA.map((s) => [s, s]), stato, ["", "Tutti"])}</label>` })}
     <p class="lead">Per ogni anno, le attività guidate come capogita o co-capogita, senza le annullate.</p>
     <p>${persone.length === 1 ? "1 persona" : `${persone.length} persone`}.</p>
-    <div class="scorre" tabindex="0" role="region" aria-label="Capigita"><table class="totali">
+    <div class="scorre larga" tabindex="0" role="region" aria-label="Capigita"><table class="totali capi">
       <thead><tr><th scope="col">Capogita</th><th scope="col" class="testo">Ruoli</th><th scope="col" class="testo">Stato</th>${anni.map((a) => html`<th scope="col">${a}</th>`)}<th scope="col">Totale</th><th scope="col">Giorni di attività ${quest}</th><th scope="col">In programma</th><th scope="col">Ultima</th></tr></thead>
       <tbody>${persone.map((p) => html`<tr><th scope="row">${p.nome}</th><td class="testo">${ruoli(p)}</td><td class="testo">${statoCapogita(p, ultimo_)}</td>
         ${anni.map((a) => html`<td>${p.anni[a] || ""}</td>`)}<td>${totale(p) || ""}</td><td>${p.giorni[quest] ? numero(p.giorni[quest]) : ""}</td><td>${future(p) || ""}</td><td>${ultimo(p)}</td></tr>`)}</tbody>
@@ -267,6 +267,8 @@ const STILE = `
 .barre .n{font-variant-numeric:tabular-nums}
 table.gite{min-width:1000px;font-size:14px}table.gite td{padding-right:14px}
 .tipi-anni{font-size:15px}.tipi-anni :is(td,th):nth-child(n+2){padding-left:12px}.tipi-anni th[scope=row]{font-size:15px;white-space:nowrap}
+main>.scorre.larga{max-width:none}
+.capi{font-size:15px}.capi :is(td,th):nth-child(n+2){padding-left:12px}.capi th[scope=row]{font-size:15px;white-space:nowrap}
 tr.annullata td{color:var(--muted);text-decoration:line-through}tr.annullata td:last-child{text-decoration:none}
 .totali :is(td,th).testo{width:auto;min-width:9em;text-align:left;font-size:14px;color:var(--ink-2)}`;
 
