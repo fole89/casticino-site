@@ -137,7 +137,8 @@ export async function azzera(env) {
     [900111, "Haute Route Ticino", 45, 48, "SA", ["Attivi"], [1, 9]], [900112, "Arrampicata a Ponte Brolla", 70, 70, "ARR", ["Giovani"], [12]],
   ];
   for (const [id, titolo, dal, al, sigla, gruppi, capi] of GITE) righe.push(riga(env, "programma", {
-    id, titolo, dal: g(dal), al: dal === al ? "" : g(al), sigla, gruppi, capigita: capi.map((x) => P[x].nome), annullata: 0, aggiornata: adesso }));
+    id, titolo, dal: g(dal), al: dal === al ? "" : g(al), sigla, gruppi, capigita: capi.map((x) => P[x].nome), annullata: 0, aggiornata: adesso,
+    ...(dal >= 0 && { iscritti: (id % 7) + 4, posti: id % 2 ? 12 : 0 }) }));
 
   // comande di materiale: una per stato, sulla prossima data d'ordine
   const giorno = prossimaData(g(14));

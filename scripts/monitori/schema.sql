@@ -254,8 +254,11 @@ CREATE TABLE IF NOT EXISTS programma (
   gruppi TEXT NOT NULL DEFAULT '[]', -- JSON
   capigita TEXT NOT NULL DEFAULT '[]',-- JSON: nomi
   annullata INTEGER NOT NULL DEFAULT 0,
-  aggiornata TEXT NOT NULL
+  aggiornata TEXT NOT NULL,
+  iscritti INTEGER,                  -- da Droptour alla copia della notte; solo numeri, nessun nome
+  posti INTEGER                      -- 0 = senza limite
 );
+-- database già creati: ALTER TABLE programma ADD COLUMN iscritti INTEGER; ALTER TABLE programma ADD COLUMN posti INTEGER;
 CREATE INDEX IF NOT EXISTS programma_dal ON programma (dal);
 
 -- promemoria sulle pratiche già spediti (solleciti.js): uno per chiave; si cancellano dopo 24 mesi

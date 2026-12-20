@@ -22,7 +22,7 @@
 
 import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./tasse.js";
 import { mandaSolleciti, CONSERVA_SOLLECITI } from "./solleciti.js";
-import { CONSERVA_PROGRAMMA, paginaMieGite, paginaCapigita } from "./programma.js";
+import { CONSERVA_PROGRAMMA, paginaMieGite, paginaCapigita, prossimeGite } from "./programma.js";
 import { RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
 import { pagamenti } from "./pagamenti.js";
@@ -439,7 +439,7 @@ async function paginaIniziale(c) {
   const insieme = ["Gite", "Formazione"], uniti = insieme.every((x) => gestione.some((t) => t.tema === x));
   const colonne = [...Map.groupBy(gestione, (t) => uniti && insieme.includes(t.tema) ? "Gite e formazione" : t.tema)].map(([tema, g]) => ({ tema, voci: g.flatMap((t) => t.voci) }));
   const scheda = (via, nome, spiega) => html`<li><a href="${via}"><strong>${nome}</strong><span>${spiega}</span></a></li>`;
-  const richiamo = await richiamoProposte(c.env, c.imp);
+  const [richiamo, prossime] = await Promise.all([richiamoProposte(c.env, c.imp), prossimeGite(c.env, io)]);
   return pagina(c, "Inizio", html`
     <h1>Ciao ${io.nome.split(" ")[0]}</h1>
     ${richiamo}
@@ -447,6 +447,7 @@ async function paginaIniziale(c) {
     <section class="piena"><h2>Da fare</h2>
       <ul class="elenco da-fare">${fare.map(([via, n, [uno, molti]]) => html`<li><a href="${via}"><span><span class="numero">${n}</span>${n === 1 ? uno : molti}</span></a></li>`)}</ul>
     </section>` : voci.some((v) => v.attesa) ? html`<p class="lead">Niente in attesa: è tutto fatto.</p>` : ""}
+    ${prossime}
     <section class="piena"><h2>Per te</h2>
       <ul class="schede">${personali(io, c.imp).map(([via, nome, spiega, titolo]) => scheda(via, titolo || nome, spiega))}</ul>
     </section>

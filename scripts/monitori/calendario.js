@@ -5,12 +5,11 @@
 // possa mostrare di nuovo l'indirizzo: apre solo date di gite e di corsi.
 
 import { Errore, html, vai, oggi, piuGiorni, casuale, dataCh } from "./comune.js";
-import { gitePersona, chiave } from "./programma.js";
+import { gitePersona, chiave, DROPTOUR } from "./programma.js";
 import { gite, fatta, termine, mia, vede as vedeQuota } from "./tasse.js";
 import { mieScadenze } from "./formazione.js";
 
 const PASSATO = 365;   // giorni: quanto indietro si mostrano le gite
-const DROPTOUR = "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=";
 
 const indirizzo = (c, gettone) => `${c.url.origin}/calendario/${gettone}.ics`;
 

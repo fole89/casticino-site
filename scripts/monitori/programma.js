@@ -11,6 +11,9 @@ export const chiave = (nome) => nome.normalize("NFD").replace(/\p{M}/gu, "").toL
 export const guidata = (io, capigita) => capigita.some((n) => chiave(n) === chiave(io.nome));
 
 export const giorniGita = (x) => Math.round((Date.parse(x.al || x.dal) - Date.parse(x.dal)) / 864e5) + 1;
+export const DROPTOUR = "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=";
+// «12 iscritti su 15 posti»; posti 0 = senza limite
+export const iscrittiTesto = (x) => x.iscritti == null ? "" : `${x.iscritti === 1 ? "1 iscritto" : `${x.iscritti} iscritti`}${x.posti ? ` su ${x.posti} posti` : ""}`;
 export const quandoGita = (x) => x.al && x.al !== x.dal ? `${dataCh(x.dal)} – ${dataCh(x.al)}` : dataCh(x.dal);
 
 // copia nell'archivio e restituisce le gite del programma così come arrivano
@@ -19,11 +22,11 @@ export async function copiaProgramma(env) {
   const r = await fetch(`${env.SITO}data/gite.json`);
   if (!r.ok) throw new Errore("Il programma delle gite non risponde: riprova più tardi.", 502);
   const tutte = (await r.json()).gite.filter((g) => /^\d+$/.test(g.id));
-  await env.DB.prepare(`INSERT INTO programma (id, titolo, dal, al, sigla, gruppi, capigita, annullata, aggiornata)
+  await env.DB.prepare(`INSERT INTO programma (id, titolo, dal, al, sigla, gruppi, capigita, annullata, aggiornata, iscritti, posti)
     SELECT CAST(value ->> 'id' AS INTEGER), value ->> 'titolo', value ->> 'dal', value ->> 'al', value ->> 'sigla', value -> 'gruppi', value -> 'capigita',
-      value ->> 'stato' = 'annullata', ?2 FROM json_each(?1) WHERE 1
+      value ->> 'stato' = 'annullata', ?2, value ->> 'iscritti', value ->> 'posti' FROM json_each(?1) WHERE 1
     ON CONFLICT (id) DO UPDATE SET titolo = excluded.titolo, dal = excluded.dal, al = excluded.al, sigla = excluded.sigla, gruppi = excluded.gruppi,
-      capigita = excluded.capigita, annullata = excluded.annullata, aggiornata = excluded.aggiornata`).bind(JSON.stringify(tutte), new Date().toISOString()).run();
+      capigita = excluded.capigita, annullata = excluded.annullata, aggiornata = excluded.aggiornata, iscritti = excluded.iscritti, posti = excluded.posti`).bind(JSON.stringify(tutte), new Date().toISOString()).run();
   return tutte;
 }
 
@@ -66,10 +69,21 @@ export async function paginaMieGite(c) {
       return html`
     <section><h2>${anno} <span class="muted">· ${giteTesto(n.gite)}, ${giorniTesto(n.giorni)}</span></h2>
       <ul class="elenco">${righe.map((x) => html`<li><span class="lungo"><strong>${x.titolo}</strong><br><span class="muted">${quandoGita(x)} · ${giorniTesto(x.giorni)}${
-        x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal > oggi() ? "in programma" : ""}</span></li>`)}</ul>
+        x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal >= oggi() ? iscrittiTesto(x) || "in programma" : ""}</span></li>`)}</ul>
     </section>`;
     }) : html`<p class="muted">Nel programma non c’è nessuna gita con il tuo nome come capogita o co-capogita.</p>`}
+    ${anni.length ? html`<p class="muted">Iscritti come su Droptour stanotte; quelli di adesso sono nella pagina della gita su Droptour.</p>` : ""}
     <p><a href="/impostazioni#calendario">Mettile nel calendario del telefono</a></p>`);
+}
+
+// pagina iniziale: le prossime gite della persona, con gli iscritti; niente se non ne ha
+export async function prossimeGite(env, io) {
+  const prossime = (await gitePersona(env, io, oggi())).filter((x) => !x.annullata).slice(0, 3);
+  return prossime.length ? html`
+    <section class="piena"><h2>Le tue prossime gite</h2>
+      <ul class="elenco">${prossime.map((x) => html`<li><span class="lungo"><a href="${DROPTOUR}${x.id}"><strong>${x.titolo}</strong></a><br><span class="muted">${quandoGita(x)}</span></span> <span>${iscrittiTesto(x)}</span></li>`)}</ul>
+      <p class="muted">Iscritti come su Droptour stanotte. <a href="/gite">Tutte le mie gite</a></p>
+    </section>` : "";
 }
 
 // per chi gestisce: gite e giorni di ogni capogita in un anno
