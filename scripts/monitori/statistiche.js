@@ -35,9 +35,9 @@ const ordinate = (m) => [...m].sort((a, b) => b[1] - a[1] || String(a[0]).locale
 function filtri(url, righe) {
   const q = (k, n = 40) => testo(url.searchParams.get(k), n);
   const anni = [...new Set(righe.map((x) => x.anno))].sort().reverse();
-  const quest = oggi().slice(0, 4), a = q("anno", 4);
+  const a = q("anno", 4);
   return {
-    anni, anno: a === "tutti" ? "" : anni.includes(a) ? a : anni.includes(quest) ? quest : anni[0] || quest,
+    anni, anno: a === "tutti" ? "" : anni.includes(a) ? a : anni[0] || oggi().slice(0, 4),   // di base l'ultimo anno con gite
     tipo: q("tipo", 10), gruppo: q("gruppo"), cerca: q("cerca", 60), soccorso: url.searchParams.get("soccorso") === "1",
   };
 }
@@ -60,7 +60,7 @@ function moduloFiltri(f, vista, righe, { anno = true, tutti = true, cerca = fals
     <label>Gruppo ${sel("gruppo", gruppi.map((g) => [g, g]), f.gruppo, ["", "Tutti"])}</label>
     ${cerca ? html`<label>Gita o capogita <input type="search" name="cerca" value="${f.cerca}" maxlength="60"></label>` : ""}
     <label class="spunta"><input type="checkbox" name="soccorso" value="1"${f.soccorso ? crudo(" checked") : ""}> <span>Con il Soccorso</span></label>
-    <button>Mostra</button>
+    <button class="mostra">Mostra</button>
   </form>`;
 }
 
@@ -125,13 +125,12 @@ function andamento(c, righe, f) {
       ${barre("Capigita con almeno una gita, per anno", perAnno((r) => capigitaDi(r).size))}
       ${barre("Annullate per anno", perAnno((r) => r.length ? Math.round(100 * r.filter(annullata).length / r.length) : 0), { formato: (n) => `${n}%` })}
     </div>
-    <section><h2>Tipologie per anno</h2>
-      <div class="scorre" tabindex="0" role="region" aria-label="Tipologie per anno"><table class="totali">
+    <section class="piena"><h2>Tipologie per anno</h2>
+      <div class="scorre" tabindex="0" role="region" aria-label="Tipologie per anno"><table class="totali tipi-anni">
         <thead><tr><th scope="col">Tipo</th>${anni.map((a) => html`<th scope="col">${a}</th>`)}</tr></thead>
         <tbody>${tipi.map((t) => html`<tr><th scope="row">${t}</th>${anni.map((a) => html`<td>${sel.filter((x) => x.anno === a && !annullata(x) && (x.tipo || x.sigla) === t).length || ""}</td>`)}</tr>`)}</tbody>
       </table></div>
-    </section>
-    <p class="muted">L’anno in corso e quelli dopo contano anche le gite non ancora fatte.</p>`;
+    </section>`;
 }
 
 const cercate = (righe, f) => {
@@ -201,9 +200,8 @@ async function vistaCapigita(c, righe, f) {
   persone.sort((p, q) => totale(q) - totale(p) || p.nome.localeCompare(q.nome));
   return html`
     ${moduloFiltri(f, "capigita", righe, { tutti: false })}
-    <p class="lead">Le attività guidate da ogni capogita, anche come co-capogita, negli ultimi ${ANNI_CAPIGITA} anni fino al ${anno}; senza le annullate. Giorni: delle attività del ${anno} già fatte; In programma: quelle del ${anno} non ancora fatte. Ruoli e «Nuovo» dalla pagina Capigita del sito.</p>
     <div class="scorre" tabindex="0" role="region" aria-label="Capigita"><table class="totali">
-      <thead><tr><th scope="col">Capogita</th><th scope="col" class="testo">Ruoli</th><th scope="col" class="testo">Stato</th>${anni.map((a) => html`<th scope="col">${a}</th>`)}<th scope="col">Totale</th><th scope="col">Giorni ${anno}</th><th scope="col">In programma</th><th scope="col">Ultima</th></tr></thead>
+      <thead><tr><th scope="col">Capogita</th><th scope="col" class="testo">Ruoli</th><th scope="col" class="testo">Stato</th>${anni.map((a) => html`<th scope="col">${a}</th>`)}<th scope="col">Totale</th><th scope="col">Giorni di attività ${anno}</th><th scope="col">In programma</th><th scope="col">Ultima</th></tr></thead>
       <tbody>${persone.map((p) => html`<tr><th scope="row">${p.nome}</th><td class="testo">${ruoli(p)}</td><td class="testo">${statoCapogita(p, anno)}</td>
         ${anni.map((a) => html`<td>${p.anni[a] || ""}</td>`)}<td>${totale(p) || ""}</td><td>${p.giorni[anno] ? numero(p.giorni[anno]) : ""}</td><td>${p.future[anno] || ""}</td><td>${ultimo(p)}</td></tr>`)}</tbody>
     </table></div>
@@ -252,8 +250,15 @@ const STILE = `
 .barre .barra{display:block;flex:0 0 auto;width:calc(var(--v)*(100% - 48px));min-width:2px;height:14px;background:var(--ink)}
 .barre .n{font-variant-numeric:tabular-nums}
 table.gite{min-width:1000px;font-size:14px}table.gite td{padding-right:14px}
+.tipi-anni{font-size:15px}.tipi-anni :is(td,th):nth-child(n+2){padding-left:12px}.tipi-anni th[scope=row]{font-size:15px;white-space:nowrap}
 tr.annullata td{color:var(--muted);text-decoration:line-through}tr.annullata td:last-child{text-decoration:none}
 .totali :is(td,th).testo{width:auto;min-width:9em;text-align:left;font-size:14px;color:var(--ink-2)}`;
+
+// l'unico JavaScript della pagina: i filtri si applicano appena cambiano (senza JavaScript resta il pulsante «Mostra»)
+const SCRIPT = `for (const f of document.querySelectorAll("form.filtri")) {
+  f.querySelector(".mostra").style.display = "none";
+  f.addEventListener("change", () => f.requestSubmit());
+}`;
 
 export async function statistiche(c) {
   const { env, url, request } = c;
@@ -268,7 +273,6 @@ export async function statistiche(c) {
     <h1>Statistiche del programma</h1>
     <nav class="sezioni" aria-label="Statistiche">${Object.entries(VISTE).map(([k, [nome]]) => html`
       <a href="${VIA}?${parametri(f, k)}"${k === vista ? crudo(' aria-current="page"') : ""}>${nome}</a>`)}</nav>
-    ${righe.length ? await VISTE[vista][1](c, righe, f) : html`<p class="muted">Nessuna gita nello storico.</p>`}
-    ${righe.length ? html`<p class="muted">Dal programma di Droptour: le gite dal ${f.anni.at(-1)} vengono dalla vecchia dashboard, quelle nuove sono aggiornate ogni notte. Senza il Soccorso, salvo la spunta.</p>` : ""}`,
-    200, { stile: STILE });
+    ${righe.length ? await VISTE[vista][1](c, righe, f) : html`<p class="muted">Nessuna gita nello storico.</p>`}`,
+    200, { stile: STILE, script: SCRIPT });
 }
