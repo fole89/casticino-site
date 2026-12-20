@@ -1,46 +1,6 @@
 {
  "gite": [
   {
-   "id": "2239",
-   "titolo": "Giovani: OG, Junior - Tecnica sci e valanghe",
-   "link": "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=2239",
-   "dal": "2026-12-19",
-   "al": "",
-   "tipo": "Corso di formazione",
-   "sigla": "COR",
-   "gruppi": [
-    "Giovani"
-   ],
-   "capigita": [
-    "Niccolò Galliani",
-    "Marco Buck"
-   ],
-   "cond": "A",
-   "tecn": "PD",
-   "descrizione": "Giornata di tecnica di sci & valanghe in pista e fuori pista; l'obiettivo è quello di togliere la ruggine dell'estate e migliorare in vista delle uscite di sci alpinismo.",
-   "iscrizione": true,
-   "iscrizione_dal": "2026-10-01",
-   "iscrizione_al": "2026-12-06",
-   "modalita": "",
-   "iscritti": 5,
-   "posti": 15,
-   "stato": "",
-   "scheda": [
-    [
-     "Esigenze",
-     "Cond. A (poco impegnativo)\nTecn. PD (Poco difficile)"
-    ],
-    [
-     "Costi",
-     "Skipass a carico dei partecipanti"
-    ],
-    [
-     "Percorso / Dettagli",
-     "Giornata di tecnica di sci &amp; valanghe in pista e fuori pista; l&#x27;obiettivo è quello di togliere la ruggine dell&#x27;estate e migliorare in vista delle uscite di sci alpinismo."
-    ]
-   ]
-  },
-  {
    "id": "2375",
    "titolo": "Befani al Valserhorn (Ostgipfel) 2799 m - GR",
    "link": "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=2375",
@@ -63,7 +23,7 @@
    "iscrizione_dal": "2026-11-01",
    "iscrizione_al": "",
    "modalita": "",
-   "iscritti": 20,
+   "iscritti": 26,
    "posti": 32,
    "stato": "",
    "scheda": [
@@ -7853,13 +7813,13 @@
    ],
    "cond": "C",
    "tecn": "D+",
-   "descrizione": "Primo giorno salita alla capanna e arrampicata nei pressi della capanna Secondo giorno E-Rippe Ostgrat D+ 5b h.4 di salita 530 m Lunga cresta alpina con difficoltà costanti tra 4 e 5 grado",
+   "descrizione": "Primo giorno: salita alla capanna e arrampicata nei pressi della capanna. Secondo giorno: E-Rippe Ostgrat D+ 5b h.4 di salita 530 m Lunga cresta alpina con difficoltà costanti tra 4 e 5 grado Terzo giorno: via lunga secondo condizioni del gruppo.",
    "iscrizione": true,
    "iscrizione_dal": "2027-05-01",
    "iscrizione_al": "",
    "modalita": "specificare gite realizzate negli ultimi due anni",
    "iscritti": 0,
-   "posti": 6,
+   "posti": 8,
    "stato": "",
    "scheda": [
     [
@@ -7868,7 +7828,7 @@
     ],
     [
      "Tempo della gita, salita/discesa",
-     "+600m alla capanna"
+     "+600m alla capanna\n\n+\\- 530m Wiwannihorn"
     ],
     [
      "Alloggio / Ristorazione",
@@ -7876,15 +7836,15 @@
     ],
     [
      "Costi",
-     "CHF 72.- CHF"
+     "CHF 200.- CHF"
     ],
     [
      "Percorso / Dettagli",
-     "Primo giorno salita alla capanna e arrampicata nei pressi della capanna\n\nSecondo giorno E-Rippe Ostgrat\nD+ 5b h.4 di salita 530 m\nLunga cresta alpina con difficoltà costanti tra 4 e 5 grado"
+     "Primo giorno: salita alla capanna e arrampicata nei pressi della capanna.\n\nSecondo giorno: E-Rippe Ostgrat\nD+ 5b h.4 di salita 530 m\nLunga cresta alpina con difficoltà costanti tra 4 e 5 grado\n\nTerzo giorno: via lunga secondo condizioni del gruppo."
     ],
     [
      "Informazione supplementare",
-     "Ritrovo a Visp e salita in macchina fino al Fuxtritt. Strada a pagamento Da li in un oretta abbondante si sale alla capanna Wiwanni (+600m di dislivello)"
+     "Ritrovo a Visp e salita in macchina fino al Fuxtritt. Strada a pagamento Da li in un oretta abbondante si sale alla capanna Wiwanni (+600m di dislivello).\n\nWiwannihorn Ostgrat\n\nVia lunga nella zona della capanna Wiwanni."
     ],
     [
      "Equipaggiamento",
