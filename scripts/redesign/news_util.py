@@ -113,6 +113,8 @@ def _inline(t):
 
 
 def md_html(testo):
+    # via i caratteri di controllo: «\x01javascript:» passerebbe per un link relativo (il browser lo scarta) e \x00 è il segnaposto di _inline()
+    testo = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", testo)
     righe = testo.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     out, par, i = [], [], 0
 

@@ -30,7 +30,8 @@ function inLinea(t, foto) {
 }
 
 export function markdown(testo, foto = () => null) {
-  const righe = testo.replace(/\r\n?/g, "\n").split("\n"), out = [];
+  // via i caratteri di controllo, come in md_html(): «\x01javascript:» passerebbe per un link relativo e \x00 è il segnaposto
+  const righe = testo.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "").replace(/\r\n?/g, "\n").split("\n"), out = [];
   let par = [], i = 0;
   const chiudi = () => {
     const blocco = par.join("\n").trim();
