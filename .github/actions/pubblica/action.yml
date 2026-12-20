@@ -37,6 +37,10 @@ runs:
         DEEPL_KEY: ${{ inputs.deepl }}
       run: python scripts/traduci.py
 
+    - name: Prova il filtro dei link nel Markdown (se fallisce non si pubblica)
+      shell: bash
+      run: python scripts/prova_markdown.py
+
     - name: Rigenera tutte le pagine
       shell: bash
       run: python scripts/redesign/pages.py > /dev/null
