@@ -184,7 +184,7 @@ async function paginaModulo(c, d, id = null, errore = "") {
   const nuova = !id, primo = `${s.anno}-01-01`, limiti = nuova ? html` min="${primo}" max="${s.anno}-12-31"` : "";
   const v = (k) => d[k] ?? (!nuova ? "" : k === "capogita" ? io.nome : k === "data_inizio" || k === "data_fine" ? primo : "");
   const gruppi = d.gruppi || [];
-  const obbl = (k) => html`<span data-obbligo="${k}"> *</span>`;
+  const obbl = (testo, k) => html`<span>${testo}<span data-obbligo="${k}"> *</span></span>`;
   return pagina(c, id ? "Modifica la gita" : "Proponi una gita", html`
     <h1>${id ? "Modifica la gita" : "Proponi una gita"}</h1>
     <p class="muted">I campi con * sono obbligatori.${gestisce(io) ? "" : " Finché l’inserimento è aperto puoi correggere o eliminare la gita da «Le mie proposte»."}</p>
@@ -200,24 +200,22 @@ async function paginaModulo(c, d, id = null, errore = "") {
         <label>Data inizio * <input type="date" name="data_inizio" required${limiti} value="${v("data_inizio")}"></label>
         <label>Data fine * <input type="date" name="data_fine" required${nuova ? html` min="${primo}"` : ""} value="${v("data_fine")}"></label>
       </div>
-      <p class="nota">La data fine segue la data inizio: per una gita di più giorni spostala dopo.</p>
       <label>Data alternativa * <input type="date" name="data_alternativa" required${nuova ? html` min="${primo}"` : ""} value="${v("data_alternativa")}"></label>
       <fieldset class="scegli"><legend>Gruppo *</legend>${GRUPPI.map((x) => html`
         <label class="spunta"><input type="checkbox" name="gruppi" value="${x}"${gruppi.includes(x) ? crudo(" checked") : ""}> <span>${x}</span></label>`)}</fieldset>
       <label>Tipologia * <select name="tipologia" required><option value="">Scegli…</option>${Object.entries(TIPOLOGIE).map(([k, [nome]]) => html`
         <option value="${k}"${v("tipologia") === k ? crudo(" selected") : ""}>${k} (${nome})</option>`)}</select></label>
-      <label>Difficoltà${obbl("difficolta")} <select name="difficolta" data-scale="${JSON.stringify(DIFFICOLTA)}" data-valore="${v("difficolta")}"><option value="">Scegli…</option>${
+      <label>${obbl("Difficoltà", "difficolta")} <select name="difficolta" data-scale="${JSON.stringify(DIFFICOLTA)}" data-valore="${v("difficolta")}"><option value="">Scegli…</option>${
         Object.entries(DIFFICOLTA).filter(([, a]) => a.length).map(([k, a]) => html`<optgroup label="${k}">${a.map((x) => html`<option value="${x}"${v("difficolta") === x ? crudo(" selected") : ""}>${x}</option>`)}</optgroup>`)}</select></label>
-      <label>Condizione fisica${obbl("condizione")} <select name="condizione"><option value="">Non specificata</option>${Object.entries(CONDIZIONE).map(([k, t]) => html`
+      <label>${obbl("Condizione fisica", "condizione")} <select name="condizione"><option value="">Non specificata</option>${Object.entries(CONDIZIONE).map(([k, t]) => html`
         <option value="${k}"${v("condizione") === k ? crudo(" selected") : ""}>${t}</option>`)}</select></label>
       <div class="coppia">
         <label>Guida <input name="guida" maxlength="100" value="${v("guida")}"></label>
-        <label>Numero partecipanti${obbl("numero_partecipanti")} <input type="number" name="numero_partecipanti" min="1" step="1" inputmode="numeric" value="${v("numero_partecipanti")}"></label>
+        <label>${obbl("Numero partecipanti", "numero_partecipanti")} <input type="number" name="numero_partecipanti" min="1" step="1" inputmode="numeric" value="${v("numero_partecipanti")}"></label>
       </div>
-      <label>Descrizione itinerario e materiale${obbl("descrizione")} <textarea name="descrizione" rows="5" maxlength="${MAX.descrizione}">${v("descrizione")}</textarea></label>
+      <label>${obbl("Descrizione itinerario e materiale", "descrizione")} <textarea name="descrizione" rows="5" maxlength="${MAX.descrizione}">${v("descrizione")}</textarea></label>
       <label>Alloggio, capanna e costi <textarea name="alloggio" rows="3" maxlength="${MAX.alloggio}">${v("alloggio")}</textarea></label>
       <label>Orario e luogo di ritrovo <input name="ritrovo" maxlength="${MAX.ritrovo}" value="${v("ritrovo")}"></label>
-      <p class="muted">Difficoltà, condizione fisica, numero di partecipanti e descrizione sono obbligatori per tutte le tipologie tranne gli eventi.</p>
       <button class="primario">${id ? "Salva le modifiche" : "Inserisci la gita"}</button> <a href="/proposte">Annulla</a>
     </form>`, errore ? 400 : 200, { script: SCRIPT });
 }
