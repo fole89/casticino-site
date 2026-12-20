@@ -22,14 +22,14 @@
 
 import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./tasse.js";
 import { mandaSolleciti, CONSERVA_SOLLECITI } from "./solleciti.js";
-import { CONSERVA_PROGRAMMA, paginaMieGite, paginaCapigita, prossimeGite } from "./programma.js";
+import { CONSERVA_PROGRAMMA, paginaMieGite, prossimeGite } from "./programma.js";
 import { RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
 import { pagamenti } from "./pagamenti.js";
 import { calendarioIcs } from "./calendario.js";
 import { preferenze } from "./preferenze.js";
 import { proposte, gestioneProgramma, richiamoProposte } from "./proposte.js";
-import { statistiche } from "./statistiche.js";
+import { statistiche, RUOLI_STATISTICHE } from "./statistiche.js";
 import { idee, gestioneIdee, CONSERVA_IDEE } from "./idee.js";
 import { avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso } from "./impostazioni.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
@@ -198,7 +198,7 @@ async function instrada(c) {
   if (via === "/calendario") return vai("/impostazioni#calendario");   // la pagina di prima
   if (via === "/proposte" || via.startsWith("/proposte/")) return proposte(c);
   if (via === "/gestione/statistiche" || via.startsWith("/gestione/statistiche/")) {
-    if (!haRuolo(c.io, "programma")) throw new Errore("Questa pagina è riservata a chi gestisce il programma gite.", 403);
+    if (!RUOLI_STATISTICHE.some((r) => haRuolo(c.io, r))) throw new Errore("Questa pagina è riservata a chi gestisce.", 403);
     return statistiche(c);
   }
   if (via.startsWith("/gestione/programma/statistiche")) return vai(`/gestione/statistiche${via.slice(31)}${c.url.search}`);   // il primo indirizzo
@@ -207,10 +207,7 @@ async function instrada(c) {
     return gestioneProgramma(c);
   }
   if (via === "/idee") return idee(c);
-  if (via === "/gestione/capigita" && metodo === "GET") {
-    if (!["amministrazione", "formazione", "rimborsi"].some((r) => haRuolo(c.io, r))) throw new Errore("Questa pagina è riservata a chi gestisce.", 403);
-    return paginaCapigita(c);
-  }
+  if (via === "/gestione/capigita") return vai(`/gestione/statistiche?vista=capigita${c.url.searchParams.get("anno") ? `&anno=${encodeURIComponent(c.url.searchParams.get("anno"))}` : ""}`);   // la pagina di prima
   if (via === "/gestione/pagamenti") {
     if (!haRuolo(c.io, "cassiere")) throw new Errore("Questa pagina è riservata al cassiere.", 403);
     return pagamenti(c);

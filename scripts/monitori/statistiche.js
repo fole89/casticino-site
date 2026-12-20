@@ -1,4 +1,4 @@
-// Area riservata: statistiche del programma gite (Gestione › Gite › Statistiche, ruolo «programma»).
+// Area riservata: statistiche del programma gite (Gestione › Gite › Statistiche, ruoli in RUOLI_STATISTICHE).
 // Rifà la vecchia dashboard (fole89.github.io/CAS) senza dati personali: solo le gite e i nomi dei capigita.
 // I dati sono nella tabella storico_gite: le gite 2017–2027 importate una volta dalla vecchia dashboard, poi ogni notte
 // copiaProgramma() (programma.js) aggiunge e aggiorna quelle di Droptour. Non si cancellano: servono gli anni passati.
@@ -10,6 +10,8 @@ import { capigitaSito } from "./proposte.js";
 import { xlsx } from "./xlsx.js";
 
 const VIA = "/gestione/statistiche";
+// chi le vede: chi fa il programma e chi segue capigita, formazione e rimborsi (giorni di gita per le regole dei rimborsi)
+export const RUOLI_STATISTICHE = ["programma", "amministrazione", "formazione", "rimborsi"];
 const ANNI_CAPIGITA = 6;             // colonne della vista Capigita: l'anno scelto e i 5 prima
 const INATTIVO = 3;                  // anni senza gite (l'anno scelto compreso) per contare come inattivo
 const NON_GUIDANO = ["aiuto", "soccorso"];   // ruoli di capigita.json che da soli non chiedono di guidare gite
@@ -167,13 +169,16 @@ async function capigitaPerAnno(env, sel) {
   const elenco = await capigitaSito(env), persone = new Map();
   const persona = (nome) => {
     const k = chiave(nome);
-    if (!persone.has(k)) persone.set(k, { nome, ruoli: null, dal: "", anni: {} });
+    if (!persone.has(k)) persone.set(k, { nome, ruoli: null, dal: "", anni: {}, giorni: {}, future: {} });
     return persone.get(k);
   };
   for (const p of elenco) Object.assign(persona(p.nome), { nome: p.nome, ruoli: p.ruoli || [], dal: String(p.dal || "") });
   for (const x of sel.filter((y) => !annullata(y))) for (const n of new Set(x.capigita.map((y) => y.trim()).filter(Boolean))) {
     const p = persona(n);
     p.anni[x.anno] = (p.anni[x.anno] || 0) + 1;
+    // fatte (iniziate entro oggi): i giorni; non ancora: in programma
+    if (x.dal <= oggi()) p.giorni[x.anno] = (p.giorni[x.anno] || 0) + x.giorni;
+    else p.future[x.anno] = (p.future[x.anno] || 0) + 1;
   }
   return [...persone.values()];
 }
@@ -196,11 +201,11 @@ async function vistaCapigita(c, righe, f) {
   persone.sort((p, q) => totale(q) - totale(p) || p.nome.localeCompare(q.nome));
   return html`
     ${moduloFiltri(f, "capigita", righe, { tutti: false })}
-    <p class="lead">Le attività guidate da ogni capogita, anche come co-capogita, negli ultimi ${ANNI_CAPIGITA} anni fino al ${anno}; senza le annullate. Ruoli e «Nuovo» dalla pagina Capigita del sito.</p>
+    <p class="lead">Le attività guidate da ogni capogita, anche come co-capogita, negli ultimi ${ANNI_CAPIGITA} anni fino al ${anno}; senza le annullate. Giorni: delle attività del ${anno} già fatte; In programma: quelle del ${anno} non ancora fatte. Ruoli e «Nuovo» dalla pagina Capigita del sito.</p>
     <div class="scorre" tabindex="0" role="region" aria-label="Capigita"><table class="totali">
-      <thead><tr><th scope="col">Capogita</th><th scope="col" class="testo">Ruoli</th><th scope="col" class="testo">Stato</th>${anni.map((a) => html`<th scope="col">${a}</th>`)}<th scope="col">Totale</th><th scope="col">Ultima</th></tr></thead>
+      <thead><tr><th scope="col">Capogita</th><th scope="col" class="testo">Ruoli</th><th scope="col" class="testo">Stato</th>${anni.map((a) => html`<th scope="col">${a}</th>`)}<th scope="col">Totale</th><th scope="col">Giorni ${anno}</th><th scope="col">In programma</th><th scope="col">Ultima</th></tr></thead>
       <tbody>${persone.map((p) => html`<tr><th scope="row">${p.nome}</th><td class="testo">${ruoli(p)}</td><td class="testo">${statoCapogita(p, anno)}</td>
-        ${anni.map((a) => html`<td>${p.anni[a] || ""}</td>`)}<td>${totale(p) || ""}</td><td>${ultimo(p)}</td></tr>`)}</tbody>
+        ${anni.map((a) => html`<td>${p.anni[a] || ""}</td>`)}<td>${totale(p) || ""}</td><td>${p.giorni[anno] ? numero(p.giorni[anno]) : ""}</td><td>${p.future[anno] || ""}</td><td>${ultimo(p)}</td></tr>`)}</tbody>
     </table></div>
     <p class="muted">«Non in elenco»: ha guidato gite ma non è nella pagina Capigita del sito. Nuovo: capogita dal ${+anno - 1} o dopo. Inattivo: nessuna attività dal ${+anno - INATTIVO + 1} al ${anno}.</p>`;
 }

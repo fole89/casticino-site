@@ -60,7 +60,6 @@ export async function gitaProgramma(env, id) {
 
 // ------------------------------------------------------------------ pagine
 
-const ARCHIVIO_DAL = "19.12.2026";   // prima gita copiata: quelle di prima Droptour non le dà più
 const giorniTesto = (n) => n === 1 ? "1 giorno" : `${n} giorni`;
 const giteTesto = (n) => n === 1 ? "1 gita" : `${n} gite`;
 const tutte = async (env) => (await env.DB.prepare("SELECT * FROM programma ORDER BY dal DESC, id DESC").all()).results.map(leggi);
@@ -101,26 +100,3 @@ export async function prossimeGite(env, io) {
     </section>` : "";
 }
 
-// per chi gestisce: gite e giorni di ogni capogita in un anno
-export async function paginaCapigita(c) {
-  const { env, url } = c, righe = await tutte(env), anni = [...new Set(righe.map((x) => x.dal.slice(0, 4)))].sort().reverse();
-  const anno = anni.includes(url.searchParams.get("anno")) ? url.searchParams.get("anno") : anni.includes(oggi().slice(0, 4)) ? oggi().slice(0, 4) : anni[0];
-  const persone = new Map();
-  for (const x of righe.filter((y) => y.dal.startsWith(anno))) for (const nome of x.capigita) {
-    const k = chiave(nome);
-    if (!persone.has(k)) persone.set(k, { nome, gite: [] });
-    persone.get(k).gite.push(x);
-  }
-  const tabella = [...persone.values()].map((p) => ({ ...p, ...conta(p.gite), future: p.gite.filter((x) => !x.annullata && x.dal > oggi()).length }))
-    .sort((p, q) => q.giorni - p.giorni || q.gite - p.gite || p.nome.localeCompare(q.nome));
-  return pagina(c, "Gite dei capigita", html`
-    <h1>Gite dei capigita</h1>
-    <p class="lead">Quante gite del programma ha guidato ogni capogita, anche come co-capogita. Contano quelle già fatte e non annullate.</p>
-    ${anni.length > 1 ? html`<form method="get" action="/gestione/capigita"><label>Anno <select name="anno">${anni.map((a) => html`<option${a === anno ? crudo(" selected") : ""}>${a}</option>`)}</select></label><button>Mostra</button></form>` : ""}
-    ${tabella.length ? html`
-    <div class="scorre" tabindex="0" role="region" aria-label="Capigita"><table class="totali">
-      <thead><tr><th scope="col">Capogita</th><th scope="col">Gite fatte</th><th scope="col">Giorni</th><th scope="col">In programma</th></tr></thead>
-      <tbody>${tabella.map((p) => html`<tr><th scope="row">${p.nome}</th><td>${p.gite}</td><td>${p.giorni}</td><td>${p.future || ""}</td></tr>`)}</tbody>
-    </table></div>` : html`<p class="muted">Nessuna gita ${anno ? `nel ${anno}` : "nell’archivio"}.</p>`}
-    <p class="muted">Dal programma di Droptour; l’archivio comincia il ${ARCHIVIO_DAL}. Le gite annullate non contano.</p>`);
-}
