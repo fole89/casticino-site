@@ -415,7 +415,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F0F2F0;color:#121816;
 .nomi span{text-align:center;font-size:clamp(11px,.88vw,16px);font-weight:700;color:#5B6661;padding:0 0 2px}
 .settimane{flex:1;min-height:0;display:grid;grid-auto-rows:auto;align-content:stretch}
 .settimana{display:flex;flex-direction:column;border-bottom:1px solid rgba(18,24,22,.1)}
-.giorno{height:clamp(17px,2.7vh,30px);padding:1px 4px;margin:0 1px 0 0;background:#F0F2F0;font-size:clamp(11px,.94vw,17px);font-weight:700;color:#36403C;line-height:1.3}
+.giorno{height:clamp(17px,2.7vh,30px);padding:1px 4px;margin:0 1px 0 0;background:#DCE1DD;font-size:clamp(11px,.94vw,17px);font-weight:700;color:#36403C;line-height:1.3}
 .giorno.fuori{background:transparent;color:transparent}
 .barre{flex:none;grid-auto-rows:minmax(clamp(20px,3.5vh,38px),auto);align-content:start;overflow:hidden}
 .barra{display:flex;flex-direction:column;justify-content:center;min-width:0;margin:1px 2px;padding:2px 6px;border-radius:5px;background:var(--colore);color:#fff;text-decoration:none;font-size:clamp(12px,1vw,20px);font-weight:650;line-height:1.12;overflow:hidden}
