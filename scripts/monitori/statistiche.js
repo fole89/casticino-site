@@ -46,7 +46,7 @@ function filtri(url, righe) {
 
 // le gite che passano i filtri; conAnno false: tutti gli anni (andamento, capigita)
 const scelte = (righe, f, conAnno = true) => righe.filter((x) => (f.soccorso || !soccorso(x)) && (!conAnno || !f.anno || x.anno === f.anno)
-  && (!f.tipo || x.sigla === f.tipo) && (!f.gruppo || x.gruppi.includes(f.gruppo)));
+  && (!f.tipo || x.sigla === f.tipo) && (!f.gruppo || x.gruppi.includes(f.gruppo) || x.gruppi.includes("Tutti")));   // come sul sito (gite.js)
 
 const parametri = (f, vista, altro = {}) => new URLSearchParams(Object.entries({ vista, anno: f.anno || "tutti", tipo: f.tipo, gruppo: f.gruppo,
   soccorso: f.soccorso ? "1" : "", cerca: f.cerca, ...altro }).filter(([, v]) => v)).toString();
@@ -57,7 +57,7 @@ const sel = (nome, voci, v, primo) => html`<select name="${nome}">${primo ? html
 // altri: filtri propri della vista (Capigita: ruolo e stato al posto di anno, tipo e gruppo)
 function moduloFiltri(f, vista, righe, { anno = true, tutti = true, cerca = false, altri = null } = {}) {
   const tipi = altri ? [] : ordinate(conta(righe, (x) => x.sigla)).map(([s]) => [s, righe.find((x) => x.sigla === s).tipo || s]).sort((a, b) => a[1].localeCompare(b[1]));
-  const gruppi = altri ? [] : [...conta(righe, (x) => x.gruppi).keys()].sort();
+  const gruppi = altri ? [] : [...conta(righe, (x) => x.gruppi).keys()].filter((g) => g !== "Tutti").sort();   // «Tutti» di Droptour: aperte a tutti i gruppi
   return html`<form class="filtri" method="get" action="${VIA}"><input type="hidden" name="vista" value="${vista}">
     ${anno ? html`<label>Anno ${sel("anno", f.anni.map((a) => [a, a]), f.anno, tutti ? ["tutti", "Tutti gli anni"] : null)}</label>` : ""}
     ${altri || html`<label>Tipo ${sel("tipo", tipi, f.tipo, ["", "Tutti"])}</label>
