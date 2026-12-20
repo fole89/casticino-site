@@ -82,12 +82,12 @@ export async function paginaMieGite(c) {
     <p><a href="/impostazioni#calendario">Mettile nel calendario del telefono</a></p>`);
 }
 
-// pagina iniziale: le prossime gite della persona, con gli iscritti; niente se non ne ha
+// pagina iniziale: le prossime gite della persona, anche annullate, con gli iscritti; niente se non ne ha
 export async function prossimeGite(env, io) {
-  const prossime = (await gitePersona(env, io, oggi())).filter((x) => !x.annullata).slice(0, 3);
+  const prossime = (await gitePersona(env, io, oggi())).slice(0, 3);
   return prossime.length ? html`
     <section class="piena"><h2>Le tue prossime gite</h2>
-      <ul class="elenco">${prossime.map((x) => html`<li><span class="lungo"><a href="${DROPTOUR}${x.id}"><strong>${x.titolo}</strong></a><br><span class="muted">${quandoGita(x)}</span></span> <span>${iscrittiTesto(x)}</span></li>`)}</ul>
+      <ul class="elenco">${prossime.map((x) => html`<li><span class="lungo"><a href="${DROPTOUR}${x.id}"><strong>${x.titolo}</strong></a><br><span class="muted">${quandoGita(x)}</span></span> <span${x.annullata ? crudo(' class="muted"') : ""}>${x.annullata ? "annullata" : iscrittiTesto(x)}</span></li>`)}</ul>
       <p><a href="/gite">Tutte le mie gite</a></p>
     </section>` : "";
 }
