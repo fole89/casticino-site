@@ -51,15 +51,17 @@ const scelte = (righe, f, conAnno = true) => righe.filter((x) => (f.soccorso || 
 const parametri = (f, vista, altro = {}) => new URLSearchParams(Object.entries({ vista, anno: f.anno || "tutti", tipo: f.tipo, gruppo: f.gruppo,
   soccorso: f.soccorso ? "1" : "", cerca: f.cerca, ...altro }).filter(([, v]) => v)).toString();
 
-function moduloFiltri(f, vista, righe, { anno = true, tutti = true, cerca = false } = {}) {
-  const tipi = ordinate(conta(righe, (x) => x.sigla)).map(([s]) => [s, righe.find((x) => x.sigla === s).tipo || s]).sort((a, b) => a[1].localeCompare(b[1]));
-  const gruppi = [...conta(righe, (x) => x.gruppi).keys()].sort();
-  const sel = (nome, voci, v, primo) => html`<select name="${nome}">${primo ? html`<option value="${primo[0]}">${primo[1]}</option>` : ""}${voci.map(([k, t]) => html`
+const sel = (nome, voci, v, primo) => html`<select name="${nome}">${primo ? html`<option value="${primo[0]}">${primo[1]}</option>` : ""}${voci.map(([k, t]) => html`
     <option value="${k}"${k === v ? crudo(" selected") : ""}>${t}</option>`)}</select>`;
+
+// altri: filtri propri della vista (Capigita: ruolo e stato al posto di anno, tipo e gruppo)
+function moduloFiltri(f, vista, righe, { anno = true, tutti = true, cerca = false, altri = null } = {}) {
+  const tipi = altri ? [] : ordinate(conta(righe, (x) => x.sigla)).map(([s]) => [s, righe.find((x) => x.sigla === s).tipo || s]).sort((a, b) => a[1].localeCompare(b[1]));
+  const gruppi = altri ? [] : [...conta(righe, (x) => x.gruppi).keys()].sort();
   return html`<form class="filtri" method="get" action="${VIA}"><input type="hidden" name="vista" value="${vista}">
     ${anno ? html`<label>Anno ${sel("anno", f.anni.map((a) => [a, a]), f.anno, tutti ? ["tutti", "Tutti gli anni"] : null)}</label>` : ""}
-    <label>Tipo ${sel("tipo", tipi, f.tipo, ["", "Tutti"])}</label>
-    <label>Gruppo ${sel("gruppo", gruppi.map((g) => [g, g]), f.gruppo, ["", "Tutti"])}</label>
+    ${altri || html`<label>Tipo ${sel("tipo", tipi, f.tipo, ["", "Tutti"])}</label>
+    <label>Gruppo ${sel("gruppo", gruppi.map((g) => [g, g]), f.gruppo, ["", "Tutti"])}</label>`}
     ${cerca ? html`<label>Gita o capogita <input type="search" name="cerca" value="${f.cerca}" maxlength="60"></label>` : ""}
     <label class="spunta"><input type="checkbox" name="soccorso" value="1"${f.soccorso ? crudo(" checked") : ""}> <span>Con il Soccorso</span></label>
     <button class="mostra">Mostra</button>
@@ -197,19 +199,29 @@ function statoCapogita(p, anno) {
   return ultimo(p) && +ultimo(p) >= +anno - INATTIVO + 1 ? "Attivo" : `Inattivo da ${INATTIVO}+ anni`;
 }
 
+const STATI_CAPOGITA = ["Nuovo", "Attivo", `Inattivo da ${INATTIVO}+ anni`];
+
+// sempre gli ultimi anni del programma, tutti i tipi e gruppi; si filtra per ruolo e stato
 async function vistaCapigita(c, righe, f) {
-  const anno = f.anno || f.anni[0], anni = Array.from({ length: ANNI_CAPIGITA }, (_, i) => String(+anno - ANNI_CAPIGITA + 1 + i));
-  const persone = (await capigitaPerAnno(c.env, scelte(righe, f, false))).filter((p) => inElenco(p) || anni.some((a) => p.anni[a]));
-  const totale = (p) => anni.reduce((s, a) => s + (p.anni[a] || 0), 0);
+  const ultimo_ = f.anni[0], anni = Array.from({ length: ANNI_CAPIGITA }, (_, i) => String(+ultimo_ - ANNI_CAPIGITA + 1 + i));
+  const quest = oggi().slice(0, 4), ruolo = testo(c.url.searchParams.get("ruolo"), 20), stato = testo(c.url.searchParams.get("stato"), 30);
+  const tutte = scelte(righe, { ...f, anno: "", tipo: "", gruppo: "" }, false);
+  const persone = (await capigitaPerAnno(c.env, tutte)).filter((p) => (inElenco(p) || anni.some((a) => p.anni[a]))
+    && (!ruolo || (inElenco(p) ? p.ruoli : ["aiuto"]).includes(ruolo)) && (!stato || statoCapogita(p, ultimo_) === stato));
+  const totale = (p) => anni.reduce((s, a) => s + (p.anni[a] || 0), 0), future = (p) => Object.values(p.future).reduce((s, n) => s + n, 0);
   persone.sort((p, q) => totale(q) - totale(p) || p.nome.localeCompare(q.nome));
   return html`
-    ${moduloFiltri(f, "capigita", righe, { tutti: false })}
+    ${moduloFiltri(f, "capigita", righe, { anno: false, altri: html`
+      <label>Ruolo ${sel("ruolo", Object.entries(RUOLI), ruolo, ["", "Tutti"])}</label>
+      <label>Stato ${sel("stato", STATI_CAPOGITA.map((s) => [s, s]), stato, ["", "Tutti"])}</label>` })}
+    <p class="lead">Per ogni anno, le attività guidate come capogita o co-capogita, senza le annullate. Giorni di attività: i giorni delle attività del ${quest} già fatte. In programma: le attività non ancora fatte.</p>
+    <p>${persone.length === 1 ? "1 persona" : `${persone.length} persone`}.</p>
     <div class="scorre" tabindex="0" role="region" aria-label="Capigita"><table class="totali">
-      <thead><tr><th scope="col">Capogita</th><th scope="col" class="testo">Ruoli</th><th scope="col" class="testo">Stato</th>${anni.map((a) => html`<th scope="col">${a}</th>`)}<th scope="col">Totale</th><th scope="col">Giorni di attività ${anno}</th><th scope="col">In programma</th><th scope="col">Ultima</th></tr></thead>
-      <tbody>${persone.map((p) => html`<tr><th scope="row">${p.nome}</th><td class="testo">${ruoli(p)}</td><td class="testo">${statoCapogita(p, anno)}</td>
-        ${anni.map((a) => html`<td>${p.anni[a] || ""}</td>`)}<td>${totale(p) || ""}</td><td>${p.giorni[anno] ? numero(p.giorni[anno]) : ""}</td><td>${p.future[anno] || ""}</td><td>${ultimo(p)}</td></tr>`)}</tbody>
+      <thead><tr><th scope="col">Capogita</th><th scope="col" class="testo">Ruoli</th><th scope="col" class="testo">Stato</th>${anni.map((a) => html`<th scope="col">${a}</th>`)}<th scope="col">Totale</th><th scope="col">Giorni di attività ${quest}</th><th scope="col">In programma</th><th scope="col">Ultima</th></tr></thead>
+      <tbody>${persone.map((p) => html`<tr><th scope="row">${p.nome}</th><td class="testo">${ruoli(p)}</td><td class="testo">${statoCapogita(p, ultimo_)}</td>
+        ${anni.map((a) => html`<td>${p.anni[a] || ""}</td>`)}<td>${totale(p) || ""}</td><td>${p.giorni[quest] ? numero(p.giorni[quest]) : ""}</td><td>${future(p) || ""}</td><td>${ultimo(p)}</td></tr>`)}</tbody>
     </table></div>
-    <p class="muted">Aiuto capogita: ha guidato attività ma non è nella pagina Capigita del sito. Nuovo: capogita dal ${+anno - 1} o dopo. Inattivo: nessuna attività dal ${+anno - INATTIVO + 1} al ${anno}.</p>`;
+    <p class="muted">Aiuto capogita: ha guidato attività ma non è nella pagina Capigita del sito. Nuovo: capogita dal ${+ultimo_ - 1} o dopo. Inattivo: nessuna attività dal ${+ultimo_ - INATTIVO + 1} al ${ultimo_}.</p>`;
 }
 
 async function daSeguire(c, righe, f) {
