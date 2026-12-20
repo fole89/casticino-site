@@ -417,7 +417,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F0F2F0;color:#121816;
 .settimana{display:flex;flex-direction:column;border-bottom:1px solid rgba(18,24,22,.1)}
 .giorno{height:clamp(14px,2.2vh,24px);padding:1px 4px;margin:0 1px 0 0;background:#F0F2F0;font-size:clamp(9px,.75vw,14px);font-weight:700;color:#36403C;line-height:1.3}
 .giorno.fuori{background:transparent;color:transparent}
-.giorno small{float:right;font-size:inherit;background:#E2E6E2;padding:0 3px}
 .barre{flex:none;grid-auto-rows:minmax(clamp(16px,2.8vh,30px),auto);align-content:start;overflow:hidden}
 .barra{display:flex;flex-direction:column;justify-content:center;min-width:0;margin:1px 2px;padding:2px 6px;border-radius:5px;background:var(--colore);color:#fff;text-decoration:none;font-size:clamp(10px,.8vw,16px);font-weight:650;line-height:1.12;overflow:hidden}
 .barra span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

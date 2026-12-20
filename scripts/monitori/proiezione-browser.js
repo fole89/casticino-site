@@ -19,7 +19,6 @@ function proiezione() {
   const iso = (d) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
   const piu = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const leggi = (s) => { const [a, m, g] = s.slice(0, 10).split("-").map(Number); return new Date(a, m - 1, g); };
-  const nelGiorno = (g) => gite.filter((t) => t.dal <= g && t.fine > g);
   const breve = (s) => `${s.slice(8, 10)}.${s.slice(5, 7)}`;
   const periodo = (t) => { const fine = iso(piu(leggi(t.fine), -1)); return fine === t.dal ? breve(t.dal) : `${breve(t.dal)}–${breve(fine)}`; };
   const capi = (t) => t.capogita + (t.co ? ` + ${t.co}` : "");
@@ -61,8 +60,6 @@ function proiezione() {
       const ds = piu(da, w * 7), as = piu(ds, 7), blocco = nodo("div", "settimana"), riga = nodo("div", "giorni");
       for (let i = 0; i < 7; i++) {
         const d = piu(ds, i), g = nodo("span", d.getMonth() === m ? "giorno" : "giorno fuori", String(d.getDate()));
-        const quante = d.getMonth() === m ? nelGiorno(iso(d)).length : 0;
-        if (quante > 1) g.append(nodo("small", "", String(quante)));
         riga.append(g);
       }
       blocco.append(riga);
