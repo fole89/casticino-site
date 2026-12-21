@@ -54,6 +54,8 @@ const ultimo = (elenco) => elenco.reduce((a, b) => b.al > a.al ? b : a);
 //        un giorno, quindi basta l'ultimo), che rinnova tutte le discipline G+S
 //   CAS: serve un corso CAS nella disciplina (il corso G+S non dà la qualifica CAS, né viceversa); vale 6 anni, poi finché negli
 //        ultimi 6 anni ci sono 3 giorni di aggiornamento, CAS o G+S
+//   G+S scaduto, ma il CAS vale (corso CAS nella disciplina, o un corso G+S tenuto vivo da aggiornamenti CAS): una riga sola, quella
+//        CAS, con `gsScaduto`; il primo aggiornamento G+S rimette in validità il G+S
 //   sanitario: ogni corso per conto suo, riconosciuto dal nome; vale fino alla data scritta (`scadenza`), senza data 2 anni; non rinnova le altre qualifiche né viceversa
 //   disciplina «Altro»: non dà una qualifica e non scade; conta solo se è un aggiornamento
 // I soli aggiornamenti non danno una qualifica: manca il corso di base, vedi senzaBase()
@@ -66,25 +68,32 @@ const chiaveSanitario = (x) => {
 };
 function scadenze(elenco) {
   const presto = piuGiorni(oggi(), AVVISO_GIORNI), righe = [];
-  const riga = (x, ambito, disciplina, scade, rinnovo, fatti) => righe.push({
-    ...x, ambito, disciplina, scade, rinnovo, fatti, come: scade < oggi() ? "scaduto" : scade <= presto ? "presto" : "valido" });
+  const riga = (x, ambito, disciplina, scade, rinnovo, fatti, gsScaduto) => righe.push({
+    ...x, ambito, disciplina, scade, rinnovo, fatti, gsScaduto, come: scade < oggi() ? "scaduto" : scade <= presto ? "presto" : "valido" });
   for (const suoi of Map.groupBy(elenco, (x) => x.persona).values()) {
     const conclusi = suoi.filter((x) => x.stato === "concluso"), aperti = suoi.filter((x) => APERTI.includes(x.stato));
     const base = conclusi.filter((x) => !x.aggiornamento && conDisciplina(x)), aggiornamenti = conclusi.filter((x) => x.aggiornamento);
     const diGs = (x) => x.ambito === "gs", diCas = (x) => x.ambito === "cas";
 
-    for (const d of new Set(base.filter(diGs).map((x) => x.disciplina))) {
-      const vale = (x) => diGs(x) && (x.aggiornamento || x.disciplina === d), x = ultimo(conclusi.filter(vale));
-      riga(x, "gs", d, fineAnno(x, VALIDITA_ANNI), aperti.find(vale));
-    }
-    for (const d of new Set(base.filter(diCas).map((x) => x.disciplina))) {
-      const suo = (x) => diCas(x) && x.disciplina === d, dopo = [...aggiornamenti].sort((a, b) => b.al.localeCompare(a.al));
-      let scade = fineAnno(ultimo(base.filter(suo)), CAS_ANNI), somma = 0;
+    const discipline = (di) => new Set(base.filter(di).map((x) => x.disciplina));
+    const dopo = aggiornamenti.toSorted((a, b) => b.al.localeCompare(a.al)), aggiornaCas = aggiornamenti.some((x) => diCas(x) && fineAnno(x, CAS_ANNI) >= oggi());
+
+    // la qualifica CAS che parte dai corsi di base `inizio`
+    const cas = (d, inizio) => {
+      let scade = fineAnno(ultimo(inizio), CAS_ANNI), somma = 0;
       for (const x of dopo) if ((somma += giorni(x)) >= CAS_GIORNI) { scade = [scade, fineAnno(x, CAS_ANNI)].sort()[1]; break; }
       // giorni che contano ancora quando il periodo di adesso finisce
       const fatti = dopo.filter((x) => anno(x) + CAS_ANNI > Number(scade.slice(0, 4))).reduce((n, x) => n + giorni(x), 0);
-      riga(ultimo([...base.filter(suo), ...aggiornamenti]), "cas", d, scade, aperti.find((x) => x.aggiornamento || suo(x)), fatti);
+      return [ultimo([...inizio, ...aggiornamenti]), "cas", d, scade, aperti.find((x) => x.aggiornamento || (diCas(x) && x.disciplina === d)), fatti];
+    };
+    const righeCas = new Map([...discipline(diCas)].map((d) => [d, cas(d, base.filter((x) => diCas(x) && x.disciplina === d))]));
+    for (const d of discipline(diGs)) {
+      const vale = (x) => diGs(x) && (x.aggiornamento || x.disciplina === d), x = ultimo(conclusi.filter(vale)), scade = fineAnno(x, VALIDITA_ANNI);
+      const riconosciuta = scade < oggi() && (righeCas.get(d) || (aggiornaCas && cas(d, base.filter((y) => diGs(y) && y.disciplina === d))));
+      if (riconosciuta && riconosciuta[3] >= oggi()) righeCas.set(d, [...riconosciuta, scade]);
+      else riga(x, "gs", d, scade, aperti.find(vale));
     }
+    for (const r of righeCas.values()) riga(...r);
     const sanitario = (x) => x.ambito === "sanitario";
     for (const [k, uguali] of Map.groupBy(conclusi.filter(sanitario), chiaveSanitario)) {
       const vale = (x) => x.scadenza || fineAnno(x, VALIDITA_ANNI), x = uguali.reduce((a, b) => vale(b) > vale(a) ? b : a);
@@ -143,10 +152,10 @@ export async function mandaPromemoria(c) {
 const segnoScadenza = (x) => html`<span class="stato stato--${x.come}">${{ scaduto: "Scaduto il", presto: "Scade il", valido: "Valido fino al" }[x.come]} ${dataCh(x.scade)}</span>`;
 const tipo = (x) => AMBITI[x.ambito] + (x.disciplina ? ` · ${DISCIPLINE[x.disciplina]}` : "");
 const qualifica = (x) => x.ambito === "sanitario" ? `${AMBITI.sanitario} · ${x.corso}` : tipo(x);
-const rinnovo = (x) => html`${x.ambito === "cas" ? html`<br>Per il prossimo rinnovo: ${Math.min(x.fatti, CAS_GIORNI)} giorni su ${CAS_GIORNI}` : ""}${x.rinnovo ? html`<br>Nuovo corso: ${x.rinnovo.corso}, ${periodo(x.rinnovo)} (${stato(x.rinnovo).toLowerCase()})` : ""}`;
+const rinnovo = (x) => html`${x.gsScaduto ? html`<br>Il G+S non è più valido (scaduto il ${dataCh(x.gsScaduto)}), ma la qualifica è riconosciuta a livello CAS. Con un aggiornamento G+S torna valido anche il G+S.` : ""}${x.ambito === "cas" ? html`<br>Per il prossimo rinnovo: ${Math.min(x.fatti, CAS_GIORNI)} giorni su ${CAS_GIORNI}` : ""}${x.rinnovo ? html`<br>Nuovo corso: ${x.rinnovo.corso}, ${periodo(x.rinnovo)} (${stato(x.rinnovo).toLowerCase()})` : ""}`;
 const regola = html`<p class="muted"><strong>G+S:</strong> serve 1 giorno di aggiornamento ogni ${VALIDITA_ANNI} anni, che rinnova tutte le discipline.<br>
   <strong>CAS:</strong> servono ${CAS_GIORNI} giorni di aggiornamento ogni ${CAS_ANNI} anni, anche separati.<br>
-  <strong>Sanitario:</strong> ogni corso scade per conto suo, alla data indicata o, se manca, dopo ${VALIDITA_ANNI} anni; non rinnova le qualifiche di capogita.</p>`;
+  <strong>G+S scaduto:</strong> chi continua ad aggiornarsi con il CAS resta riconosciuto a livello CAS; il G+S torna valido con un aggiornamento G+S.</p>`;
 
 // ------------------------------------------------------------------ moduli
 

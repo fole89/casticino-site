@@ -48,6 +48,8 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
      - **G+S**: 2 anni dal corso di base, poi serve 1 giorno di aggiornamento ogni 2 anni; un aggiornamento G+S rinnova tutte le discipline G+S. Sono aggiornamenti i corsi «Formazione continua» dell’elenco.
      - **CAS**: 6 anni dal corso di base, poi servono 3 giorni di aggiornamento negli ultimi 6 anni. Contano anche gli aggiornamenti G+S,
        non viceversa. Il corso G+S dà solo la qualifica G+S, quello CAS solo quella CAS.
+     - **G+S scaduto ma CAS valido**: chi è capogita G+S e si aggiorna solo con il CAS resta riconosciuto a livello CAS, con le regole CAS. Si vede una riga sola,
+       «Capogita CAS», con scritto che il G+S non è più valido; un aggiornamento G+S lo rimette in validità.
      - **Sanitario** (ambito senza disciplina): ogni corso vale per conto suo fino alla data di scadenza indicata (facoltativa, la scrive il capogita o il responsabile; senza data 2 anni), riconosciuto dal nome (con «Altro» il nome si scrive: «Aggiornamento BLS-AED» rinnova «BLS-AED»); non rinnova le qualifiche di capogita, né viceversa.
      - **Altro** (disciplina per le formazioni che non rientrano nelle altre): nessuna qualifica e nessuna scadenza; se è segnato come aggiornamento conta come gli altri.
 
