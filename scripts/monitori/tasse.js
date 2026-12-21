@@ -276,5 +276,5 @@ async function cambia(c, id) {
   const a = await env.DB.prepare("SELECT nome, email FROM monitori WHERE id = ?").bind(v.persona).first() || v;
   ctx.waitUntil(mailA(c, "quota", a.email, a.nome, `Tassa d’iscrizione: versamento n. ${id} ${azione === "annulla" ? "annullato" : "ricevuto"}`,
     `Ciao ${a.nome},\n\nil tuo versamento n. ${id} ${frase}\n\nLe tue tasse d’iscrizione: ${url.origin}/tassa\n\nCAS Ticino`, io.email));
-  return vai("/gestione/tassa?ok=versamento");
+  return vai(`/gestione/tassa?ok=versamento_${azione}`);
 }

@@ -276,7 +276,7 @@ async function cambia(c, id) {
   if (azione === "rifiuta" && !messaggio) throw new Errore("Scrivi il messaggio per il capogita.");
   if (azione === "versa") {
     if (!(await versaSpesa(c, x))) throw new Errore(`La richiesta n. ${id} è già cambiata: ricarica la pagina.`, 409);
-    return vai("/gestione/spese?ok=spesa");
+    return vai("/gestione/spese?ok=spesa_versa");
   }
   const [fatto, nuovi, frase, oggetto] = {
     approva: [`Approvata: ${franchi(importo)}${messaggio ? ` (${messaggio})` : ""}`, { stato: "approvata", versato: importo, messaggio },
@@ -292,5 +292,5 @@ async function cambia(c, id) {
     ctx.waitUntil(mailA(c, "gestione", r.email, r.nome, `Spese gite: richiesta n. ${id} da versare`,
       `${io.nome} ha approvato la richiesta n. ${id} di ${x.nome} per la gita «${x.gita}»: da versare ${franchi(importo)}.\n\nPer versarla: ${url.origin}/gestione/spese\n\nCAS Ticino`, io.email));
   }
-  return vai("/gestione/spese?ok=spesa");
+  return vai(`/gestione/spese?ok=spesa_${azione}`);
 }
