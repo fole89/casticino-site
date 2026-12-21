@@ -21,6 +21,7 @@ const MAX_GIORNI = 30;       // durata massima di un noleggio
 const ANTICIPO = 3, ANTICIPO_GESTORE = 12;
 const PREAVVISO = 7;         // giorni: il primo giorno è almeno una settimana dopo oggi; chi gestisce può cominciare oggi
 const CONSERVA_MESI = 12;    // le richieste si cancellano 12 mesi dopo la fine del noleggio
+const CONSERVA_SCARTATI = 10; // anni: la scheda del materiale nostro scartato, con i suoi controlli
 const SCADE_GIORNI = 7;      // una richiesta non confermata entro una settimana scade e libera il materiale
 const STATI = {
   attesa: "Da confermare", confermata: "Confermata", ritirata: "Ritirata",
@@ -75,6 +76,8 @@ export default {
     await env.DB.batch([
       ...totaliAnno(vecchie.results).map((x) => somma.bind(x.anno, x.tipo, x.articolo, x.nome, x.volte, x.pezzi, x.totale)),
       env.DB.prepare("DELETE FROM richieste WHERE al < ?").bind(prima),
+      env.DB.prepare("DELETE FROM lotti WHERE eliminato < date('now', ?)").bind(`-${CONSERVA_SCARTATI} years`),
+      env.DB.prepare("DELETE FROM magazzino_storia WHERE (lotto IS NULL AND quando < datetime('now', '-24 months')) OR lotto NOT IN (SELECT id FROM lotti)"),
     ]);
   },
 };
@@ -102,9 +105,11 @@ function totaliAnno(richieste) {
 
 let cacheInv = null;
 
-// l'inventario del sito con le quantità e i prezzi scritti nell'area riservata, che valgono di più (chi non ne ha tiene quelli del file)
+// l'inventario del sito con le quantità e i prezzi scritti nell'area riservata, che valgono di più (chi non ne ha tiene quelli del file).
+// Quelle quantità sono i pezzi G+S (restano in `gs`); i pezzi che si possono noleggiare (`quantita`, `taglie`) sono G+S + nostri − fuori uso
 async function inventario(env) {
-  const [base, { results }, prezzi] = await Promise.all([inventarioSito(env), env.DB.prepare("SELECT chiave, quantita FROM quantita").all(), env.DB.prepare("SELECT articolo, prezzo FROM prezzi").all()]);
+  const [base, { results }, prezzi, nostri, rotti] = await Promise.all([inventarioSito(env), env.DB.prepare("SELECT chiave, quantita FROM quantita").all(), env.DB.prepare("SELECT articolo, prezzo FROM prezzi").all(),
+    env.DB.prepare("SELECT chiave, SUM(pezzi - fuori) AS n FROM lotti WHERE eliminato IS NULL GROUP BY chiave").all(), env.DB.prepare("SELECT chiave, pezzi AS n FROM gs_fuori").all()]);
   const inv = Object.fromEntries(Object.entries(base).map(([id, a]) => [id, { ...a, taglie: a.taglie && { ...a.taglie } }]));
   for (const { chiave, quantita } of results) {
     const [id, taglia] = chiave.split(":"), a = Object.hasOwn(inv, id) ? inv[id] : null;
@@ -113,6 +118,14 @@ async function inventario(env) {
     else if (taglia === undefined) a.quantita = quantita;
   }
   for (const { articolo, prezzo } of prezzi.results) if (Object.hasOwn(inv, articolo)) inv[articolo].prezzo = prezzo;
+  const nostro = Object.fromEntries(nostri.results.map((x) => [x.chiave, x.n])), rotto = Object.fromEntries(rotti.results.map((x) => [x.chiave, x.n]));
+  const usabili = (chiave, gs) => Math.max(0, gs - (rotto[chiave] || 0)) + (nostro[chiave] || 0);
+  for (const a of Object.values(inv)) {
+    a.gs = totali({ a });
+    if (a.set) continue;
+    if (a.taglie) for (const t of Object.keys(a.taglie)) a.taglie[t] = usabili(`${a.id}:${t}`, a.gs[`${a.id}:${t}`]);
+    else a.quantita = usabili(a.id, a.gs[a.id]);
+  }
   return inv;
 }
 
@@ -190,6 +203,38 @@ async function calcolaLiberi(env, dal, al) {
     disp[a.id] = [Math.min(...parti.map((p) => p[0])), Math.min(...parti.map((p) => p[1]))];
   }
   return { inv, disp, pezzi };
+}
+
+// ------------------------------------------------------------------ magazzino: materiale nostro (lotti) e G+S fuori uso
+
+const nomePezzo = (inv, chiave) => { const [id, taglia] = chiave.split(":"); return `${inv[id] ? inv[id].nome : id}${taglia ? `, ${taglia}` : ""}`; };
+const intero = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
+const dataBuona = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && piuGiorni(s, 0) === s;
+
+// il prossimo controllo (dall'ultimo, o dall'acquisto) e la prima cosa che scade: controllo o sostituzione
+function conScadenze(x) {
+  const prossimo = x.ogni ? piuMesi(x.controllo || x.acquisto, x.ogni) : null;
+  return { ...x, prossimo, scade: [prossimo, x.sostituire].filter(Boolean).sort()[0] || null };
+}
+
+const scriviStoria = (env, lotto, chiave, chi, fatto) =>
+  env.DB.prepare("INSERT INTO magazzino_storia (lotto, chiave, quando, chi, fatto) VALUES (?, ?, ?, ?, ?)").bind(lotto, chiave, new Date().toISOString(), chi, fatto);
+const scriviQuantita = (env, chiave, n, chi) => env.DB.prepare(
+  "INSERT INTO quantita (chiave, quantita, chi, quando) VALUES (?, ?, ?, ?) ON CONFLICT (chiave) DO UPDATE SET quantita = excluded.quantita, chi = excluded.chi, quando = excluded.quando")
+  .bind(chiave, n, chi, new Date().toISOString());
+
+// per ogni pezzo, il massimo già prenotato in un giorno da oggi in poi
+async function prenotati(env) {
+  const massimo = {};
+  const { results } = await env.DB.prepare(`SELECT dal, al, pezzi FROM richieste WHERE stato IN (${ATTIVI.map(() => "?").join(",")}) AND (al >= ? OR stato = 'ritirata')`).bind(...ATTIVI, oggi()).all();
+  // il massimo si raggiunge sempre nel primo giorno di una richiesta (o oggi)
+  const attive = results.map((r) => ({ dal: r.dal < oggi() ? oggi() : r.dal, al: r.al < oggi() ? oggi() : r.al, pezzi: JSON.parse(r.pezzi) }));
+  for (const g of new Set(attive.map((r) => r.dal))) {
+    const giorno = {};
+    for (const r of attive) if (r.dal <= g && r.al >= g) for (const [k, n] of Object.entries(r.pezzi)) giorno[k] = (giorno[k] || 0) + n;
+    for (const [k, n] of Object.entries(giorno)) massimo[k] = Math.max(massimo[k] || 0, n);
+  }
+  return massimo;
 }
 
 // ------------------------------------------------------------------ servizio pubblico
@@ -495,11 +540,15 @@ export class Gestione extends WorkerEntrypoint {
   }
 
   // cancella tutto e inserisce le richieste date: [{ dal, al, stato, tipo, attivita, persona, nome, email, telefono, righe: [{ chiave, quantita }] }]
-  async azzeraDemo(richieste) {
+  // magazzino: { quantita: { chiave: pezzi G+S }, lotti: [{ chiave, nome, pezzi, acquisto, ogni, controllo, sostituire }], fuori: [[chiave, pezzi, motivo]] }
+  async azzeraDemo(richieste, magazzino = {}) {
     const { env } = this;
     if (env.DEMO !== "1") return { errore: "Solo nel noleggio di prova." };
     await env.DB.prepare(POSTA).run();
-    await env.DB.batch(["richieste", "riepilogo", "quantita", "prezzi", "senza_mail", "responsabili", "posta", "sqlite_sequence"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+    await env.DB.batch(["richieste", "riepilogo", "quantita", "prezzi", "senza_mail", "responsabili", "lotti", "gs_fuori", "magazzino_storia", "posta", "sqlite_sequence"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+    for (const [k, n] of Object.entries(magazzino.quantita || {})) await scriviQuantita(env, k, n, "Marco Verdi").run();
+    for (const d of magazzino.lotti || []) await this.aggiungiLotto(d, "Marco Verdi");
+    for (const [k, n, motivo] of magazzino.fuori || []) await this.fuoriGs(k, n, motivo, "Marco Verdi");
     for (const d of richieste) {
       const giorni = Math.round((Date.parse(d.al) - Date.parse(d.dal)) / 864e5) + 1;
       const x = await componi(env, { dal: d.dal, al: d.al, giorni }, d.righe.map(({ chiave, quantita }) => { const [articolo, taglia] = chiave.split(":"); return { articolo, taglia, quantita }; }), true);
@@ -656,36 +705,135 @@ export class Gestione extends WorkerEntrypoint {
     return {};
   }
 
-  // prezzi e quantità a magazzino per gruppo, con il massimo già prenotato da oggi in poi (set esclusi: sono fatti di altri articoli)
+  // prezzi e quantità a magazzino per gruppo (gs: pezzi G+S; quantita: tutti quelli che si possono noleggiare), con il massimo già prenotato da oggi in poi (set esclusi: sono fatti di altri articoli)
   async quantita() {
-    const { env } = this, inv = await inventario(env), tot = totali(inv), gruppi = new Map(), massimo = {};
-    const { results } = await env.DB.prepare(`SELECT dal, al, pezzi FROM richieste WHERE stato IN (${ATTIVI.map(() => "?").join(",")}) AND (al >= ? OR stato = 'ritirata')`).bind(...ATTIVI, oggi()).all();
-    // il massimo si raggiunge sempre nel primo giorno di una richiesta (o oggi)
-    const attive = results.map((r) => ({ dal: r.dal < oggi() ? oggi() : r.dal, al: r.al < oggi() ? oggi() : r.al, pezzi: JSON.parse(r.pezzi) }));
-    for (const g of new Set(attive.map((r) => r.dal))) {
-      const giorno = {};
-      for (const r of attive) if (r.dal <= g && r.al >= g) for (const [k, n] of Object.entries(r.pezzi)) giorno[k] = (giorno[k] || 0) + n;
-      for (const [k, n] of Object.entries(giorno)) massimo[k] = Math.max(massimo[k] || 0, n);
-    }
+    const { env } = this, inv = await inventario(env), tot = totali(inv), gruppi = new Map(), massimo = await prenotati(env);
     for (const a of Object.values(inv)) {
       const chiavi = Object.keys(tot).filter((k) => k.split(":")[0] === a.id);
       gruppi.set(a.gruppo, [...(gruppi.get(a.gruppo) || []), { id: a.id, nome: a.nome, prezzo: a.solo_gite ? null : Number(a.prezzo) || 0,
-        pezzi: chiavi.map((chiave) => ({ chiave, taglia: chiave.split(":")[1] || "", quantita: tot[chiave], prenotati: massimo[chiave] || 0 })) }]);
+        pezzi: chiavi.map((chiave) => ({ chiave, taglia: chiave.split(":")[1] || "", gs: a.gs[chiave], quantita: tot[chiave], prenotati: massimo[chiave] || 0 })) }]);
     }
     return [...gruppi];
   }
 
-  // nuove: { chiave: pezzi }, prezzi: { articolo: franchi al giorno }; si scrive solo quello che cambia
+  // nuove: { chiave: pezzi G+S }, prezzi: { articolo: franchi al giorno }; si scrive solo quello che cambia
   async salvaQuantita(nuove, prezzi, chi) {
-    const { env } = this, inv = await inventario(env), tot = totali(inv), adesso = new Date().toISOString(), intero = (n) => Number.isInteger(n) && n >= 0 && n < 1000;
+    const { env } = this, inv = await inventario(env), adesso = new Date().toISOString(), gs = Object.assign({}, ...Object.values(inv).map((a) => a.gs));
     const cambi = [
-      ...Object.entries(nuove).filter(([k, n]) => Object.hasOwn(tot, k) && intero(n) && n !== tot[k]).map(([k, n]) => env.DB.prepare(
-        "INSERT INTO quantita (chiave, quantita, chi, quando) VALUES (?, ?, ?, ?) ON CONFLICT (chiave) DO UPDATE SET quantita = excluded.quantita, chi = excluded.chi, quando = excluded.quando").bind(k, n, chi, adesso)),
-      ...Object.entries(prezzi).filter(([id, n]) => Object.hasOwn(inv, id) && !inv[id].solo_gite && intero(n) && n !== Number(inv[id].prezzo)).map(([id, n]) => env.DB.prepare(
+      ...Object.entries(nuove).filter(([k, n]) => Object.hasOwn(gs, k) && intero(n, 0, 999) && n !== gs[k]).map(([k, n]) => scriviQuantita(env, k, n, chi)),
+      ...Object.entries(prezzi).filter(([id, n]) => Object.hasOwn(inv, id) && !inv[id].solo_gite && intero(n, 0, 999) && n !== Number(inv[id].prezzo)).map(([id, n]) => env.DB.prepare(
         "INSERT INTO prezzi (articolo, prezzo, chi, quando) VALUES (?, ?, ?, ?) ON CONFLICT (articolo) DO UPDATE SET prezzo = excluded.prezzo, chi = excluded.chi, quando = excluded.quando").bind(id, n, chi, adesso)),
     ];
     if (cambi.length) await env.DB.batch(cambi);
     return cambi.length;
+  }
+
+  // ---- magazzino (scripts/monitori/magazzino.js)
+
+  // quanto materiale nostro ha il controllo o la sostituzione scaduti da almeno `giorni` giorni
+  async daControllare(giorni = 0) {
+    const limite = piuGiorni(oggi(), -giorni), { results } = await this.env.DB.prepare("SELECT * FROM lotti WHERE eliminato IS NULL AND pezzi > fuori").all();
+    return results.map(conScadenze).filter((x) => x.scade && x.scade <= limite).length;
+  }
+
+  async magazzino() {
+    const { env } = this, inv = await inventario(env), tot = totali(inv), massimo = await prenotati(env);
+    const [lotti, fuori, storia] = (await env.DB.batch([
+      env.DB.prepare("SELECT * FROM lotti ORDER BY acquisto, id"), env.DB.prepare("SELECT * FROM gs_fuori"), env.DB.prepare("SELECT * FROM magazzino_storia ORDER BY id DESC"),
+    ])).map((x) => x.results);
+    const per = Map.groupBy(storia, (x) => x.lotto), ordine = Object.keys(tot), posto = (x) => (ordine.indexOf(x.chiave) + 1) || 999;
+    const completi = lotti.map((x) => ({ ...conScadenze(x), articolo: nomePezzo(inv, x.chiave), storia: per.get(x.id) || [] })).sort((a, b) => posto(a) - posto(b));
+    return {
+      voci: ordine.map((chiave) => { const a = inv[chiave.split(":")[0]]; return { chiave, nome: nomePezzo(inv, chiave), gruppo: a.gruppo, gs: a.gs[chiave], tutti: tot[chiave], prenotati: massimo[chiave] || 0 }; }),
+      lotti: completi.filter((x) => !x.eliminato), scartati: completi.filter((x) => x.eliminato).sort((a, b) => b.eliminato.localeCompare(a.eliminato)),
+      fuori: fuori.map((x) => ({ ...x, nome: nomePezzo(inv, x.chiave) })).sort((a, b) => posto(a) - posto(b)),
+      storiaGs: (per.get(null) || []).slice(0, 30).map((x) => ({ ...x, nome: x.chiave && nomePezzo(inv, x.chiave) })), cambio: (per.get(null) || []).find((x) => !x.chiave)?.quando || null,
+    };
+  }
+
+  // d: { nome, acquisto, ogni, controllo, sostituire }: cosa non va, o ""
+  #controllaLotto(d) {
+    if (!dataBuona(d.acquisto) || d.acquisto > oggi()) return "Controlla la data d’acquisto: non può essere futura.";
+    if (d.controllo && (!dataBuona(d.controllo) || d.controllo > oggi() || d.controllo < d.acquisto)) return "Controlla la data dell’ultimo controllo: tra l’acquisto e oggi.";
+    if (d.sostituire && (!dataBuona(d.sostituire) || d.sostituire <= d.acquisto)) return "Controlla la data di sostituzione: deve venire dopo l’acquisto.";
+    return intero(d.ogni, 0, 60) ? "" : "Scegli ogni quanto va controllato.";
+  }
+
+  // materiale nostro nuovo in elenco. contati: questi pezzi erano già tra quelli G+S (com'era all'inizio per tutti), quindi si tolgono da lì
+  async aggiungiLotto(d, chi) {
+    const { env } = this, inv = await inventario(env), gs = Object.assign({}, ...Object.values(inv).map((a) => a.gs));
+    if (!Object.hasOwn(gs, d.chiave)) return { errore: "Scegli l’articolo." };
+    if (!intero(d.pezzi, 1, 999)) return { errore: "Scrivi quanti pezzi sono." };
+    const errore = this.#controllaLotto(d);
+    if (errore) return { errore };
+    if (d.contati && d.pezzi > gs[d.chiave]) return { errore: `Non possono essere già contati: ${nomePezzo(inv, d.chiave)} ha solo ${gs[d.chiave]} pezzi in «Quantità e prezzi».` };
+    const [r] = await env.DB.batch([
+      env.DB.prepare("INSERT INTO lotti (chiave, nome, pezzi, acquisto, ogni, controllo, sostituire) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(d.chiave, d.nome, d.pezzi, d.acquisto, d.ogni, d.controllo || null, d.sostituire || null),
+      env.DB.prepare("INSERT INTO magazzino_storia (lotto, chiave, quando, chi, fatto) VALUES (last_insert_rowid(), ?, ?, ?, ?)").bind(d.chiave, new Date().toISOString(), chi, `Messo in elenco: ${d.pezzi} ${d.pezzi === 1 ? "pezzo" : "pezzi"}`),
+      ...(d.contati ? [scriviQuantita(env, d.chiave, gs[d.chiave] - d.pezzi, chi)] : []),
+    ]);
+    return { id: r.meta.last_row_id };
+  }
+
+  // azione: controllo { data, fuori, nota }, fuori { fuori, nota }, scarta { pezzi, nota }, salva { nome, pezzi, acquisto, ogni, sostituire }, elimina (messo per errore)
+  async cambiaLotto(id, azione, d, chi) {
+    const { env } = this, x = await env.DB.prepare("SELECT * FROM lotti WHERE id = ?").bind(id).first();
+    if (!x) return { errore: "Non è più in elenco." };
+    if (azione === "elimina") {
+      await env.DB.batch([env.DB.prepare("DELETE FROM lotti WHERE id = ?").bind(id), env.DB.prepare("DELETE FROM magazzino_storia WHERE lotto = ?").bind(id)]);
+      return {};
+    }
+    if (x.eliminato) return { errore: "È già stato scartato." };
+    const nota = d.nota ? `: ${d.nota}` : "", campi = {};
+    let fatto;
+    if (azione === "controllo" || azione === "fuori") {
+      if (!intero(d.fuori, 0, x.pezzi)) return { errore: `I pezzi fuori uso vanno da 0 a ${x.pezzi}.` };
+      if (azione === "controllo") {
+        if (!dataBuona(d.data) || d.data > oggi() || d.data < x.acquisto) return { errore: "Controlla la data del controllo: tra l’acquisto e oggi." };
+        if (!x.controllo || d.data > x.controllo) campi.controllo = d.data;
+      }
+      Object.assign(campi, { fuori: d.fuori, motivo: d.fuori ? d.nota || (d.fuori === x.fuori ? x.motivo : "") : "" });
+      const esito = d.fuori ? `${d.fuori} su ${x.pezzi} fuori uso` : azione === "controllo" ? "tutto in ordine" : "di nuovo in uso";
+      fatto = azione === "controllo" ? `Controllo del ${dataCh(d.data)}, ${esito}${nota}` : `${esito[0].toUpperCase()}${esito.slice(1)}${nota}`;
+    } else if (azione === "scarta") {
+      if (!intero(d.pezzi, 1, x.pezzi)) return { errore: `I pezzi da scartare vanno da 1 a ${x.pezzi}.` };
+      // si scartano prima quelli già fuori uso
+      const restano = x.pezzi - d.pezzi, fuori = Math.max(0, x.fuori - d.pezzi);
+      Object.assign(campi, { pezzi: restano, fuori, motivo: fuori ? x.motivo : "", ...(restano ? {} : { eliminato: oggi() }) });
+      fatto = `${d.pezzi === 1 ? "Scartato 1 pezzo" : `Scartati ${d.pezzi} pezzi`}${nota}`;
+    } else if (azione === "salva") {
+      const errore = !intero(d.pezzi, Math.max(1, x.fuori), 999) ? "Controlla il numero di pezzi: non può essere più basso di quelli fuori uso." : this.#controllaLotto(d);
+      if (errore) return { errore };
+      if (x.controllo && d.acquisto > x.controllo) return { errore: "La data d’acquisto viene dopo l’ultimo controllo." };
+      Object.assign(campi, { nome: d.nome, pezzi: d.pezzi, acquisto: d.acquisto, ogni: d.ogni, sostituire: d.sostituire || null });
+      fatto = `Dati corretti${d.pezzi === x.pezzi ? "" : `, pezzi da ${x.pezzi} a ${d.pezzi}`}`;
+    } else return { errore: "Azione non prevista." };
+    const k = Object.keys(campi);
+    // solo se nel frattempo non è cambiato
+    const { meta } = await env.DB.prepare(`UPDATE lotti SET ${k.map((c) => `${c} = ?`).join(", ")} WHERE id = ? AND pezzi = ? AND fuori = ? AND eliminato IS NULL`)
+      .bind(...k.map((c) => campi[c]), id, x.pezzi, x.fuori).run();
+    if (!meta.changes) return { errore: "Nel frattempo è cambiato: ricarica la pagina e riprova." };
+    await scriviStoria(env, id, x.chiave, chi, fatto).run();
+    return {};
+  }
+
+  // pezzi G+S fuori uso di un articolo, fino al prossimo cambio; 0 = di nuovo in uso
+  async fuoriGs(chiave, pezzi, motivo, chi) {
+    const { env } = this, inv = await inventario(env), gs = Object.assign({}, ...Object.values(inv).map((a) => a.gs));
+    if (!Object.hasOwn(gs, chiave)) return { errore: "Scegli l’articolo." };
+    if (pezzi !== 0 && !intero(pezzi, 1, gs[chiave])) return { errore: gs[chiave] ? `I pezzi G+S fuori uso di ${nomePezzo(inv, chiave)} vanno da 1 a ${gs[chiave]}.` : `${nomePezzo(inv, chiave)}: non ci sono pezzi G+S.` };
+    await env.DB.batch([
+      pezzi ? env.DB.prepare("INSERT INTO gs_fuori (chiave, pezzi, motivo, dal) VALUES (?, ?, ?, ?) ON CONFLICT (chiave) DO UPDATE SET pezzi = excluded.pezzi, motivo = excluded.motivo").bind(chiave, pezzi, motivo, oggi())
+        : env.DB.prepare("DELETE FROM gs_fuori WHERE chiave = ?").bind(chiave),
+      scriviStoria(env, null, chiave, chi, pezzi ? `${pezzi} fuori uso${motivo ? `: ${motivo}` : ""}` : "di nuovo in uso"),
+    ]);
+    return {};
+  }
+
+  // il materiale G+S è stato sostituito: niente è più fuori uso
+  async cambioGs(chi) {
+    await this.env.DB.batch([this.env.DB.prepare("DELETE FROM gs_fuori"), scriviStoria(this.env, null, "", chi, "Cambio del materiale G+S")]);
+    return {};
   }
 
   // un mese (AAAA-MM): pezzi occupati per giorno e richieste attive che lo toccano

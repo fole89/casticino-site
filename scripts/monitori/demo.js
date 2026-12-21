@@ -268,7 +268,17 @@ export async function azzera(env) {
     { dal: g(3), al: g(4), stato: "confermata", tipo: "giovani", attivita: "Ferrata del Monte San Salvatore", persona: 12, ...chi(12), telefono: "", righe: [["kit-ferrata", 8], ["casco", 8], ["imbracatura:Kids", 4], ["imbracatura:S", 4]] },
     { dal: g(-2), al: g(1), stato: "ritirata", tipo: "noleggio", attivita: "", persona: null, nome: "Nadia Ghirlanda", email: "nadia.ghirlanda@esempio.ch", telefono: "079 000 00 03", righe: [["set-arva", 1], ["pelli", 1]] },
     { dal: g(-20), al: g(-19), stato: "riconsegnata", tipo: "gita", attivita: "Pizzo Tambò", persona: 1, ...chi(1), telefono: "", righe: [["set-arva", 5]] },
-  ].map((r) => ({ ...r, righe: r.righe.map(([chiave, quantita]) => ({ chiave, quantita })) }))).catch((e) => console.log("noleggio di prova", e.message));
+  ].map((r) => ({ ...r, righe: r.righe.map(([chiave, quantita]) => ({ chiave, quantita })) })), {
+    // magazzino: ramponi in parte G+S e in parte nostri, un controllo scaduto, uno in arrivo, una corda G+S rotta
+    quantita: { ramponi: 12, "corda-50": 10, "kit-ferrata": 0 },
+    lotti: [
+      { chiave: "ramponi", nome: "Petzl Vasak", pezzi: 8, acquisto: g(-800), ogni: 12, controllo: g(-120), sostituire: "" },
+      { chiave: "corda-50", nome: "Corda rossa n. 1", pezzi: 1, acquisto: g(-900), ogni: 12, controllo: g(-385), sostituire: g(1500) },
+      { chiave: "corda-50", nome: "Corda blu n. 2", pezzi: 1, acquisto: g(-345), ogni: 12, controllo: "", sostituire: g(2900) },
+      { chiave: "kit-ferrata", nome: "Petzl Scorpio", pezzi: 10, acquisto: g(-500), ogni: 12, controllo: g(-60), sostituire: g(2500) },
+    ],
+    fuori: [["corda-50", 1, "Calza danneggiata durante una gita"]],
+  }).catch((e) => console.log("noleggio di prova", e.message));
   await aggiornaNoleggio(env);
 }
 

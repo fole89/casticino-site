@@ -37,7 +37,12 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Noleggio materiale** (`/materiale-gite`): il capogita sceglie le date, vede il materiale libero e manda la richiesta;
   la può ritirare finché il materiale non è uscito.
 - **Gestione noleggio** (`/gestione/noleggio`, stesso ruolo *Materiale*): le richieste dei soci dal sito e quelle dei capigita,
-  l’inserimento a mano, il calendario, le quantità a magazzino e i prezzi. I dati stanno nel servizio del noleggio, come funziona è nel `LEGGIMI.md` di `scripts/noleggio`, che va pubblicato prima di questo.
+  l’inserimento a mano, il calendario, i pezzi G+S e i prezzi. I dati stanno nel servizio del noleggio, come funziona è nel `LEGGIMI.md` di `scripts/noleggio`, che va pubblicato prima di questo.
+- **Magazzino** (`/gestione/magazzino`, `magazzino.js`, stesso ruolo *Materiale*): il materiale nostro, un acquisto alla volta (una corda o 8 ramponi uguali), con
+  data d’acquisto, controlli (di base ogni anno) e, se c’è, data di sostituzione; il materiale G+S, sostituito ogni sei mesi, senza controlli: si segnano solo i pezzi
+  rotti, fuori uso fino a «Cambio del materiale G+S fatto». Lo stesso articolo può avere pezzi G+S e nostri. I pezzi fuori uso escono subito dalla disponibilità; un controllo
+  scaduto invece non toglie niente da solo: compare in «Da fare» e, se i promemoria sono accesi, nell’e-mail del lunedì. Aggiungendo materiale nostro si dice se era già contato
+  tra i pezzi G+S (allora si toglie da lì) o se è in più. I dati stanno nel servizio del noleggio.
 - **Formazione** (`/formazione`, `formazione.js`): il capogita chiede l’iscrizione a un corso, aggiunge quelli già fatti (anche senza attestato) e
   vede quando deve aggiornarsi. «Chiedi il rimborso» apre la domanda al fondo con i dati del corso già scritti.
 - **Gestione corsi** (`/gestione/formazione`, solo con il ruolo *Formazione*, che riceve un’e-mail per ogni richiesta):
@@ -151,7 +156,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   `assets/img/persone/caricate/`, poi `scripts/prepara_persone.py`). Chi ha questo ruolo, come chi pubblica sul sito, ha sessioni più corte.
 - **Da fare**: nella pagina iniziale le cose che aspettano la persona (comande da pagare o ritirare, corsi finiti, rimborsi da concludere, tasse da dichiarare) e quelle di gestione; le stesse personali hanno il numero anche sulla loro voce del menu (`mieDaFare()` in `worker.js`).
 - **Menu di gestione**: per temi (`GESTIONE` in `comune.js`): Materiale, Gite, Formazione, Redazione, Amministrazione. Ognuno vede solo le voci dei suoi ruoli. I numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
-  pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Corsi: da approvare o da iscrivere. Persone: richieste di accesso. Rimborsi: da decidere o da verificare, o da versare per il cassiere, esclusa la propria domanda. Tassa d’iscrizione: versamenti da controllare. Spese: da approvare, o da versare per il cassiere.
+  pagamento scaduto. Noleggio: da confermare. Magazzino: controlli e sostituzioni scaduti. Mercatino: da approvare. Corsi: da approvare o da iscrivere. Persone: richieste di accesso. Rimborsi: da decidere o da verificare, o da versare per il cassiere, esclusa la propria domanda. Tassa d’iscrizione: versamenti da controllare. Spese: da approvare, o da versare per il cassiere.
 - **Riepilogo** (`/gestione/riepilogo`, per ora non è nel menu: si scrive l’indirizzo): totali per anno, senza nomi. Chi gestisce il materiale vede noleggi, gite, corsi e comande, chi
   gestisce i rimborsi il fondo, l’amministrazione tutto. Le pratiche eliminate a mano non contano più.
 - **Registro**: in ogni comanda e domanda, «Chi ha fatto cosa» elenca i passaggi con data, ora e nome. Lo vede solo chi

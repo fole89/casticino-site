@@ -5,7 +5,7 @@ export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale"
 // cosa può fare ognuno, per Accesso e ruoli
 export const COSA_FANNO = {
   amministrazione: "Dà gli accessi e i ruoli, scrive l’avviso interno, cambia le impostazioni dell’area e le persone sul sito (comitato, dicasteri, capigita).",
-  materiale: "Gestisce il noleggio, le comande di materiale scontato e gli annunci del mercatino.",
+  materiale: "Gestisce il noleggio, il magazzino con i controlli del materiale, le comande di materiale scontato e gli annunci del mercatino.",
   formazione: "Approva le richieste di corso, iscrive i capigita e segue le scadenze.",
   rimborsi: "Riporta le decisioni del comitato sui rimborsi formazione e approva le spese dei capigita.",
   cassiere: "Conferma le tasse d’iscrizione ricevute e versa i rimborsi formazione e le spese delle gite approvati.",
@@ -15,7 +15,7 @@ export const COSA_FANNO = {
 
 // messaggi dopo un'azione riuscita (?ok=…): testi fissi, mai presi dall'indirizzo
 const FATTO = {
-  inserita: "Richiesta inserita e confermata.", quantita: "Salvato: vale da subito.",
+  inserita: "Richiesta inserita e confermata.", quantita: "Salvato: vale da subito.", magazzino: "Magazzino aggiornato: vale da subito.", cambio_gs: "Cambio segnato: tutto il materiale G+S è di nuovo utilizzabile.",
   materiale_chiesto: "Richiesta inviata: ti scriviamo appena è confermata.", materiale_ritirato: "Richiesta ritirata.",
   aggiunta: "Persona aggiunta.", approvata: "Accesso dato: abbiamo avvisato la persona per e-mail.", scartata: "Richiesta eliminata.", salvata: "Modifiche salvate.", eliminata: "Persona eliminata.",
   caricato: "Documento caricato.", modificato: "Documento aggiornato.", tolto: "Documento eliminato.",
@@ -334,6 +334,7 @@ export const personali = (io, imp = {}) => PERSONALI.filter(([via]) =>
 const GESTIONE = [
   { tema: "Materiale", voci: [
     ["/gestione/noleggio", "Noleggio", "Richieste dei soci e per le gite, calendario, quantità e prezzi.", "materiale", "noleggio", ["Richiesta di materiale da confermare", "Richieste di materiale da confermare"]],
+    ["/gestione/magazzino", "Magazzino", "Materiale nostro da controllare e pezzi fuori uso, nostri e G+S.", "materiale", "magazzino", ["Materiale da controllare o sostituire", "Materiali da controllare o sostituire"]],
     ["/gestione/materiale", "Comande", "Accetta le comande, conferma i pagamenti e prepara gli ordini.", "materiale", "materiale", ["Comanda di materiale da elaborare", "Comande di materiale da elaborare"]],
     ["/gestione/mercatino", "Mercatino", "Approva gli annunci ricevuti e gestisci quelli sul sito.", "materiale", "mercatino", ["Annuncio del mercatino da approvare", "Annunci del mercatino da approvare"]],
   ] },

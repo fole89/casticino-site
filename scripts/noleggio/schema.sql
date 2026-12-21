@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS riepilogo (
   PRIMARY KEY (anno, tipo, articolo)
 );
 
--- pezzi a magazzino scritti nell'area riservata: valgono al posto di quelli in data/noleggio-inventario.json
+-- pezzi G+S scritti nell'area riservata (quelli nostri stanno in `lotti` e si aggiungono): valgono al posto di quelli in data/noleggio-inventario.json
 CREATE TABLE IF NOT EXISTS quantita (
   chiave TEXT PRIMARY KEY,           -- "casco" oppure "imbracatura:M"
   quantita INTEGER NOT NULL,
@@ -61,4 +61,35 @@ CREATE TABLE IF NOT EXISTS responsabili (
   nome TEXT NOT NULL,
   email TEXT NOT NULL,
   avvisi INTEGER NOT NULL            -- 0: ha spento le e-mail «Pratiche da gestire»
+);
+
+-- materiale nostro: una riga per acquisto, un pezzo solo (una corda) o tanti uguali (8 paia di ramponi). Quello G+S non ha righe
+-- qui: viene sostituito ogni sei mesi, se ne segnano solo i pezzi fuori uso (gs_fuori)
+CREATE TABLE IF NOT EXISTS lotti (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  chiave TEXT NOT NULL,              -- "corda-50" oppure "imbracatura:M"
+  nome TEXT NOT NULL DEFAULT '',     -- come si riconosce: marca, colore, numero
+  pezzi INTEGER NOT NULL,            -- tutti, anche quelli fuori uso
+  fuori INTEGER NOT NULL DEFAULT 0,  -- pezzi fuori uso: non si noleggiano
+  motivo TEXT NOT NULL DEFAULT '',   -- perché sono fuori uso
+  acquisto TEXT NOT NULL,            -- AAAA-MM-GG
+  ogni INTEGER NOT NULL,             -- mesi tra un controllo e l'altro; 0 = nessun controllo
+  controllo TEXT,                    -- ultimo controllo, AAAA-MM-GG
+  sostituire TEXT,                   -- da sostituire entro (data del produttore)
+  eliminato TEXT                     -- giorno in cui è stato scartato l'ultimo pezzo; la scheda si cancella dopo 10 anni
+);
+CREATE TABLE IF NOT EXISTS gs_fuori (
+  chiave TEXT PRIMARY KEY,
+  pezzi INTEGER NOT NULL,
+  motivo TEXT NOT NULL DEFAULT '',
+  dal TEXT NOT NULL
+);
+-- controlli, guasti, scarti e cambi del materiale G+S, con chi li ha segnati
+CREATE TABLE IF NOT EXISTS magazzino_storia (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  lotto INTEGER,                     -- NULL = materiale G+S
+  chiave TEXT NOT NULL,              -- '' = cambio di tutto il materiale G+S
+  quando TEXT NOT NULL,
+  chi TEXT NOT NULL,
+  fatto TEXT NOT NULL
 );

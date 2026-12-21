@@ -68,7 +68,9 @@ export async function mandaSolleciti(env) {
   if (new Date(`${adesso}T12:00:00Z`).getUTCDay() === 1) {
     const prima = new Date(Date.now() - FERME * 864e5).toISOString();
     const conti = await env.DB.batch(FERME_PER_RUOLO.map(([, sql]) => env.DB.prepare(sql).bind(prima)));
-    const ferme = FERME_PER_RUOLO.map(([ruolo, , testo, via], i) => ({ ruolo, testo, via, n: conti[i].results[0].n })).filter((x) => x.n);
+    const controlli = await env.NOLEGGIO.daControllare(FERME).catch((e) => { console.log("magazzino", e.message); return 0; });   // i dati stanno nel servizio del noleggio
+    const ferme = [...FERME_PER_RUOLO.map(([ruolo, , testo, via], i) => ({ ruolo, testo, via, n: conti[i].results[0].n })),
+      { ruolo: "materiale", testo: (n) => molti(n, "materiale da controllare o sostituire", "materiali da controllare o sostituire"), via: "/gestione/magazzino", n: controlli }].filter((x) => x.n);
     for (const p of persone) {
       const sue = ferme.filter((x) => haRuolo(p, x.ruolo));
       if (sue.length) await manda("gestione", `ferme/${p.id}/${adesso}`, p, "Area riservata: pratiche in attesa",

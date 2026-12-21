@@ -110,6 +110,7 @@ function scheda(r, conclusa = false) {
         <details class="elimina"><summary>Annulla…</summary>${invia(html`${messaggio("Motivo (facoltativo)")}${bottone("annulla", "Annulla il noleggio e avvisa", "")}`)}</details>` : ""}
       ${r.stato === "ritirata" ? invia(r.tipo === "giovani" ? bottone("riconsegna", "Materiale riconsegnato") : html`${
         pagato(`Previsto: Fr. ${r.totale}.–${r.tipo !== "corso" && giorni > 1 ? ` per ${giorni} giorni` : ""}. Correggilo se il costo è diverso, per esempio per meno giorni.`)}${bottone("riconsegna", "Riconsegnato e pagato")}`) : ""}
+      ${r.stato === "ritirata" ? html`<p class="muted">Qualcosa è tornato rotto? Segnalo in <a href="/gestione/magazzino">Magazzino</a>.</p>` : ""}
       ${r.stato === "riconsegnata" && r.tipo !== "giovani" ? html`<details class="elimina"><summary>Correggi l’importo…</summary>${invia(html`${pagato()}${bottone("correggi", "Salva l’importo", "")}`)}</details>` : ""}
       ${conclusa ? elimina(`/gestione/noleggio/${r.id}`, "Eliminare la richiesta? Non si può annullare, e non conterà più nel riepilogo dell’anno.") : ""}
     </article>`;
@@ -156,16 +157,19 @@ async function paginaQuantita(c, errore = "") {
   const gruppi = await c.env.NOLEGGIO.quantita();
   const troppi = gruppi.flatMap(([, voci]) => voci.flatMap((a) => a.pezzi.map((p) => ({ ...p, nome: a.nome + (p.taglia ? `, ${p.taglia}` : "") })))).filter((p) => p.prenotati > p.quantita);
   const numero = (nome, etichetta, valore, di) => html`<label>${etichetta} <input type="number" name="${nome}" required min="0" max="999" inputmode="numeric" value="${valore}" aria-label="${etichetta}: ${di}"></label>`;
-  const riga = (a, p) => html`<li><span>${a.nome}${p && p.prenotati ? html` <span class="muted">prenotati fino a ${p.prenotati}</span>` : ""}</span>
-          ${p ? numero(`q ${p.chiave}`, "Pezzi", p.quantita, a.nome) : ""}${a.prezzo === null ? "" : numero(`p ${a.id}`, "Fr. al giorno", a.prezzo, a.nome)}</li>`;
-  const taglie = (a) => html`<li><div class="taglie">${a.pezzi.map((p) => html`<label><b>${p.taglia}</b> ${p.prenotati ? html`<span class="muted">${p.prenotati} prenotati</span>` : ""}
-          <input type="number" name="q ${p.chiave}" required min="0" max="999" inputmode="numeric" value="${p.quantita}" aria-label="Pezzi: ${a.nome}, ${p.taglia}"></label>`)}</div></li>`;
+  // quelli che non sono semplicemente i pezzi G+S: ci sono anche pezzi nostri o qualcosa è fuori uso
+  const inTutto = (p) => p.quantita === p.gs ? "" : html`<span class="muted">${p.quantita} utilizzabili</span>`;
+  const riga = (a, p) => html`<li><span>${a.nome}${p ? html` ${inTutto(p)}${p.prenotati ? html`${p.quantita === p.gs ? "" : html`<span class="muted">,</span>`} <span class="muted">prenotati fino a ${p.prenotati}</span>` : ""}` : ""}</span>
+          ${p ? numero(`q ${p.chiave}`, "Pezzi G+S", p.gs, a.nome) : ""}${a.prezzo === null ? "" : numero(`p ${a.id}`, "Fr. al giorno", a.prezzo, a.nome)}</li>`;
+  const taglie = (a) => html`<li><div class="taglie">${a.pezzi.map((p) => html`<label><b>${p.taglia}</b> ${inTutto(p)} ${p.prenotati ? html`<span class="muted">${p.prenotati} prenotati</span>` : ""}
+          <input type="number" name="q ${p.chiave}" required min="0" max="999" inputmode="numeric" value="${p.gs}" aria-label="Pezzi G+S: ${a.nome}, ${p.taglia}"></label>`)}</div></li>`;
   return pagina(c, "Quantità e prezzi", html`
     <h1>Quantità e prezzi</h1>
-    <p class="lead">Quanti pezzi ha la sezione e quanto costano al giorno. Valgono subito, anche sul sito; con 0 pezzi un articolo non si può chiedere.</p>
+    <p class="lead">Quanti pezzi G+S ci sono e quanto costa al giorno ogni articolo. Vale subito, anche sul sito; senza pezzi un articolo non si può chiedere.</p>
     ${sezioni("quantita")}
+    <p>I pezzi nostri e quelli fuori uso si segnano in <a href="/gestione/magazzino">Magazzino</a>: accanto all’articolo vedi quanti sono utilizzabili in tutto.</p>
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
-    ${troppi.length ? html`<div class="errore"><p>Già prenotati più pezzi di quelli a magazzino:</p><ul>${troppi.map((p) => html`<li>${p.nome}: prenotati ${p.prenotati}, a magazzino ${p.quantita}</li>`)}</ul></div>` : ""}
+    ${troppi.length ? html`<div class="errore"><p>Già prenotati più pezzi di quelli utilizzabili:</p><ul>${troppi.map((p) => html`<li>${p.nome}: prenotati ${p.prenotati}, utilizzabili ${p.quantita}</li>`)}</ul></div>` : ""}
     <form method="post" action="/gestione/noleggio/quantita" class="a-passi">
       ${gruppi.map(([gruppo, voci]) => html`
       <section><h2>${gruppo}</h2><div>

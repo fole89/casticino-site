@@ -1,7 +1,7 @@
 // Area riservata: Cloudflare Worker con database D1 (persone, sessioni, schede dei documenti)
 // e archivio R2 (i PDF). Si entra con un codice spedito per e-mail, senza password. Le pagine le genera tutte
 // il Worker, senza JavaScript nel browser (tranne nei moduli della redazione). Niente di quello che sta qui dentro va nel repository.
-// Comande di materiale: materiale.js; noleggio e materiale per le gite: noleggio.js; totali per anno: riepilogo.js; corsi dei capigita: formazione.js; rimborsi formazione: rimborsi.js; tassa d'iscrizione alle gite: tasse.js (con qr.js); spese dei capigita: spese.js; impostazioni e avviso interno: impostazioni.js; annunci mandati dal sito: annunci.js; redazione del sito: redazione.js (con
+// Comande di materiale: materiale.js; noleggio e materiale per le gite: noleggio.js; controlli e pezzi fuori uso: magazzino.js; totali per anno: riepilogo.js; corsi dei capigita: formazione.js; rimborsi formazione: rimborsi.js; tassa d'iscrizione alle gite: tasse.js (con qr.js); spese dei capigita: spese.js; impostazioni e avviso interno: impostazioni.js; annunci mandati dal sito: annunci.js; redazione del sito: redazione.js (con
 // redazione-browser.js, markdown.js e github.js); parti comuni: comune.js.
 // Istruzioni per attivarlo: LEGGIMI.md nella stessa cartella; tabelle del database: schema.sql.
 //
@@ -38,6 +38,7 @@ import { formazione, gestioneFormazione, formazioneDaFare, mandaPromemoria } fro
 import { redazione, mercatino, personeSito } from "./redazione.js";
 import { riceviAnnuncio, togliAnnuncio, pulisciAnnunci } from "./annunci.js";
 import { gestioneNoleggio, materialeGite, noleggiDaConfermare } from "./noleggio.js";
+import { gestioneMagazzino, materialeDaControllare } from "./magazzino.js";
 import { paginaRiepilogo, conserva } from "./riepilogo.js";
 import { instradaDemo, paginaPosta, azzera } from "./demo.js";
 
@@ -70,7 +71,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|formazione|rimborsi|tassa|spese|pagamenti|capigita|avviso|mercatino|idee|programma)|documenti|materiale-gite|materiale|formazione|rimborsi|tassa|spese|gite|impostazioni|proposte|idee|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|magazzino|formazione|rimborsi|tassa|spese|pagamenti|capigita|avviso|mercatino|idee|programma)|documenti|materiale-gite|materiale|formazione|rimborsi|tassa|spese|gite|impostazioni|proposte|idee|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -174,6 +175,10 @@ async function instrada(c) {
     if (!haRuolo(c.io, "materiale")) throw new Errore("Questa pagina è riservata al responsabile del materiale.", 403);
     return gestioneNoleggio(c);
   }
+  if (via === "/gestione/magazzino" || via.startsWith("/gestione/magazzino/")) {
+    if (!haRuolo(c.io, "materiale")) throw new Errore("Questa pagina è riservata al responsabile del materiale.", 403);
+    return gestioneMagazzino(c);
+  }
   if (via === "/formazione" || via.startsWith("/formazione/")) return formazione(c);
   if (via === "/gestione/formazione" || via.startsWith("/gestione/formazione/")) {
     if (!haRuolo(c.io, "formazione")) throw new Errore("Questa pagina è riservata al responsabile formazione.", 403);
@@ -273,9 +278,9 @@ async function chiSono({ request, env }) {
 }
 
 // numeri nel menu di gestione: solo quello che aspetta un'azione di chi gestisce
-// (comande da accettare o col pagamento scaduto; noleggi da confermare; corsi da approvare o da iscrivere; annunci e accessi da approvare; domande da decidere, o da versare per il cassiere, esclusa la propria; spese da approvare, o da versare per il cassiere)
+// (comande da accettare o col pagamento scaduto; noleggi da confermare; materiale da controllare; corsi da approvare o da iscrivere; annunci e accessi da approvare; domande da decidere, o da versare per il cassiere, esclusa la propria; spese da approvare, o da versare per il cassiere)
 async function daElaborare({ env, io }) {
-  const noleggio = haRuolo(io, "materiale") ? noleggiDaConfermare(env) : 0;
+  const noleggio = haRuolo(io, "materiale") ? noleggiDaConfermare(env) : 0, magazzino = haRuolo(io, "materiale") ? materialeDaControllare(env) : 0;
   const conti = await env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM comande WHERE stato = 'inviata' OR (stato = 'da_pagare' AND paga_entro < ?)) AS materiale,
             (SELECT COUNT(*) FROM rimborsi WHERE ((stato = 'da_versare' AND ?) OR (stato IN ('inviata', 'verifica') AND ?)) AND persona IS NOT ?) AS rimborsi,
@@ -286,7 +291,7 @@ async function daElaborare({ env, io }) {
             (SELECT COUNT(*) FROM accessi) AS accessi,
             (SELECT COUNT(*) FROM idee WHERE letta = 0) AS idee`
   ).bind(oggi(), haRuolo(io, "cassiere") ? 1 : 0, haRuolo(io, "rimborsi") ? 1 : 0, PROPRIE ? -1 : io.id, haRuolo(io, "rimborsi") ? 1 : 0, haRuolo(io, "cassiere") ? 1 : 0).first();
-  return { ...conti, noleggio: await noleggio };
+  return { ...conti, noleggio: await noleggio, magazzino: await magazzino };
 }
 
 async function limite({ request, env }) {
