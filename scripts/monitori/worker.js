@@ -494,7 +494,7 @@ async function paginaDocumenti(c) {
         <p>Apri il documento, leggilo e poi conferma.</p>
         ${leggere.map((d) => html`
         <article class="comanda">
-          <p><strong><a href="/documenti/${d.id}">${d.titolo}</a></strong> <span class="muted">PDF, ${peso(d.dimensione)} · ${giorno(d.aggiornato)}</span></p>
+          <p><strong><a href="/documenti/${d.id}" target="_blank" rel="noopener">${d.titolo}</a></strong> <span class="muted">PDF, ${peso(d.dimensione)} · ${giorno(d.aggiornato)}</span></p>
           <form method="post" action="/documenti/${d.id}"><input type="hidden" name="conferma" value="${d.conferma}"><button class="primario" aria-label="Ho letto «${d.titolo}»">Ho letto il documento</button></form>
         </article>`)}
       </section>` : ""}
@@ -502,7 +502,7 @@ async function paginaDocumenti(c) {
       <section>
         <h2>${categoria}</h2>
         <ul class="elenco">${documenti.map((d) => html`
-          <li><a href="/documenti/${d.id}">${d.titolo}</a> <span class="muted">PDF, ${peso(d.dimensione)} · ${giorno(d.aggiornato)}${letto(d) ? ` · letto il ${giorno(mie.get(d.id))}` : ""}</span></li>`)}
+          <li><a href="/documenti/${d.id}" target="_blank" rel="noopener">${d.titolo}</a> <span class="muted">PDF, ${peso(d.dimensione)} · ${giorno(d.aggiornato)}${letto(d) ? ` · letto il ${giorno(mie.get(d.id))}` : ""}</span></li>`)}
         </ul>
       </section>`) : html`<p class="muted">Non c’è ancora nessun documento.</p>`}`);
 }

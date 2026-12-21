@@ -137,7 +137,6 @@ export const TIPI_MAIL = [
   ["rimborsi", "Rimborsi formazione", "Ricevuta, decisioni e versamenti delle tue domande, promemoria per l’attestato.", "/rimborsi"],
   ["quota", "Tassa d’iscrizione", "Versamenti ricevuti o annullati, promemoria quando il termine si avvicina.", "/tassa"],
   ["spese", "Spese delle gite", "Ricevuta, decisioni e versamenti delle tue richieste.", "/spese"],
-  ["documenti", "Documenti da leggere", "Quando c’è un documento importante di cui confermare la lettura.", "/documenti"],
   ["gestione", "Pratiche da gestire", "Le nuove richieste per i tuoi ruoli e, il lunedì, quelle ferme da tempo. Le trovi comunque in «Da fare».", null],
 ];
 export const tipiMail = (io, imp) => {

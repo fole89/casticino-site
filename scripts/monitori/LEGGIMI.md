@@ -20,8 +20,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   nessuno può modificarlo né eliminarlo, nemmeno lui stesso. Nome, e-mail e ruoli si cambiano solo dal database; il ruolo si dà scrivendo tutti i ruoli (servono per gli avvisi via e-mail):
   `UPDATE monitori SET ruoli = 'super,amministrazione,materiale,formazione,rimborsi,cassiere,redazione' WHERE email = '…'`.
 - **Gestione documenti** (`/gestione/documenti`, ruolo *Redattore*): solo PDF, fino a 20 MB, con titolo e categoria. Per i documenti importanti si può
-  chiedere a tutti la **conferma di lettura**: resta in «Da fare» di ognuno finché non preme «Ho letto il documento» (e, se i promemoria sono accesi, arriva un’e-mail
-  la notte dopo); il redattore vede chi ha confermato e chi manca. Sostituendo il PDF si sceglie se chiederla di nuovo. Tabella `letture`. Una categoria nuova si
+  chiedere a tutti la **conferma di lettura**: resta in «Da fare» di ognuno finché non preme «Ho letto il documento» (nessuna e-mail, per scelta); il redattore vede chi ha confermato e chi manca. Sostituendo il PDF si sceglie se chiederla di nuovo. Tabella `letture`. Una categoria nuova si
   crea scrivendone il nome. Sostituendo il PDF il link resta lo stesso.
 - **Acquisto materiale** (`/materiale`): il capogita scrive nome, quantità e link di ogni articolo. Non c’entra con il noleggio.
 - **Gestione comande** (`/gestione/materiale`, solo con il ruolo *Materiale*, che riceve anche l’e-mail di ogni

@@ -296,7 +296,7 @@ CREATE INDEX IF NOT EXISTS storico_gite_dal ON storico_gite (dal);
 
 -- promemoria sulle pratiche già spediti (solleciti.js): uno per chiave; si cancellano dopo 24 mesi
 CREATE TABLE IF NOT EXISTS solleciti (
-  chiave TEXT PRIMARY KEY,           -- attestato/<domanda>/<tappa>, quota/<persona>/<termine>, ferme/<persona>/<giorno>, lettura/<documento>/<persona>/<conferma>
+  chiave TEXT PRIMARY KEY,           -- attestato/<domanda>/<tappa>, quota/<persona>/<termine>, ferme/<persona>/<giorno>
   quando TEXT NOT NULL
 );
 
@@ -310,7 +310,7 @@ CREATE TABLE IF NOT EXISTS calendari (
 -- e-mail spente da ognuno nelle sue Impostazioni (preferenze.js, TIPI_MAIL in comune.js): una riga per tipo spento, senza righe arrivano tutte
 CREATE TABLE IF NOT EXISTS mail_spente (
   persona INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,
-  tipo TEXT NOT NULL,                -- comande, noleggio, formazione, scadenze, rimborsi, quota, spese, documenti, gestione
+  tipo TEXT NOT NULL,                -- comande, noleggio, formazione, scadenze, rimborsi, quota, spese, gestione
   PRIMARY KEY (persona, tipo)
 );
 
