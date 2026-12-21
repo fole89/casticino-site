@@ -9,13 +9,13 @@
 
 import { Errore, haRuolo, html, pagina, modulo, vai, testo, mailA, oggi, piuGiorni, dataCh, franchi, giorno, passa, registro, storia } from "./comune.js";
 import { svgQr, testoQrFattura, riferimentoRf } from "./qr.js";
-import { copiaProgramma, guidata } from "./programma.js";
+import { copiaProgramma, annullateTardi, guidata } from "./programma.js";
 
 // In prova la vede solo chi ha il ruolo «cassiere» e si possono dichiarare anche gite future. Come toglierla dalla prova: LEGGIMI.md
 const PROVA = true;
 const DAL = "2026-01-01";            // prima gita con la tassa
 const TARIFFA = 500;                 // centesimi per persona e giorno
-const GRUPPI = ["Attivi", "Tutti"];  // basta uno di questi: le gite solo Giovani o solo Seniori sono escluse; in quelle miste giovani e senior li toglie il capogita dal numero
+const GRUPPI = ["Attivi", "Seniori", "Tutti"];  // basta uno di questi: le gite solo Giovani sono escluse; in quelle miste i giovani li toglie il capogita dal numero
 const TIPI_ESCLUSI = ["COR", "SOC", "EVE", "CUL"];   // corsi, soccorso, eventi, cultura
 const GIORNI_PRIMA = PROVA ? 60 : 2; // quanto prima si copia una gita
 const MAX_PERSONE = 200;
@@ -54,14 +54,15 @@ export async function copiaGite(env) {
   const limite = piuGiorni(oggi(), GIORNI_PRIMA);
   const soggette = (await copiaProgramma(env)).filter((g) => /^\d+$/.test(g.id) && g.dal >= DAL && g.dal <= limite
     && !TIPI_ESCLUSI.includes(g.sigla) && g.gruppi.some((x) => GRUPPI.includes(x)));
-  const adesso = new Date().toISOString(), dati = (annullate) => JSON.stringify(soggette.filter((g) => (g.stato === "annullata") === annullate));
-  // quello che il capogita ha già dichiarato non si tocca più
+  await annullateTardi(env);
+  const adesso = new Date().toISOString(), dati = JSON.stringify(soggette.filter((g) => g.stato !== "annullata"));
+  // quello che il capogita ha già dichiarato non cambia più; una gita annullata si toglie, dichiarata o no, finché non è in un versamento
   await env.DB.batch([
     env.DB.prepare(`INSERT INTO tasse (id, titolo, dal, al, capigita, iscritti, stato, creata, aggiornata)
       SELECT CAST(value ->> 'id' AS INTEGER), value ->> 'titolo', value ->> 'dal', value ->> 'al', value -> 'capigita', value ->> 'iscritti', 'attesa', ?2, ?2 FROM json_each(?1) WHERE 1
       ON CONFLICT (id) DO UPDATE SET titolo = excluded.titolo, dal = excluded.dal, al = excluded.al, capigita = excluded.capigita, iscritti = excluded.iscritti
-      WHERE stato = 'attesa'`).bind(dati(false), adesso),
-    env.DB.prepare("DELETE FROM tasse WHERE stato = 'attesa' AND id IN (SELECT CAST(value ->> 'id' AS INTEGER) FROM json_each(?))").bind(dati(true)),
+      WHERE stato = 'attesa'`).bind(dati, adesso),
+    env.DB.prepare("DELETE FROM tasse WHERE versamento IS NULL AND id IN (SELECT id FROM programma WHERE annullata = 1)"),
   ]);
 }
 
@@ -90,7 +91,7 @@ function moduloGita(x) {
   return html`
     <form method="post" action="/tassa/gita/${x.id}">
       <label>Quante persone devono la tassa? <input type="number" name="partecipanti" required min="0" max="${MAX_PERSONE}" inputmode="numeric" value="${gia ? x.partecipanti : x.iscritti || ""}"></label>
-      <p class="muted">${gia ? "" : `Iscritti su Droptour: ${x.iscritti}. `}Conta anche chi si è iscritto e non è venuto. Non contare te, l’eventuale co-capogita, i giovani e i senior. Se la gita non si è fatta scrivi 0.</p>
+      <p class="muted">${gia ? "" : `Iscritti su Droptour: ${x.iscritti}. `}Conta anche chi si è iscritto e non è venuto. Non contare te, l’eventuale co-capogita e i giovani. Se la gita è annullata su Droptour sparisce da sola da questo elenco.</p>
       <button class="${gia ? "" : "primario"}">${gia ? "Correggi" : "Salva"}</button>
     </form>`;
 }
@@ -107,7 +108,7 @@ async function paginaTasse(c) {
   return pagina(c, "Tassa d’iscrizione", html`
     <h1>Tassa d’iscrizione</h1>
     ${avvisoProva()}
-    <p class="lead">Ogni partecipante paga ${franchi(TARIFFA)} al giorno di gita: li incassi tu e li versi alla sezione una volta per stagione. Capogita, co-capogita, giovani e senior non pagano.</p>
+    <p class="lead">Ogni partecipante paga ${franchi(TARIFFA)} al giorno di gita: li incassi tu e li versi alla sezione una volta per stagione. Capogita, co-capogita e giovani non pagano.</p>
     <section><h2>Gite da dichiarare</h2>
       ${attesa.length ? attesa.map((x) => html`
       <article class="comanda">

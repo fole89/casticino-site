@@ -2,7 +2,7 @@
 // quindi ogni notte copiaProgramma() le conserva qui, con i nomi dei capigita. Serve per proporre al capogita le sue gite: attività dei
 // rimborsi (rimborsi.js), spese (spese.js); la tassa d'iscrizione (tasse.js) ne usa una parte. Si cancellano dopo CONSERVA_PROGRAMMA mesi.
 
-import { Errore, html, pagina, oggi, dataCh } from "./comune.js";
+import { Errore, html, pagina, oggi, piuGiorni, dataCh } from "./comune.js";
 
 export const CONSERVA_PROGRAMMA = 30;   // mesi: più dei 24 dei rimborsi e delle spese che le citano
 
@@ -38,6 +38,26 @@ export async function copiaProgramma(env) {
       capigita = excluded.capigita, cond = excluded.cond, tecn = excluded.tecn, stato = excluded.stato, posti = excluded.posti, iscritti = excluded.iscritti,
       aggiornata = excluded.aggiornata`).bind(dati, adesso)]);
   return tutte;
+}
+
+// Droptour toglie le gite dall'elenco il giorno dopo l'inizio: quelle annullate all'ultimo momento, dopo la copia del mattino, si riconoscono
+// dalla scheda, che resta leggibile e ha il titolo «…/Annullata». Si riguardano per GIORNI_ANNULLATE giorni; se Droptour non risponde, la volta dopo
+const GIORNI_ANNULLATE = 14, SCHEDA_DROPTOUR = "https://ssl.dropnet.ch/casticino/dropnetapps/tours/api/?action=command&command=getItem&language=it&item_id=";
+export async function annullateTardi(env) {
+  if (env.DEMO === "1") return;
+  const { results } = await env.DB.prepare("SELECT id FROM programma WHERE annullata = 0 AND dal < ? AND dal >= ? ORDER BY dal DESC LIMIT 25")
+    .bind(oggi(), piuGiorni(oggi(), -GIORNI_ANNULLATE)).all();
+  const id = (await Promise.all(results.map(async (x) => {
+    try {
+      const r = await fetch(SCHEDA_DROPTOUR + x.id, { signal: AbortSignal.timeout(8000) });
+      return r.ok && /^\s*<h1>[^<]*\/\s*Annullata\s*<\/h1>/i.test(await r.text()) ? x.id : null;
+    } catch { return null; }
+  }))).filter(Boolean);
+  if (!id.length) return;
+  await env.DB.batch([
+    env.DB.prepare("UPDATE programma SET annullata = 1 WHERE id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(id)),
+    env.DB.prepare("UPDATE storico_gite SET stato = 'annullata' WHERE id IN (SELECT value FROM json_each(?))").bind(JSON.stringify(id)),
+  ]);
 }
 
 const leggi = (x) => ({ ...x, gruppi: JSON.parse(x.gruppi), capigita: JSON.parse(x.capigita), giorni: giorniGita(x) });

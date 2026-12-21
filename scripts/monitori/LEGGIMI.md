@@ -72,9 +72,10 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   nelle e-mail. Le domande concluse si cancellano dopo 24 mesi, con attestati e ricevute.
 - **Tassa d’iscrizione** (`/tassa` e `/gestione/tassa`; i vecchi `/quota` rimandano lì; ruolo *Cassiere*; nel codice e nel database «tasse»: `tasse.js`, QR-fattura in `qr.js`), **in prova**: la tassa
   d’iscrizione alle gite, 5 franchi al giorno per partecipante (capogita e co-capogita esclusi), prevista dal 2028.
-  1. Ogni notte si copiano le gite dal programma del sito, perché Droptour toglie quelle passate. Contano quelle per *Attivi* o *Tutti*;
-     non corsi, soccorso, eventi, cultura e gite solo Giovani o solo Seniori (`GRUPPI` e `TIPI_ESCLUSI`).
-  2. Il capogita scrive quante persone devono la tassa (proposti gli iscritti di Droptour). Nelle gite miste toglie lui giovani e senior. Solo il numero, mai i nomi.
+  1. Ogni notte si copiano le gite dal programma del sito, perché Droptour toglie quelle passate. Contano quelle per *Attivi*, *Seniori* o *Tutti*;
+     non corsi, soccorso, eventi, cultura e gite solo Giovani (`GRUPPI` e `TIPI_ESCLUSI`). Quelle annullate su Droptour si tolgono da sole, anche se già dichiarate, finché non sono in un
+     versamento; per 14 giorni dopo l’inizio si riguarda la loro scheda, perché l’elenco di Droptour perde le annullate dell’ultimo momento (`annullateTardi()` in `programma.js`).
+  2. Il capogita scrive quante persone devono la tassa (proposti gli iscritti di Droptour). Nelle gite miste toglie lui i giovani (i senior pagano). Solo il numero, mai i nomi.
   3. Quando vuole, di solito a fine stagione (31.5 e 30.11), versa tutto insieme con una QR-fattura sul conto della sezione.
   4. Il cassiere cerca il riferimento `RF… GITE…` sul conto e conferma. Dopo 24 mesi i dati si cancellano.
 
