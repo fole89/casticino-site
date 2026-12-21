@@ -400,7 +400,7 @@ function paginaRichiesta(c, d = {}, errore = "", stato = 200) {
         <label class="trappola" aria-hidden="true">Lascia vuoto <input name="sito" tabindex="-1" autocomplete="off"></label>
         <button class="primario">Invia la richiesta</button>
       </form>
-      <p class="muted">Usiamo questi dati solo per decidere sull’accesso: <a href="${c.env.SITO}privacy.html#area-riservata">protezione dei dati</a>.</p>
+      <p class="muted">Usiamo questi dati solo per decidere sull’accesso; se non viene dato, li cancelliamo al più tardi dopo 60 giorni. <a href="${c.env.SITO}privacy.html">Protezione dei dati</a>.</p>
       <p><a href="/">Torna al login</a></p>`), stato);
 }
 
