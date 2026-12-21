@@ -259,7 +259,7 @@
    "iscrizione_dal": "2026-11-01",
    "iscrizione_al": "2027-01-12",
    "modalita": "",
-   "iscritti": 3,
+   "iscritti": 4,
    "posti": 0,
    "stato": "",
    "scheda": [
@@ -294,7 +294,7 @@
    "iscrizione_dal": "2026-11-01",
    "iscrizione_al": "2027-01-12",
    "modalita": "",
-   "iscritti": 4,
+   "iscritti": 6,
    "posti": 0,
    "stato": "",
    "scheda": [
@@ -922,7 +922,7 @@
    "iscrizione_dal": "2026-11-01",
    "iscrizione_al": "",
    "modalita": "",
-   "iscritti": 0,
+   "iscritti": 12,
    "posti": 16,
    "stato": "",
    "scheda": [
@@ -961,7 +961,7 @@
    "iscrizione_dal": "2026-11-01",
    "iscrizione_al": "2027-01-24",
    "modalita": "",
-   "iscritti": 0,
+   "iscritti": 1,
    "posti": 10,
    "stato": "",
    "scheda": [
@@ -2749,13 +2749,13 @@
    "cond": "B",
    "tecn": "LCII",
    "descrizione": "Presentazione del programma del corso base di alpinismo, del rispettivo materiale e delle esigenze tecniche. Vedi dettagli, programma e obiettivi nel menu Formazione Corso alpinismo. - Serata di presentazione, 12 marzo 2027, ore 18.00, Centro G+S Bellinzona - 1a uscita, 282930 maggio 2027 - Capanna Piansecco - 2a uscita, 1213 giugno 2027 - Hotel Tiefenbach - 3a uscita, 3 - 4 luglio 2027 - Sustlihütte L'iscrizione alla serata di presentazione è obbligatoria e costituisce una pre-iscrizione al corso. L'iscrizione sarà confermata con l'accettazione del partecipante e diventerà definitiva al momento del pagamento della quota di partecipazione.",
-   "iscrizione": true,
+   "iscrizione": false,
    "iscrizione_dal": "2026-12-01",
    "iscrizione_al": "2027-01-31",
    "modalita": "",
    "iscritti": 24,
    "posti": 0,
-   "stato": "",
+   "stato": "completa",
    "scheda": [
     [
      "Ritrovo",
@@ -5685,53 +5685,6 @@
    ]
   },
   {
-   "id": "2288",
-   "titolo": "Cadlimo - San Gottardo 2872 m - Val Bedretto",
-   "link": "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=2288",
-   "dal": "2027-06-08",
-   "al": "2027-06-11",
-   "tipo": "Escursionismo",
-   "sigla": "ESC",
-   "gruppi": [
-    "Seniori"
-   ],
-   "capigita": [
-    "Walter Baumgartner"
-   ],
-   "cond": "D",
-   "tecn": "T4",
-   "descrizione": "1 giorno: Dalla funicolare Ritom alla capanna Cadlimo pernottamento 2 giorno: Salita biancoblu al punto 2872m ? passo Bornengo ? passo Maighels ? capanna Vermigel pernottamento 3 giorno: Salita al Giübin 2776m ? San Gottardo",
-   "iscrizione": true,
-   "iscrizione_dal": "2027-03-01",
-   "iscrizione_al": "2027-05-20",
-   "modalita": "",
-   "iscritti": 0,
-   "posti": 10,
-   "stato": "",
-   "scheda": [
-    [
-     "Esigenze",
-     "Cond. D (molto impegnativo)\nTecn. T4 (Itinerario alpino)"
-    ],
-    [
-     "Tempo della gita, salita/discesa",
-     "1°: 3,5 ore per 8,3 km / 2°: 3.5 ore per 8,1 km / 3°: 4.75 ore per 13 km"
-    ],
-    [
-     "Alloggio / Ristorazione",
-     "Capanne"
-    ],
-    [
-     "Carte",
-     "1252 Ambrì-Piotta / 1232 Oberalppass / 1251 Val Bedretto"
-    ],
-    [
-     "Percorso / Dettagli",
-     "1° giorno: Dalla funicolare Ritom alla capanna Cadlimo &gt; pernottamento\n2° giorno: Salita bianco/blu al punto 2872m ? passo Bornengo ? passo Maighels ? capanna Vermigel &gt; pernottamento\n3° giorno: Salita al Giübin 2776m ? San Gottardo"
-    ]
-   ]
-  },
-  {
    "id": "2287",
    "titolo": "Itinerari Walser nei Grigioni: Tappa 3",
    "link": "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=2287",
@@ -6468,6 +6421,53 @@
     [
      "Formalità di iscrizione",
      "Iscrizione alla prima gita del ciclo (02.06.2027)"
+    ]
+   ]
+  },
+  {
+   "id": "2288",
+   "titolo": "Cadlimo - San Gottardo 2872 m - Val Bedretto",
+   "link": "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=2288",
+   "dal": "2027-06-30",
+   "al": "2027-07-02",
+   "tipo": "Escursionismo",
+   "sigla": "ESC",
+   "gruppi": [
+    "Seniori"
+   ],
+   "capigita": [
+    "Walter Baumgartner"
+   ],
+   "cond": "D",
+   "tecn": "T4",
+   "descrizione": "1 giorno: Dalla funicolare Ritom alla capanna Cadlimo pernottamento 2 giorno: Salita biancoblu al punto 2872m ? passo Bornengo ? passo Maighels ? capanna Vermigel pernottamento 3 giorno: Salita al Giübin 2776m ? San Gottardo",
+   "iscrizione": true,
+   "iscrizione_dal": "2027-03-01",
+   "iscrizione_al": "2027-05-20",
+   "modalita": "",
+   "iscritti": 0,
+   "posti": 10,
+   "stato": "",
+   "scheda": [
+    [
+     "Esigenze",
+     "Cond. D (molto impegnativo)\nTecn. T4 (Itinerario alpino)"
+    ],
+    [
+     "Tempo della gita, salita/discesa",
+     "1°: 3,5 ore per 8,3 km / 2°: 3.5 ore per 8,1 km / 3°: 4.75 ore per 13 km"
+    ],
+    [
+     "Alloggio / Ristorazione",
+     "Capanne"
+    ],
+    [
+     "Carte",
+     "1252 Ambrì-Piotta / 1232 Oberalppass / 1251 Val Bedretto"
+    ],
+    [
+     "Percorso / Dettagli",
+     "1° giorno: Dalla funicolare Ritom alla capanna Cadlimo &gt; pernottamento\n2° giorno: Salita bianco/blu al punto 2872m ? passo Bornengo ? passo Maighels ? capanna Vermigel &gt; pernottamento\n3° giorno: Salita al Giübin 2776m ? San Gottardo"
     ]
    ]
   },
