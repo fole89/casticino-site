@@ -33,7 +33,7 @@ export async function gestioneMagazzino(c) {
   }
   const r = await env.NOLEGGIO.cambiaLotto(Number(m[1]), azione, { ...leggi(f), fuori: numero(f.get("fuori")), data: testo(f.get("data"), 10), nota }, io.nome);
   if (r.errore) throw new Errore(r.errore, 409);
-  return vai(`/gestione/magazzino/materiale?ok=magazzino${azione === "elimina" ? "" : `#m${m[1]}`}`);
+  return vai(`/gestione/magazzino/materiale?ok=magazzino${azione === "elimina" ? "" : `&apri=${m[1]}#m${m[1]}`}`);
 }
 
 const numero = (v) => /^\d{1,3}$/.test(testo(v, 5)) ? Number(testo(v, 5)) : NaN;
@@ -46,7 +46,7 @@ async function aggiungi(c) {
   const f = await modulo(c), d = leggi(f);
   if (!["0", "1"].includes(f.get("contati"))) return paginaMagazzino(c, { d, errore: "Indica se questi pezzi erano già contati." });
   const r = await c.env.NOLEGGIO.aggiungiLotto(d, c.io.nome);
-  return r.errore ? paginaMagazzino(c, { d, errore: r.errore }) : vai(`/gestione/magazzino/materiale?ok=magazzino#m${r.id}`);
+  return r.errore ? paginaMagazzino(c, { d, errore: r.errore }) : vai(`/gestione/magazzino/materiale?ok=magazzino&apri=${r.id}#m${r.id}`);
 }
 
 function sezioni(qui) {
@@ -81,7 +81,7 @@ async function paginaQuantita(c, errore = "") {
     <p class="lead">Quanti pezzi ci sono, G+S e nostri, e quanto costano al giorno. Quello che cambi vale subito, anche sul sito.</p>
     ${sezioni("")}
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
-    ${scaduti.length ? html`<div class="errore"><p>Da controllare o sostituire:</p><ul>${scaduti.map((x) => html`<li><a href="/gestione/magazzino/materiale#m${x.id}">${x.articolo}${x.nome ? ` · ${x.nome}` : ""}</a></li>`)}</ul></div>` : ""}
+    ${scaduti.length ? html`<div class="errore"><p>Da controllare o sostituire:</p><ul>${scaduti.slice(0, 5).map((x) => html`<li><a href="/gestione/magazzino/materiale?apri=${x.id}#m${x.id}">${x.articolo}${x.nome ? ` · ${x.nome}` : ""}</a></li>`)}${scaduti.length > 5 ? html`<li><a href="/gestione/magazzino/materiale">e altri ${scaduti.length - 5}</a></li>` : ""}</ul></div>` : ""}
     ${avvisoTroppi(troppi)}
     ${regola ? "" : riquadro}
     <form method="post" action="/gestione/magazzino" class="a-passi">
@@ -109,6 +109,19 @@ const STILE = `
 .inventario tr>th:first-child{position:sticky;left:0;z-index:1;min-width:130px;background:var(--bg)}
 .inventario input{width:72px;min-height:44px;padding:0 6px;text-align:center}
 .inventario .rotti{color:var(--accent);font-weight:700}
+.lotti .voce>summary{gap:2px 16px;padding-block:9px}
+.lotti .voce>summary::after{top:16px}
+.lotti .voce>summary>strong{flex:0 0 320px}
+.lotti .voce>summary>strong .muted{font-weight:400}
+.lotti .voce>summary>span:nth-of-type(1){flex:0 0 72px}
+.lotti .voce>summary>span:nth-of-type(2){flex:0 0 170px}
+.lotti .scaduto{color:var(--accent);font-weight:600}
+.lotti .voce[open]{padding-bottom:12px}
+.lotti .voce>p{margin:4px 0 6px}
+.azioni{display:flex;flex-wrap:wrap;gap:0 24px;max-width:860px}
+.azioni>details{margin:0}
+.azioni>details[open]{flex:1 1 100%;order:1;margin:6px 0 10px}
+@media (max-width:820px){.lotti .voce>summary>strong{flex-basis:100%}.lotti .voce>summary>span:nth-of-type(n){flex:none}}
 .inventario td[rowspan]{vertical-align:top;border-left:1px solid var(--line)}`;
 
 async function salvaQuantita(c) {
@@ -139,20 +152,17 @@ async function paginaMagazzino(c, { d = null, errore = "" } = {}) {
   const { voci, lotti, scartati, fuori, storiaGs, cambio } = await c.env.NOLEGGIO.magazzino();
   const attivo = (x) => x.scade && x.pezzi > x.fuori, limite = piuGiorni(oggi(), PRESTO);
   const scaduti = lotti.filter((x) => attivo(x) && x.scade <= oggi()), presto = lotti.filter((x) => attivo(x) && x.scade > oggi() && x.scade <= limite);
+  const apri = Number(c.url.searchParams.get("apri")), righe = (elenco) => html`<div class="lotti">${elenco.map((x) => rigaLotto(x, x.id === apri))}</div>`;
   const altri = lotti.filter((x) => !scaduti.includes(x) && !presto.includes(x));
   return pagina(c, "Controlli e guasti", html`
     <h1>Controlli e guasti</h1>
     <p class="lead">Il materiale nostro con i suoi controlli, e i pezzi fuori uso, nostri e G+S: quelli non si possono noleggiare finché non tornano a posto.</p>
     ${sezioni("/materiale")}
     ${moduloNuovo(voci, d, errore)}
-    ${scaduti.length ? html`<section><h2>Da controllare o sostituire (${scaduti.length})</h2>${scaduti.map((x) => scheda(x))}</section>` : ""}
-    ${presto.length ? html`<section><h2>Nei prossimi ${PRESTO} giorni (${presto.length})</h2>${presto.map((x) => scheda(x))}</section>` : ""}
-    <section><h2>Materiale nostro</h2>
-      ${lotti.length ? "" : html`<p>Per ora tutti i pezzi del noleggio sono contati come G+S. Aggiungi qui quelli nostri, un acquisto alla volta.</p>`}
-      ${lotti.length && !altri.length ? html`<p class="muted">Tutto quello che c’è è qui sopra.</p>` : ""}
-      ${[...Map.groupBy(altri, (x) => x.chiave).values()].map((sue) => html`<h3>${sue[0].articolo}</h3>${sue.map((x) => html`
-      <details class="voce" id="m${x.id}"><summary><strong>${nomeDi(x)}</strong> <span class="muted">${pezzi(x.pezzi)}${x.prossimo ? `, controllo entro il ${dataCh(x.prossimo)}` : ""}</span>${x.fuori ? html` <span class="stato stato--da_pagare">${x.fuori} fuori uso</span>` : ""}</summary>${dettagli(x)}</details>`)}`)}
-    </section>
+    ${scaduti.length ? html`<section class="piena"><h2>Da controllare o sostituire (${scaduti.length})</h2>${righe(scaduti)}</section>` : ""}
+    ${presto.length ? html`<section class="piena"><h2>Nei prossimi ${PRESTO} giorni (${presto.length})</h2>${righe(presto)}</section>` : ""}
+    ${lotti.length ? "" : html`<section class="piena"><h2>Materiale nostro</h2><p>Per ora tutti i pezzi del noleggio sono contati come G+S. Aggiungi qui quelli nostri, un acquisto alla volta.</p></section>`}
+    ${altri.length ? html`<section class="piena"><h2>${scaduti.length || presto.length ? "Altro materiale nostro" : "Materiale nostro"} (${altri.length})</h2>${righe(altri)}</section>` : ""}
     <section id="gs"><h2>Materiale G+S</h2>
       <p>Viene sostituito ogni sei mesi, quindi non ha bisogno dei nostri controlli. Se un pezzo si rompe segnalo qui: resta fuori uso fino al cambio.${cambio ? html` Ultimo cambio: <strong>${giorno(cambio)}</strong>.` : ""}</p>
       ${fuori.length ? html`<ul class="elenco">${fuori.map((x) => html`<li><span class="lungo"><strong>${x.nome}: ${x.pezzi} fuori uso</strong><br><span class="muted">Dal ${dataCh(x.dal)}${x.motivo ? ` · ${x.motivo}` : ""}</span></span>
@@ -168,7 +178,7 @@ async function paginaMagazzino(c, { d = null, errore = "" } = {}) {
         <form method="post" action="/gestione/magazzino/materiale/gs"><p>Tutti i pezzi G+S fuori uso tornano utilizzabili. Se sono cambiati anche i numeri, correggili poi in <a href="/gestione/magazzino">Quantità e prezzi</a>.</p><button name="azione" value="cambio">Sì, il materiale è stato cambiato</button></form></details>
       ${storiaGs.length ? html`<details class="storia"><summary>Chi ha fatto cosa</summary><ul>${storiaGs.map((s) => html`<li>${ora(s.quando)} · <strong>${s.chi}</strong> · ${s.nome ? `${s.nome}: ` : ""}${s.fatto}</li>`)}</ul></details>` : ""}
     </section>
-    ${scartati.length ? html`<section><h2>Scartati</h2>${scartati.map((x) => html`<details class="voce" id="m${x.id}"><summary><strong>${x.articolo}${x.nome ? `, ${x.nome}` : ""}</strong> <span class="muted">${dataCh(x.eliminato)}</span></summary><p class="muted">Acquisto: ${dataCh(x.acquisto)}. La scheda resta 10 anni.</p>${storia(x)}</details>`)}</section>` : ""}`, errore ? 400 : 200);
+    ${scartati.length ? html`<section class="piena"><h2>Scartati</h2>${scartati.map((x) => html`<details class="voce" id="m${x.id}"><summary><strong>${x.articolo}${x.nome ? `, ${x.nome}` : ""}</strong> <span class="muted">${dataCh(x.eliminato)}</span></summary><p class="muted">Acquisto: ${dataCh(x.acquisto)}. La scheda resta 10 anni.</p>${storia(x)}</details>`)}</section>` : ""}`, errore ? 400 : 200, { stile: STILE });
 }
 
 function moduloNuovo(voci, d, errore) {
@@ -194,26 +204,24 @@ function moduloNuovo(voci, d, errore) {
     </details>`;
 }
 
-const nomeDi = (x) => x.nome || `Acquisto del ${dataCh(x.acquisto)}`;
-
-// scaduta o in scadenza: un riquadro, già aperto
-function scheda(x) {
-  const passata = x.scade <= oggi();
+// una riga per acquisto, con l'articolo davanti; aperta mostra dati e azioni
+function rigaLotto(x, aperta) {
+  const scaduta = x.scade && x.scade <= oggi() && x.pezzi > x.fuori, sostituire = x.scade && x.scade === x.sostituire;
   return html`
-    <article class="comanda" id="m${x.id}">
-      <p class="testa"><strong>${x.articolo} · ${nomeDi(x)}</strong> <span class="stato stato--${passata ? "scaduto" : "presto"}">${x.scade === x.sostituire ? "Sostituire" : "Controllo"} entro il ${dataCh(x.scade)}</span></p>
-      ${dettagli(x)}
-    </article>`;
+      <details class="voce" id="m${x.id}"${aperta ? crudo(" open") : ""}><summary>
+        <strong>${x.articolo}${x.nome ? html` <span class="muted">${x.nome}</span>` : ""}</strong> <span>${pezzi(x.pezzi)}</span> <span class="muted">acquisto ${dataCh(x.acquisto)}</span>
+        <span class="${scaduta ? "scaduto" : "muted"}">${!x.scade ? "nessun controllo" : `${sostituire ? "sostituire" : "controllo"} entro ${dataCh(x.scade)}`}</span>
+        ${x.fuori ? html`<span class="stato stato--da_pagare">${x.fuori} fuori uso</span>` : ""}</summary>${dettagli(x)}</details>`;
 }
 
 function dettagli(x) {
   const invia = (contenuto) => html`<form method="post" action="/gestione/magazzino/materiale/${x.id}">${contenuto}</form>`;
   return html`
-      <p>${pezzi(x.pezzi)}, acquisto del ${dataCh(x.acquisto)}. ${x.ogni ? html`${x.controllo ? `Ultimo controllo il ${dataCh(x.controllo)}` : "Mai controllato"}, il prossimo entro il <strong>${dataCh(x.prossimo)}</strong>.` : "Nessun controllo previsto."}${x.sostituire ? html` Da sostituire entro il <strong>${dataCh(x.sostituire)}</strong>.` : ""}</p>
+      <p>${x.ogni ? html`${x.controllo ? `Ultimo controllo il ${dataCh(x.controllo)}` : "Mai controllato"}, ${x.controllo ? "il prossimo" : "da controllare"} entro il <strong>${dataCh(x.prossimo)}</strong>.` : "Nessun controllo previsto."}${x.sostituire ? html` Da sostituire entro il <strong>${dataCh(x.sostituire)}</strong>.` : ""}</p>
       ${x.fuori ? html`<p class="errore">${x.fuori === x.pezzi ? "Fuori uso" : `${x.fuori} su ${x.pezzi} fuori uso`}${x.motivo ? `: ${x.motivo}` : ""}</p>` : ""}
-      <details class="elimina"><summary>Registra un controllo…</summary>${invia(html`
-        <label>Data del controllo <input type="date" name="data" required min="${x.acquisto}" max="${oggi()}" value="${oggi()}"></label>
-        ${campoPezzi("fuori", "Pezzi fuori uso dopo il controllo (0 se è tutto in ordine)", x.fuori, 0, x.pezzi)}
+      <div class="azioni"><details class="elimina"><summary>Registra un controllo…</summary>${invia(html`
+        <div class="coppia"><label>Data del controllo <input type="date" name="data" required min="${x.acquisto}" max="${oggi()}" value="${oggi()}"></label>
+        ${campoPezzi("fuori", "Pezzi fuori uso (0 = tutto in ordine)", x.fuori, 0, x.pezzi)}</div>
         ${campoNota("Osservazioni (facoltative)", x.fuori ? x.motivo : "")}
         <button name="azione" value="controllo" class="primario">Salva il controllo</button>`)}</details>
       <details class="elimina"><summary>${x.fuori ? "Cambia i pezzi fuori uso…" : "Segna fuori uso…"}</summary>${invia(html`
@@ -235,7 +243,7 @@ function dettagli(x) {
         <button name="azione" value="salva" class="primario">Salva</button>`)}
         ${invia(html`<p>Messo in elenco per errore? Sparisce con i suoi controlli e i pezzi escono dal totale.</p><button name="azione" value="elimina">Elimina</button>`)}
       </details>
-      ${storia(x)}`;
+      ${storia(x)}</div>`;
 }
 
 const storia = (x) => html`<details class="storia"><summary>Controlli e modifiche</summary><ul>${x.storia.map((s) => html`<li>${ora(s.quando)} · <strong>${s.chi}</strong> · ${s.fatto}</li>`)}</ul></details>`;
