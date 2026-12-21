@@ -68,7 +68,7 @@ export async function calendarioIcs({ env }, gettone) {
       .filter((x) => fatta(x) && (x.stato === "attesa" ? mia(p, x) : x.persona === p.id));
     for (const [entro, sue] of Map.groupBy(aperte, termine)) {
       eventi.push({ uid: `quota-${p.id}-${entro}`, dal: entro, al: entro, titolo: "Tassa d’iscrizione: termine per dichiarare e versare",
-        testo: sue.map((x) => `- ${x.titolo}`).join("\n"), url: new URL("/quota", env.AREA).href });
+        testo: sue.map((x) => `- ${x.titolo}`).join("\n"), url: new URL("/tassa", env.AREA).href });
     }
   }
   for (const x of await mieScadenze(env, p)) {

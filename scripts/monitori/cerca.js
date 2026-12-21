@@ -24,7 +24,7 @@ const FONTI = [
   ["Rimborsi formazione", ["rimborsi", "cassiere"], ["nome", "corso", "ente"], "id, nome, corso, stato, contributo FROM rimborsi", (x) => [`n. ${x.id} · ${x.nome}`, `${x.corso} · ${STATI_RIMBORSI[x.stato]}${x.contributo ? ` · ${franchi(x.contributo)}` : ""}`, `/gestione/rimborsi#n${x.id}`],
     "id", (io) => haRuolo(io, "rimborsi") ? "" : "stato IN ('da_versare', 'versata')"],   // il cassiere vede solo quelle da versare e versate
   ["Spese delle gite", ["rimborsi", "cassiere"], ["nome", "gita"], "id, nome, gita, dal, stato, totale FROM spese", (x) => [`n. ${x.id} · ${x.nome}`, `${x.gita} · ${dataCh(x.dal)} · ${STATI_SPESE[x.stato]} · ${franchi(x.totale)}`, `/gestione/spese#n${x.id}`]],
-  ["Versamenti della tassa", ["cassiere"], ["nome", "email"], "id, nome, importo, stato, creata FROM versamenti", (x) => [`n. ${x.id} · ${x.nome}`, `${STATI_QUOTA[x.stato]} · ${franchi(x.importo)} · ${giorno(x.creata)}`, `/gestione/quota#n${x.id}`]],
+  ["Versamenti della tassa", ["cassiere"], ["nome", "email"], "id, nome, importo, stato, creata FROM versamenti", (x) => [`n. ${x.id} · ${x.nome}`, `${STATI_QUOTA[x.stato]} · ${franchi(x.importo)} · ${giorno(x.creata)}`, `/gestione/tassa#n${x.id}`]],
   ["Gite del programma", RUOLI_STATISTICHE, ["titolo", "capigita"], "id, titolo, dal, al, tipo, capigita, stato FROM storico_gite", (x) => [x.titolo, `${periodo(x.dal, x.al)} · ${x.tipo}${x.stato === "annullata" ? " · annullata" : ""} · ${JSON.parse(x.capigita).join(", ")}`, `${DROPTOUR}${x.id}`], "dal"],
   ["Proposte programma", ["programma"], ["titolo"], "id, titolo, data_inizio FROM proposte", (x) => [x.titolo, dataCh(x.data_inizio), `/proposte/${x.id}`]],
 ];

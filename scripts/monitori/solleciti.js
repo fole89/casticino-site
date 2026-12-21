@@ -26,7 +26,7 @@ const FERME_PER_RUOLO = [
   ["rimborsi", "SELECT COUNT(*) AS n FROM rimborsi WHERE stato = 'verifica' AND aggiornata < ?1", (n) => molti(n, "domanda di rimborso da verificare", "domande di rimborso da verificare"), "/gestione/rimborsi"],
   ["cassiere", "SELECT COUNT(*) AS n FROM spese WHERE stato = 'approvata' AND aggiornata < ?1", (n) => molti(n, "richiesta di spese gite da versare", "richieste di spese gite da versare"), "/gestione/spese"],
   ["cassiere", "SELECT COUNT(*) AS n FROM rimborsi WHERE stato = 'da_versare' AND aggiornata < ?1", (n) => molti(n, "rimborso formazione da versare", "rimborsi formazione da versare"), "/gestione/rimborsi"],
-  ["cassiere", "SELECT COUNT(*) AS n FROM versamenti WHERE stato = 'aperto' AND aggiornata < ?1", (n) => molti(n, "versamento di tasse d’iscrizione da controllare", "versamenti di tasse d’iscrizione da controllare"), "/gestione/quota"],
+  ["cassiere", "SELECT COUNT(*) AS n FROM versamenti WHERE stato = 'aperto' AND aggiornata < ?1", (n) => molti(n, "versamento di tasse d’iscrizione da controllare", "versamenti di tasse d’iscrizione da controllare"), "/gestione/tassa"],
   ["formazione", "SELECT COUNT(*) AS n FROM corsi WHERE stato IN ('inviata', 'approvata') AND aggiornata < ?1", (n) => molti(n, "richiesta di corso da approvare o da iscrivere", "richieste di corso da approvare o da iscrivere"), "/gestione/formazione"],
   ["materiale", "SELECT COUNT(*) AS n FROM comande WHERE stato = 'inviata' AND aggiornata < ?1", (n) => molti(n, "comanda di materiale da accettare", "comande di materiale da accettare"), "/gestione/materiale"],
   ["materiale", "SELECT COUNT(*) AS n FROM annunci WHERE stato = 'attesa' AND creata < ?1", (n) => molti(n, "annuncio del mercatino da approvare", "annunci del mercatino da approvare"), "/gestione/mercatino"],
@@ -61,7 +61,7 @@ export async function mandaSolleciti(env) {
     if (!sue.length) continue;
     const entro = sue.map(termine).sort()[0];
     await manda("quota", `quota/${p.id}/${entro}`, p, "Tassa d’iscrizione: il termine si avvicina",
-      `entro il ${dataCh(entro)} vanno dichiarate e versate le tasse d’iscrizione di queste gite:\n\n${sue.map((x) => `- ${quandoGita(x)}: ${x.titolo}${x.stato === "attesa" ? " (da dichiarare)" : ` (${franchi(x.importo)} da versare)`}`).join("\n")}\n\n${area}/quota`);
+      `entro il ${dataCh(entro)} vanno dichiarate e versate le tasse d’iscrizione di queste gite:\n\n${sue.map((x) => `- ${quandoGita(x)}: ${x.titolo}${x.stato === "attesa" ? " (da dichiarare)" : ` (${franchi(x.importo)} da versare)`}`).join("\n")}\n\n${area}/tassa`);
   }
 
   // il lunedì, a chi gestisce: un'e-mail sola con tutto quello che è fermo

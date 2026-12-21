@@ -71,7 +71,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|formazione|rimborsi|quota|spese|pagamenti|capigita|avviso|mercatino|idee|programma)|documenti|materiale-gite|materiale|formazione|rimborsi|quota|spese|gite|impostazioni|proposte|idee|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|formazione|rimborsi|tassa|spese|pagamenti|capigita|avviso|mercatino|idee|programma)|documenti|materiale-gite|materiale|formazione|rimborsi|tassa|spese|gite|impostazioni|proposte|idee|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -184,8 +184,9 @@ async function instrada(c) {
     if (!["rimborsi", "cassiere"].some((r) => haRuolo(c.io, r))) throw new Errore("Questa pagina è riservata ai responsabili dei rimborsi e al cassiere.", 403);
     return gestioneRimborsi(c);
   }
-  if (via === "/quota" || via.startsWith("/quota/")) return tasse(c);
-  if (via === "/gestione/quota" || via.startsWith("/gestione/quota/")) {
+  if (metodo === "GET" && /^(\/gestione)?\/quota(\/|$)/.test(via)) return vai(via.replace("/quota", "/tassa") + c.url.search);   // gli indirizzi di prima, nelle e-mail già mandate
+  if (via === "/tassa" || via.startsWith("/tassa/")) return tasse(c);
+  if (via === "/gestione/tassa" || via.startsWith("/gestione/tassa/")) {
     if (!haRuolo(c.io, "cassiere")) throw new Errore("Questa pagina è riservata al cassiere.", 403);
     return gestioneTasse(c);
   }
@@ -434,7 +435,7 @@ async function mieDaFare({ env, io }) {
     ["/rimborsi", mie.concludere, ["Il tuo corso è finito: carica l’attestato", "I tuoi corsi finiti: carica gli attestati"]],
     ["/formazione", corsi.concludere, ["Il tuo corso è finito: segnalo come concluso", "I tuoi corsi finiti: segnali come conclusi"]],
     ["/formazione", corsi.scadenze, ["Un tuo corso è scaduto o scade presto: serve un aggiornamento", "I tuoi corsi scaduti o in scadenza: serve un aggiornamento"]],
-    ["/quota", quote, ["Tassa d’iscrizione da dichiarare per una tua gita", "Tassa d’iscrizione da dichiarare per le tue gite"]],
+    ["/tassa", quote, ["Tassa d’iscrizione da dichiarare per una tua gita", "Tassa d’iscrizione da dichiarare per le tue gite"]],
   ].filter(([, n]) => n);
 }
 

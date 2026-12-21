@@ -70,7 +70,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 
   Nessuno può decidere o versare la propria domanda: servono almeno due persone con il ruolo *Rimborsi e spese* e due con *Cassiere*. Per le prove `PROPRIE = true` in `rimborsi.js` lo permette: poi va rimesso a `false`. L’IBAN non compare mai
   nelle e-mail. Le domande concluse si cancellano dopo 24 mesi, con attestati e ricevute.
-- **Tassa d’iscrizione** (`/quota` e `/gestione/quota`, ruolo *Cassiere*; nel codice e nel database «tasse»: `tasse.js`, QR-fattura in `qr.js`), **in prova**: la tassa
+- **Tassa d’iscrizione** (`/tassa` e `/gestione/tassa`; i vecchi `/quota` rimandano lì; ruolo *Cassiere*; nel codice e nel database «tasse»: `tasse.js`, QR-fattura in `qr.js`), **in prova**: la tassa
   d’iscrizione alle gite, 5 franchi al giorno per partecipante (capogita e co-capogita esclusi), prevista dal 2028.
   1. Ogni notte si copiano le gite dal programma del sito, perché Droptour toglie quelle passate. Contano quelle per *Attivi* o *Tutti*;
      non corsi, soccorso, eventi, cultura e gite solo Giovani o solo Seniori (`GRUPPI` e `TIPI_ESCLUSI`).
@@ -79,7 +79,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   4. Il cassiere cerca il riferimento `RF… GITE…` sul conto e conferma. Dopo 24 mesi i dati si cancellano.
 
   Finché `PROVA` è `true` la vede solo chi ha il ruolo e si possono dichiarare anche gite future. **Per attivarla**: `PROVA = false` e `DAL` al primo
-  giorno in `tasse.js`; togli `/quota` dal filtro di `personali()` in `comune.js`; svuota le tabelle `tasse` e `versamenti`; aggiungi la tassa ai quattro testi sulla
+  giorno in `tasse.js`; togli `/tassa` dal filtro di `personali()` in `comune.js`; svuota le tabelle `tasse` e `versamenti`; aggiungi la tassa ai quattro testi sulla
   privacy; fai confermare al cassiere intestatario e indirizzo del conto (`CONTO`).
 - **Spese delle gite** (`/spese` e `/gestione/spese`, ruoli *Rimborsi e spese* e *Cassiere*; `spese.js`), **in prova**: il capogita sceglie la gita tra le sue dell’ultimo anno nel programma (o ne scrive una fuori programma; chi gestisce vede anche la tassa d’iscrizione di quella gita) e scrive i chilometri in auto (15 centesimi l’uno, calcolati sull’auto piena,
   `TARIFFA_KM`), mezzi pubblici, pernottamento e pasti, altro, con le ricevute (facoltative solo per l’auto) e l’IBAN. Chi ha il ruolo *Rimborsi e spese* la approva, anche

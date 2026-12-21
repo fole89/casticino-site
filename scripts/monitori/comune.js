@@ -120,7 +120,7 @@ export const TIPI_MAIL = [
   ["formazione", "Corsi", "Risposte alle tue richieste di corso e iscrizioni fatte per te.", "/formazione"],
   ["scadenze", "Scadenze delle qualifiche", "Promemoria quando una tua qualifica sta per scadere.", "/formazione"],
   ["rimborsi", "Rimborsi formazione", "Ricevuta, decisioni e versamenti delle tue domande, promemoria per l’attestato.", "/rimborsi"],
-  ["quota", "Tassa d’iscrizione", "Versamenti ricevuti o annullati, promemoria quando il termine si avvicina.", "/quota"],
+  ["quota", "Tassa d’iscrizione", "Versamenti ricevuti o annullati, promemoria quando il termine si avvicina.", "/tassa"],
   ["spese", "Spese delle gite", "Ricevuta, decisioni e versamenti delle tue richieste.", "/spese"],
   ["gestione", "Pratiche da gestire", "Le nuove richieste per i tuoi ruoli e, il lunedì, quelle ferme da tempo. Le trovi comunque in «Da fare».", null],
 ];
@@ -312,7 +312,7 @@ export const PERSONALI = [
   ["/materiale-gite", "Noleggio", "Chiedi corde, caschi e altro materiale della sezione per le tue gite e i tuoi corsi.", "Noleggio materiale", "Materiale"],
   ["/materiale", "Acquisto", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande.", "Acquisto materiale", "Materiale"],
   ["/gite", "Le mie gite", "Le gite che guidi, come capogita o co-capogita, anno per anno.", "", "Gite"],
-  ["/quota", "Tassa d’iscrizione", "Dichiara le tasse raccolte nelle tue gite e versale alla sezione.", "", "Gite"],
+  ["/tassa", "Tassa d’iscrizione", "Dichiara le tasse raccolte nelle tue gite e versale alla sezione.", "", "Gite"],
   ["/spese", "Spese", "Chiedi il rimborso delle spese avute come capogita.", "Spese delle gite", "Gite"],
   ["/proposte", "Proposte programma", "Il calendario del prossimo programma: vedi cosa c’è già e proponi le tue gite.", "", "Gite"],
   ["/formazione", "Corsi", "Tieni traccia dei tuoi corsi e delle scadenze, chiedi l’iscrizione a un corso.", "La mia formazione", "Formazione"],
@@ -323,7 +323,7 @@ export const PERSONALI = [
 // le voci che la persona vede: «Tassa d’iscrizione», «Spese» e «Corsi» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js, spese.js e formazione.js)
 // «Proposte programma» solo con la spunta accesa in Gestione › Programma gite, o per chi ha il ruolo «programma» (proposte.js)
 export const personali = (io, imp = {}) => PERSONALI.filter(([via]) =>
-  via === "/quota" ? haRuolo(io, "cassiere") : via === "/formazione" ? haRuolo(io, "formazione") : via === "/spese" ? ["rimborsi", "cassiere"].some((r) => haRuolo(io, r))
+  via === "/tassa" ? haRuolo(io, "cassiere") : via === "/formazione" ? haRuolo(io, "formazione") : via === "/spese" ? ["rimborsi", "cassiere"].some((r) => haRuolo(io, r))
     : via === "/proposte" ? haRuolo(io, "programma") || !!imp.proposte_gite && imp.proposte_gite.valore === "1" : true);
 // la gestione per temi; un tema con `unica` ha una pagina sola e nel menu porta subito lì
 const GESTIONE = [
@@ -333,7 +333,7 @@ const GESTIONE = [
     ["/gestione/mercatino", "Mercatino", "Approva gli annunci ricevuti e gestisci quelli sul sito.", "materiale", "mercatino", ["Annuncio del mercatino da approvare", "Annunci del mercatino da approvare"]],
   ] },
   { tema: "Gite", voci: [
-    ["/gestione/quota", "Tassa d’iscrizione", "Versamenti dei capigita e gite ancora da dichiarare.", "cassiere", "tasse", ["Versamento di tasse d’iscrizione da controllare", "Versamenti di tasse d’iscrizione da controllare"]],
+    ["/gestione/tassa", "Tassa d’iscrizione", "Versamenti dei capigita e gite ancora da dichiarare.", "cassiere", "tasse", ["Versamento di tasse d’iscrizione da controllare", "Versamenti di tasse d’iscrizione da controllare"]],
     ["/gestione/spese", "Spese", "Approva e versa le spese dei capigita.", ["rimborsi", "cassiere"], "spese", ["Richiesta di spese gite da elaborare", "Richieste di spese gite da elaborare"]],
     ["/gestione/programma", "Programma gite", "Apri e chiudi le proposte, anno e chiusura, esporta in Excel e proietta il calendario.", "programma"],
     ["/gestione/statistiche", "Statistiche", "Le gite dal 2017: tipologie, andamento per anno, lista in Excel, attività dei capigita.", ["programma", "amministrazione", "formazione", "rimborsi"]],
