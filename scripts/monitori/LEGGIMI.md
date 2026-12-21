@@ -254,7 +254,7 @@ Le 300 e-mail al giorno del piano gratuito di Brevo sono in comune con il nolegg
 ## Prima di aprirla ai capigita
 
 - **Privacy**: i testi pubblici (`PRIVACY` in `scripts/redesign/pagine_altre.py`) non descrivono più l’area, tolta di proposito il 21.12.2026, cookie compresi.
-  Come trattiamo i dati dei capigita (IBAN, attestati, tempi di conservazione `CONSERVA_…` in `worker.js`) va ancora comunicato a loro in altro modo.
+  I capigita sono informati con il regolamento sezionale, che accettano e che comprende il trattamento dei dati.
 - **Mittente**: da un indirizzo Gmail i codici possono finire nella posta indesiderata. Con il dominio `casticino.ch`
   verificato su Brevo basta (anche `noreply@casticino.ch`, senza casella) cambiare `MAIL_MITTENTE` in `wrangler.toml` e rifare `npx wrangler deploy`.
 - **Nessuna casella apposta**: noleggio, mercatino e richieste d’accesso arrivano a chi ha il ruolo («Materiale», «Amministratore»). Per chi non
