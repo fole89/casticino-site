@@ -96,9 +96,6 @@ PRIVACY = {
 <h2>Persone sul sito</h2>
 <p>Nomi, foto e presentazioni dei membri del comitato, dei dicasteri e dei capigita sono pubblicati con il loro consenso. Nelle news e nei resoconti delle gite possono comparire foto di partecipanti. Se vuoi che una tua foto o il tuo nome venga tolto, scrivici.</p>
 
-<h2>Soci</h2>
-<p>L’adesione e i dati dei soci sono gestiti con il Club Alpino Svizzero (portal.sac-cas.ch), secondo la sua <a href="https://www.sac-cas.ch/it/datenschutz/" rel="noopener">informativa sulla protezione dei dati</a>.</p>
-
 <h2>I tuoi diritti</h2>
 <p>Puoi chiedere quali dati abbiamo su di te, farli correggere o cancellare e opporti al loro uso, scrivendo a <a href="mailto:info@casticino.ch">info@casticino.ch</a>. Puoi anche rivolgerti all’<a href="https://www.edoeb.admin.ch/it" rel="noopener">Incaricato federale della protezione dei dati e della trasparenza (IFPDT)</a>.</p>"""),
     "de": dict(
@@ -135,9 +132,6 @@ PRIVACY = {
 
 <h2>Personen auf der Website</h2>
 <p>Namen, Fotos und Vorstellungen der Mitglieder von Vorstand und Ressorts sowie der Tourenleitenden werden mit ihrem Einverständnis veröffentlicht. In News und Tourenberichten können Fotos von Teilnehmenden erscheinen. Wenn ein Foto von Ihnen oder Ihr Name entfernt werden soll, schreiben Sie uns.</p>
-
-<h2>Mitglieder</h2>
-<p>Mitgliedschaft und Mitgliederdaten werden mit dem Schweizer Alpen-Club verwaltet (portal.sac-cas.ch), gemäss dessen <a href="https://www.sac-cas.ch/de/meta/datenschutz/" rel="noopener">Datenschutzerklärung</a>.</p>
 
 <h2>Ihre Rechte</h2>
 <p>Sie können Auskunft über Ihre Daten verlangen, sie berichtigen oder löschen lassen und der Bearbeitung widersprechen: Schreiben Sie an <a href="mailto:info@casticino.ch">info@casticino.ch</a>. Sie können sich auch an den <a href="https://www.edoeb.admin.ch/de" rel="noopener">Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB)</a> wenden.</p>"""),
@@ -176,9 +170,6 @@ PRIVACY = {
 <h2>Personnes sur le site</h2>
 <p>Les noms, photos et présentations des membres du comité, des départements et des chefs de course sont publiés avec leur accord. Des photos de participants peuvent paraître dans les news et les récits de courses. Si vous souhaitez qu’une photo de vous ou votre nom soit retiré, écrivez-nous.</p>
 
-<h2>Membres</h2>
-<p>L’adhésion et les données des membres sont gérées avec le Club Alpin Suisse (portal.sac-cas.ch), selon sa <a href="https://www.sac-cas.ch/fr/meta/protection-des-donnees/" rel="noopener">déclaration de protection des données</a>.</p>
-
 <h2>Vos droits</h2>
 <p>Vous pouvez demander quelles données nous avons sur vous, les faire corriger ou effacer et vous opposer à leur utilisation, en écrivant à <a href="mailto:info@casticino.ch">info@casticino.ch</a>. Vous pouvez aussi vous adresser au <a href="https://www.edoeb.admin.ch/fr" rel="noopener">Préposé fédéral à la protection des données et à la transparence (PFPDT)</a>.</p>"""),
     "en": dict(
@@ -215,9 +206,6 @@ PRIVACY = {
 
 <h2>People on the website</h2>
 <p>Names, photos and introductions of the members of the committee, the departments and the trip leaders are published with their consent. Photos of participants may appear in the news and trip reports. If you would like a photo of you or your name removed, write to us.</p>
-
-<h2>Members</h2>
-<p>Membership and members’ data are managed with the Swiss Alpine Club (portal.sac-cas.ch), under its <a href="https://www.sac-cas.ch/en/meta/data-protection/" rel="noopener">privacy policy</a>.</p>
 
 <h2>Your rights</h2>
 <p>You can ask what data we hold about you, have it corrected or deleted, and object to its use, by writing to <a href="mailto:info@casticino.ch">info@casticino.ch</a>. You can also contact the <a href="https://www.edoeb.admin.ch/en" rel="noopener">Federal Data Protection and Information Commissioner (FDPIC)</a>.</p>"""),
