@@ -550,7 +550,9 @@ async function inserisciPerAltri(c) {
 async function cambia(c, id) {
   const f = await modulo(c), x = await corso(c.env, id), azione = f.get("azione"), messaggio = testo(f.get("messaggio"), 1000, true);
   if (!x) throw new Errore("Corso non trovato.", 404);
-  if (azione === "elimina") { await cancella(c, x); return vai("/gestione/formazione?ok=corso_tolto"); }
+  // i corsi già chiusi si aprono dall'elenco di tutti: si resta lì
+  const torna = (ok) => vai(`/gestione/formazione?ok=${ok}${APERTI.includes(x.stato) ? "" : "&vista=elenco"}`);
+  if (azione === "elimina") { await cancella(c, x); return torna("corso_tolto"); }
   const da = { approva: ["inviata"], iscrivi: ["inviata", "approvata"], rifiuta: ["inviata"], annulla: ["approvata", "iscritto"], concludi: ["iscritto"], correggi: [...APERTI, "concluso"] };
   if (!Object.hasOwn(da, azione)) throw new Errore("Azione non prevista.");
   if (!da[azione].includes(x.stato)) throw new Errore(`Il corso è già cambiato: ora è «${stato(x)}».`, 409);
@@ -580,5 +582,5 @@ async function cambia(c, id) {
   }
   if (!(await passa(c, "corsi", x, fatto, nuovi))) throw new Errore("Il corso è già cambiato: ricarica la pagina.", 409);
   if (posta) avvisa(c, x, ...posta);
-  return vai("/gestione/formazione?ok=corso_salvato");
+  return torna(`corso_${azione}${azione === "iscrivi" && finito({ ...x, ...nuovi }) ? "_finito" : ""}`);
 }
