@@ -31,7 +31,7 @@ export async function gestioneNoleggio(c) {
   const f = await modulo(c);
   const r = await env.NOLEGGIO.cambia(Number(m[1]), testo(f.get("azione"), 20), testo(f.get("messaggio"), 2000, true), io.nome, franchiInteri(f.get("totale")));
   if (r.errore) throw new Errore(r.errore, 409);
-  return vai(`/gestione/noleggio?ok=noleggio#n${m[1]}`);
+  return vai(`/gestione/noleggio?ok=noleggio_${testo(f.get("azione"), 20)}`);   // in cima: la scheda ha cambiato gruppo, il messaggio dice che cosa è successo
 }
 
 // come Gestione comande, rimborsi e corsi: le richieste aperte divise per stato, le concluse in fondo, richiuse
