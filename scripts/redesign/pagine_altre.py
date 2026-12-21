@@ -70,7 +70,7 @@ PRIVACY = {
 <p>Ci atteniamo alla legge federale sulla protezione dei dati (LPD).</p>
 
 <h2>Cookie e memoria del browser</h2>
-<p>Per visitare il sito non servono cookie. L’area riservata usa quelli necessari per l’accesso. Il browser può salvare sul tuo dispositivo alcune pagine e preferenze, per aprire il sito più in fretta e anche senza rete: a noi non arrivano.</p>
+<p>Per visitare il sito non servono cookie. Il browser può salvare sul tuo dispositivo alcune pagine e preferenze, per aprire il sito più in fretta e anche senza rete: a noi non arrivano.</p>
 
 <h2>Fornitori</h2>
 <p>Per il sito, i moduli e le e-mail ci affidiamo a fornitori di servizi informatici in Svizzera, nell’Unione europea e negli Stati Uniti. Quelli americani aderiscono al Data Privacy Framework Svizzera–USA. Per far funzionare il servizio e per la sicurezza registrano dati tecnici come l’indirizzo IP.</p>
@@ -104,7 +104,7 @@ PRIVACY = {
 <p>Wir halten uns an das Bundesgesetz über den Datenschutz (DSG).</p>
 
 <h2>Cookies und Browserspeicher</h2>
-<p>Für den Besuch der Website braucht es keine Cookies. Der interne Bereich verwendet die für den Zugang nötigen. Der Browser kann einige Seiten und Einstellungen auf Ihrem Gerät speichern, damit die Website schneller und auch ohne Netz erscheint: Wir erhalten sie nicht.</p>
+<p>Für den Besuch der Website braucht es keine Cookies. Der Browser kann einige Seiten und Einstellungen auf Ihrem Gerät speichern, damit die Website schneller und auch ohne Netz erscheint: Wir erhalten sie nicht.</p>
 
 <h2>Dienstleister</h2>
 <p>Für die Website, die Formulare und die E-Mails arbeiten wir mit Informatikdienstleistern in der Schweiz, in der Europäischen Union und in den USA. Die amerikanischen sind dem Swiss-U.S. Data Privacy Framework beigetreten. Für den Betrieb und die Sicherheit des Dienstes speichern sie technische Daten wie die IP-Adresse.</p>
@@ -138,7 +138,7 @@ PRIVACY = {
 <p>Nous respectons la loi fédérale sur la protection des données (LPD).</p>
 
 <h2>Cookies et mémoire du navigateur</h2>
-<p>La visite du site ne nécessite pas de cookies. L’espace réservé utilise ceux qui sont nécessaires à l’accès. Le navigateur peut enregistrer sur votre appareil certaines pages et préférences, pour ouvrir le site plus vite et même sans réseau : nous ne les recevons pas.</p>
+<p>La visite du site ne nécessite pas de cookies. Le navigateur peut enregistrer sur votre appareil certaines pages et préférences, pour ouvrir le site plus vite et même sans réseau : nous ne les recevons pas.</p>
 
 <h2>Prestataires</h2>
 <p>Pour le site, les formulaires et les e-mails, nous faisons appel à des prestataires informatiques en Suisse, dans l’Union européenne et aux États-Unis. Les prestataires américains adhèrent au Swiss-U.S. Data Privacy Framework. Pour faire fonctionner le service et pour la sécurité, ils enregistrent des données techniques comme l’adresse IP.</p>
@@ -172,7 +172,7 @@ PRIVACY = {
 <p>We comply with the Swiss Federal Act on Data Protection (FADP).</p>
 
 <h2>Cookies and browser storage</h2>
-<p>You can visit the website without cookies. The internal area uses those needed to sign in. Your browser may save some pages and preferences on your device, so that the site opens faster and also without a connection: we do not receive them.</p>
+<p>You can visit the website without cookies. Your browser may save some pages and preferences on your device, so that the site opens faster and also without a connection: we do not receive them.</p>
 
 <h2>Service providers</h2>
 <p>For the website, the forms and e-mail we rely on IT service providers in Switzerland, the European Union and the United States. The American ones participate in the Swiss-U.S. Data Privacy Framework. To run the service and for security, they log technical data such as your IP address.</p>
