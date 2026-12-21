@@ -95,7 +95,7 @@ function scheda(r, conclusa = false) {
       <p>${periodo(r)}</p>
       ${r.stato === "ritirata" && r.al < oggi() ? html`<p class="errore">Doveva tornare il ${dataCh(r.al)}: finché non segni la riconsegna, il materiale resta occupato.</p>` : ""}
       ${elencoRighe(r)}
-      ${["attesa", "confermata"].includes(r.stato) ? html`<p class="muted">${TIPI_GITE.includes(r.tipo) ? "Può avere il materiale G+S: dai prima quello, poi il nostro." : "Solo materiale nostro, niente G+S."}${r.cambio ? ` Attenzione: il ${dataCh(r.cambio)} cambia il materiale G+S e le quantità possono variare.` : ""}</p>` : ""}
+      ${["attesa", "confermata"].includes(r.stato) && (r.tipo === "noleggio" || r.cambio) ? html`<p class="muted">${r.tipo === "noleggio" ? "Solo materiale nostro, niente G+S." : `Attenzione: il ${dataCh(r.cambio)} cambia il materiale G+S e le quantità possono variare.`}</p>` : ""}
       <p>${prezzo(r)}</p>
       ${r.note ? html`<p class="testo muted">Osservazioni: ${r.note}</p>` : ""}
       <details class="storia"><summary>Chi ha fatto cosa</summary>
@@ -103,7 +103,7 @@ function scheda(r, conclusa = false) {
       ${r.stato === "attesa" ? html`
         ${invia(html`${
           r.tipo === "corso" ? html`<label>Prezzo forfettario in franchi (0 se è gratis) <input name="totale" required inputmode="numeric" maxlength="12"></label>`
-          : r.tipo === "gita" ? html`<label>Totale in franchi <input name="totale" required inputmode="numeric" maxlength="12" value="${r.totale}"><span class="muted">Calcolato con le tariffe del noleggio, corde escluse: non hanno una tariffa. Correggilo se serve.</span></label>` : ""}${
+          : r.tipo === "gita" ? html`<label>Totale in franchi <input name="totale" required inputmode="numeric" maxlength="12" value="${r.totale}"><span class="muted">Calcolato con le tariffe del noleggio. Correggilo se serve.</span></label>` : ""}${
           messaggio(`Messaggio per ${r.persona ? "il capogita" : "il socio"} (facoltativo)`, "Per esempio quando si può ritirare")}${bottone("conferma", "Conferma e avvisa")}`)}
         <details class="elimina"><summary>Rifiuta…</summary>${invia(html`${messaggio("Motivo (facoltativo)")}${bottone("rifiuta", "Rifiuta e avvisa", "")}`)}</details>` : ""}
       ${r.stato === "confermata" ? html`
