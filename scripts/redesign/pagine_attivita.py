@@ -826,21 +826,21 @@ def partecipare():
 <li>Si seguono le indicazioni dei capigita. Chi non le segue, o non è all’altezza della gita, può esserne escluso; il rientro in sicurezza resta comunque garantito.</li>
 <li>Chi si separa dal gruppo di sua iniziativa lo fa a proprio rischio e deve dirlo chiaramente al capogita.</li>
 <li>I trasporti li organizzano i capigita: quando si può, mezzi pubblici o auto in comune.</li>
-<li>Ognuno porta il proprio materiale tecnico; quello che manca si può <a href="noleggio.html">noleggiare dalla sezione</a>.</li>
+<li>Ognuno porta il proprio materiale tecnico; quello che manca chiedilo per tempo al capogita, che lo riserva per la gita. Per le uscite private c’è il <a href="noleggio.html">noleggio</a>.</li>
 </ul>""", """<ul>
 <li>Die Tour findet statt, wenn mindestens drei Personen teilnehmen, Leitende nicht mitgezählt.</li>
 <li>In der Regel wird auch bei nicht idealem Wetter gestartet; bei sehr schlechten Verhältnissen oder offensichtlicher Gefahr kann die Tourenleitung das Ziel ändern, die Tour verschieben oder absagen, auch unterwegs.</li>
 <li>Den Anweisungen der Tourenleitung ist zu folgen. Wer das nicht tut oder der Tour nicht gewachsen ist, kann ausgeschlossen werden; eine sichere Rückkehr bleibt gewährleistet.</li>
 <li>Wer sich aus eigenem Entschluss von der Gruppe trennt, tut das auf eigene Gefahr und muss es der Tourenleitung klar mitteilen.</li>
 <li>Die Anreise organisiert die Tourenleitung: wenn möglich mit öffentlichen Verkehrsmitteln oder in Fahrgemeinschaften.</li>
-<li>Alle bringen ihr eigenes technisches Material mit; was fehlt, kann man <a href="noleggio.html">bei der Sektion mieten</a>.</li>
+<li>Alle bringen ihr eigenes technisches Material mit; was fehlt, frühzeitig bei der Tourenleitung anfragen, die es für die Tour reserviert. Für private Touren gibt es die <a href="noleggio.html">Materialvermietung</a>.</li>
 </ul>""", """<ul>
 <li>A trip goes ahead with at least three participants, not counting the leaders.</li>
 <li>As a rule trips start even in less than ideal weather; in very bad conditions or with an obvious risk the leader may change the objective, postpone or cancel, even during the trip.</li>
 <li>Follow the leaders’ instructions. Anyone who does not, or who is not up to the trip, may be excluded; a safe return is still ensured.</li>
 <li>Anyone who leaves the group on their own initiative does so at their own risk and must tell the leader clearly.</li>
 <li>The leaders organise transport: public transport or shared cars wherever possible.</li>
-<li>Everyone brings their own technical gear; anything missing can be <a href="noleggio.html">hired from the section</a>.</li>
+<li>Everyone brings their own technical gear; if anything is missing, ask the trip leader in good time and they will reserve it for the trip. For private outings there is <a href="noleggio.html">equipment hire</a>.</li>
 </ul>""",
           """<ul>
 <li>La course a lieu s’il y a au moins trois participants, chefs de course non compris.</li>
@@ -848,7 +848,7 @@ def partecipare():
 <li>On suit les indications des chefs de course. Qui ne les suit pas, ou n’est pas à la hauteur de la course, peut en être exclu ; le retour en sécurité reste dans tous les cas assuré.</li>
 <li>Qui se sépare du groupe de sa propre initiative le fait à ses risques et doit le dire clairement au chef de course.</li>
 <li>Les chefs de course organisent les transports : quand c’est possible, transports publics ou voitures partagées.</li>
-<li>Chacun apporte son matériel technique ; ce qui manque peut être <a href="noleggio.html">loué à la section</a>.</li>
+<li>Chacun apporte son matériel technique ; s’il manque quelque chose, demandez-le à temps au chef de course, qui le réserve pour la course. Pour les sorties privées, il y a la <a href="noleggio.html">location de matériel</a>.</li>
 </ul>""")),
         blocco("rischi-h", tr("Rischi e assicurazione", "Risiken und Versicherung", "Risks and insurance", "Risques et assurance"),
                tr("Nessuna attività in montagna è priva di rischi: si partecipa a proprio rischio e pericolo.",
