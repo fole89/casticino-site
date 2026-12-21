@@ -37,8 +37,8 @@ export async function gestioneNoleggio(c) {
 
 // come Gestione comande, rimborsi e corsi: le richieste aperte divise per stato, le concluse in fondo, richiuse
 async function paginaNoleggio(c) {
-  const elenchi = await Promise.all(["attesa", "corso", "concluse"].map((v) => c.env.NOLEGGIO.elenco(v))), [attesa, corso, concluse] = elenchi.map((x) => x.richieste);
-  const gruppo = (titolo, elenco) => html`<section><h2>${titolo} (${elenco.length})</h2>${elenco.length ? "" : html`<p class="muted">Nessuna.</p>`}${elenco.map((r) => scheda(r, false, elenchi[0].regola))}</section>`;
+  const [attesa, corso, concluse] = await Promise.all(["attesa", "corso", "concluse"].map((v) => c.env.NOLEGGIO.elenco(v).then((x) => x.richieste)));
+  const gruppo = (titolo, elenco) => html`<section><h2>${titolo} (${elenco.length})</h2>${elenco.length ? "" : html`<p class="muted">Nessuna.</p>`}${elenco.map((r) => scheda(r))}</section>`;
   const ultime = concluse.slice(0, 50);
   return pagina(c, "Noleggio", html`
     <h1>Noleggio</h1>
@@ -82,8 +82,7 @@ function periodo(r) {
 const elencoRighe = (r) => html`<ul>${r.righe.map((x) => html`<li>${x.quantita} × ${x.nome}${x.taglia ? ` (${x.taglia})` : ""}</li>`)}</ul>`;
 
 // conclusa: dentro «Ultime concluse», senza la cornice e con il pulsante per eliminarla
-// regola: il materiale G+S è solo per giovani e corsi (Magazzino)
-function scheda(r, conclusa = false, regola = false) {
+function scheda(r, conclusa = false) {
   const [stato, classe] = STATI[r.stato];
   const bottone = (azione, nome, tipo = "primario") => html`<button name="azione" value="${azione}" class="${tipo}">${nome}</button>`;
   const invia = (contenuto) => html`<form method="post" action="/gestione/noleggio/${r.id}">${contenuto}</form>`;
@@ -97,7 +96,7 @@ function scheda(r, conclusa = false, regola = false) {
       <p>${periodo(r)}</p>
       ${r.stato === "ritirata" && r.al < oggi() ? html`<p class="errore">Doveva tornare il ${dataCh(r.al)}: finché non segni la riconsegna, il materiale resta occupato.</p>` : ""}
       ${elencoRighe(r)}
-      ${regola && ["attesa", "confermata"].includes(r.stato) ? html`<p class="muted">${CON_GS.includes(r.tipo) ? "Può avere il materiale G+S: dai prima quello, poi il nostro." : "Solo materiale nostro, niente G+S."}</p>` : ""}
+      ${["attesa", "confermata"].includes(r.stato) ? html`<p class="muted">${CON_GS.includes(r.tipo) ? "Può avere il materiale G+S: dai prima quello, poi il nostro." : "Solo materiale nostro, niente G+S."}</p>` : ""}
       <p>${prezzo(r)}</p>
       ${r.note ? html`<p class="testo muted">Osservazioni: ${r.note}</p>` : ""}
       <details class="storia"><summary>Chi ha fatto cosa</summary>

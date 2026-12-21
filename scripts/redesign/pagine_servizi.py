@@ -297,6 +297,10 @@ def noleggio():
        "Wählen Sie die Daten, dann das Material, das noch frei ist. Wir antworten Ihnen per E-Mail.",
        "Choose the dates, then the equipment that is still free. We reply by e-mail.",
        "Choisissez les dates, puis le matériel encore libre. Nous vous répondons par e-mail.")}</p>
+<p>{tr(f'Il materiale per le gite OG e per i corsi si chiede con il modulo nell’<a href="{MONITORI}">area riservata</a>, non da qui.',
+       f'Material für JO-Touren und Kurse wird mit dem Formular im <a href="{MONITORI}">internen Bereich</a> angefragt, nicht hier.',
+       f'Equipment for youth (OG) trips and for courses is requested with the form in the <a href="{MONITORI}">internal area</a>, not here.',
+       f'Le matériel pour les courses OJ et pour les cours se demande avec le formulaire de l’<a href="{MONITORI}">espace réservé</a>, pas ici.')}</p>
 </div>
 <div>
 <p class="nol-alt" id="nol-alt">{tr(f"Per chiedere il materiale scrivi a {mail} indicando le date, gli articoli e le taglie.",

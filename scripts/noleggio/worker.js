@@ -39,8 +39,7 @@ const AZIONI = {
 
 // tipologie: dal sito arrivano noleggi privati e gite sezionali (senza persona), dall'area riservata tutte
 const TIPI = { noleggio: "Privato", gita: "Gita sezionale", corso: "Corso sezionale", giovani: "Gita o corso giovani (OG)" };
-// chi può avere il materiale G+S: i giovani (OG) e i corsi. Gite sezionali e noleggi privati solo quello nostro. Vale quando in Magazzino
-// si accende la regola (tabella regole): prima bisogna aver separato i pezzi nostri, che all'inizio sono tutti contati come G+S
+// chi può avere il materiale G+S: i giovani (OG) e i corsi. Gite sezionali e noleggi privati (e tutto quello che arriva dal sito) solo quello nostro
 const CON_GS = ["giovani", "corso"];
 
 export default {
@@ -111,8 +110,8 @@ let cacheInv = null;
 // l'inventario del sito con le quantità e i prezzi scritti nell'area riservata, che valgono di più (chi non ne ha tiene quelli del file).
 // Quelle quantità sono i pezzi G+S (restano in `gs`; `senzaGs`: quelli per chi non può avere i G+S); i pezzi che si possono noleggiare (`quantita`, `taglie`) sono G+S + nostri − fuori uso
 async function inventario(env) {
-  const [base, { results }, prezzi, nostri, rotti, regola] = await Promise.all([inventarioSito(env), env.DB.prepare("SELECT chiave, quantita FROM quantita").all(), env.DB.prepare("SELECT articolo, prezzo FROM prezzi").all(),
-    env.DB.prepare("SELECT chiave, SUM(pezzi - fuori) AS n FROM lotti WHERE eliminato IS NULL GROUP BY chiave").all(), env.DB.prepare("SELECT chiave, pezzi AS n FROM gs_fuori").all(), regolaGs(env)]);
+  const [base, { results }, prezzi, nostri, rotti] = await Promise.all([inventarioSito(env), env.DB.prepare("SELECT chiave, quantita FROM quantita").all(), env.DB.prepare("SELECT articolo, prezzo FROM prezzi").all(),
+    env.DB.prepare("SELECT chiave, SUM(pezzi - fuori) AS n FROM lotti WHERE eliminato IS NULL GROUP BY chiave").all(), env.DB.prepare("SELECT chiave, pezzi AS n FROM gs_fuori").all()]);
   const inv = Object.fromEntries(Object.entries(base).map(([id, a]) => [id, { ...a, taglie: a.taglie && { ...a.taglie } }]));
   for (const { chiave, quantita } of results) {
     const [id, taglia] = chiave.split(":"), a = Object.hasOwn(inv, id) ? inv[id] : null;
@@ -128,7 +127,7 @@ async function inventario(env) {
     if (a.set) continue;
     if (a.taglie) for (const t of Object.keys(a.taglie)) a.taglie[t] = usabili(`${a.id}:${t}`, a.gs[`${a.id}:${t}`]);
     else a.quantita = usabili(a.id, a.gs[a.id]);
-    a.senzaGs = regola ? Object.fromEntries(Object.keys(a.gs).map((k) => [k, nostro[k] || 0])) : totali({ a });
+    a.senzaGs = Object.fromEntries(Object.keys(a.gs).map((k) => [k, nostro[k] || 0]));
   }
   return inv;
 }
@@ -161,7 +160,6 @@ function totali(inv) {
   return t;
 }
 
-const regolaGs = async (env) => (await env.DB.prepare("SELECT valore FROM regole WHERE nome = 'gs_solo_og'").first())?.valore === "1";
 const senzaGs = (inv) => Object.assign({}, ...Object.values(inv).map((a) => a.senzaGs));
 
 // pezzi usati da una riga della richiesta
@@ -560,15 +558,14 @@ export class Gestione extends WorkerEntrypoint {
   }
 
   // cancella tutto e inserisce le richieste date: [{ dal, al, stato, tipo, attivita, persona, nome, email, telefono, righe: [{ chiave, quantita }] }]
-  // magazzino: { regola: accesa?, quantita: { chiave: pezzi G+S }, lotti: [{ chiave, nome, pezzi, acquisto, ogni, controllo, sostituire }], fuori: [[chiave, pezzi, motivo]] }
+  // magazzino: { quantita: { chiave: pezzi G+S }, lotti: [{ chiave, nome, pezzi, acquisto, ogni, controllo, sostituire }], fuori: [[chiave, pezzi, motivo]] }
   async azzeraDemo(richieste, magazzino = {}) {
     const { env } = this;
     if (env.DEMO !== "1") return { errore: "Solo nel noleggio di prova." };
     await env.DB.prepare(POSTA).run();
-    await env.DB.batch(["richieste", "riepilogo", "quantita", "prezzi", "senza_mail", "responsabili", "lotti", "gs_fuori", "regole", "magazzino_storia", "posta", "sqlite_sequence"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+    await env.DB.batch(["richieste", "riepilogo", "quantita", "prezzi", "senza_mail", "responsabili", "lotti", "gs_fuori", "magazzino_storia", "posta", "sqlite_sequence"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
     for (const [k, n] of Object.entries(magazzino.quantita || {})) await scriviQuantita(env, k, n, "Marco Verdi").run();
     for (const d of magazzino.lotti || []) await this.aggiungiLotto(d, "Marco Verdi");
-    if (magazzino.regola) await this.regolaGs(true, "Marco Verdi");
     for (const [k, n, motivo] of magazzino.fuori || []) await this.fuoriGs(k, n, motivo, "Marco Verdi");
     for (const d of richieste) {
       const giorni = Math.round((Date.parse(d.al) - Date.parse(d.dal)) / 864e5) + 1;
@@ -611,7 +608,6 @@ export class Gestione extends WorkerEntrypoint {
     return {
       richieste: richieste.results.map(({ pezzi, ...r }) => ({ ...r, righe: JSON.parse(r.righe) })),
       conti: Object.fromEntries(conti.results.map((c) => [c.stato, c.n])),
-      regola: await regolaGs(this.env),
     };
   }
 
@@ -637,7 +633,7 @@ export class Gestione extends WorkerEntrypoint {
     // confermando si ricontrolla: le quantità a magazzino possono essere scese da quando è arrivata
     if (nome === "conferma") {
       const troppi = await sovraccarichi(env, r, JSON.parse(r.pezzi));
-      if (troppi.length) return { errore: `Non ci sono abbastanza pezzi${CON_GS.includes(r.tipo) || !(await regolaGs(env)) ? "" : " nostri"} per confermarla: ${troppi.join(", ")}. Controlla quantità e altre richieste di quei giorni.` };
+      if (troppi.length) return { errore: `Non ci sono abbastanza pezzi${CON_GS.includes(r.tipo) ? "" : " nostri"} per confermarla: ${troppi.join(", ")}. Controlla quantità e altre richieste di quei giorni.` };
     }
     if ((deciso || saldo) && totale !== null) r.totale = totale;
     const cosa = `${nome === "correggi" ? "Importo corretto" : STATI[nuovo]}${saldo ? `, pagati Fr. ${r.totale}.–${r.totale !== prima ? ` (prima Fr. ${prima}.–)` : ""}` : ""}`;
@@ -666,7 +662,7 @@ export class Gestione extends WorkerEntrypoint {
       }).filter((v) => v.tutti);
       if (voci.length) gruppi.set(a.gruppo, [...(gruppi.get(a.gruppo) || []), { nome: a.nome, prezzo: Number(a.prezzo) || 0, voci }]);
     }
-    return { giorni: periodo.giorni, gruppi: [...gruppi], soloNostro: !CON_GS.includes(tipo) && await regolaGs(this.env) };
+    return { giorni: periodo.giorni, gruppi: [...gruppi], soloNostro: !CON_GS.includes(tipo) };
   }
 
   // richiesta dall'area riservata. d: { tipo, attivita, dal, al, nome, email, telefono, note, righe: [{chiave, quantita}], persona };
@@ -740,18 +736,9 @@ export class Gestione extends WorkerEntrypoint {
           fuori: somma(chiave, "fuori") + Math.min(a.gs[chiave], rotti.find((x) => x.chiave === chiave)?.pezzi || 0), tutti: tot[chiave], prenotati: massimo.tutti[chiave] || 0 })) }]);
     }
     return {
-      gruppi: [...gruppi], regola: await regolaGs(env), troppi: troppiPrenotati(inv, massimo),
+      gruppi: [...gruppi], troppi: troppiPrenotati(inv, massimo),
       scaduti: lotti.map(conScadenze).filter((x) => x.scade && x.scade <= oggi() && x.pezzi > x.fuori).map((x) => ({ id: x.id, nome: x.nome, articolo: nomePezzo(inv, x.chiave) })),
     };
-  }
-
-  // il materiale G+S solo a giovani e corsi (CON_GS): si accende quando i pezzi nostri sono separati
-  async regolaGs(accesa, chi) {
-    await this.env.DB.batch([
-      this.env.DB.prepare("INSERT INTO regole (nome, valore) VALUES ('gs_solo_og', ?) ON CONFLICT (nome) DO UPDATE SET valore = excluded.valore").bind(accesa ? "1" : "0"),
-      scriviStoria(this.env, null, "regola", chi, accesa ? "Materiale G+S solo per giovani e corsi" : "Materiale G+S di nuovo per tutti"),
-    ]);
-    return {};
   }
 
   // nuove: { chiave: pezzi G+S }, prezzi: { articolo: franchi al giorno }; si scrive solo quello che cambia

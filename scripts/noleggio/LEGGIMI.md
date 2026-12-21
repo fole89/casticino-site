@@ -13,7 +13,7 @@ gestisce nell’area riservata. I dati personali stanno solo lì, mai nel reposi
 - **G+S, nostro, fuori uso**: i numeri di *Quantità e prezzi* sono i pezzi G+S (tabella `quantita`; all’inizio tutto è contato lì). Il materiale nostro
   sta nella tabella `lotti` e i pezzi G+S rotti in `gs_fuori`, gestiti in *Magazzino* nell’area riservata. Si possono noleggiare G+S + nostri − fuori uso
   (`inventario()`). Chi ha segnato cosa resta in `magazzino_storia`: 24 mesi per il G+S, per il materiale nostro fino a 10 anni dopo lo scarto.
-- **Regola G+S** (tabella `regole`, `gs_solo_og`): accesa in *Magazzino*, i pezzi G+S vanno solo a `CON_GS` (giovani e corsi); le altre richieste, comprese tutte quelle dal
+- **Regola G+S**: i pezzi G+S vanno solo a `CON_GS` (giovani e corsi); le altre richieste, comprese tutte quelle dal
   sito, usano solo i pezzi nostri. Giovani e corsi prendono prima i G+S e poi i nostri: per gli altri è libero il minimo tra i nostri non ancora presi da loro e il totale non
   ancora preso da nessuno (`calcolaLiberi()`, `sovraccarichi()`). Chi dà il materiale lo legge nella scheda della richiesta.
 - **Inventario**: `data/noleggio-inventario.json`. Ci sono gli articoli, le quantità di partenza, le taglie (solo imbracature e pedule),

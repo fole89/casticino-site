@@ -1,8 +1,8 @@
 // Area riservata: magazzino (/gestione/magazzino, ruolo «materiale»). Il materiale G+S viene sostituito ogni sei mesi: si segnano solo i
 // pezzi fuori uso, fino al cambio. Quello nostro ha data d'acquisto, controlli ed eventuale data di sostituzione. Lo stesso articolo
 // (per esempio i ramponi) può avere pezzi G+S e pezzi nostri; quelli fuori uso escono subito dalla disponibilità del noleggio.
-// Due pagine: quantità e prezzi (tutti gli articoli insieme) e, in /materiale, controlli e guasti. Con la regola accesa il materiale G+S
-// va solo a giovani (OG) e corsi, quello nostro a tutti.
+// Due pagine: quantità e prezzi (tutti gli articoli insieme) e, in /materiale, controlli e guasti. Il materiale G+S va solo
+// a giovani (OG) e corsi, quello nostro a tutti (CON_GS nel servizio).
 // I dati stanno nel servizio del noleggio (classe Gestione in scripts/noleggio/worker.js): qui solo le pagine.
 
 import { Errore, html, crudo, pagina, modulo, vai, testo, dataCh, dataValida, giorno, ora, oggi, piuGiorni } from "./comune.js";
@@ -16,11 +16,6 @@ export const materialeDaControllare = (env) => env.NOLEGGIO.daControllare().catc
 export async function gestioneMagazzino(c) {
   const { request, url, env, io } = c, via = url.pathname.slice("/gestione/magazzino".length), post = request.method === "POST";
   if (!via) return post ? salvaQuantita(c) : paginaQuantita(c);
-  if (via === "/regola" && post) {
-    const accesa = (await modulo(c)).get("regola") === "1";
-    await env.NOLEGGIO.regolaGs(accesa, io.nome);
-    return vai(`/gestione/magazzino?ok=${accesa ? "regola_accesa" : "regola_spenta"}`);
-  }
   if (via === "/materiale") return post ? aggiungi(c) : paginaMagazzino(c);
   const m = via.match(/^\/materiale\/(\d+|gs)$/);
   if (!m || !post) throw new Errore("Pagina non trovata.", 404);
@@ -59,7 +54,7 @@ const avvisoTroppi = (troppi) => troppi.length ? html`<div class="errore"><p>Son
 // ------------------------------------------------------------------ quantità e prezzi
 
 async function paginaQuantita(c, errore = "") {
-  const { gruppi, regola, troppi, scaduti } = await c.env.NOLEGGIO.quantita();
+  const { gruppi, troppi, scaduti } = await c.env.NOLEGGIO.quantita();
   const campo = (nome, valore, di) => html`<input type="number" name="${nome}" required min="0" max="999" inputmode="numeric" value="${valore}" aria-label="${di}">`;
   const righe = (a) => {
     const prezzo = (n) => html`<td${n > 1 ? crudo(` rowspan="${n}"`) : ""}>${a.prezzo === null ? "" : campo(`p ${a.id}`, a.prezzo, `Franchi al giorno: ${a.nome}`)}</td>`;
@@ -69,13 +64,6 @@ async function paginaQuantita(c, errore = "") {
       return html`<tr><th scope="row">${nome}</th><td>${campo(`q ${p.chiave}`, p.gs, `Pezzi G+S: ${nome}`)}</td><td>${p.nostri || ""}</td><td${p.fuori ? crudo(' class="rotti"') : ""}>${p.fuori || ""}</td><td><strong>${p.tutti}</strong></td><td>${p.prenotati || ""}</td>${i ? "" : prezzo(a.pezzi.length)}</tr>`;
     });
   };
-  // spenta: in alto, perché c'è qualcosa da fare; accesa: in fondo
-  const riquadro = html`<section><h2>Chi può avere il G+S</h2><div>
-      ${regola ? html`<p><strong>Solo le gite OG e i corsi.</strong> Le gite sezionali e i noleggi privati vedono soltanto i pezzi nostri.</p>
-      <details class="elimina"><summary>Spegni la regola…</summary><form method="post" action="/gestione/magazzino/regola"><p>Il materiale G+S torna disponibile per tutti, anche per i privati.</p><button name="regola" value="0">Sì, spegni</button></form></details>`
-      : html`<p><strong>Per ora tutti</strong>: la regola «G+S solo per gite OG e corsi» è pronta ma spenta. Prima metti in <a href="/gestione/magazzino/materiale">Controlli e guasti</a> tutto il materiale nostro: quello che non è ancora lì conta come G+S e, con la regola accesa, sparisce per gite sezionali e privati.</p>
-      <details class="elimina"><summary>Accendi la regola…</summary><form method="post" action="/gestione/magazzino/regola"><p>${senzaNostri(gruppi)}</p><button name="regola" value="1" class="primario">Sì, G+S solo per gite OG e corsi</button></form></details>`}
-    </div></section>`;
   return pagina(c, "Magazzino", html`
     <h1>Magazzino</h1>
     <p class="lead">Quanti pezzi ci sono, G+S e nostri, e quanto costano al giorno. Quello che cambi vale subito, anche sul sito.</p>
@@ -83,7 +71,6 @@ async function paginaQuantita(c, errore = "") {
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
     ${scaduti.length ? html`<div class="errore"><p>Da controllare o sostituire:</p><ul>${scaduti.slice(0, 5).map((x) => html`<li><a href="/gestione/magazzino/materiale?apri=${x.id}#m${x.id}">${x.articolo}${x.nome ? ` · ${x.nome}` : ""}</a></li>`)}${scaduti.length > 5 ? html`<li><a href="/gestione/magazzino/materiale">e altri ${scaduti.length - 5}</a></li>` : ""}</ul></div>` : ""}
     ${avvisoTroppi(troppi)}
-    ${regola ? "" : riquadro}
     <form method="post" action="/gestione/magazzino" class="a-passi">
       ${gruppi.map(([gruppo, voci]) => html`
       <section class="piena"><h2>${gruppo}</h2>
@@ -92,14 +79,7 @@ async function paginaQuantita(c, errore = "") {
           <tbody>${voci.map(righe)}</tbody></table></div>
       </section>`)}
       <section class="piena"><p class="muted">Utilizzabili = G+S + nostri − fuori uso. Prenotati: il massimo in un giorno da oggi in poi. I pezzi nostri e quelli fuori uso si cambiano in <a href="/gestione/magazzino/materiale">Controlli e guasti</a>. Senza pezzi un articolo non si può chiedere.</p><button class="primario">Salva</button></section>
-    </form>
-    ${regola ? riquadro : ""}`, errore ? 400 : 200, { stile: STILE });
-}
-
-// prima di accendere la regola: quali articoli resterebbero senza pezzi per gite sezionali e privati
-function senzaNostri(gruppi) {
-  const vuoti = gruppi.flatMap(([, voci]) => voci).filter((a) => a.pezzi.some((p) => p.tutti) && !a.pezzi.some((p) => p.nostri)).map((a) => a.nome);
-  return vuoti.length ? `Per gite sezionali e privati non si potranno più chiedere, perché di nostri non ce n’è: ${vuoti.join(", ")}.` : "Ogni articolo ha almeno un pezzo nostro.";
+    </form>`, errore ? 400 : 200, { stile: STILE });
 }
 
 const STILE = `

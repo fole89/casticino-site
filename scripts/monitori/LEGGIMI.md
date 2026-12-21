@@ -44,8 +44,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
     sostituzione; il materiale G+S, sostituito ogni sei mesi, senza controlli: si segnano solo i pezzi rotti, fuori uso fino a «Cambio del materiale G+S fatto». Lo stesso articolo
     può avere pezzi G+S e nostri. I pezzi fuori uso escono subito dalla disponibilità; un controllo scaduto non toglie niente da solo: compare in «Da fare» e, se i promemoria sono
     accesi, nell’e-mail del lunedì. Aggiungendo materiale nostro si dice se era già contato tra i pezzi G+S (allora si toglie da lì) o se è in più.
-  - *Regola G+S*: accesa, il materiale G+S va solo alle gite e ai corsi dei giovani (OG) e ai corsi; gite sezionali e noleggi privati vedono solo i pezzi nostri. Si accende con un
-    pulsante, dopo aver messo in elenco il materiale nostro: prima è tutto contato come G+S e ai privati non resterebbe niente.
+  - *Chi può avere il G+S*: solo le gite e i corsi dei giovani (OG) e i corsi; gite sezionali e noleggi privati vedono solo i pezzi nostri. È fisso nel codice del noleggio (`CON_GS`).
 - **Formazione** (`/formazione`, `formazione.js`): il capogita chiede l’iscrizione a un corso, aggiunge quelli già fatti (anche senza attestato) e
   vede quando deve aggiornarsi. «Chiedi il rimborso» apre la domanda al fondo con i dati del corso già scritti.
 - **Gestione corsi** (`/gestione/formazione`, solo con il ruolo *Formazione*, che riceve un’e-mail per ogni richiesta):

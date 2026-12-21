@@ -270,7 +270,6 @@ export async function azzera(env) {
     { dal: g(-20), al: g(-19), stato: "riconsegnata", tipo: "gita", attivita: "Pizzo Tambò", persona: 1, ...chi(1), telefono: "", righe: [["set-arva", 5]] },
   ].map((r) => ({ ...r, righe: r.righe.map(([chiave, quantita]) => ({ chiave, quantita })) })), {
     // magazzino: ramponi in parte G+S e in parte nostri, un controllo scaduto, uno in arrivo, una corda G+S rotta
-    regola: true,
     quantita: { ramponi: 12, "corda-50": 10, "kit-ferrata": 0 },
     lotti: [
       { chiave: "ramponi", nome: "Petzl Vasak", pezzi: 8, acquisto: g(-800), ogni: 12, controllo: g(-120), sostituire: "" },

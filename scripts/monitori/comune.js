@@ -15,7 +15,7 @@ export const COSA_FANNO = {
 
 // messaggi dopo un'azione riuscita (?ok=…): testi fissi, mai presi dall'indirizzo
 const FATTO = {
-  inserita: "Richiesta inserita e confermata.", quantita: "Salvato: vale da subito.", regola_accesa: "Regola accesa: il materiale G+S è solo per le gite OG e i corsi.", regola_spenta: "Regola spenta: il materiale G+S è di nuovo per tutti.", magazzino: "Magazzino aggiornato: vale da subito.", cambio_gs: "Cambio segnato: tutto il materiale G+S è di nuovo utilizzabile.",
+  inserita: "Richiesta inserita e confermata.", quantita: "Salvato: vale da subito.", magazzino: "Magazzino aggiornato: vale da subito.", cambio_gs: "Cambio segnato: tutto il materiale G+S è di nuovo utilizzabile.",
   materiale_chiesto: "Richiesta inviata: ti scriviamo appena è confermata.", materiale_ritirato: "Richiesta ritirata.",
   aggiunta: "Persona aggiunta.", approvata: "Accesso dato: abbiamo avvisato la persona per e-mail.", scartata: "Richiesta eliminata.", salvata: "Modifiche salvate.", eliminata: "Persona eliminata.",
   caricato: "Documento caricato.", modificato: "Documento aggiornato.", tolto: "Documento eliminato.",
