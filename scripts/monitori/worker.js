@@ -22,7 +22,7 @@
 
 import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./tasse.js";
 import { mandaSolleciti, CONSERVA_SOLLECITI } from "./solleciti.js";
-import { CONSERVA_PROGRAMMA, paginaMieGite, prossimeGite } from "./programma.js";
+import { CONSERVA_PROGRAMMA, paginaMieGite } from "./programma.js";
 import { RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
 import { pagamenti } from "./pagamenti.js";
@@ -447,7 +447,7 @@ async function paginaIniziale(c) {
   // «Per te» per temi come la gestione (il tema è il quinto campo di PERSONALI); le voci senza tema in fondo, sotto «Altro»
   const per = [...Map.groupBy(personali(io, c.imp), (v) => v[4] || "Altro")].sort(([a], [b]) => (a === "Altro") - (b === "Altro"));
   const scheda = (via, nome, spiega) => html`<li><a href="${via}"><strong>${nome}</strong><span>${spiega}</span></a></li>`;
-  const [richiamo, prossime] = await Promise.all([richiamoProposte(c.env, c.imp), prossimeGite(c.env, io)]);
+  const richiamo = await richiamoProposte(c.env, c.imp);
   return pagina(c, "Inizio", html`
     <h1>Ciao ${io.nome.split(" ")[0]}</h1>
     ${richiamo}
@@ -455,7 +455,6 @@ async function paginaIniziale(c) {
     <section class="piena"><h2>Da fare</h2>
       <ul class="elenco da-fare">${fare.map(([via, n, [uno, molti]]) => html`<li><a href="${via}"><span><span class="numero">${n}</span>${n === 1 ? uno : molti}</span></a></li>`)}</ul>
     </section>` : voci.some((v) => v.attesa) ? html`<p class="lead">Niente in attesa: è tutto fatto.</p>` : ""}
-    ${prossime}
     <section class="piena"><h2>Per te</h2>
       <div class="temi">${per.map(([tema, v]) => html`<div><h3>${tema}</h3><ul class="schede">${v.map(([via, nome, spiega, titolo]) => scheda(via, titolo || nome, spiega))}</ul></div>`)}</div>
     </section>

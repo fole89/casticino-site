@@ -93,7 +93,8 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   quali e scarica un file pain.001 (ISO 20022, SPS 2022) da caricare nell’e-banking della sezione: dal conto `CONTO` di `tasse.js`, banca presa dall’IBAN, intestatario = prima riga
   di «Intestatario del conto e indirizzo», nessun indirizzo. Solo conti CH/LI: quelli esteri si pagano a mano. Il file non cambia lo stato (nel registro resta «Nel file per l’e-banking»);
   dopo il pagamento «Segna come versati» fa come «Versato» nelle singole pratiche, e-mail comprese. Mai le proprie pratiche. Provare il primo file con la banca prima di usarlo davvero.
-- **Le mie gite** (`/gite`, tutti; `programma.js`): dall’archivio del programma, le gite guidate come capogita o co-capogita anno per anno. Contano le gite fatte e non annullate.
+- **Le mie gite** (`/gite`, tutti; `programma.js`): dall’archivio del programma, le gite guidate come capogita o co-capogita anno per anno. Contano le gite fatte e non annullate. Quelle in programma portano alla gita su Droptour.
+  Non stanno nella pagina iniziale, apposta: le gite si gestiscono su Droptour, qui solo alcune cose legate alle gite.
 - **Statistiche** (Gestione › Gite, `/gestione/statistiche`, ruoli *Programma gite*, *Amministratore*, *Formazione*, *Rimborsi e spese*; `statistiche.js`): le gite dal 2017
   (tabella `storico_gite`), con la vista Capigita: attività per anno, giorni già fatti e gite ancora in programma nell’anno scelto. `/gestione/capigita`, la pagina di prima, rimanda lì.
 - **Le mie impostazioni** (`/impostazioni`, tutti, ultima voce del menu personale; nella barra larga è la rotella accanto al nome; `preferenze.js`; chi ha il ruolo *Amministratore* vede in fondo anche le impostazioni dell’area, vedi sotto): quali e-mail ricevere, per tipologia (`TIPI_MAIL` in `comune.js`:

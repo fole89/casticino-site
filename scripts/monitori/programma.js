@@ -2,7 +2,7 @@
 // quindi ogni notte copiaProgramma() le conserva qui, con i nomi dei capigita. Serve per proporre al capogita le sue gite: attività dei
 // rimborsi (rimborsi.js), spese (spese.js); la quota d'iscrizione (tasse.js) ne usa una parte. Si cancellano dopo CONSERVA_PROGRAMMA mesi.
 
-import { Errore, html, crudo, pagina, oggi, dataCh } from "./comune.js";
+import { Errore, html, pagina, oggi, dataCh } from "./comune.js";
 
 export const CONSERVA_PROGRAMMA = 30;   // mesi: più dei 24 dei rimborsi e delle spese che le citano
 
@@ -70,9 +70,9 @@ const conta = (righe) => { const f = righe.filter((x) => !x.annullata && x.dal <
 // «Le mie gite»: quelle guidate come capogita o co-capogita, anno per anno
 export async function paginaMieGite(c) {
   const { env, io } = c, mie = (await tutte(env)).filter((x) => guidata(io, x.capigita));
-  // in cima quelle in programma, dalla più vicina; sotto quelle fatte, anno per anno dalla più recente
+  // in cima quelle in programma, dalla più vicina, con il link alla gita su Droptour (che toglie quelle passate); sotto quelle fatte, anno per anno dalla più recente
   const future = mie.filter((x) => x.dal >= oggi()).reverse(), anni = [...Map.groupBy(mie.filter((x) => x.dal < oggi()), (x) => x.dal.slice(0, 4))];
-  const elenco = (righe) => html`<ul class="elenco">${righe.map((x) => html`<li><span class="lungo"><strong>${x.titolo}</strong><br><span class="muted">${quandoGita(x)} · ${giorniTesto(x.giorni)}${
+  const elenco = (righe) => html`<ul class="elenco">${righe.map((x) => html`<li><span class="lungo">${x.dal >= oggi() ? html`<a href="${DROPTOUR}${x.id}" rel="noopener"><strong>${x.titolo}</strong></a>` : html`<strong>${x.titolo}</strong>`}<br><span class="muted">${quandoGita(x)} · ${giorniTesto(x.giorni)}${
     x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal >= oggi() ? iscrittiTesto(x) || "in programma" : ""}</span></li>`)}</ul>`;
   return pagina(c, "Le mie gite", html`
     <h1>Le mie gite</h1>
@@ -93,14 +93,3 @@ export async function paginaMieGite(c) {
     ${mie.length ? "" : html`<p class="muted">Nel programma non c’è nessuna gita con il tuo nome come capogita o co-capogita.</p>`}
     <p><a href="/impostazioni#calendario">Mettile nel calendario del telefono</a></p>`);
 }
-
-// pagina iniziale: le prossime gite della persona, anche annullate, con gli iscritti; niente se non ne ha
-export async function prossimeGite(env, io) {
-  const prossime = (await gitePersona(env, io, oggi())).slice(0, 3);
-  return prossime.length ? html`
-    <section class="piena"><h2>Le tue prossime gite</h2>
-      <ul class="elenco">${prossime.map((x) => html`<li><span class="lungo"><a href="${DROPTOUR}${x.id}"><strong>${x.titolo}</strong></a><br><span class="muted">${quandoGita(x)}</span></span> <span${x.annullata ? crudo(' class="muted"') : ""}>${x.annullata ? "annullata" : iscrittiTesto(x)}</span></li>`)}</ul>
-      <p><a href="/gite">Tutte le mie gite</a></p>
-    </section>` : "";
-}
-
