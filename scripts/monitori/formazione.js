@@ -306,6 +306,7 @@ async function paginaMia(c, { d = {}, quale = "", errore = "" } = {}) {
     <h1>La mia formazione</h1>
     ${avvisoProva()}
     <p class="lead">Tieni traccia dei tuoi corsi e delle scadenze. Per i corsi a cui ci si iscrive tramite la sezione usa il modulo apposito: dell’iscrizione si occupa il coach.</p>
+    <p>I corsi che hai già fatto li puoi consultare, con il tuo accesso personale, nella <a href="https://www.nds.baspo.admin.ch/#/startpage/dashboard" target="_blank" rel="noopener noreferrer">banca dati G+S</a> e nel <a href="https://portal.sac-cas.ch/it/" target="_blank" rel="noopener noreferrer">portale del CAS</a>.</p>
     <details class="apri"${apri("richiesta")}><summary>Chiedi un’iscrizione</summary>
       <form method="post" action="/formazione">
         ${errato("richiesta")}
