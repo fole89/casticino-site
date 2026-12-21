@@ -1,7 +1,7 @@
 // Area riservata: promemoria per e-mail sulle pratiche in sospeso, se la spunta in Impostazioni è accesa (impostazioni.js).
 // Partono di notte con le altre pulizie (worker.js). Ogni promemoria parte una volta sola: la chiave resta nella tabella «solleciti».
 //   - al capogita: l'attestato di un corso con il rimborso approvato, ATTESTATO giorni dopo la fine del corso;
-//   - al capogita: le gite con la quota d'iscrizione da dichiarare o da versare, QUOTA giorni prima del termine della stagione;
+//   - al capogita: le gite con la tassa d'iscrizione da dichiarare o da versare, QUOTA giorni prima del termine della stagione;
 //   - a chi gestisce, il lunedì: le pratiche che aspettano un suo passo da più di FERME giorni.
 
 import { haRuolo, mailA, oggi, piuGiorni, dataCh, franchi } from "./comune.js";
@@ -15,7 +15,7 @@ const MAX_NOTTE = 40;
 export const CONSERVA_SOLLECITI = 24;   // mesi
 
 export const REGOLA_SOLLECITI = `Ai capigita: l’attestato del corso da caricare per il rimborso, ${ATTESTATO.map((n) => `${n} giorni`).join(" e ")} dopo la fine del corso; ` +
-  `le gite con la quota d’iscrizione da dichiarare o da versare, ${QUOTA} giorni prima del termine della stagione (31.5 e 30.11). ` +
+  `le gite con la tassa d’iscrizione da dichiarare o da versare, ${QUOTA} giorni prima del termine della stagione (31.5 e 30.11). ` +
   `A chi gestisce, il lunedì: le pratiche che aspettano un suo passo da più di ${FERME} giorni. Ogni promemoria parte una volta sola.`;
 
 const molti = (n, uno, piu) => n === 1 ? `1 ${uno}` : `${n} ${piu}`;
@@ -26,7 +26,7 @@ const FERME_PER_RUOLO = [
   ["rimborsi", "SELECT COUNT(*) AS n FROM rimborsi WHERE stato = 'verifica' AND aggiornata < ?1", (n) => molti(n, "domanda di rimborso da verificare", "domande di rimborso da verificare"), "/gestione/rimborsi"],
   ["cassiere", "SELECT COUNT(*) AS n FROM spese WHERE stato = 'approvata' AND aggiornata < ?1", (n) => molti(n, "richiesta di spese gite da versare", "richieste di spese gite da versare"), "/gestione/spese"],
   ["cassiere", "SELECT COUNT(*) AS n FROM rimborsi WHERE stato = 'da_versare' AND aggiornata < ?1", (n) => molti(n, "rimborso formazione da versare", "rimborsi formazione da versare"), "/gestione/rimborsi"],
-  ["cassiere", "SELECT COUNT(*) AS n FROM versamenti WHERE stato = 'aperto' AND aggiornata < ?1", (n) => molti(n, "versamento di quote d’iscrizione da controllare", "versamenti di quote d’iscrizione da controllare"), "/gestione/quota"],
+  ["cassiere", "SELECT COUNT(*) AS n FROM versamenti WHERE stato = 'aperto' AND aggiornata < ?1", (n) => molti(n, "versamento di tasse d’iscrizione da controllare", "versamenti di tasse d’iscrizione da controllare"), "/gestione/quota"],
   ["formazione", "SELECT COUNT(*) AS n FROM corsi WHERE stato IN ('inviata', 'approvata') AND aggiornata < ?1", (n) => molti(n, "richiesta di corso da approvare o da iscrivere", "richieste di corso da approvare o da iscrivere"), "/gestione/formazione"],
   ["materiale", "SELECT COUNT(*) AS n FROM comande WHERE stato = 'inviata' AND aggiornata < ?1", (n) => molti(n, "comanda di materiale da accettare", "comande di materiale da accettare"), "/gestione/materiale"],
   ["materiale", "SELECT COUNT(*) AS n FROM annunci WHERE stato = 'attesa' AND creata < ?1", (n) => molti(n, "annuncio del mercatino da approvare", "annunci del mercatino da approvare"), "/gestione/mercatino"],
@@ -53,15 +53,15 @@ export async function mandaSolleciti(env) {
       `il corso «${x.corso}» è finito il ${dataCh(x.al)}: carica l’attestato per il rimborso. Le attività per la Sezione le puoi aggiungere dopo, durante l’anno.\n\n${area}/rimborsi`);
   }
 
-  // quota d'iscrizione: gite da dichiarare o dichiarate e non ancora versate, con il termine vicino
+  // tassa d'iscrizione: gite da dichiarare o dichiarate e non ancora versate, con il termine vicino
   const aperte = (await gite(env, "stato = 'attesa' OR (stato = 'dichiarata' AND versamento IS NULL AND importo > 0)"))
     .filter((x) => fatta(x) && termine(x) >= adesso && termine(x) <= piuGiorni(adesso, QUOTA));
   for (const p of persone.filter(vedeQuota)) {
     const sue = aperte.filter((x) => x.stato === "attesa" ? mia(p, x) : x.persona === p.id);
     if (!sue.length) continue;
     const entro = sue.map(termine).sort()[0];
-    await manda("quota", `quota/${p.id}/${entro}`, p, "Quota d’iscrizione: il termine si avvicina",
-      `entro il ${dataCh(entro)} vanno dichiarate e versate le quote d’iscrizione di queste gite:\n\n${sue.map((x) => `- ${quandoGita(x)}: ${x.titolo}${x.stato === "attesa" ? " (da dichiarare)" : ` (${franchi(x.importo)} da versare)`}`).join("\n")}\n\n${area}/quota`);
+    await manda("quota", `quota/${p.id}/${entro}`, p, "Tassa d’iscrizione: il termine si avvicina",
+      `entro il ${dataCh(entro)} vanno dichiarate e versate le tasse d’iscrizione di queste gite:\n\n${sue.map((x) => `- ${quandoGita(x)}: ${x.titolo}${x.stato === "attesa" ? " (da dichiarare)" : ` (${franchi(x.importo)} da versare)`}`).join("\n")}\n\n${area}/quota`);
   }
 
   // il lunedì, a chi gestisce: un'e-mail sola con tutto quello che è fermo

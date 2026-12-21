@@ -1,4 +1,4 @@
-// Area riservata: quota d'iscrizione alle gite (nel codice «tasse»). Il capogita la incassa dai partecipanti, qui scrive quanti la devono e ogni tanto
+// Area riservata: tassa d'iscrizione alle gite (nel codice «tasse»). Il capogita la incassa dai partecipanti, qui scrive quanti la devono e ogni tanto
 // versa alla sezione tutto quello che ha raccolto, con una QR-fattura sola. Il cassiere conferma gli arrivi.
 // Servono solo i numeri: mai i nomi dei partecipanti.
 //
@@ -13,7 +13,7 @@ import { copiaProgramma, guidata } from "./programma.js";
 
 // In prova la vede solo chi ha il ruolo «cassiere» e si possono dichiarare anche gite future. Come toglierla dalla prova: LEGGIMI.md
 const PROVA = true;
-const DAL = "2026-01-01";            // prima gita con la quota
+const DAL = "2026-01-01";            // prima gita con la tassa
 const TARIFFA = 500;                 // centesimi per persona e giorno
 const GRUPPI = ["Attivi", "Tutti"];  // basta uno di questi: le gite solo Giovani o solo Seniori sono escluse; in quelle miste giovani e senior li toglie il capogita dal numero
 const TIPI_ESCLUSI = ["COR", "SOC", "EVE", "CUL"];   // corsi, soccorso, eventi, cultura
@@ -83,13 +83,13 @@ export async function tasse(c) {
   throw new Errore("Pagina non trovata.", 404);
 }
 
-const avvisoProva = () => PROVA ? html`<p class="errore">In prova: la quota non è ancora in vigore. Non incassare e non versare niente.</p>` : "";
+const avvisoProva = () => PROVA ? html`<p class="errore">In prova: la tassa non è ancora in vigore. Non incassare e non versare niente.</p>` : "";
 
 function moduloGita(x) {
   const gia = x.stato === "dichiarata";
   return html`
     <form method="post" action="/quota/gita/${x.id}">
-      <label>Quante persone devono la quota? <input type="number" name="partecipanti" required min="0" max="${MAX_PERSONE}" inputmode="numeric" value="${gia ? x.partecipanti : x.iscritti || ""}"></label>
+      <label>Quante persone devono la tassa? <input type="number" name="partecipanti" required min="0" max="${MAX_PERSONE}" inputmode="numeric" value="${gia ? x.partecipanti : x.iscritti || ""}"></label>
       <p class="muted">${gia ? "" : `Iscritti su Droptour: ${x.iscritti}. `}Conta anche chi si è iscritto e non è venuto. Non contare te, l’eventuale co-capogita, i giovani e i senior. Se la gita non si è fatta scrivi 0.</p>
       <button class="${gia ? "" : "primario"}">${gia ? "Correggi" : "Salva"}</button>
     </form>`;
@@ -104,8 +104,8 @@ async function paginaTasse(c) {
   const chiuse = mie.filter((x) => x.stato === "dichiarata" && !pronte.includes(x)).reverse();
   const versamenti = (await env.DB.prepare("SELECT * FROM versamenti WHERE persona = ? AND stato <> 'annullato' ORDER BY id DESC").bind(io.id).all()).results;
   const scadenza = pronte.filter((x) => x.importo).map(termine).sort()[0];
-  return pagina(c, "Quota d’iscrizione", html`
-    <h1>Quota d’iscrizione</h1>
+  return pagina(c, "Tassa d’iscrizione", html`
+    <h1>Tassa d’iscrizione</h1>
     ${avvisoProva()}
     <p class="lead">Ogni partecipante paga ${franchi(TARIFFA)} al giorno di gita: li incassi tu e li versi alla sezione una volta per stagione. Capogita, co-capogita, giovani e senior non pagano.</p>
     <section><h2>Gite da dichiarare</h2>
@@ -180,7 +180,7 @@ async function paginaVersamento(c, id) {
       <p>${etichetta(v)}</p>
       ${v.stato === "aperto" ? html`
       <p>Inquadra il codice con l’app della tua banca: importo e riferimento sono già compilati. Se sei sul telefono, copia i dati qui sotto.</p>
-      <div>${svgQr(testoQrFattura(CONTO, v.importo, rf, `Quota d'iscrizione gite, versamento ${id}`))}</div>
+      <div>${svgQr(testoQrFattura(CONTO, v.importo, rf, `Tassa d'iscrizione gite, versamento ${id}`))}</div>
       <table><tbody>
         <tr><th scope="row">IBAN</th><td>${CONTO.iban}</td></tr>
         <tr><th scope="row">A favore di</th><td>${CONTO.nome}<br>${CONTO.via} ${CONTO.numero}<br>${CONTO.cap} ${CONTO.luogo}</td></tr>
@@ -235,9 +235,9 @@ async function paginaGestione(c) {
   const corpo = (v) => html`
     <p class="muted"><a href="mailto:${v.email}">${v.email}</a> · preparato il ${giorno(v.creata)}<br>Riferimento ${riferimento(v)}</p>
     ${elencoGite(sue.get(v.id) || [])}${storia(v, passi.get(v.id), "Preparato")}`;
-  return pagina(c, "Quota d’iscrizione", html`
-    <h1>Quota d’iscrizione</h1>
-    <p class="lead">Le quote raccolte dai capigita nelle gite: controlla i versamenti e le gite ancora da dichiarare.</p>
+  return pagina(c, "Tassa d’iscrizione", html`
+    <h1>Tassa d’iscrizione</h1>
+    <p class="lead">Le tasse raccolte dai capigita nelle gite: controlla i versamenti e le gite ancora da dichiarare.</p>
     ${avvisoProva()}
     <section><h2>Stagioni</h2>
       ${stagioni.length ? html`
@@ -273,7 +273,7 @@ async function cambia(c, id) {
   const frase = azione === "annulla" ? "è stato annullato. Le gite sono di nuovo tra quelle da versare: controllale e prepara un versamento nuovo."
     : `di ${franchi(v.importo)} è arrivato sul conto della sezione. Grazie!`;
   const a = await env.DB.prepare("SELECT nome, email FROM monitori WHERE id = ?").bind(v.persona).first() || v;
-  ctx.waitUntil(mailA(c, "quota", a.email, a.nome, `Quota d’iscrizione: versamento n. ${id} ${azione === "annulla" ? "annullato" : "ricevuto"}`,
-    `Ciao ${a.nome},\n\nil tuo versamento n. ${id} ${frase}\n\nLe tue quote: ${url.origin}/quota\n\nCAS Ticino`, io.email));
+  ctx.waitUntil(mailA(c, "quota", a.email, a.nome, `Tassa d’iscrizione: versamento n. ${id} ${azione === "annulla" ? "annullato" : "ricevuto"}`,
+    `Ciao ${a.nome},\n\nil tuo versamento n. ${id} ${frase}\n\nLe tue tasse d’iscrizione: ${url.origin}/quota\n\nCAS Ticino`, io.email));
   return vai("/gestione/quota?ok=versamento");
 }

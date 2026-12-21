@@ -70,20 +70,20 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 
   Nessuno può decidere o versare la propria domanda: servono almeno due persone con il ruolo *Rimborsi e spese* e due con *Cassiere*. Per le prove `PROPRIE = true` in `rimborsi.js` lo permette: poi va rimesso a `false`. L’IBAN non compare mai
   nelle e-mail. Le domande concluse si cancellano dopo 24 mesi, con attestati e ricevute.
-- **Quota d’iscrizione** (`/quota` e `/gestione/quota`, ruolo *Cassiere*; nel codice e nel database «tasse»: `tasse.js`, QR-fattura in `qr.js`), **in prova**: la quota
+- **Tassa d’iscrizione** (`/quota` e `/gestione/quota`, ruolo *Cassiere*; nel codice e nel database «tasse»: `tasse.js`, QR-fattura in `qr.js`), **in prova**: la tassa
   d’iscrizione alle gite, 5 franchi al giorno per partecipante (capogita e co-capogita esclusi), prevista dal 2028.
   1. Ogni notte si copiano le gite dal programma del sito, perché Droptour toglie quelle passate. Contano quelle per *Attivi* o *Tutti*;
      non corsi, soccorso, eventi, cultura e gite solo Giovani o solo Seniori (`GRUPPI` e `TIPI_ESCLUSI`).
-  2. Il capogita scrive quante persone devono la quota (proposti gli iscritti di Droptour). Nelle gite miste toglie lui giovani e senior. Solo il numero, mai i nomi.
+  2. Il capogita scrive quante persone devono la tassa (proposti gli iscritti di Droptour). Nelle gite miste toglie lui giovani e senior. Solo il numero, mai i nomi.
   3. Quando vuole, di solito a fine stagione (31.5 e 30.11), versa tutto insieme con una QR-fattura sul conto della sezione.
   4. Il cassiere cerca il riferimento `RF… GITE…` sul conto e conferma. Dopo 24 mesi i dati si cancellano.
 
   Finché `PROVA` è `true` la vede solo chi ha il ruolo e si possono dichiarare anche gite future. **Per attivarla**: `PROVA = false` e `DAL` al primo
-  giorno in `tasse.js`; togli `/quota` dal filtro di `personali()` in `comune.js`; svuota le tabelle `tasse` e `versamenti`; aggiungi la quota ai quattro testi sulla
+  giorno in `tasse.js`; togli `/quota` dal filtro di `personali()` in `comune.js`; svuota le tabelle `tasse` e `versamenti`; aggiungi la tassa ai quattro testi sulla
   privacy; fai confermare al cassiere intestatario e indirizzo del conto (`CONTO`).
-- **Spese delle gite** (`/spese` e `/gestione/spese`, ruoli *Rimborsi e spese* e *Cassiere*; `spese.js`), **in prova**: il capogita sceglie la gita tra le sue dell’ultimo anno nel programma (o ne scrive una fuori programma; chi gestisce vede anche la quota d’iscrizione di quella gita) e scrive i chilometri in auto (15 centesimi l’uno, calcolati sull’auto piena,
+- **Spese delle gite** (`/spese` e `/gestione/spese`, ruoli *Rimborsi e spese* e *Cassiere*; `spese.js`), **in prova**: il capogita sceglie la gita tra le sue dell’ultimo anno nel programma (o ne scrive una fuori programma; chi gestisce vede anche la tassa d’iscrizione di quella gita) e scrive i chilometri in auto (15 centesimi l’uno, calcolati sull’auto piena,
   `TARIFFA_KM`), mezzi pubblici, pernottamento e pasti, altro, con le ricevute (facoltative solo per l’auto) e l’IBAN. Chi ha il ruolo *Rimborsi e spese* la approva, anche
-  per meno del richiesto e con un messaggio, o non la accoglie; il cassiere vede l’IBAN, versa l’importo approvato e conferma. Il capogita riceve un’e-mail a ogni passaggio. In cima alla gestione si confrontano le quote ricevute e le spese versate. Dopo 24 mesi le richieste concluse si cancellano con le
+  per meno del richiesto e con un messaggio, o non la accoglie; il cassiere vede l’IBAN, versa l’importo approvato e conferma. Il capogita riceve un’e-mail a ogni passaggio. In cima alla gestione si confrontano le tasse ricevute e le spese versate. Dopo 24 mesi le richieste concluse si cancellano con le
   ricevute, restano i totali. Oggi la sezione non rimborsa queste spese: mancano le regole del comitato (importi massimi, termine, chi approva).
 
   Finché `PROVA` è `true` la vede solo chi ha uno dei due ruoli, che può gestire anche le proprie. **Per attivarla**: `PROVA = false` in `spese.js` (nessuno
@@ -98,11 +98,11 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Statistiche** (Gestione › Gite, `/gestione/statistiche`, ruoli *Programma gite*, *Amministratore*, *Formazione*, *Rimborsi e spese*; `statistiche.js`): le gite dal 2017
   (tabella `storico_gite`), con la vista Capigita: attività per anno, giorni già fatti e gite ancora in programma nell’anno scelto. `/gestione/capigita`, la pagina di prima, rimanda lì.
 - **Le mie impostazioni** (`/impostazioni`, tutti, ultima voce del menu personale; nella barra larga è la rotella accanto al nome; `preferenze.js`; chi ha il ruolo *Amministratore* vede in fondo anche le impostazioni dell’area, vedi sotto): quali e-mail ricevere, per tipologia (`TIPI_MAIL` in `comune.js`:
-  comande, noleggio, corsi, scadenze delle qualifiche, rimborsi, quota, spese, pratiche da gestire; ognuno vede solo quelle delle sue voci e dei suoi ruoli), tutte **accese** di base:
+  comande, noleggio, corsi, scadenze delle qualifiche, rimborsi, tassa d’iscrizione, spese, pratiche da gestire; ognuno vede solo quelle delle sue voci e dei suoi ruoli), tutte **accese** di base:
   la tabella `mail_spente` tiene solo quelle spente. Le e-mail a una persona partono con `mailA(c, tipo, …)`, che salta quelle spente; codice per entrare e accesso dato
   partono sempre. Le e-mail del noleggio le manda il suo servizio: la scelta va anche là (`silenzia()` di `Gestione`, tabella `senza_mail`). Sotto, il calendario personale:
 - **Calendario** (nelle impostazioni; `/calendario` rimanda lì; `calendario.js`): un indirizzo segreto `/calendario/<gettone>.ics` (iCalendar, senza accesso) da abbonare in Google, Apple o Outlook:
-  le gite guidate dell’ultimo anno e future (anche annullate, segnate così), i termini della quota d’iscrizione per chi la vede, le scadenze delle qualifiche. Si crea, cambia o spegne
+  le gite guidate dell’ultimo anno e future (anche annullate, segnate così), i termini della tassa d’iscrizione per chi la vede, le scadenze delle qualifiche. Si crea, cambia o spegne
   dalla pagina; il gettone sta in chiaro nella tabella `calendari` perché la pagina possa mostrarlo di nuovo.
 - **Noleggio per le gite dal programma**: in `/materiale-gite` il capogita vede le sue gite da una settimana a tre mesi da oggi; scegliendone una, date, nome e tipologia
   (corso per i COR, giovani per le gite solo Giovani, altrimenti gita) si compilano da soli (`?gita=<numero Droptour>`).
@@ -125,10 +125,10 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   le legge in Redazione › **Idee** (`/gestione/idee`, contate in «Da fare» finché non sono segnate come lette) e può eliminarle; si cancellano da sole dopo 24 mesi (`CONSERVA_IDEE`).
 - **Ruoli in due**: in Accesso e ruoli un avviso rosso se *Rimborsi e spese* ha meno di due persone (`IN_DUE` in `worker.js`). Il cassiere può essere uno solo: fa solo il cassiere.
 - **Archivio del programma** (`programma.js`, tabella `programma`): ogni notte si copiano tutte le gite di `data/gite.json` del sito, di tutti i gruppi, con i nomi dei capigita, perché Droptour toglie
-  quelle passate. Lo usano i rimborsi (attività), le spese e la quota d’iscrizione; il capogita è riconosciuto dal nome, senza badare ad accenti e ordine. Dopo 30 mesi le gite si cancellano.
-  Anche il pulsante «Aggiorna le gite dal programma» della quota lo aggiorna.
+  quelle passate. Lo usano i rimborsi (attività), le spese e la tassa d’iscrizione; il capogita è riconosciuto dal nome, senza badare ad accenti e ordine. Dopo 30 mesi le gite si cancellano.
+  Anche il pulsante «Aggiorna le gite dal programma» della tassa lo aggiorna.
 - **Impostazioni dell’area** (sezione «Per tutta l’area» in fondo alle «Impostazioni», `/impostazioni#area`, solo per il ruolo *Amministratore*; `/gestione/impostazioni` rimanda lì; `sezioneArea()`/`salvaArea()` in `impostazioni.js`): due spunte, **spente** all’inizio. La seconda accende i promemoria sulle pratiche
-  in sospeso (`solleciti.js`, testo in `REGOLA_SOLLECITI`): al capogita per l’attestato di un rimborso approvato (14 giorni e 2 mesi dopo la fine del corso) e per le quote
+  in sospeso (`solleciti.js`, testo in `REGOLA_SOLLECITI`): al capogita per l’attestato di un rimborso approvato (14 giorni e 2 mesi dopo la fine del corso) e per le tasse
   d’iscrizione da dichiarare o versare (14 giorni prima del termine di stagione); il lunedì, a chi gestisce, un’e-mail sola con le pratiche ferme da più di 7 giorni. Ogni promemoria
   parte una volta sola (tabella `solleciti`), al massimo 40 a notte. La prima spunta è per i
   promemoria di formazione. Accesa, di notte parte un’e-mail circa 6 mesi e 2 mesi prima che una qualifica scada (`PROMEMORIA` in `formazione.js`), se
@@ -144,9 +144,9 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   pagine del sito e i contatti delle capanne (`/gestione/persone-sito/guardiani`, raccolta `contatti`: `data/testi/contatti/<capanna>.json`, il riquadro
   «Senti il guardiano prima di partire»; foto e testo «Chi vi accoglie» restano alla redazione, `/redazione/capanne`), con gli stessi moduli e la stessa pubblicazione della redazione (`data/persone/*.json`, `data/capigita.json`; foto in
   `assets/img/persone/caricate/`, poi `scripts/prepara_persone.py`). Chi ha questo ruolo, come chi pubblica sul sito, ha sessioni più corte.
-- **Da fare**: nella pagina iniziale le cose che aspettano la persona (comande da pagare o ritirare, corsi finiti, rimborsi da concludere, quote da dichiarare) e quelle di gestione; le stesse personali hanno il numero anche sulla loro voce del menu (`mieDaFare()` in `worker.js`).
+- **Da fare**: nella pagina iniziale le cose che aspettano la persona (comande da pagare o ritirare, corsi finiti, rimborsi da concludere, tasse da dichiarare) e quelle di gestione; le stesse personali hanno il numero anche sulla loro voce del menu (`mieDaFare()` in `worker.js`).
 - **Menu di gestione**: per temi (`GESTIONE` in `comune.js`): Materiale, Gite, Formazione, Redazione, Amministrazione. Ognuno vede solo le voci dei suoi ruoli. I numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il
-  pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Corsi: da approvare o da iscrivere. Persone: richieste di accesso. Rimborsi: da decidere o da verificare, o da versare per il cassiere, esclusa la propria domanda. Quota d’iscrizione: versamenti da controllare. Spese: da approvare, o da versare per il cassiere.
+  pagamento scaduto. Noleggio: da confermare. Mercatino: da approvare. Corsi: da approvare o da iscrivere. Persone: richieste di accesso. Rimborsi: da decidere o da verificare, o da versare per il cassiere, esclusa la propria domanda. Tassa d’iscrizione: versamenti da controllare. Spese: da approvare, o da versare per il cassiere.
 - **Riepilogo** (`/gestione/riepilogo`, per ora non è nel menu: si scrive l’indirizzo): totali per anno, senza nomi. Chi gestisce il materiale vede noleggi, gite, corsi e comande, chi
   gestisce i rimborsi il fondo, l’amministrazione tutto. Le pratiche eliminate a mano non contano più.
 - **Registro**: in ogni comanda e domanda, «Chi ha fatto cosa» elenca i passaggi con data, ora e nome. Lo vede solo chi

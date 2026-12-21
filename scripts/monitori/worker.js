@@ -1,7 +1,7 @@
 // Area riservata: Cloudflare Worker con database D1 (persone, sessioni, schede dei documenti)
 // e archivio R2 (i PDF). Si entra con un codice spedito per e-mail, senza password. Le pagine le genera tutte
 // il Worker, senza JavaScript nel browser (tranne nei moduli della redazione). Niente di quello che sta qui dentro va nel repository.
-// Comande di materiale: materiale.js; noleggio e materiale per le gite: noleggio.js; totali per anno: riepilogo.js; corsi dei capigita: formazione.js; rimborsi formazione: rimborsi.js; quota d'iscrizione alle gite: tasse.js (con qr.js); spese dei capigita: spese.js; impostazioni e avviso interno: impostazioni.js; annunci mandati dal sito: annunci.js; redazione del sito: redazione.js (con
+// Comande di materiale: materiale.js; noleggio e materiale per le gite: noleggio.js; totali per anno: riepilogo.js; corsi dei capigita: formazione.js; rimborsi formazione: rimborsi.js; tassa d'iscrizione alle gite: tasse.js (con qr.js); spese dei capigita: spese.js; impostazioni e avviso interno: impostazioni.js; annunci mandati dal sito: annunci.js; redazione del sito: redazione.js (con
 // redazione-browser.js, markdown.js e github.js); parti comuni: comune.js.
 // Istruzioni per attivarlo: LEGGIMI.md nella stessa cartella; tabelle del database: schema.sql.
 //
@@ -434,7 +434,7 @@ async function mieDaFare({ env, io }) {
     ["/rimborsi", mie.concludere, ["Il tuo corso è finito: carica l’attestato", "I tuoi corsi finiti: carica gli attestati"]],
     ["/formazione", corsi.concludere, ["Il tuo corso è finito: segnalo come concluso", "I tuoi corsi finiti: segnali come conclusi"]],
     ["/formazione", corsi.scadenze, ["Un tuo corso è scaduto o scade presto: serve un aggiornamento", "I tuoi corsi scaduti o in scadenza: serve un aggiornamento"]],
-    ["/quota", quote, ["Quota d’iscrizione da dichiarare per una tua gita", "Quota d’iscrizione da dichiarare per le tue gite"]],
+    ["/quota", quote, ["Tassa d’iscrizione da dichiarare per una tua gita", "Tassa d’iscrizione da dichiarare per le tue gite"]],
   ].filter(([, n]) => n);
 }
 

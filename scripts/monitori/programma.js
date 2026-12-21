@@ -1,6 +1,6 @@
 // Area riservata: archivio del programma gite, tutte le gite di tutti i gruppi. Droptour (data/gite.json del sito) toglie quelle passate,
 // quindi ogni notte copiaProgramma() le conserva qui, con i nomi dei capigita. Serve per proporre al capogita le sue gite: attività dei
-// rimborsi (rimborsi.js), spese (spese.js); la quota d'iscrizione (tasse.js) ne usa una parte. Si cancellano dopo CONSERVA_PROGRAMMA mesi.
+// rimborsi (rimborsi.js), spese (spese.js); la tassa d'iscrizione (tasse.js) ne usa una parte. Si cancellano dopo CONSERVA_PROGRAMMA mesi.
 
 import { Errore, html, pagina, oggi, dataCh } from "./comune.js";
 

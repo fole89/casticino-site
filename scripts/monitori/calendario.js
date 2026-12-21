@@ -1,6 +1,6 @@
 // Area riservata: calendario personale (nelle «Impostazioni» di ognuno, preferenze.js) da abbonare nel telefono o nel computer (formato iCalendar). Ognuno ha un indirizzo segreto,
 // senza accesso: chi lo conosce vede solo quel calendario, niente altro. Si può cambiare o spegnere quando si vuole.
-// Dentro: le gite del programma guidate come capogita o co-capogita (programma.js), i termini della quota d'iscrizione (tasse.js,
+// Dentro: le gite del programma guidate come capogita o co-capogita (programma.js), i termini della tassa d'iscrizione (tasse.js,
 // solo per chi la vede) e le scadenze delle qualifiche (formazione.js). Il gettone resta in chiaro nel database perché la pagina
 // possa mostrare di nuovo l'indirizzo: apre solo date di gite e di corsi.
 
@@ -28,7 +28,7 @@ export async function sezioneCalendario(c) {
   const { env, io } = c;
   const r = await env.DB.prepare("SELECT gettone, creato FROM calendari WHERE persona = ?").bind(io.id).first();
   const link = r && indirizzo(c, r.gettone), webcal = link && link.replace(/^https:/, "webcal:");
-  const spiega = html`<p>Le tue gite del programma, i termini della quota d’iscrizione e le scadenze delle tue qualifiche, nel calendario del telefono o del computer. Si aggiorna da solo.</p>`;
+  const spiega = html`<p>Le tue gite del programma, i termini della tassa d’iscrizione e le scadenze delle tue qualifiche, nel calendario del telefono o del computer. Si aggiorna da solo.</p>`;
   return r ? html`
     <section id="calendario"><h2>Calendario</h2>
       ${spiega}
@@ -67,7 +67,7 @@ export async function calendarioIcs({ env }, gettone) {
     const aperte = (await gite(env, "stato = 'attesa' OR (stato = 'dichiarata' AND versamento IS NULL AND importo > 0)"))
       .filter((x) => fatta(x) && (x.stato === "attesa" ? mia(p, x) : x.persona === p.id));
     for (const [entro, sue] of Map.groupBy(aperte, termine)) {
-      eventi.push({ uid: `quota-${p.id}-${entro}`, dal: entro, al: entro, titolo: "Quota d’iscrizione: termine per dichiarare e versare",
+      eventi.push({ uid: `quota-${p.id}-${entro}`, dal: entro, al: entro, titolo: "Tassa d’iscrizione: termine per dichiarare e versare",
         testo: sue.map((x) => `- ${x.titolo}`).join("\n"), url: new URL("/quota", env.AREA).href });
     }
   }

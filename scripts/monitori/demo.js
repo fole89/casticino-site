@@ -184,7 +184,7 @@ export async function azzera(env) {
     corso(12, "gs", "arrampicata", "Monitore G+S arrampicata sportiva", 25, 30, "iscritto", "richiesta"),
   );
 
-  // quota d'iscrizione: due gite di Laura da dichiarare, una di Luca già dichiarata e da versare
+  // tassa d'iscrizione: due gite di Laura da dichiarare, una di Luca già dichiarata e da versare
   const tassa = (id, persone) => { const x = GITE.find((y) => y[0] === id); return { id, titolo: x[1], dal: g(x[2]), al: x[2] === x[3] ? "" : g(x[3]), capigita: x[6].map((k) => P[k].nome), iscritti: persone, creata: adesso, aggiornata: adesso }; };
   righe.push(
     riga(env, "tasse", { ...tassa(900106, 8), stato: "attesa" }),

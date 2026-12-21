@@ -1,6 +1,6 @@
 // Area riservata: spese dei capigita per le gite (auto, mezzi pubblici, pernottamento, altro). Il capogita le scrive qui con le ricevute; chi ha il
 // ruolo «Rimborsi e spese» le controlla e le approva, il cassiere versa e conferma. Oggi la sezione non rimborsa queste spese: in futuro le dovrebbe
-// coprire la quota d'iscrizione (tasse.js).
+// coprire la tassa d'iscrizione (tasse.js).
 //
 //   inviata → (approva, con l'importo riconosciuto) → approvata → (versa) → versata; rifiutata: con un motivo, prima dell'approvazione; ritirata: dal capogita
 
@@ -182,7 +182,7 @@ async function paginaGestione(c) {
   const [inviate, approvate] = await Promise.all(["inviata", "approvata"].map((stato) => elenco(env, "s.stato = ? ORDER BY s.id", stato)));
   const concluse = await elenco(env, "s.stato NOT IN ('inviata', 'approvata') ORDER BY s.aggiornata DESC LIMIT 50");
   const passi = await registro(env, "spese", [...inviate, ...approvate, ...concluse]);
-  // per le gite del programma: la quota d'iscrizione incassata (tasse.js)
+  // per le gite del programma: la tassa d'iscrizione incassata (tasse.js)
   const ids = [...new Set([...inviate, ...approvate].map((x) => x.gita_id).filter(Boolean))];
   const quote_gite = new Map(ids.length ? (await env.DB.prepare(
     `SELECT t.id, t.stato, t.partecipanti, t.importo, v.stato AS versamento FROM tasse t LEFT JOIN versamenti v ON v.id = t.versamento WHERE t.id IN (${ids.map(() => "?").join(", ")})`
@@ -190,10 +190,10 @@ async function paginaGestione(c) {
   const quotaGita = (x) => {
     if (!x.gita_id) return html`<p class="muted">Gita fuori programma</p>`;
     const q = quote_gite.get(x.gita_id);
-    return html`<p class="muted">Quota d’iscrizione di questa gita: ${!q ? "non prevista" : q.stato === "attesa" ? "non ancora dichiarata"
+    return html`<p class="muted">Tassa d’iscrizione di questa gita: ${!q ? "non prevista" : q.stato === "attesa" ? "non ancora dichiarata"
       : `${q.partecipanti === 1 ? "1 persona" : `${q.partecipanti} persone`}, ${franchi(q.importo)}${q.versamento === "versato" ? ", ricevuta" : ", non ancora ricevuta"}`}</p>`;
   };
-  // solo due anni: le quote più vecchie di 24 mesi si cancellano
+  // solo due anni: le tasse più vecchie di 24 mesi si cancellano
   const anno = Number(oggi().slice(0, 4)), versate = await totali(env, "spese");
   const quote = new Map((await env.DB.prepare(
     "SELECT CAST(substr(dal, 1, 4) AS INTEGER) AS anno, SUM(importo) AS n FROM tasse WHERE versamento IN (SELECT id FROM versamenti WHERE stato = 'versato') GROUP BY 1").all()).results.map((r) => [r.anno, r.n]));
@@ -236,8 +236,8 @@ async function paginaGestione(c) {
     <h1>Spese</h1>
     <p class="lead">Le spese dei capigita per le gite: approvale, poi versale.</p>
     ${avvisoProva()}
-    <section><h2>Quote e spese</h2>
-      <div class="scorre stretta" tabindex="0" role="region" aria-label="Quote e spese"><table class="totali"><thead><tr><th scope="col">Anno della gita</th><th scope="col">Quote ricevute</th><th scope="col">Spese versate</th></tr></thead><tbody>${[anno, anno - 1].map((a) => html`
+    <section><h2>Tasse e spese</h2>
+      <div class="scorre stretta" tabindex="0" role="region" aria-label="Tasse e spese"><table class="totali"><thead><tr><th scope="col">Anno della gita</th><th scope="col">Tasse ricevute</th><th scope="col">Spese versate</th></tr></thead><tbody>${[anno, anno - 1].map((a) => html`
         <tr><th scope="row">${a}</th><td>${franchi(quote.get(a) || 0)}</td><td>${franchi(versate.get(a)?.totale || 0)}</td></tr>`)}</tbody></table></div>
     </section>
     ${approva(io) ? fasi : fasi.reverse()}
