@@ -6,7 +6,7 @@
 // Variabili (wrangler.toml › [vars]):
 //   ALLOWED_ORIGINS  indirizzi del sito che possono usare il servizio, separati da virgola
 //   INVENTARIO_URL   data/noleggio-inventario.json pubblicato (quantità, taglie, set, prezzi)
-//   MAIL_GESTORE     chi riceve le nuove richieste
+//   MAIL_GESTORE     di riserva: riceve le richieste se nell'area riservata nessuno ha il ruolo «Materiale» (tabella responsabili)
 //   MAIL_MITTENTE    mittente delle e-mail (verificato su Brevo)
 //   GESTIONE         pagina di gestione nell'area riservata, per il link nell'e-mail al responsabile
 // Segreti (npx wrangler secret put …):
@@ -65,7 +65,7 @@ export default {
       await env.DB.prepare("UPDATE richieste SET stato = 'scaduta', aggiornata = ?, nota_gestore = ? WHERE id = ? AND stato = 'attesa'")
         .bind(ora.toISOString(), nota, r.id).run();
       ctx.waitUntil(allaPersona(env, r, testi(r).oggetto("scaduta"),
-        mailSocio({ ...r, righe: JSON.parse(r.righe) }, "scaduta", ""), env.MAIL_GESTORE));
+        mailSocio({ ...r, righe: JSON.parse(r.righe) }, "scaduta", "")));
     }
     // prima di cancellarle, restano i totali dell'anno (senza nomi), nello stesso colpo
     const { prima } = await env.DB.prepare("SELECT date('now', ?) AS prima").bind(`-${CONSERVA_MESI} months`).first();
@@ -229,9 +229,9 @@ async function richiesta(request, env, ctx) {
   const r = { id, tipo, attivita, persona: null, dal: periodo.dal, al: periodo.al, nome, email, telefono, note, lingua, righe, totale };
 
   ctx.waitUntil(Promise.all([
-    mail(env, env.MAIL_GESTORE, "Responsabile noleggio", `Noleggio: nuova richiesta n. ${r.id} di ${nome}`,
+    aiResponsabili(env, `Noleggio: nuova richiesta n. ${r.id} di ${nome}`,
       mailGestore(r, env.GESTIONE), email),
-    mail(env, email, nome, TESTI[lingua].oggetto("ricevuta"), mailSocio(r, "ricevuta", ""), env.MAIL_GESTORE),
+    allaPersona(env, r, TESTI[lingua].oggetto("ricevuta"), mailSocio(r, "ricevuta", "")),
   ]));
   return json({ ok: true, numero: r.id, totale });
 }
@@ -305,10 +305,20 @@ async function turnstile(env, token, ip) {
 
 // ------------------------------------------------------------------ e-mail (Brevo)
 
-// a chi ha chiesto dall'area riservata, se non ha spento le e-mail del noleggio nelle sue Impostazioni (silenzia() di Gestione)
-async function allaPersona(env, r, oggetto, corpo, rispondiA) {
+// chi ha il ruolo «Materiale» nell'area riservata, che ne manda qui l'elenco (responsabili() di Gestione); il primo riceve le risposte dei soci
+async function gestori(env) {
+  const { results } = await env.DB.prepare("SELECT nome, email, avvisi FROM responsabili ORDER BY posto").all();
+  return results.length ? results : [{ nome: "Responsabile materiale", email: env.MAIL_GESTORE, avvisi: 1 }];
+}
+async function aiResponsabili(env, oggetto, corpo, rispondiA) {
+  for (const g of await gestori(env)) if (g.avvisi) await mail(env, g.email, g.nome, oggetto, corpo, rispondiA);
+}
+
+// a chi ha fatto la richiesta; se l'ha fatta dall'area riservata, solo se non ha spento le e-mail del noleggio nelle sue Impostazioni
+// (silenzia() di Gestione)
+async function allaPersona(env, r, oggetto, corpo) {
   if (r.persona != null && await env.DB.prepare("SELECT 1 FROM senza_mail WHERE persona = ?").bind(r.persona).first()) return;
-  return mail(env, r.email, r.nome, oggetto, corpo, rispondiA);
+  return mail(env, r.email, r.nome, oggetto, corpo, (await gestori(env))[0].email);
 }
 
 
@@ -489,7 +499,7 @@ export class Gestione extends WorkerEntrypoint {
     const { env } = this;
     if (env.DEMO !== "1") return { errore: "Solo nel noleggio di prova." };
     await env.DB.prepare(POSTA).run();
-    await env.DB.batch(["richieste", "riepilogo", "quantita", "prezzi", "senza_mail", "posta", "sqlite_sequence"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+    await env.DB.batch(["richieste", "riepilogo", "quantita", "prezzi", "senza_mail", "responsabili", "posta", "sqlite_sequence"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
     for (const d of richieste) {
       const giorni = Math.round((Date.parse(d.al) - Date.parse(d.dal)) / 864e5) + 1;
       const x = await componi(env, { dal: d.dal, al: d.al, giorni }, d.righe.map(({ chiave, quantita }) => { const [articolo, taglia] = chiave.split(":"); return { articolo, taglia, quantita }; }), true);
@@ -504,6 +514,14 @@ export class Gestione extends WorkerEntrypoint {
   async silenzia(persona, spento) {
     const q = spento ? "INSERT INTO senza_mail (persona) VALUES (?) ON CONFLICT DO NOTHING" : "DELETE FROM senza_mail WHERE persona = ?";
     await this.env.DB.prepare(q).bind(Number(persona)).run();
+    return {};
+  }
+
+  // chi ha il ruolo «Materiale» (aggiornaNoleggio() in comune.js dell'area): [{ nome, email, avvisi }], per primo chi riceve le risposte dei soci
+  async responsabili(elenco) {
+    const { env } = this;
+    await env.DB.batch([env.DB.prepare("DELETE FROM responsabili"),
+      ...elenco.map((x, i) => env.DB.prepare("INSERT INTO responsabili (posto, nome, email, avvisi) VALUES (?, ?, ?, ?)").bind(i, x.nome, x.email, x.avvisi ? 1 : 0))]);
     return {};
   }
 
@@ -559,7 +577,7 @@ export class Gestione extends WorkerEntrypoint {
     if (!meta.changes) return giaCambiata;
     if (tipoMail) {
       ctx.waitUntil(allaPersona(env, r, testi(r).oggetto(tipoMail),
-        mailSocio({ ...r, righe: JSON.parse(r.righe) }, tipoMail, messaggio), env.MAIL_GESTORE));
+        mailSocio({ ...r, righe: JSON.parse(r.righe) }, tipoMail, messaggio)));
     }
     return {};
   }
@@ -599,11 +617,11 @@ export class Gestione extends WorkerEntrypoint {
     r.id = await inserisci(env, r);
     if (r.id === null) return { errore: "Nel frattempo un’altra richiesta ha preso lo stesso materiale: controlla le quantità e riprova." };
     if (d.gestore) {
-      if (d.avvisa && r.email) ctx.waitUntil(allaPersona(env, r, testi(r).oggetto("confermata"), mailSocio(r, "confermata", ""), env.MAIL_GESTORE));
+      if (d.avvisa && r.email) ctx.waitUntil(allaPersona(env, r, testi(r).oggetto("confermata"), mailSocio(r, "confermata", "")));
     } else {
       ctx.waitUntil(Promise.all([
-        mail(env, env.MAIL_GESTORE, "Responsabile materiale", `Materiale: nuova richiesta n. ${r.id} di ${r.nome}`, mailGestore(r, env.GESTIONE), r.email),
-        allaPersona(env, r, testi(r).oggetto("ricevuta"), mailSocio(r, "ricevuta", ""), env.MAIL_GESTORE),
+        aiResponsabili(env, `Materiale: nuova richiesta n. ${r.id} di ${r.nome}`, mailGestore(r, env.GESTIONE), r.email),
+        allaPersona(env, r, testi(r).oggetto("ricevuta"), mailSocio(r, "ricevuta", "")),
       ]));
     }
     return { id: r.id };
@@ -633,7 +651,7 @@ export class Gestione extends WorkerEntrypoint {
        WHERE id = ?3 AND persona = ?4 AND stato IN ('attesa', 'confermata') RETURNING *`
     ).bind(new Date().toISOString(), `${dataCh(oggi())} Ritirata · ${chi}`, id, persona).first();
     if (!r) return { errore: "Questa richiesta non si può più ritirare: scrivi al responsabile del materiale." };
-    ctx.waitUntil(mail(env, env.MAIL_GESTORE, "Responsabile materiale", `Materiale: richiesta n. ${id} ritirata`,
+    ctx.waitUntil(aiResponsabili(env, `Materiale: richiesta n. ${id} ritirata`,
       `${r.nome} ha ritirato la richiesta n. ${id}${r.attivita ? ` per «${r.attivita}»` : ""}, dal ${dataCh(r.dal)} al ${dataCh(r.al)}. Il materiale è di nuovo libero.`, r.email));
     return {};
   }

@@ -23,7 +23,7 @@ TITOLO_AVVISO = {"it": "CAS Ticino", "de": "CAS Ticino", "fr": "CAS Ticino", "en
 # avvisi delle capanne (data/avvisi-capanne/<pagina>.json): titolo della notifica = nome della capanna
 CAPANNE = {"campotencia": "Capanna Campo Tencia", "cristallina": "Capanna Cristallina", "adula": "Capanna Adula",
            "motterascio": "Capanna Motterascio", "montebar": "Capanna Monte Bar", "baitadelluca": "Baita del Luca"}
-SOGGETTO = "mailto:webmaster@casticino.ch"   # contatto per i servizi di notifica (Google, Apple, Mozilla)
+SOGGETTO = "mailto:info@casticino.ch"   # contatto per i servizi di notifica (Google, Apple, Mozilla)
 
 
 def leggi(path):

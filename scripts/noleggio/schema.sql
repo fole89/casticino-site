@@ -54,3 +54,11 @@ CREATE TABLE IF NOT EXISTS prezzi (
 CREATE TABLE IF NOT EXISTS senza_mail (
   persona INTEGER PRIMARY KEY        -- id nella tabella monitori dell'area riservata
 );
+
+-- chi ha il ruolo «Materiale» nell'area riservata, che ne manda qui l'elenco a ogni cambio e ogni notte (responsabili() di Gestione)
+CREATE TABLE IF NOT EXISTS responsabili (
+  posto INTEGER PRIMARY KEY,         -- 0 = riceve le risposte dei soci
+  nome TEXT NOT NULL,
+  email TEXT NOT NULL,
+  avvisi INTEGER NOT NULL            -- 0: ha spento le e-mail «Pratiche da gestire»
+);

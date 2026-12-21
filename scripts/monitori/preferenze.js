@@ -2,7 +2,7 @@
 // vede in fondo anche quelle di tutta l'area, sezioneArea() di impostazioni.js). Quali e-mail ricevere (TIPI_MAIL in comune.js: di base tutte, la tabella
 // `mail_spente` tiene solo quelle spente) e il calendario personale (calendario.js).
 
-import { Errore, html, crudo, pagina, modulo, vai, tipiMail, mailSpente, haRuolo } from "./comune.js";
+import { Errore, html, crudo, pagina, modulo, vai, tipiMail, mailSpente, haRuolo, aggiornaNoleggio } from "./comune.js";
 import { salvaArea, sezioneArea } from "./impostazioni.js";
 import { sezioneCalendario, cambiaCalendario } from "./calendario.js";
 
@@ -29,6 +29,7 @@ export async function preferenze(c) {
       env.DB.prepare("DELETE FROM mail_spente WHERE persona = ? AND tipo IN (SELECT value FROM json_each(?))").bind(io.id, JSON.stringify(tipi.map(([tipo]) => tipo))),
       ...spente.map((tipo) => env.DB.prepare("INSERT INTO mail_spente (persona, tipo) VALUES (?, ?)").bind(io.id, tipo)),
     ]);
+    if (haRuolo(io, "materiale")) c.ctx.waitUntil(aggiornaNoleggio(env));
     return vai("/impostazioni?ok=preferenze");
   }
   const spente = await mailSpente(env, io.id);

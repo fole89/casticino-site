@@ -90,13 +90,13 @@ Le pagine sono nell’area riservata (`scripts/monitori/noleggio.js`), che usa l
 interno tra i due servizi (`[[services]]` nel suo `wrangler.toml`). Se cambia `Gestione`, pubblica prima questo servizio e poi l’area.
 L’indirizzo della pagina, per il link nell’e-mail al responsabile, è `GESTIONE` in `wrangler.toml`.
 Chi nell’area riservata spegne le e-mail del noleggio (sue Impostazioni) finisce nella tabella `senza_mail` (`silenzia()`): per le sue richieste
-non parte nessuna e-mail; quelle al responsabile e quelle dal modulo del sito restano.
+non parte nessuna e-mail; quelle dal modulo del sito restano.
+Le nuove richieste arrivano a chi ha il ruolo «Materiale» nell’area riservata, e al primo di loro arrivano le risposte dei soci: l’area manda qui
+l’elenco (`responsabili()`, tabella `responsabili`) a ogni cambio di ruoli e ogni notte. Se nessuno ha il ruolo vale `MAIL_GESTORE`.
 
-## Quando `noleggio@casticino.ch` sarà attiva
-- In `wrangler.toml`: `MAIL_GESTORE` e `MAIL_MITTENTE` = `noleggio@casticino.ch`, poi `npx wrangler deploy`.
-- Su Brevo aggiungi il mittente, o meglio il dominio `casticino.ch`. Il dominio va verificato con alcuni record DNS
-  nuovi (DKIM): vanno **aggiunti** senza toccare i record MX/TXT che ci sono già.
-- Sul sito `NOLEGGIO_MAIL` in `scripts/redesign/pagine_servizi.py` è già `noleggio@casticino.ch`: non serve cambiarlo.
+## Mittente delle e-mail
+Non serve una casella apposta. Quando su Brevo è verificato il dominio `casticino.ch` (alcuni record DNS nuovi, DKIM, da **aggiungere** senza
+toccare i record MX/TXT che ci sono già), in `wrangler.toml` metti `MAIL_MITTENTE = "noreply@casticino.ch"`, poi `npx wrangler deploy`.
 
 ## Dopo il cambio di dominio (casticino.ch)
 In `wrangler.toml` cambia `INVENTARIO_URL` in `https://casticino.ch/…`, poi `npx wrangler deploy`.

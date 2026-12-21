@@ -9,8 +9,7 @@
 //   SITO             indirizzo del sito pubblico (logo, caratteri, link)
 //   AREA             indirizzo di questo servizio (link nei promemoria notturni)
 //   MAIL_MITTENTE    mittente delle e-mail (verificato su Brevo)
-//   MAIL_MERCATINO   a chi risponde chi ha mandato un annuncio
-//   MAIL_AIUTO       a chi scrive chi non riesce a entrare (si vede nella pagina di accesso) e a chi arrivano le richieste di accesso
+//   MAIL_AIUTO       a chi scrive chi non riesce a entrare (si vede nella pagina di accesso); riserva se nessuno ha il ruolo «Materiale»
 //   REPO             repository del sito, dove salva la redazione
 //   GITHUB_APP_ID    Client ID dell'applicazione GitHub della redazione
 // Segreti (npx wrangler secret put …):
@@ -23,7 +22,7 @@
 import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./tasse.js";
 import { mandaSolleciti, CONSERVA_SOLLECITI } from "./solleciti.js";
 import { CONSERVA_PROGRAMMA, paginaMieGite } from "./programma.js";
-import { RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
+import { RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
 import { pagamenti } from "./pagamenti.js";
 import { calendarioIcs } from "./calendario.js";
@@ -96,6 +95,7 @@ export default {
       env.DB.prepare("DELETE FROM comande WHERE stato IN ('consegnata', 'annullata') AND aggiornata < ?").bind(comandePrima),
     ]);
     await pulisciAnnunci(env);
+    await aggiornaNoleggio(env);
     await copiaGite(env).catch((e) => console.log("tasse", e.message));
     const tassePrima = await mesiFa(CONSERVA_TASSE);
     await env.DB.batch([
@@ -412,9 +412,10 @@ async function chiediAccesso(c) {
   const r = await env.DB.prepare(
     "INSERT INTO accessi (nome, email, motivo, creata) SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM accessi) < ? ON CONFLICT (email) DO NOTHING"
   ).bind(nome, email, d.motivo, new Date().toISOString(), MAX_ACCESSI).run();
-  if (r.meta.changes) ctx.waitUntil(mail(c, env.MAIL_AIUTO, "Area riservata", `Richiesta di accesso di ${nome}`,
-    `${nome} (${email}) chiede di entrare nell’area riservata.\n\n${d.motivo}\n\nApprova o elimina la richiesta: ${url.origin}/gestione/persone\n\nCAS Ticino`, email));
-  else if (!(await env.DB.prepare("SELECT 1 FROM accessi WHERE email = ?").bind(email).first())) {
+  if (r.meta.changes) {
+    for (const x of await responsabili(env, "amministrazione")) ctx.waitUntil(mailA(c, "gestione", x.email, x.nome, `Richiesta di accesso di ${nome}`,
+      `${nome} (${email}) chiede di entrare nell’area riservata.\n\n${d.motivo}\n\nApprova o elimina la richiesta: ${url.origin}/gestione/persone\n\nCAS Ticino`, email));
+  } else if (!(await env.DB.prepare("SELECT 1 FROM accessi WHERE email = ?").bind(email).first())) {
     return paginaRichiesta(c, d, `Ci sono troppe richieste in attesa: scrivi a ${env.MAIL_AIUTO}.`, 429);
   }
   return inviata();
@@ -680,6 +681,7 @@ async function cambiaPersona(c, id) {
     const file = results.map((r) => r.attestato).filter(Boolean);
     if (file.length) await env.ARCHIVIO.delete(file);
     ctx.waitUntil(env.NOLEGGIO.silenzia(id, false).catch((e) => console.log("noleggio", e.message)));   // la sua scelta sulle e-mail del noleggio
+    ctx.waitUntil(aggiornaNoleggio(env));
     return vai("/gestione/persone?ok=eliminata");
   }
   const nome = testo(f.get("nome"), 100), email = leggiEmail(f.get("email"));
@@ -690,5 +692,6 @@ async function cambiaPersona(c, id) {
   // accesso tolto o indirizzo cambiato: fuori da tutti i dispositivi. Da ora può pubblicare sul sito: si accorciano le sessioni aperte
   const accorcia = env.DB.prepare("UPDATE sessioni SET scade = MIN(scade, ?) WHERE monitore = ?").bind(Date.now() + SESSIONE_REDAZIONE * 24 * ORA, id);
   await env.DB.batch(!attivo || email !== p.email ? [salva, esci] : pubblicaSulSito({ ruoli }) && !pubblicaSulSito(p) ? [salva, accorcia] : [salva]);
+  ctx.waitUntil(aggiornaNoleggio(env));
   return vai("/gestione/persone?ok=salvata");
 }

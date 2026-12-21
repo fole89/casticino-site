@@ -80,7 +80,7 @@ Da non dimenticare, oltre a quanto sopra (dall'audit del 9.10.2026):
 
 - **`ALLOWED_ORIGINS` dei Worker**: noleggio e notifiche (`[vars]` in `scripts/noleggio/wrangler.toml` e `scripts/notifiche/wrangler.toml`, poi `npx wrangler deploy` dalla cartella). Oggi contengono `https://casticino.ch` ma non `https://www.casticino.ch`: se il sito risponderà anche su www, aggiungilo, altrimenti da lì noleggio e notifiche non funzionano.
 - **`INVENTARIO_URL`** in `scripts/noleggio/wrangler.toml`: da `https://fole89.github.io/casticino-site/…` a `https://casticino.ch/data/noleggio-inventario.json`.
-- **`MAIL_GESTORE` e `MAIL_MITTENTE`** del noleggio: da Gmail a `noleggio@casticino.ch` quando la casella esiste (il mittente va verificato su Brevo).
+- **`MAIL_MITTENTE`** di noleggio e area riservata: da Gmail a `noreply@casticino.ch` quando il dominio è verificato su Brevo (non serve una casella).
 - **App installata e notifiche**: l'app installata da github.io va reinstallata da casticino.ch (è legata all'indirizzo). Le iscrizioni alle notifiche fatte su github.io dovrebbero continuare a ricevere tramite il service worker già installato, ma va provato con una «Notifica di prova» subito dopo il cambio; se non arrivano, avvisare sul sito di riattivarle.
 
 ## 3. Foto automatiche da Droptour

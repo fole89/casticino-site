@@ -447,8 +447,8 @@ def soccorso():
 
 def rubrica():
     """Indirizzi e-mail @casticino.ch della sezione (pagina Sede, in tutte le lingue): segretariato, dicasteri e capanne.
-    Gli indirizzi vengono da MAIL_DICASTERI e HUT_PAGES (mail_capanna()). Noleggio e mercatino non ci sono finché le loro
-    caselle non sono attive (NOLEGGIO_MAIL, MERCATINO_MAIL in pagine_servizi.py)."""
+    Gli indirizzi vengono da MAIL_DICASTERI e HUT_PAGES (mail_capanna()). Noleggio e mercatino non hanno
+    una casella: le richieste arrivano a chi ha il ruolo «Materiale» nell'area riservata."""
     def riga(etichetta, mail):
         return (etichetta, f'<a href="mailto:{mail}">{mail}</a>')
 
@@ -457,7 +457,6 @@ def rubrica():
 
     gruppi = [
         (tr("Sezione", "Sektion", "Section", "Section"),
-         # webmaster@casticino.ch («Sito web») torna qui quando la casella è attiva (scripts/MIGRAZIONE.md)
          [riga(tr("Segretariato e informazioni", "Sekretariat und Auskünfte", "Secretariat and information", "Secrétariat et informations"), "info@casticino.ch")]),
         (tr("Dicasteri", "Ressorts", "Departments", "Départements"), [riga(nome_dicastero(k), m) for k, m in MAIL_DICASTERI.items()]),
         (tr("Capanne", "Hütten", "Huts", "Cabanes"), [riga(d["name"], d["mail"]) for d in HUT_PAGES.values()]),

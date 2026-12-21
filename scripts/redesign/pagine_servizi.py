@@ -232,7 +232,6 @@ for gruppo, file in [("Obiettivi corsi", "obiettivi"), ("Equipaggiamento", "mate
 # Niente listino a parte: prezzi e taglie si vedono nel modulo.
 # Il modulo (assets/noleggio.js) chiede la disponibilità e invia le richieste al Worker in scripts/noleggio/.
 
-NOLEGGIO_MAIL = "noleggio@casticino.ch"   # non è sul sito finché la casella non è attiva (il servizio usa ancora MAIL_GESTORE/MAIL_MITTENTE di scripts/noleggio/wrangler.toml)
 NOLEGGIO_API = "https://casticino-noleggio.fole89.workers.dev/"   # indirizzo del Worker (scripts/noleggio/LEGGIMI.md)
 NOLEGGIO_TURNSTILE = "0x4AAAAAAFOZV05i6cz8NupF"   # chiave pubblica (Site Key) di Cloudflare Turnstile
 NOLEGGIO_MAX_GIORNI = 30   # come MAX_GIORNI in scripts/noleggio/worker.js
@@ -356,7 +355,6 @@ def noleggio():
 # inseriti lì dalla redazione; stanno in data/mercatino/*.json:
 # campi e scadenza in mercatino_util.py. La pagina si rigenera ogni mattina (update-gite.yml): gli scaduti escono da soli.
 
-MERCATINO_MAIL = "mercatino@casticino.ch"   # non è sul sito finché la casella non è attiva (le risposte vanno a MAIL_MERCATINO di scripts/monitori/wrangler.toml)
 MERCATINO_API = MONITORI + "annuncio"   # riceve gli annunci (scripts/monitori/annunci.js); i redattori li approvano nell'area riservata
 # tipi d'annuncio nelle altre lingue (il testo degli annunci resta come è stato scritto)
 TIPI_L = {"it": {}, "de": {"Vendo": "Verkaufe", "Cerco": "Suche", "Regalo": "Zu verschenken"},

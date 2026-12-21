@@ -138,10 +138,15 @@ export async function mailA(c, tipo, a, nome, oggetto, corpo, rispondiA) {
   return spenta ? true : mail(c, a, nome, oggetto, corpo, rispondiA);
 }
 
-// chi ha un ruolo e riceve gli avvisi
+// chi ha un ruolo; per primo il responsabile a cui rispondere (il super-amministratore per ultimo). avvisi: 0 = ha spento quelle e-mail
 export async function responsabili(env, ruolo) {
-  return (await env.DB.prepare("SELECT nome, email FROM monitori WHERE attivo = 1 AND ',' || ruoli || ',' LIKE ?").bind(`%,${ruolo},%`).all()).results;
+  return (await env.DB.prepare(`SELECT nome, email, NOT EXISTS (SELECT 1 FROM mail_spente s WHERE s.persona = m.id AND s.tipo = 'gestione') AS avvisi
+    FROM monitori m WHERE attivo = 1 AND ',' || ruoli || ',' LIKE ? ORDER BY ',' || ruoli || ',' LIKE '%,super,%', id`).bind(`%,${ruolo},%`).all()).results;
 }
+
+// il noleggio tiene una copia di chi ha il ruolo «Materiale»: riceve le richieste e le risposte dei soci. Se non risponde ci riprova la notte
+export const aggiornaNoleggio = async (env) =>
+  env.NOLEGGIO.responsabili(await responsabili(env, "materiale")).catch((e) => console.log("noleggio", e.message));
 
 // ------------------------------------------------------------------ dati e file
 

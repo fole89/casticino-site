@@ -4,7 +4,7 @@
 // «demo_file» invece che su GitHub (github.js). Ogni notte, e con «Riparti da capo», azzera() cancella tutto e rimette i dati di partenza.
 // Niente di vero qui dentro: solo i file pubblici del sito (avvisi, guardiani, persone, capigita) sono copiati dal sito.
 
-import { DEMO_PERSONE, Errore, html, pagina, modulo, vai, biscotto, casuale, impronta, oggi, piuGiorni, ora, haRuolo } from "./comune.js";
+import { DEMO_PERSONE, Errore, html, pagina, modulo, vai, biscotto, casuale, impronta, oggi, piuGiorni, ora, haRuolo, aggiornaNoleggio } from "./comune.js";
 
 const ORA = 3600e3;
 const SESSIONE_ORE = 12;
@@ -269,6 +269,7 @@ export async function azzera(env) {
     { dal: g(-2), al: g(1), stato: "ritirata", tipo: "noleggio", attivita: "", persona: null, nome: "Nadia Ghirlanda", email: "nadia.ghirlanda@esempio.ch", telefono: "079 000 00 03", righe: [["set-arva", 1], ["pelli", 1]] },
     { dal: g(-20), al: g(-19), stato: "riconsegnata", tipo: "gita", attivita: "Pizzo Tambò", persona: 1, ...chi(1), telefono: "", righe: [["set-arva", 5]] },
   ].map((r) => ({ ...r, righe: r.righe.map(([chiave, quantita]) => ({ chiave, quantita })) }))).catch((e) => console.log("noleggio di prova", e.message));
+  await aggiornaNoleggio(env);
 }
 
 // le date d'ordine delle comande (DATE in materiale.js): la prima dal giorno dato

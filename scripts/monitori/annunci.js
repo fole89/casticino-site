@@ -142,9 +142,10 @@ const paginaSito = (env, lingua) => `${env.SITO}${lingua === "it" ? "" : `${ling
 
 export function scriviAutore(c, a, tipo, { link = "", motivo = "" } = {}) {
   const { env, ctx } = c, t = TESTI[a.lingua], frase = t[tipo](a.titolo, paginaSito(env, a.lingua), link);
-  ctx.waitUntil(mail(c, a.email, a.nome, t.oggetto[tipo],
+  // le risposte vanno al responsabile del materiale
+  ctx.waitUntil(responsabili(env, "materiale").then(([r]) => mail(c, a.email, a.nome, t.oggetto[tipo],
     `${t.saluto(a.nome)}\n\n${frase}${motivo ? `\n\n${t.motivo}: ${motivo}` : ""}${tipo === "ricevuto" ? `\n\n${t.errore}` : ""}\n\n${t.firma}`,
-    env.MAIL_MERCATINO, "CAS Ticino – Mercatino"));
+    r ? r.email : env.MAIL_AIUTO, "CAS Ticino – Mercatino")));
 }
 
 // ------------------------------------------------------------------ «Venduto, togli l'annuncio»

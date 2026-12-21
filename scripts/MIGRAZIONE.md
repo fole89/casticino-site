@@ -6,14 +6,13 @@ Le password, le chiavi e i nomi di chi le tiene **non si scrivono qui**: il repo
 ## 0. Da decidere prima
 
 - [ ] **Chi**: almeno due persone con accesso a ogni account, con la verifica in due passaggi.
-- [ ] **Casella degli account**: una della sezione, letta da più persone, con cui registrarsi ovunque. Non `noleggio@`: serve per i soci.
+- [ ] **Casella degli account**: una della sezione, letta da più persone, con cui registrarsi ovunque.
 - [ ] **Indirizzo dell’area riservata**. `intranet.casticino.ch` funziona solo se il DNS di casticino.ch è gestito da Cloudflare,
       nello stesso account del servizio: un semplice CNAME dal DNS di oggi non basta
       ([documentazione](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)). Due strade:
   - **A. Spostare il DNS su Cloudflare** (gratis; il dominio resta registrato dov’è, cambiano solo i nameserver). Prima si copiano **tutti** i
     record: MX e TXT della posta, sottodomini delle capanne. Uno dimenticato ferma la posta o il sito di una capanna.
   - **B. Lasciare il DNS dov’è** e tenere l’indirizzo `…workers.dev`. Si può chiedere a chi gestisce il DNS un rimando da `intranet.casticino.ch`.
-- [ ] **Caselle** da creare: `noleggio@`, `mercatino@`, `webmaster@casticino.ch`.
 - [ ] **Giorno**: uno tranquillo. L’area riservata e il modulo del noleggio restano fermi da un’ora a mezza giornata; il sito no, tranne il punto 2.
 
 ## 1. Account nuovi
@@ -67,8 +66,8 @@ Si fa **prima** di toccare i `wrangler.toml`: lo script prende da lì i database
 
   | File | Cosa |
   |---|---|
-  | `scripts/noleggio/wrangler.toml` | `database_id`, `ALLOWED_ORIGINS`, `INVENTARIO_URL`, `MAIL_GESTORE`, `MAIL_MITTENTE`, `GESTIONE` |
-  | `scripts/monitori/wrangler.toml` | `database_id`, `REPO`, `SITO`, `AREA`, `MAIL_MITTENTE`, `MAIL_MERCATINO`, `MAIL_AIUTO` (`GITHUB_APP_ID` resta uguale se l’applicazione è stata trasferita) |
+  | `scripts/noleggio/wrangler.toml` | `database_id`, `ALLOWED_ORIGINS`, `INVENTARIO_URL`, `MAIL_MITTENTE` (`noreply@casticino.ch`, non serve una casella), `GESTIONE` |
+  | `scripts/monitori/wrangler.toml` | `database_id`, `REPO`, `SITO`, `AREA`, `MAIL_MITTENTE` (come sopra) (`GITHUB_APP_ID` resta uguale se l’applicazione è stata trasferita) |
   | `scripts/redesign/pagine_servizi.py` | `NOLEGGIO_API`, `NOLEGGIO_TURNSTILE` |
   | `scripts/redesign/shared.py` | `MONITORI`, `SITO` (punto 5); `NOTIFICHE_API` solo se si riattivano le notifiche |
   | `admin/index.html` | i due indirizzi dell’area riservata |

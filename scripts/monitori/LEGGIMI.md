@@ -11,7 +11,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   collegato 30 giorni su quel dispositivo, 7 se può pubblicare sul sito (*Redattore* o *Materiale*). Chi non è nell’elenco vede la stessa pagina, ma non riceve nulla.
   Ogni indirizzo può chiedere al massimo 5 codici all’ora.
 - **Richiesta di accesso** (`/richiesta`, dalla pagina di login): chi non è nell’elenco scrive nome, e-mail e di cosa si occupa. Arriva
-  un’e-mail a `MAIL_AIUTO` e la richiesta compare in *Accesso e ruoli*: «Approva e avvisa» aggiunge la persona, senza ruoli, e le scrive;
+  un’e-mail a chi ha il ruolo «Amministratore» e la richiesta compare in *Accesso e ruoli*: «Approva e avvisa» aggiunge la persona, senza ruoli, e le scrive;
   «Elimina» la toglie senza avvisare. Quelle non elaborate si cancellano dopo 60 giorni.
 - **Accesso e ruoli** (`/gestione/persone`, solo con il ruolo *Amministratore*): si aggiunge una persona con
   nome, cognome ed e-mail, si danno i ruoli e si vede chi ha quali. Togliendo la spunta «Può entrare» l’accesso finisce subito, su tutti i dispositivi.
@@ -142,7 +142,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Mercatino** (`/gestione/mercatino`, ruolo *Materiale*): gli annunci mandati con il modulo del sito (`annunci.js`) restano
   nel database e nell’archivio finché il responsabile del materiale li approva; poi diventano un file del sito. Rifiutati e tolti si cancellano dopo 30
   giorni, i dati di quelli pubblicati dopo 12 mesi. Il controllo anti-robot passa dal servizio del noleggio (`Gestione.umano()`), che ha la chiave
-  di Turnstile. Le risposte alle e-mail arrivano a `MAIL_MERCATINO` (`wrangler.toml`).
+  di Turnstile. Le risposte alle e-mail arrivano al responsabile, il primo con il ruolo «Materiale».
 - **Redazione** (`/redazione`, solo con il ruolo *Redattore*): news, avvisi e testi dei
   guardiani, e le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`.
 - **Persone sul sito** (`/gestione/persone-sito`, ruolo *Amministratore*; `personeSito()` in `redazione.js`): comitato, dicasteri e capigita delle
@@ -246,10 +246,10 @@ Le 300 e-mail al giorno del piano gratuito di Brevo sono in comune con il nolegg
 
 - **Privacy**: l’area è descritta nei quattro testi (`PRIVACY` in `scripts/redesign/pagine_altre.py`, sezione `#area-riservata`):
   vanno pubblicati prima di aprirla. Se cambiano dati, cookie o tempi di conservazione (`CONSERVA_…` in `worker.js`), vanno aggiornati.
-- **Mittente**: da un indirizzo Gmail i codici possono finire nella posta indesiderata. Con un indirizzo `@casticino.ch`
-  verificato su Brevo basta cambiare `MAIL_MITTENTE` in `wrangler.toml` e rifare `npx wrangler deploy`.
-- **Caselle provvisorie**: quando `mercatino@casticino.ch` e `webmaster@casticino.ch` sono attive, cambia `MAIL_MERCATINO` e `MAIL_AIUTO`
-  in `wrangler.toml` e rifai `npx wrangler deploy`.
+- **Mittente**: da un indirizzo Gmail i codici possono finire nella posta indesiderata. Con il dominio `casticino.ch`
+  verificato su Brevo basta (anche `noreply@casticino.ch`, senza casella) cambiare `MAIL_MITTENTE` in `wrangler.toml` e rifare `npx wrangler deploy`.
+- **Nessuna casella apposta**: noleggio, mercatino e richieste d’accesso arrivano a chi ha il ruolo («Materiale», «Amministratore»). Per chi non
+  riesce a entrare la pagina di accesso indica `MAIL_AIUTO`, info@casticino.ch.
 - **Link dal sito**: è «Accedi» nel menu in alto (`MONITORI` in `scripts/redesign/shared.py`). Se cambia l’indirizzo dell’area, si aggiorna lì.
 
 ## Copia dei dati e passaggio agli account della sezione
