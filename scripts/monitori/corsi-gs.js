@@ -4,7 +4,7 @@
 // Senza i moduli interdisciplinari. Per i corsi CAS non c'è ancora un elenco: il nome si scrive.
 
 // il nome interno dei ruoli: «Capogita G+S · Estivo» ha G+S alpinismo. Le stesse per CAS e G+S;
-// «Altro»: formazioni che non rientrano in una disciplina, per esempio quelle sanitarie
+// «Altro»: formazioni che non rientrano in una disciplina (quelle sanitarie hanno un ambito loro)
 export const DISCIPLINE = { alpinismo: "Estivo", sci: "Invernale", arrampicata: "Arrampicata", altro: "Altro" };
 // come si leggono nei moduli
 export const NOMI_DISCIPLINE = { alpinismo: "Estivo (alpinismo)", sci: "Invernale (sci-escursionismo)", arrampicata: "Arrampicata (arrampicata sportiva)", altro: "Altro" };

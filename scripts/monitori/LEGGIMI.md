@@ -48,13 +48,14 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
      - **G+S**: 2 anni dal corso di base, poi serve 1 giorno di aggiornamento ogni 2 anni; un aggiornamento G+S rinnova tutte le discipline G+S. Sono aggiornamenti i corsi «Formazione continua» dell’elenco.
      - **CAS**: 6 anni dal corso di base, poi servono 3 giorni di aggiornamento negli ultimi 6 anni. Contano anche gli aggiornamenti G+S,
        non viceversa. Il corso G+S dà solo la qualifica G+S, quello CAS solo quella CAS.
-     - **Altro** (disciplina per le formazioni che non rientrano nelle altre, per esempio quelle sanitarie): nessuna qualifica e nessuna scadenza; se è segnato come aggiornamento conta come gli altri.
+     - **Sanitario** (ambito senza disciplina): ogni corso vale 2 anni per conto suo, riconosciuto dal nome («Aggiornamento BLS-AED» rinnova «BLS-AED»); non rinnova le qualifiche di capogita, né viceversa.
+     - **Altro** (disciplina per le formazioni che non rientrano nelle altre): nessuna qualifica e nessuna scadenza; se è segnato come aggiornamento conta come gli altri.
 
      I promemoria via e-mail si accendono in *Impostazioni* (sotto).
   4. *Tutti i corsi* si filtra per persona, ambito, disciplina e anno; con *Inserisci* si registra un corso al posto di qualcuno.
 
-  Un corso si sceglie per ambito (Capogita CAS o G+S), disciplina e corso. L’elenco dei corsi G+S è in `corsi-gs.js`, copiato a mano
-  dalla Banca dati nazionale dello sport: lì ci sono gli indirizzi per aggiornarlo. Per il CAS e per «Altro» il nome si scrive.
+  Un corso si sceglie per ambito (Capogita CAS, Capogita G+S o Sanitario), disciplina (non per i sanitari) e corso. L’elenco dei corsi G+S è in `corsi-gs.js`, copiato a mano
+  dalla Banca dati nazionale dello sport: lì ci sono gli indirizzi per aggiornarlo. Per il CAS, i sanitari e «Altro» il nome si scrive.
 
   I corsi e gli attestati restano finché la persona è nell’elenco; le richieste non accolte o annullate si cancellano dopo 12 mesi.
 - **Rimborsi formazione** (`/rimborsi`): le domande al fondo per la formazione avanzata, secondo il regolamento in vigore dal

@@ -105,8 +105,8 @@ CREATE INDEX IF NOT EXISTS rimborsi_persona ON rimborsi (persona);
 CREATE TABLE IF NOT EXISTS corsi (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   persona INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,
-  ambito TEXT NOT NULL,              -- cas o gs, vedi AMBITI in formazione.js: dice quale diploma rinnova
-  disciplina TEXT NOT NULL DEFAULT '',-- vedi DISCIPLINE in corsi-gs.js
+  ambito TEXT NOT NULL,              -- cas, gs o sanitario, vedi AMBITI in formazione.js: dice quale diploma rinnova
+  disciplina TEXT NOT NULL DEFAULT '',-- vedi DISCIPLINE in corsi-gs.js; vuota per i sanitari
   aggiornamento INTEGER NOT NULL DEFAULT 0,-- 1: rinnova tutte le discipline dell'ambito
   corso TEXT NOT NULL,
   ente TEXT NOT NULL,                -- non si chiede più: vuoto nei corsi nuovi

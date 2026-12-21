@@ -179,6 +179,7 @@ export async function azzera(env) {
   righe.push(
     corso(1, "gs", "sci", "Monitore G+S sci-escursionismo", -1060, -1055, "concluso", "dichiarata"),
     corso(1, "cas", "alpinismo", "Capogita estivo CAS", -1500, -1494, "concluso", "dichiarata"),
+    corso(1, "sanitario", "", "BLS-AED", -640, -640, "concluso", "dichiarata"),
     corso(9, "gs", "alpinismo", "Formazione continua 1 alpinismo", 40, 41, "inviata", "richiesta", 1),
     corso(10, "cas", "sci", "Capogita invernale CAS", 75, 81, "approvata", "richiesta"),
     corso(12, "gs", "arrampicata", "Monitore G+S arrampicata sportiva", 25, 30, "iscritto", "richiesta"),
