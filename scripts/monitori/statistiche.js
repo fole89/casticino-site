@@ -242,7 +242,7 @@ async function daSeguire(c, righe, f) {
       </table></div>` : html`<p class="muted">Nessuno.</p>`}
     </div></section>
     <section><h2>Inattivi da ${INATTIVO}+ anni (${inattivi.length})</h2><div>
-      <p>Nella pagina Capigita del sito, ma senza attività dal ${prima[0]} al ${anno}. Anche chi non ne ha mai guidate; non conta chi è solo aiuto capogita o soccorso.</p>
+      <p>Nella pagina Capigita del sito, ma senza attività dal ${prima[0]} al ${anno}.</p>
       ${inattivi.length ? html`<div class="scorre" tabindex="0" role="region" aria-label="Inattivi"><table class="totali">
         <thead><tr><th scope="col">Capogita</th><th scope="col" class="testo">Ruoli</th><th scope="col">Capogita dal</th><th scope="col">Ultima attività</th></tr></thead>
         <tbody>${inattivi.map((p) => html`<tr><th scope="row">${p.nome}</th><td class="testo">${ruoli(p)}</td><td>${p.dal}</td><td>${ultimo(p) || "–"}</td></tr>`)}</tbody>
