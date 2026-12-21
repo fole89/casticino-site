@@ -51,6 +51,7 @@ const RACCOLTE = {
     percorso: perNome("data/mercatino"), nuova: "Nuovo annuncio", modifica: "Modifica annuncio", rientro: 1,
     cosa: ["Nuovo annuncio", "Modificato annuncio", "Eliminato annuncio"], nome: (d) => d.title, elimina: () => "Eliminare l’annuncio e le sue foto? Non si può annullare.",
     elenco: elencoMercatino, vuota: () => ({ tipo: "Vendo", date: oggi() }), campi: campiAnnuncio, bozza: bozzaAnnuncio, controlla: controllaAnnuncio, carica: caricaAnnuncio,
+    fatto: fattoAnnuncio, tolto: "annuncio_tolto",
   },
   avvisi: {
     percorso: (voce) => voce === "sito" ? "data/avviso.json" : Object.hasOwn(CAPANNE, voce) ? `data/avvisi-capanne/${voce}.json` : null,
@@ -145,7 +146,7 @@ async function scheda(c, sezione, r, voce, percorso) {
   if (f.get("azione") === "elimina") {
     if (!percorso || !r.elimina) throw new Errore("Richiesta non valida.");
     await pubblica(c, { percorso, sha, testo: r.svuota ? scrivi(r, r.svuota(originale, voce)) : null }, r.cosa[2], r.nome(originale, voce));
-    return vai(`${dove(sezione)}?ok=tolta_dal_sito`);
+    return vai(`${dove(sezione)}?ok=${r.tolto || "tolta_dal_sito"}`);
   }
   const d = r.bozza(f, originale, voce);
   try {
@@ -161,7 +162,7 @@ async function scheda(c, sezione, r, voce, percorso) {
     const perche = e instanceof Cambiato ? "Qualcun altro l’ha modificato mentre scrivevi. Qui sotto c’è la tua versione: se premi «Pubblica» sostituisce la sua." : e.message;
     return mostra(c, sezione, r, voce, d, sha, `${perche}${persi ? " Foto e PDF nuovi vanno scelti di nuovo." : ""}`, e.stato);
   }
-  return vai(`${dove(sezione)}?ok=pubblicata`);
+  return vai(`${dove(sezione)}?ok=${r.fatto ? r.fatto(d, voce === "nuova" ? "annuncio_aggiunto" : "annuncio_modificato") : "pubblicata"}`);
 }
 
 const scrivi = (r, d) => `${JSON.stringify(d, null, r.rientro)}\n`;
@@ -367,6 +368,12 @@ function statoAnnuncio(d) {
   return dal > oggi() ? [`Dal ${dataCh(dal)}`, ""] : [`Online fino al ${dataCh(scade)}`, " stato--confermata"];
 }
 
+// il messaggio dopo il salvataggio: online è quello di chi va subito sul sito
+function fattoAnnuncio(d, online) {
+  const [stato] = statoAnnuncio(d);
+  return stato.startsWith("Online") ? online : stato.startsWith("Dal ") ? "annuncio_programmato" : "annuncio_chiuso";
+}
+
 // come Gestione noleggio e comande: introduzione, pulsante per aggiungere, quelli da approvare come schede, poi l'elenco
 async function elencoMercatino(c) {
   const [{ voci, pagine }, nuovi] = await Promise.all([paginaDiElenco(c, "mercatino"), daApprovare(c.env)]);
@@ -473,7 +480,7 @@ async function ricevuto(c, id, altro) {
     return mostraRicevuto(c, x, d, `${e.message}${scelti(f, "foto").length ? " Le foto nuove vanno scelte di nuovo." : ""}`, e.stato);
   }
   await approvato(c, x, d, percorso.split("/").pop().slice(0, -5));
-  return vai("/gestione/mercatino?ok=pubblicata");
+  return vai(`/gestione/mercatino?ok=${fattoAnnuncio(d, "annuncio_approvato")}`);
 }
 
 function mostraRicevuto(c, x, d, errore = "", stato = 200) {
