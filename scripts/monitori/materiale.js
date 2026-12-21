@@ -274,7 +274,7 @@ async function cambiaComanda(c, id) {
   const nuovi = campi(x, f);
   if (!(await passa(c, "comande", x, fatto({ ...x, ...nuovi }), nuovi))) throw giaFatta;
   if (frase) avvisa(c, { ...x, ...nuovi }, oggetto, frase({ ...x, ...nuovi }));
-  return vai("/gestione/materiale?ok=comanda");
+  return vai(`/gestione/materiale?ok=comanda_${nome}`);
 }
 
 async function sposta(c, x) {
@@ -283,7 +283,7 @@ async function sposta(c, x) {
   const data = dataDal([piuGiorni(x.giorno, 1), oggi()].sort()[1]);
   if (!(await passa(c, "comande", x, `Spostata all’ordine del ${dataCh(data)}`, { giorno: data }))) throw new Errore("La comanda è già cambiata: ricarica la pagina.", 409);
   avvisa(c, x, "spostata", `la tua comanda n. ${x.id} passa all’ordine del ${dataCh(data)} (prima era il ${dataCh(x.giorno)}).`);
-  return vai("/gestione/materiale?ok=comanda");
+  return vai("/gestione/materiale?ok=comanda_sposta");
 }
 
 // ------------------------------------------------------------------ riepilogo per il fornitore
@@ -324,5 +324,5 @@ async function arrivate(c, data) {
     const nuovi = campi(x, f);
     if (await passa(c, "comande", x, fatto(nuovi), nuovi)) avvisa(c, { ...x, ...nuovi }, oggetto, frase({ ...x, ...nuovi }));
   }
-  return vai("/gestione/materiale?ok=comanda");
+  return vai("/gestione/materiale?ok=comanda_arrivate");
 }
