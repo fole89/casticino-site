@@ -46,6 +46,8 @@ const FATTO = {
   annuncio_aggiunto: "Annuncio aggiunto: ora è in «Sul sito» e sarà online in pochi minuti.", annuncio_modificato: "Annuncio modificato: la nuova versione è online in pochi minuti.",
   annuncio_programmato: "Annuncio salvato: va online alla data di pubblicazione.", annuncio_chiuso: "Annuncio salvato: è concluso o scaduto, quindi sul sito non si vede.", annuncio_tolto: "Annuncio eliminato: sparisce dal sito in pochi minuti.",
   news_aggiunta: "News pubblicata: è sul sito in pochi minuti.", news_modificata: "News modificata: la nuova versione è online in pochi minuti.", news_tolta: "News eliminata: sparisce dal sito in pochi minuti.",
+  avviso_sito: "Avviso pubblicato: è in cima a tutto il sito in pochi minuti.", avviso_sito_modificato: "Avviso modificato: la nuova versione è in cima a tutto il sito in pochi minuti.", avviso_sito_tolto: "Avviso eliminato: sparisce dal sito in pochi minuti.",
+  avviso_capanna: "Avviso pubblicato: è sulla pagina della capanna in pochi minuti.", avviso_capanna_modificato: "Avviso modificato: la nuova versione è sulla pagina della capanna in pochi minuti.", avviso_capanna_tolto: "Avviso eliminato: sparisce dalla pagina della capanna in pochi minuti.",
   pubblicata: "Pubblicato: è sul sito in pochi minuti.", rifiutato: "Annuncio rifiutato: abbiamo avvisato chi l’ha mandato.", tolta_dal_sito: "Tolto: sparisce dal sito in pochi minuti.",
 };
 

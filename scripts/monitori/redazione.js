@@ -59,6 +59,9 @@ const RACCOLTE = {
     modifica: "Avviso", rientro: 2, cosa: ["", "Pubblicato avviso", "Tolto avviso"], nome: (d, voce) => nomeAvviso(voce),
     elimina: (d) => d.testo && "Togliere l’avviso dal sito? Il testo si cancella.", svuota: svuotaAvviso,
     elenco: elencoAvvisi, campi: campiAvviso, bozza: bozzaAvviso, controlla: controllaAvviso,
+    // modificato solo se quello di prima si vedeva ancora
+    fatto: (d, nuovo, voce, prima) => `${chiaveAvviso(voce)}${(prima.testo || "").trim() && !((prima.scadenza || "").slice(0, 10) && prima.scadenza.slice(0, 10) < oggi()) ? "_modificato" : ""}`,
+    tolto: (voce) => `${chiaveAvviso(voce)}_tolto`,
   },
   capanne: {
     percorso: (voce) => Object.hasOwn(CAPANNE, voce) && !SENZA_GUARDIANI.includes(voce) ? `data/testi/capanne/${voce}.json` : null,
@@ -147,7 +150,7 @@ async function scheda(c, sezione, r, voce, percorso) {
   if (f.get("azione") === "elimina") {
     if (!percorso || !r.elimina) throw new Errore("Richiesta non valida.");
     await pubblica(c, { percorso, sha, testo: r.svuota ? scrivi(r, r.svuota(originale, voce)) : null }, r.cosa[2], r.nome(originale, voce));
-    return vai(`${dove(sezione)}?ok=${r.tolto || "tolta_dal_sito"}`);
+    return vai(`${dove(sezione)}?ok=${typeof r.tolto === "function" ? r.tolto(voce) : r.tolto || "tolta_dal_sito"}`);
   }
   const d = r.bozza(f, originale, voce);
   try {
@@ -163,7 +166,7 @@ async function scheda(c, sezione, r, voce, percorso) {
     const perche = e instanceof Cambiato ? "Qualcun altro l’ha modificato mentre scrivevi. Qui sotto c’è la tua versione: se premi «Pubblica» sostituisce la sua." : e.message;
     return mostra(c, sezione, r, voce, d, sha, `${perche}${persi ? " Foto e PDF nuovi vanno scelti di nuovo." : ""}`, e.stato);
   }
-  return vai(`${dove(sezione)}?ok=${r.fatto ? r.fatto(d, voce === "nuova") : "pubblicata"}`);
+  return vai(`${dove(sezione)}?ok=${r.fatto ? r.fatto(d, voce === "nuova", voce, originale) : "pubblicata"}`);
 }
 
 const scrivi = (r, d) => `${JSON.stringify(d, null, r.rientro)}\n`;
@@ -506,6 +509,8 @@ function mostraRicevuto(c, x, d, errore = "", stato = 200) {
 // ------------------------------------------------------------------ avvisi
 
 function nomeAvviso(voce) { return voce === "sito" ? "In cima a tutto il sito" : CAPANNE[voce]; }
+
+const chiaveAvviso = (voce) => voce === "sito" ? "avviso_sito" : "avviso_capanna";
 
 async function elencoAvvisi(c) {
   const chiavi = ["sito", ...Object.keys(CAPANNE)], letti = await leggiFile(c.env, chiavi.map(RACCOLTE.avvisi.percorso));
