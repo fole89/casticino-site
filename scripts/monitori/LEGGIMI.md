@@ -43,18 +43,18 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Gestione corsi** (`/gestione/formazione`, solo con il ruolo *Formazione*, che riceve un’e-mail per ogni richiesta):
   1. **Approva**, poi si fa l’iscrizione presso l’ente e si segna **Iscrizione fatta**; si può anche segnarla subito. Ogni passaggio avvisa il capogita.
   2. A corso finito il capogita lo segna come concluso, con l’attestato; può farlo anche il responsabile.
-  3. *Scadenze*: le qualifiche di ognuno (*Capogita G+S* estivo, invernale e arrampicata; *Capogita CAS*, anche escursionismo e senior), calcolate
+  3. *Scadenze*: le qualifiche di ognuno (*Capogita G+S* estivo, invernale e arrampicata; *Capogita CAS* con le stesse discipline), calcolate
      dai corsi conclusi da `scadenze()` in `formazione.js`, sempre fino al 31 dicembre:
      - **G+S**: 2 anni dal corso di base, poi serve 1 giorno di aggiornamento ogni 2 anni; un aggiornamento G+S rinnova tutte le discipline G+S. Sono aggiornamenti i corsi «Formazione continua» dell’elenco.
      - **CAS**: 6 anni dal corso di base, poi servono 3 giorni di aggiornamento negli ultimi 6 anni. Contano anche gli aggiornamenti G+S,
        non viceversa. Il corso G+S dà solo la qualifica G+S, quello CAS solo quella CAS.
-     - **Sanitario e altro**: 2 anni.
+     - **Altro** (disciplina per le formazioni che non rientrano nelle altre, per esempio quelle sanitarie): nessuna qualifica e nessuna scadenza; se è segnato come aggiornamento conta come gli altri.
 
      I promemoria via e-mail si accendono in *Impostazioni* (sotto).
   4. *Tutti i corsi* si filtra per persona, ambito, disciplina e anno; con *Inserisci* si registra un corso al posto di qualcuno.
 
-  Un corso si sceglie per ambito, disciplina (solo CAS e G+S) e corso. L’elenco dei corsi G+S è in `corsi-gs.js`, copiato a mano
-  dalla Banca dati nazionale dello sport: lì ci sono gli indirizzi per aggiornarlo. Per il CAS il nome si scrive.
+  Un corso si sceglie per ambito (Capogita CAS o G+S), disciplina e corso. L’elenco dei corsi G+S è in `corsi-gs.js`, copiato a mano
+  dalla Banca dati nazionale dello sport: lì ci sono gli indirizzi per aggiornarlo. Per il CAS e per «Altro» il nome si scrive.
 
   I corsi e gli attestati restano finché la persona è nell’elenco; le richieste non accolte o annullate si cancellano dopo 12 mesi.
 - **Rimborsi formazione** (`/rimborsi`): le domande al fondo per la formazione avanzata, secondo il regolamento in vigore dal

@@ -10,7 +10,7 @@ import {
   haRuolo, Errore, html, crudo, pagina, modulo, vai, testo, mailA, oggi, dataCh, dataValida, giorno, piuGiorni,
   responsabili, passa, registro, storia, archivia, invia, elimina,
 } from "./comune.js";
-import { DISCIPLINE, NOMI_GS, CORSI_GS, CONTINUA } from "./corsi-gs.js";
+import { DISCIPLINE, NOMI_DISCIPLINE, CORSI_GS, CONTINUA } from "./corsi-gs.js";
 
 // In prova finché il comitato non approva le regole: «La mia formazione» la vede solo chi ha il ruolo «formazione», niente promemoria,
 // niente scadenze in «Da fare» e nel calendario. Per toglierla dalla prova: PROVA = false
@@ -19,7 +19,7 @@ export const vedeFormazione = (io) => !PROVA || haRuolo(io, "formazione");
 const avvisoProva = () => PROVA ? html`<p class="errore">In prova: da validare con il comitato. Le richieste fatte qui non valgono ancora come iscrizioni.</p>` : "";
 
 // le scadenze si calcolano quando servono, quindi cambiando qui cambiano anche per i corsi già inseriti. Vedi scadenze()
-const VALIDITA_ANNI = 2;         // G+S, sanitario e altro
+const VALIDITA_ANNI = 2;         // G+S
 const CAS_ANNI = 6, CAS_GIORNI = 3;   // Capogita CAS: almeno 3 giorni di aggiornamento ogni 6 anni
 const AVVISO_GIORNI = 183;       // «scade presto»
 const PROMEMORIA = [61, AVVISO_GIORNI];   // giorni prima della scadenza, dal più vicino: un'e-mail per tappa, se è acceso in Impostazioni
@@ -29,8 +29,7 @@ const MAX_FILE = 10 * 1024 * 1024;
 const TIPI_FILE = ["pdf", "jpg", "png"];
 const ACCETTA = ".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";
 
-const AMBITI = { cas: "Capogita CAS", gs: "Capogita G+S", sanitario: "Sanitario", altro: "Altro" };
-const PER_AMBITO = { cas: DISCIPLINE, gs: NOMI_GS };   // discipline tra cui si sceglie; gli altri ambiti non ne hanno
+const AMBITI = { cas: "Capogita CAS", gs: "Capogita G+S" };
 const FUORI_ELENCO = "*";        // corso G+S che non è in CORSI_GS: il nome si scrive
 export const STATI = { inviata: "Da approvare", approvata: "Approvata, da iscrivere", iscritto: "Iscritto", concluso: "Concluso", rifiutata: "Non accolta", annullata: "Annullata" };
 const APERTI = ["inviata", "approvata", "iscritto"];
@@ -54,7 +53,7 @@ const ultimo = (elenco) => elenco.reduce((a, b) => b.al > a.al ? b : a);
 //        un giorno, quindi basta l'ultimo), che rinnova tutte le discipline G+S
 //   CAS: serve un corso CAS nella disciplina (il corso G+S non dà la qualifica CAS, né viceversa); vale 6 anni, poi finché negli
 //        ultimi 6 anni ci sono 3 giorni di aggiornamento, CAS o G+S
-//   sanitario, e altro per nome del corso: 2 anni dall'ultimo
+//   disciplina «Altro»: non dà una qualifica e non scade; conta solo se è un aggiornamento
 // I soli aggiornamenti non danno una qualifica: manca il corso di base, vedi senzaBase()
 function scadenze(elenco) {
   const presto = piuGiorni(oggi(), AVVISO_GIORNI), righe = [];
@@ -62,7 +61,7 @@ function scadenze(elenco) {
     ...x, ambito, disciplina, scade, rinnovo, fatti, come: scade < oggi() ? "scaduto" : scade <= presto ? "presto" : "valido" });
   for (const suoi of Map.groupBy(elenco, (x) => x.persona).values()) {
     const conclusi = suoi.filter((x) => x.stato === "concluso"), aperti = suoi.filter((x) => APERTI.includes(x.stato));
-    const base = conclusi.filter((x) => !x.aggiornamento && PER_AMBITO[x.ambito]), aggiornamenti = conclusi.filter((x) => x.aggiornamento);
+    const base = conclusi.filter((x) => !x.aggiornamento && x.disciplina !== "altro"), aggiornamenti = conclusi.filter((x) => x.aggiornamento);
     const diGs = (x) => x.ambito === "gs", diCas = (x) => x.ambito === "cas";
 
     for (const d of new Set(base.filter(diGs).map((x) => x.disciplina))) {
@@ -77,17 +76,13 @@ function scadenze(elenco) {
       const fatti = dopo.filter((x) => anno(x) + CAS_ANNI > Number(scade.slice(0, 4))).reduce((n, x) => n + giorni(x), 0);
       riga(ultimo([...base.filter(suo), ...aggiornamenti]), "cas", d, scade, aperti.find((x) => x.aggiornamento || suo(x)), fatti);
     }
-    const chiave = (x) => PER_AMBITO[x.ambito] ? "" : `${x.ambito}${x.ambito === "altro" ? `/${x.corso.toLowerCase()}` : ""}`;
-    for (const [k, altri] of Map.groupBy(conclusi, chiave)) {
-      if (k) riga(ultimo(altri), altri[0].ambito, "", fineAnno(ultimo(altri), VALIDITA_ANNI), aperti.find((x) => chiave(x) === k));
-    }
   }
   return righe.sort((a, b) => a.scade.localeCompare(b.scade));
 }
 
 // chi ha inserito aggiornamenti ma non il corso con cui è diventato capogita: [persona, nome]
 function senzaBase(elenco) {
-  const fatti = elenco.filter((x) => x.stato === "concluso" && PER_AMBITO[x.ambito]), con = new Set(fatti.filter((x) => !x.aggiornamento).map((x) => x.persona));
+  const fatti = elenco.filter((x) => x.stato === "concluso" && (x.aggiornamento || x.disciplina !== "altro")), con = new Set(fatti.filter((x) => !x.aggiornamento).map((x) => x.persona));
   return [...new Map(fatti.filter((x) => !con.has(x.persona)).map((x) => [x.persona, x.nome]))];
 }
 
@@ -101,7 +96,7 @@ export async function formazioneDaFare(env, io) {
 // per il calendario personale (calendario.js): le qualifiche con la data in cui scadono
 export async function mieScadenze(env, io) {
   if (!vedeFormazione(io)) return [];
-  return scadenze(await corsi(env, "c.persona = ?", io.id)).map((x) => ({ titolo: nomeAmbito(x), scade: x.scade, rinnovo: !!x.rinnovo }));
+  return scadenze(await corsi(env, "c.persona = ?", io.id)).map((x) => ({ titolo: tipo(x), scade: x.scade, rinnovo: !!x.rinnovo }));
 }
 
 // ------------------------------------------------------------------ promemoria (Impostazioni)
@@ -124,7 +119,7 @@ export async function mandaPromemoria(c) {
   for (const righe of (await daRicordare(env)).slice(0, PROMEMORIA_NOTTE)) {
     const { nome, email } = righe[0];
     const partita = await mailA(c, "scadenze", email, nome, "Formazione: una tua qualifica scade presto",
-      `Ciao ${nome},\n\nqueste qualifiche hanno bisogno di un aggiornamento:\n\n${righe.map((x) => `- ${nomeAmbito(x)}: scade il ${dataCh(x.scade)}${x.ambito === "cas" ? ` (giorni di aggiornamento fatti: ${Math.min(x.fatti, CAS_GIORNI)} su ${CAS_GIORNI})` : ""}`).join("\n")}\n\n` +
+      `Ciao ${nome},\n\nqueste qualifiche hanno bisogno di un aggiornamento:\n\n${righe.map((x) => `- ${tipo(x)}: scade il ${dataCh(x.scade)}${x.ambito === "cas" ? ` (giorni di aggiornamento fatti: ${Math.min(x.fatti, CAS_GIORNI)} su ${CAS_GIORNI})` : ""}`).join("\n")}\n\n` +
       `Chiedi l’iscrizione a un corso, o aggiungi quello che hai già fatto: ${url.origin}/formazione\n\nCAS Ticino`, resp && resp.email).catch((e) => console.log("promemoria", e.message));
     if (partita) fatti.push(...righe);
   }
@@ -132,8 +127,7 @@ export async function mandaPromemoria(c) {
 }
 
 const segnoScadenza = (x) => html`<span class="stato stato--${x.come}">${{ scaduto: "Scaduto il", presto: "Scade il", valido: "Valido fino al" }[x.come]} ${dataCh(x.scade)}</span>`;
-const tipo = (x) => AMBITI[x.ambito] + (x.disciplina ? ` · ${DISCIPLINE[x.disciplina]}` : "");
-const nomeAmbito = (x) => x.ambito === "altro" ? x.corso : tipo(x);
+const tipo = (x) => `${AMBITI[x.ambito]} · ${DISCIPLINE[x.disciplina]}`;
 const rinnovo = (x) => html`${x.ambito === "cas" ? html`<br>Per il prossimo rinnovo: ${Math.min(x.fatti, CAS_GIORNI)} giorni su ${CAS_GIORNI}` : ""}${x.rinnovo ? html`<br>Nuovo corso: ${x.rinnovo.corso}, ${periodo(x.rinnovo)} (${stato(x.rinnovo).toLowerCase()})` : ""}`;
 const regola = html`<p class="muted"><strong>G+S:</strong> serve 1 giorno di aggiornamento ogni ${VALIDITA_ANNI} anni, che rinnova tutte le discipline.<br>
   <strong>CAS:</strong> servono ${CAS_GIORNI} giorni di aggiornamento ogni ${CAS_ANNI} anni, anche separati.</p>`;
@@ -153,8 +147,7 @@ function campi(d, fatto = false) {
   return html`
   <div class="corso">
     <label>Ambito ${scelta("ambito", Object.entries(AMBITI), d.ambito)}</label>
-    ${Object.entries(PER_AMBITO).map(([a, voci]) => html`
-    <label class="c-disciplina-${a}">Disciplina <select name="disciplina_${a}"><option value="">Scegli…</option>${Object.entries(voci).map(([k, t]) => opzione(k, t, d.ambito === a && d.disciplina === k))}</select></label>`)}
+    <label class="c-disciplina">Disciplina ${scelta("disciplina", Object.entries(NOMI_DISCIPLINE), d.disciplina)}</label>
     ${Object.entries(CORSI_GS).map(([k, gruppi]) => html`
     <label class="c-${k}">Corso <select name="corso_${k}"><option value="">Scegli…</option>${Object.entries(gruppi).map(([g, nomi]) => html`
       <optgroup label="${g}">${nomi.map((n) => opzione(n, n, d.disciplina === k && d.corso === n))}</optgroup>`)}
@@ -170,14 +163,11 @@ function campi(d, fatto = false) {
 const campoAttestato = html`<label>Attestato (PDF o foto, facoltativo, al massimo 10 MB) <input type="file" name="attestato" accept="${ACCETTA}"></label>`;
 
 function leggi(f) {
-  const d = Object.fromEntries([["ambito", 20], ["corso", 200], ["dal", 10], ["al", 10]].map(([k, n]) => [k, testo(f.get(k), n)]));
+  const d = Object.fromEntries([["ambito", 20], ["disciplina", 20], ["corso", 200], ["dal", 10], ["al", 10]].map(([k, n]) => [k, testo(f.get(k), n)]));
   d.note = testo(f.get("note"), 1000, true);
-  const discipline = Object.hasOwn(PER_AMBITO, d.ambito) ? PER_AMBITO[d.ambito] : null;
-  d.disciplina = discipline ? testo(f.get(`disciplina_${d.ambito}`), 20) : "";
-  const senzaDisciplina = discipline && !Object.hasOwn(discipline, d.disciplina);
   let daScegliere = false;
-  d.aggiornamento = discipline && f.get("aggiornamento") === "1" ? 1 : 0;
-  if (d.ambito === "gs" && !senzaDisciplina) {
+  d.aggiornamento = f.get("aggiornamento") === "1" ? 1 : 0;
+  if (d.ambito === "gs" && Object.hasOwn(CORSI_GS, d.disciplina)) {
     const scelto = testo(f.get(`corso_${d.disciplina}`), 200);
     if (scelto !== FUORI_ELENCO) {
       d.corso = Object.values(CORSI_GS[d.disciplina]).flat().includes(scelto) ? scelto : "";
@@ -186,7 +176,7 @@ function leggi(f) {
     }
   }
   const errore = !Object.hasOwn(AMBITI, d.ambito) ? "Scegli l’ambito del corso." :
-    senzaDisciplina ? "Scegli la disciplina." :
+    !Object.hasOwn(DISCIPLINE, d.disciplina) ? "Scegli la disciplina." :
     daScegliere ? "Scegli il corso dall’elenco." :
     !d.corso ? "Scrivi il nome del corso." :
     !dataValida(d.dal) || !dataValida(d.al) || d.al < d.dal || d.dal < "1950" || d.al > "2100" ? "Controlla le date del corso." : "";
@@ -287,7 +277,7 @@ async function paginaMia(c, { d = {}, quale = "", errore = "" } = {}) {
     </details>
     ${valide.length ? html`
     <section><h2>Le tue qualifiche</h2><div>
-      <ul class="elenco">${valide.map((x) => html`<li><span class="lungo"><strong>${nomeAmbito(x)}</strong><br><span class="muted">Ultimo corso: ${x.corso}, ${dataCh(x.al)}${rinnovo(x)}</span></span> ${segnoScadenza(x)}</li>`)}</ul>
+      <ul class="elenco">${valide.map((x) => html`<li><span class="lungo"><strong>${tipo(x)}</strong><br><span class="muted">Ultimo corso: ${x.corso}, ${dataCh(x.al)}${rinnovo(x)}</span></span> ${segnoScadenza(x)}</li>`)}</ul>
       ${regola}
     </div></section>` : ""}
     ${senzaBase(miei).length ? html`<p class="nota">Hai inserito degli aggiornamenti, ma non il corso con cui sei diventato capogita: aggiungilo tra quelli già fatti e vedrai fino a quando sei in regola.</p>` : ""}
@@ -439,7 +429,7 @@ async function vistaScadenze(c) {
     const suoi = tutte.filter((x) => x.come === come);
     return html`
     <section><h2>${titolo} (${suoi.length})</h2>${suoi.length ? html`<ul class="elenco">${suoi.map((x) => html`
-      <li><span class="lungo"><a href="/gestione/formazione?vista=elenco&persona=${x.persona}">${x.nome}</a> · ${nomeAmbito(x)}<br><span class="muted">${x.corso}, ${dataCh(x.al)}${rinnovo(x)}</span></span> ${segnoScadenza(x)}</li>`)}</ul>` : html`<p class="muted">Nessuno.</p>`}</section>`;
+      <li><span class="lungo"><a href="/gestione/formazione?vista=elenco&persona=${x.persona}">${x.nome}</a> · ${tipo(x)}<br><span class="muted">${x.corso}, ${dataCh(x.al)}${rinnovo(x)}</span></span> ${segnoScadenza(x)}</li>`)}</ul>` : html`<p class="muted">Nessuno.</p>`}</section>`;
   };
   return html`${regola}${incompleti.length ? html`<p class="nota">Hanno solo aggiornamenti, manca il corso di base: ${incompleti.map(([id, nome], i) => html`${i ? ", " : ""}<a href="/gestione/formazione?vista=elenco&persona=${id}">${nome}</a>`)}.</p>` : ""}${gruppo("Scaduti", "scaduto")}${gruppo("Scadono entro 6 mesi", "presto")}${gruppo("Validi", "valido")}`;
 }

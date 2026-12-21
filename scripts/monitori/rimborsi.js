@@ -79,7 +79,7 @@ async function paginaRimborsi(c, { d = {}, errore = "" } = {}) {
   const dalCorso = c.url.searchParams.get("corso");
   if (!errore && /^\d{1,9}$/.test(dalCorso || "")) {
     d = await c.env.DB.prepare("SELECT disciplina, corso, dal, al FROM corsi WHERE id = ? AND persona = ?").bind(Number(dalCorso), c.io.id).first() || {};
-    if (d.disciplina) d.corso = `${d.corso} (${DISCIPLINE[d.disciplina]})`.slice(0, 200);
+    if (d.disciplina && d.disciplina !== "altro") d.corso = `${d.corso} (${DISCIPLINE[d.disciplina]})`.slice(0, 200);
   }
   const come = html`
     <section>
