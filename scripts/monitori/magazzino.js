@@ -16,15 +16,15 @@ export const materialeDaControllare = (env) => env.NOLEGGIO.daControllare().catc
 export async function gestioneMagazzino(c) {
   const { request, url, env, io } = c, via = url.pathname.slice("/gestione/magazzino".length), post = request.method === "POST";
   if (!via) return post ? salvaQuantita(c) : paginaQuantita(c);
+  if (via === "/cambio") return post ? registraCambio(c) : paginaCambio(c);
   if (via === "/materiale") return post ? aggiungi(c) : paginaMagazzino(c);
   const m = via.match(/^\/materiale\/(\d+|gs)$/);
   if (!m || !post) throw new Errore("Pagina non trovata.", 404);
   const f = await modulo(c), azione = testo(f.get("azione"), 20), nota = testo(f.get("nota"), 300);
   if (m[1] === "gs") {
-    const r = azione === "cambio" ? await env.NOLEGGIO.cambioGs(io.nome)
-      : await env.NOLEGGIO.fuoriGs(testo(f.get("chiave"), 80), azione === "uso" ? 0 : numero(f.get("pezzi")) || NaN, nota, io.nome);
+    const r = await env.NOLEGGIO.fuoriGs(testo(f.get("chiave"), 80), azione === "uso" ? 0 : numero(f.get("pezzi")) || NaN, nota, io.nome);
     if (r.errore) throw new Errore(r.errore, 409);
-    return vai(`/gestione/magazzino/materiale?ok=${azione === "cambio" ? "cambio_gs" : "magazzino"}#gs`);
+    return vai(`/gestione/magazzino/materiale?ok=magazzino#gs`);
   }
   const r = await env.NOLEGGIO.cambiaLotto(Number(m[1]), azione, { ...leggi(f), fuori: numero(f.get("fuori")), data: testo(f.get("data"), 10), nota }, io.nome);
   if (r.errore) throw new Errore(r.errore, 409);
@@ -54,7 +54,7 @@ const avvisoTroppi = (troppi) => troppi.length ? html`<div class="errore"><p>Son
 // ------------------------------------------------------------------ quantità e prezzi
 
 async function paginaQuantita(c, errore = "") {
-  const { gruppi, troppi, scaduti } = await c.env.NOLEGGIO.quantita();
+  const { gruppi, troppi, scaduti, cambio } = await c.env.NOLEGGIO.quantita();
   const campo = (nome, valore, di) => html`<input type="number" name="${nome}" required min="0" max="999" inputmode="numeric" value="${valore}" aria-label="${di}">`;
   const righe = (a) => {
     const prezzo = (n) => html`<td${n > 1 ? crudo(` rowspan="${n}"`) : ""}>${a.prezzo === null ? "" : campo(`p ${a.id}`, a.prezzo, `Franchi al giorno: ${a.nome}`)}</td>`;
@@ -71,6 +71,7 @@ async function paginaQuantita(c, errore = "") {
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
     ${scaduti.length ? html`<div class="errore"><p>Da controllare o sostituire:</p><ul>${scaduti.slice(0, 5).map((x) => html`<li><a href="/gestione/magazzino/materiale?apri=${x.id}#m${x.id}">${x.articolo}${x.nome ? ` · ${x.nome}` : ""}</a></li>`)}${scaduti.length > 5 ? html`<li><a href="/gestione/magazzino/materiale">e altri ${scaduti.length - 5}</a></li>` : ""}</ul></div>` : ""}
     ${avvisoTroppi(troppi)}
+    ${avvisoCambio(cambio)}
     <form method="post" action="/gestione/magazzino" class="a-passi">
       ${gruppi.map(([gruppo, voci]) => html`
       <section class="piena"><h2>${gruppo}</h2>
@@ -84,6 +85,7 @@ async function paginaQuantita(c, errore = "") {
 
 const STILE = `
 .inventario table{min-width:630px;font-size:15px;font-variant-numeric:tabular-nums}
+.cambio table{min-width:0;max-width:560px}
 .inventario :is(td,thead th:nth-child(n+2)){width:92px;padding:8px 10px;text-align:center;vertical-align:middle}
 .inventario th[scope=row]{padding:8px 10px 8px 0;vertical-align:middle;font-size:15px;font-weight:550;color:var(--ink)}
 .inventario tr>th:first-child{position:sticky;left:0;z-index:1;min-width:130px;background:var(--bg)}
@@ -129,7 +131,7 @@ const campoSostituire = (valore) => html`<label>Da sostituire entro (facoltativo
 const campoNota = (etichetta, valore = "", obbligo = false) => html`<label>${etichetta} <input name="nota" maxlength="300" value="${valore}"${obbligo ? crudo(" required") : ""}></label>`;
 
 async function paginaMagazzino(c, { d = null, errore = "" } = {}) {
-  const { voci, lotti, scartati, fuori, storiaGs, cambio } = await c.env.NOLEGGIO.magazzino();
+  const { voci, lotti, scartati, fuori, storiaGs, ultimoCambio, cambio } = await c.env.NOLEGGIO.magazzino();
   const attivo = (x) => x.scade && x.pezzi > x.fuori, limite = piuGiorni(oggi(), PRESTO);
   const scaduti = lotti.filter((x) => attivo(x) && x.scade <= oggi()), presto = lotti.filter((x) => attivo(x) && x.scade > oggi() && x.scade <= limite);
   const apri = Number(c.url.searchParams.get("apri")), righe = (elenco) => html`<div class="lotti">${elenco.map((x) => rigaLotto(x, x.id === apri))}</div>`;
@@ -144,7 +146,8 @@ async function paginaMagazzino(c, { d = null, errore = "" } = {}) {
     ${lotti.length ? "" : html`<section class="piena"><h2>Materiale nostro</h2><p>Per ora tutti i pezzi del noleggio sono contati come G+S. Aggiungi qui quelli nostri, un acquisto alla volta.</p></section>`}
     ${altri.length ? html`<section class="piena"><h2>${scaduti.length || presto.length ? "Altro materiale nostro" : "Materiale nostro"} (${altri.length})</h2>${righe(altri)}</section>` : ""}
     <section id="gs"><h2>Materiale G+S</h2>
-      <p>Viene sostituito ogni sei mesi, quindi non ha bisogno dei nostri controlli. Se un pezzo si rompe segnalo qui: resta fuori uso fino al cambio.${cambio ? html` Ultimo cambio: <strong>${giorno(cambio)}</strong>.` : ""}</p>
+      <p>Viene sostituito il 1° giugno e il 1° dicembre, quindi non ha bisogno dei nostri controlli. Se un pezzo si rompe segnalo qui: resta fuori uso fino al cambio.${ultimoCambio ? html` Ultimo cambio registrato: <strong>${giorno(ultimoCambio)}</strong>.` : ""}</p>
+      ${avvisoCambio(cambio)}
       ${fuori.length ? html`<ul class="elenco">${fuori.map((x) => html`<li><span class="lungo"><strong>${x.nome}: ${x.pezzi} fuori uso</strong><br><span class="muted">Dal ${dataCh(x.dal)}${x.motivo ? ` · ${x.motivo}` : ""}</span></span>
         <form method="post" action="/gestione/magazzino/materiale/gs"><input type="hidden" name="chiave" value="${x.chiave}"><button name="azione" value="uso" aria-label="${x.nome}: di nuovo in uso">Di nuovo in uso</button></form></li>`)}</ul>` : html`<p class="muted">Niente fuori uso.</p>`}
       <details class="elimina"><summary>Segna pezzi fuori uso…</summary>
@@ -154,11 +157,37 @@ async function paginaMagazzino(c, { d = null, errore = "" } = {}) {
           ${campoNota("Che cosa è successo", "", true)}
           <button name="azione" value="fuori" class="primario">Segna fuori uso</button>
         </form></details>
-      <details class="elimina"><summary>Cambio del materiale G+S fatto…</summary>
-        <form method="post" action="/gestione/magazzino/materiale/gs"><p>Tutti i pezzi G+S fuori uso tornano utilizzabili. Se sono cambiati anche i numeri, correggili poi in <a href="/gestione/magazzino">Quantità e prezzi</a>.</p><button name="azione" value="cambio">Sì, il materiale è stato cambiato</button></form></details>
       ${storiaGs.length ? html`<details class="storia"><summary>Chi ha fatto cosa</summary><ul>${storiaGs.map((s) => html`<li>${ora(s.quando)} · <strong>${s.chi}</strong> · ${s.nome ? `${s.nome}: ` : ""}${s.fatto}</li>`)}</ul></details>` : ""}
     </section>
     ${scartati.length ? html`<section class="piena"><h2>Scartati</h2>${scartati.map((x) => html`<details class="voce" id="m${x.id}"><summary><strong>${x.articolo}${x.nome ? `, ${x.nome}` : ""}</strong> <span class="muted">${dataCh(x.eliminato)}</span></summary><p class="muted">Acquisto: ${dataCh(x.acquisto)}. La scheda resta 10 anni.</p>${storia(x)}</details>`)}</section>` : ""}`, errore ? 400 : 200, { stile: STILE });
+}
+
+const avvisoCambio = (cambio) => cambio.daFare
+  ? html`<div class="errore"><p>Il ${dataCh(cambio.data)} è cambiato il materiale G+S. <a href="/gestione/magazzino/cambio">Registra le nuove quantità</a></p></div>`
+  : html`<p>Prossimo cambio del materiale G+S: <strong>${dataCh(cambio.data)}</strong>. <a href="/gestione/magazzino/cambio">Registra il cambio</a></p>`;
+
+// il cambio del materiale G+S: le nuove quantità di tutti gli articoli in una volta sola
+async function paginaCambio(c, { scritte = {}, errore = "" } = {}) {
+  const { voci, fuori, cambio } = await c.env.NOLEGGIO.magazzino();
+  const tabella = (elenco) => html`<div class="scorre inventario cambio" tabindex="0" role="region" aria-label="Quantità G+S"><table>
+      <thead><tr><th scope="col">Articolo</th><th scope="col">Finora</th><th scope="col">Adesso</th></tr></thead>
+      <tbody>${elenco.map((v) => html`<tr><th scope="row">${v.nome}</th><td>${v.gs}</td><td><input type="number" name="q ${v.chiave}" required min="0" max="999" inputmode="numeric" value="${scritte[v.chiave] ?? v.gs}" aria-label="Pezzi G+S adesso: ${v.nome}"></td></tr>`)}</tbody></table></div>`;
+  const con = voci.filter((v) => v.gs), senza = voci.filter((v) => !v.gs);
+  return pagina(c, "Cambio del materiale G+S", html`
+    <h1>Cambio del materiale G+S</h1>
+    <p class="lead">${cambio.daFare ? `Cambio del ${dataCh(cambio.data)}.` : `Prossimo cambio: ${dataCh(cambio.data)}. Registralo quando il materiale nuovo è in magazzino.`} Scrivi quanti pezzi G+S ci sono adesso: valgono subito.</p>
+    ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
+    <form method="post" action="/gestione/magazzino/cambio" class="a-passi">
+      ${con.length ? html`<section class="piena"><h2>Materiale G+S</h2>${tabella(con)}</section>` : ""}
+      ${senza.length ? html`<section class="piena"><details${con.length && !senza.some((v) => scritte[v.chiave]) ? "" : crudo(" open")}><summary>Altri articoli, finora senza pezzi G+S</summary>${tabella(senza)}</details></section>` : ""}
+      <section class="piena">${fuori.length ? html`<p>Tornano utilizzabili i pezzi G+S fuori uso: ${fuori.map((x) => `${x.nome} (${x.pezzi})`).join(", ")}.</p>` : ""}<p class="muted">Il materiale nostro non cambia.</p><button class="primario">Registra il cambio</button></section>
+    </form>`, errore ? 400 : 200, { stile: STILE });
+}
+
+async function registraCambio(c) {
+  const f = await modulo(c), nuove = Object.fromEntries([...f.keys()].filter((k) => k.startsWith("q ")).map((k) => [k.slice(2), numero(f.get(k))]));
+  const r = await c.env.NOLEGGIO.cambioGs(nuove, c.io.nome);
+  return r.errore ? paginaCambio(c, { scritte: Object.fromEntries(Object.entries(nuove).filter(([, n]) => n >= 0)), errore: r.errore }) : vai("/gestione/magazzino?ok=cambio_gs");
 }
 
 function moduloNuovo(voci, d, errore) {

@@ -218,6 +218,18 @@ async function calcolaLiberi(env, dal, al, tipo) {
 // ------------------------------------------------------------------ magazzino: materiale nostro (lotti) e G+S fuori uso
 
 const nomePezzo = (inv, chiave) => { const [id, taglia] = chiave.split(":"); return `${inv[id] ? inv[id].nome : id}${taglia ? `, ${taglia}` : ""}`; };
+// il materiale G+S viene sostituito il 1° giugno e il 1° dicembre, di solito con quantità diverse. Il cambio si registra nell'area riservata
+// (cambioGs), anche fino a 30 giorni prima della data; quello di dicembre 2026 è già nelle quantità inserite allora
+const CAMBI_GS = ["06-01", "12-01"], PRIMO_CAMBIO = "2027-06-01", ANTICIPO_CAMBIO = 30;
+// registrato: giorno dell'ultimo cambio registrato, o "". data: il cambio ancora da registrare (daFare) o il prossimo
+function statoCambio(registrato, giorno) {
+  const anno = Number(giorno.slice(0, 4)), fatto = (d) => d < PRIMO_CAMBIO || registrato >= piuGiorni(d, -ANTICIPO_CAMBIO);
+  const date = [anno - 1, anno, anno + 1].flatMap((a) => CAMBI_GS.map((x) => `${a}-${x}`));
+  const ultimo = date.findLast((d) => d <= giorno);
+  return fatto(ultimo) ? { data: date.find((d) => d > giorno && !fatto(d)), daFare: false } : { data: ultimo, daFare: true };
+}
+const cambioGs = async (env) => statoCambio((await env.DB.prepare("SELECT MAX(quando) AS q FROM magazzino_storia WHERE lotto IS NULL AND chiave = ''").first()).q?.slice(0, 10) || "", oggi());
+
 const intero = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
 const dataBuona = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && piuGiorni(s, 0) === s;
 
@@ -603,8 +615,10 @@ export class Gestione extends WorkerEntrypoint {
       this.env.DB.prepare(`SELECT * FROM richieste WHERE stato IN (${stati.map(() => "?").join(",")}) ORDER BY ${ordine} LIMIT 200`).bind(...stati),
       this.env.DB.prepare("SELECT stato, COUNT(*) AS n FROM richieste GROUP BY stato"),
     ]);
+    // cambio: la richiesta arriva al cambio del materiale G+S, dopo il quale le quantità possono variare
+    const { data } = await cambioGs(this.env);
     return {
-      richieste: richieste.results.map(({ pezzi, ...r }) => ({ ...r, righe: JSON.parse(r.righe) })),
+      richieste: richieste.results.map(({ pezzi, ...r }) => ({ ...r, righe: JSON.parse(r.righe), cambio: CON_GS.includes(r.tipo) && r.al >= data ? data : "" })),
       conti: Object.fromEntries(conti.results.map((c) => [c.stato, c.n])),
     };
   }
@@ -652,7 +666,7 @@ export class Gestione extends WorkerEntrypoint {
   async liberi(dal, al, gestore = false, tipo = "noleggio") {
     const periodo = controllaDate(dal, al, gestore);
     if (periodo.errore) return { errore: erroreDate(periodo.errore, gestore) };
-    const { inv, disp } = await calcolaLiberi(this.env, dal, al, tipo), gruppi = new Map();
+    const [{ inv, disp }, { data }] = await Promise.all([calcolaLiberi(this.env, dal, al, tipo), cambioGs(this.env)]), gruppi = new Map();
     for (const a of Object.values(inv)) {
       const voci = (a.taglie ? Object.keys(a.taglie) : [null]).map((taglia) => {
         const chiave = taglia === null ? a.id : `${a.id}:${taglia}`, [tutti, liberi] = disp[chiave];
@@ -660,7 +674,7 @@ export class Gestione extends WorkerEntrypoint {
       }).filter((v) => v.tutti);
       if (voci.length) gruppi.set(a.gruppo, [...(gruppi.get(a.gruppo) || []), { nome: a.nome, prezzo: Number(a.prezzo) || 0, voci }]);
     }
-    return { giorni: periodo.giorni, gruppi: [...gruppi], soloNostro: !CON_GS.includes(tipo) };
+    return { giorni: periodo.giorni, gruppi: [...gruppi], soloNostro: !CON_GS.includes(tipo), cambio: CON_GS.includes(tipo) && al >= data ? data : "" };
   }
 
   // richiesta dall'area riservata. d: { tipo, attivita, dal, al, nome, email, telefono, note, righe: [{chiave, quantita}], persona };
@@ -734,7 +748,7 @@ export class Gestione extends WorkerEntrypoint {
           fuori: somma(chiave, "fuori") + Math.min(a.gs[chiave], rotti.find((x) => x.chiave === chiave)?.pezzi || 0), tutti: tot[chiave] })) }]);
     }
     return {
-      gruppi: [...gruppi], troppi: troppiPrenotati(inv, massimo),
+      gruppi: [...gruppi], troppi: troppiPrenotati(inv, massimo), cambio: await cambioGs(env),
       scaduti: lotti.map(conScadenze).filter((x) => x.scade && x.scade <= oggi() && x.pezzi > x.fuori).map((x) => ({ id: x.id, nome: x.nome, articolo: nomePezzo(inv, x.chiave) })),
     };
   }
@@ -756,7 +770,8 @@ export class Gestione extends WorkerEntrypoint {
   // quanto materiale nostro ha il controllo o la sostituzione scaduti da almeno `giorni` giorni
   async daControllare(giorni = 0) {
     const limite = piuGiorni(oggi(), -giorni), { results } = await this.env.DB.prepare("SELECT * FROM lotti WHERE eliminato IS NULL AND pezzi > fuori").all();
-    return results.map(conScadenze).filter((x) => x.scade && x.scade <= limite).length;
+    const cambio = await cambioGs(this.env);
+    return results.map(conScadenze).filter((x) => x.scade && x.scade <= limite).length + (cambio.daFare && cambio.data <= limite ? 1 : 0);
   }
 
   async magazzino() {
@@ -770,7 +785,7 @@ export class Gestione extends WorkerEntrypoint {
       voci: ordine.map((chiave) => { const a = inv[chiave.split(":")[0]]; return { chiave, nome: nomePezzo(inv, chiave), gruppo: a.gruppo, gs: a.gs[chiave] }; }),
       lotti: completi.filter((x) => !x.eliminato), scartati: completi.filter((x) => x.eliminato).sort((a, b) => b.eliminato.localeCompare(a.eliminato)),
       fuori: fuori.map((x) => ({ ...x, nome: nomePezzo(inv, x.chiave) })).sort((a, b) => posto(a) - posto(b)),
-      storiaGs: (per.get(null) || []).slice(0, 30).map((x) => ({ ...x, nome: x.chiave && x.chiave !== "regola" ? nomePezzo(inv, x.chiave) : "" })), cambio: (per.get(null) || []).find((x) => !x.chiave)?.quando || null,
+      storiaGs: (per.get(null) || []).slice(0, 30).map((x) => ({ ...x, nome: x.chiave && x.chiave !== "regola" ? nomePezzo(inv, x.chiave) : "" })), ultimoCambio: (per.get(null) || []).find((x) => !x.chiave)?.quando || null, cambio: await cambioGs(env),
     };
   }
 
@@ -854,8 +869,15 @@ export class Gestione extends WorkerEntrypoint {
   }
 
   // il materiale G+S è stato sostituito: niente è più fuori uso
-  async cambioGs(chi) {
-    await this.env.DB.batch([this.env.DB.prepare("DELETE FROM gs_fuori"), scriviStoria(this.env, null, "", chi, "Cambio del materiale G+S")]);
+  // cambio del materiale G+S. nuove: { chiave: pezzi G+S } di tutti gli articoli; i pezzi fuori uso tornano utilizzabili
+  async cambioGs(nuove, chi) {
+    const { env } = this, inv = await inventario(env), gs = Object.assign({}, ...Object.values(inv).map((a) => a.gs));
+    if (Object.keys(gs).some((k) => !intero(nuove[k], 0, 999))) return { errore: "Scrivi quanti pezzi G+S ci sono per ogni articolo, da 0 a 999." };
+    const diversi = Object.keys(gs).filter((k) => nuove[k] !== gs[k]);
+    await env.DB.batch([
+      ...diversi.map((k) => scriviQuantita(env, k, nuove[k], chi)), env.DB.prepare("DELETE FROM gs_fuori"),
+      scriviStoria(env, null, "", chi, `Cambio del materiale G+S: ${diversi.map((k) => `${nomePezzo(inv, k)} da ${gs[k]} a ${nuove[k]}`).join("; ") || "stesse quantità"}`),
+    ]);
     return {};
   }
 
