@@ -104,10 +104,10 @@ const TESTI = {
     oggetto: { ricevuto: "Annuncio ricevuto", pubblicato: "Il tuo annuncio è online", rifiutato: "Annuncio non pubblicato" },
     saluto: (n) => `Ciao ${n},`,
     ricevuto: (t) => `abbiamo ricevuto il tuo annuncio «${t}» per il mercatino. Lo controlliamo e ti scriviamo quando è online.`,
-    pubblicato: (t, pagina, link) => `il tuo annuncio «${t}» è pubblicato. Tra un paio di minuti lo trovi qui:\n${pagina}\n\nQuando l’oggetto è venduto, trovato o regalato, toglilo con questo link personale:\n${link}`,
+    pubblicato: (t, pagina, link) => `il tuo annuncio «${t}» è pubblicato. Tra pochi minuti lo trovi qui:\n${pagina}\n\nQuando l’oggetto è venduto, trovato o regalato, toglilo con questo link personale:\n${link}`,
     rifiutato: (t) => `non abbiamo pubblicato il tuo annuncio «${t}».`,
     motivo: "Motivo", errore: "Non hai mandato tu questo annuncio? Rispondi a questa e-mail.", firma: "CAS Ticino, mercatino",
-    pagina: { titolo: "Togli l’annuncio", domanda: (t) => `Togliere dal sito l’annuncio «${t}»? Non si può annullare.`, si: "Sì, togli l’annuncio", fatto: "L’annuncio è tolto: sparisce dal sito in uno o due minuti.", scaduto: "Questo link non vale più: l’annuncio è già stato tolto o è scaduto.", torna: "Torna al sito", riprova: "Non ci siamo riusciti: riprova tra qualche minuto." },
+    pagina: { titolo: "Togli l’annuncio", domanda: (t) => `Togliere dal sito l’annuncio «${t}»? Non si può annullare.`, si: "Sì, togli l’annuncio", fatto: "L’annuncio è tolto: sparisce dal sito in pochi minuti.", scaduto: "Questo link non vale più: l’annuncio è già stato tolto o è scaduto.", torna: "Torna al sito", riprova: "Non ci siamo riusciti: riprova tra qualche minuto." },
   },
   de: {
     oggetto: { ricevuto: "Inserat erhalten", pubblicato: "Ihr Inserat ist online", rifiutato: "Inserat nicht veröffentlicht" },
@@ -116,7 +116,7 @@ const TESTI = {
     pubblicato: (t, pagina, link) => `Ihr Inserat «${t}» ist veröffentlicht. In ein paar Minuten finden Sie es hier:\n${pagina}\n\nIst der Gegenstand verkauft, gefunden oder verschenkt, entfernen Sie das Inserat mit diesem persönlichen Link:\n${link}`,
     rifiutato: (t) => `Wir haben Ihr Inserat «${t}» nicht veröffentlicht.`,
     motivo: "Grund", errore: "Haben Sie dieses Inserat nicht gesendet? Antworten Sie auf diese E-Mail.", firma: "SAC-Sektion Ticino, Marktplatz",
-    pagina: { titolo: "Inserat entfernen", domanda: (t) => `Das Inserat «${t}» von der Website entfernen? Das lässt sich nicht rückgängig machen.`, si: "Ja, Inserat entfernen", fatto: "Das Inserat ist entfernt: Es verschwindet in ein bis zwei Minuten von der Website.", scaduto: "Dieser Link ist nicht mehr gültig: Das Inserat wurde bereits entfernt oder ist abgelaufen.", torna: "Zurück zur Website", riprova: "Das hat nicht geklappt: Versuchen Sie es in ein paar Minuten nochmals." },
+    pagina: { titolo: "Inserat entfernen", domanda: (t) => `Das Inserat «${t}» von der Website entfernen? Das lässt sich nicht rückgängig machen.`, si: "Ja, Inserat entfernen", fatto: "Das Inserat ist entfernt: Es verschwindet in wenigen Minuten von der Website.", scaduto: "Dieser Link ist nicht mehr gültig: Das Inserat wurde bereits entfernt oder ist abgelaufen.", torna: "Zurück zur Website", riprova: "Das hat nicht geklappt: Versuchen Sie es in ein paar Minuten nochmals." },
   },
   fr: {
     oggetto: { ricevuto: "Annonce reçue", pubblicato: "Votre annonce est en ligne", rifiutato: "Annonce non publiée" },
@@ -125,7 +125,7 @@ const TESTI = {
     pubblicato: (t, pagina, link) => `votre annonce « ${t} » est publiée. Dans quelques minutes, vous la trouverez ici :\n${pagina}\n\nQuand l’objet est vendu, trouvé ou donné, retirez-la avec ce lien personnel :\n${link}`,
     rifiutato: (t) => `nous n’avons pas publié votre annonce « ${t} ».`,
     motivo: "Motif", errore: "Vous n’avez pas envoyé cette annonce ? Répondez à cet e-mail.", firma: "CAS Ticino, petites annonces",
-    pagina: { titolo: "Retirer l’annonce", domanda: (t) => `Retirer l’annonce « ${t} » du site ? Cette action est définitive.`, si: "Oui, retirer l’annonce", fatto: "L’annonce est retirée : elle disparaît du site dans une ou deux minutes.", scaduto: "Ce lien n’est plus valable : l’annonce a déjà été retirée ou a expiré.", torna: "Retour au site", riprova: "Cela n’a pas fonctionné : réessayez dans quelques minutes." },
+    pagina: { titolo: "Retirer l’annonce", domanda: (t) => `Retirer l’annonce « ${t} » du site ? Cette action est définitive.`, si: "Oui, retirer l’annonce", fatto: "L’annonce est retirée : elle disparaît du site dans quelques minutes.", scaduto: "Ce lien n’est plus valable : l’annonce a déjà été retirée ou a expiré.", torna: "Retour au site", riprova: "Cela n’a pas fonctionné : réessayez dans quelques minutes." },
   },
   en: {
     oggetto: { ricevuto: "Listing received", pubblicato: "Your listing is online", rifiutato: "Listing not published" },
@@ -134,7 +134,7 @@ const TESTI = {
     pubblicato: (t, pagina, link) => `your listing “${t}” has been published. In a few minutes you will find it here:\n${pagina}\n\nOnce the item is sold, found or given away, remove the listing with this personal link:\n${link}`,
     rifiutato: (t) => `we have not published your listing “${t}”.`,
     motivo: "Reason", errore: "Didn’t send this listing? Reply to this e-mail.", firma: "SAC Ticino Section, gear market",
-    pagina: { titolo: "Remove the listing", domanda: (t) => `Remove the listing “${t}” from the website? This cannot be undone.`, si: "Yes, remove the listing", fatto: "The listing has been removed: it will disappear from the website in a minute or two.", scaduto: "This link is no longer valid: the listing has already been removed or has expired.", torna: "Back to the website", riprova: "That didn’t work: please try again in a few minutes." },
+    pagina: { titolo: "Remove the listing", domanda: (t) => `Remove the listing “${t}” from the website? This cannot be undone.`, si: "Yes, remove the listing", fatto: "The listing has been removed: it will disappear from the website in a few minutes.", scaduto: "This link is no longer valid: the listing has already been removed or has expired.", torna: "Back to the website", riprova: "That didn’t work: please try again in a few minutes." },
   },
 };
 

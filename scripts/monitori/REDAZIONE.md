@@ -1,7 +1,7 @@
 # Redazione del sito
 
 Si entra dall’area riservata, menu **Redazione**: serve il ruolo *Redattore*, che si dà in *Accesso e ruoli*.
-Chi ha questo ruolo rientra con un nuovo codice ogni 7 giorni. Dopo «Pubblica» la modifica è online in uno o due minuti.
+Chi ha questo ruolo rientra con un nuovo codice ogni 7 giorni. Dopo «Pubblica» la modifica è online in pochi minuti.
 
 ## News
 

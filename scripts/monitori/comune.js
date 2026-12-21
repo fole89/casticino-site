@@ -42,10 +42,11 @@ const FATTO = {
   corso_aggiunto: "Corso aggiunto.", corso_concluso: "Corso concluso.", corso_salvato: "Salvato.", corso_tolto: "Corso eliminato.", corso_inserito: "Corso inserito.",
   corso_approva: "Richiesta approvata: ora è in «Da iscrivere».", corso_iscrivi: "Iscrizione fatta: ora è in «Iscritti e in corso».", corso_iscrivi_finito: "Iscrizione fatta: ora è in «Finiti, da concludere».",
   corso_rifiuta: "Richiesta non accolta.", corso_annulla: "Iscrizione annullata.", corso_concludi: "Corso concluso: ora è in «Tutti i corsi».", corso_correggi: "Dati del corso corretti.",
-  annuncio_approvato: "Annuncio approvato: ora è in «Sul sito» e sarà online in uno o due minuti. Abbiamo avvisato chi l’ha mandato.",
-  annuncio_aggiunto: "Annuncio aggiunto: ora è in «Sul sito» e sarà online in uno o due minuti.", annuncio_modificato: "Annuncio modificato: la nuova versione è online in uno o due minuti.",
-  annuncio_programmato: "Annuncio salvato: va online alla data di pubblicazione.", annuncio_chiuso: "Annuncio salvato: è concluso o scaduto, quindi sul sito non si vede.", annuncio_tolto: "Annuncio eliminato: sparisce dal sito in uno o due minuti.",
-  pubblicata: "Pubblicato: è sul sito in uno o due minuti.", rifiutato: "Annuncio rifiutato: abbiamo avvisato chi l’ha mandato.", tolta_dal_sito: "Tolto: sparisce dal sito in uno o due minuti.",
+  annuncio_approvato: "Annuncio approvato: ora è in «Sul sito» e sarà online in pochi minuti. Abbiamo avvisato chi l’ha mandato.",
+  annuncio_aggiunto: "Annuncio aggiunto: ora è in «Sul sito» e sarà online in pochi minuti.", annuncio_modificato: "Annuncio modificato: la nuova versione è online in pochi minuti.",
+  annuncio_programmato: "Annuncio salvato: va online alla data di pubblicazione.", annuncio_chiuso: "Annuncio salvato: è concluso o scaduto, quindi sul sito non si vede.", annuncio_tolto: "Annuncio eliminato: sparisce dal sito in pochi minuti.",
+  news_aggiunta: "News pubblicata: è sul sito in pochi minuti.", news_modificata: "News modificata: la nuova versione è online in pochi minuti.", news_tolta: "News eliminata: sparisce dal sito in pochi minuti.",
+  pubblicata: "Pubblicato: è sul sito in pochi minuti.", rifiutato: "Annuncio rifiutato: abbiamo avvisato chi l’ha mandato.", tolta_dal_sito: "Tolto: sparisce dal sito in pochi minuti.",
 };
 
 // errore da mostrare a chi usa la pagina

@@ -46,12 +46,13 @@ const RACCOLTE = {
     percorso: perNome("data/news"), nuova: "Nuova news", modifica: "Modifica news", rientro: 1,
     cosa: ["Nuova news", "Modificata news", "Eliminata news"], nome: (d) => d.title, elimina: () => "Eliminare la news dal sito? Non si può annullare.",
     elenco: elencoNews, vuota: () => ({ date: adesso() }), campi: campiNews, bozza: bozzaNews, controlla: controllaNews, carica: caricaNews, anteprima: true,
+    fatto: (d, nuova) => nuova ? "news_aggiunta" : "news_modificata", tolto: "news_tolta",
   },
   mercatino: {
     percorso: perNome("data/mercatino"), nuova: "Nuovo annuncio", modifica: "Modifica annuncio", rientro: 1,
     cosa: ["Nuovo annuncio", "Modificato annuncio", "Eliminato annuncio"], nome: (d) => d.title, elimina: () => "Eliminare l’annuncio e le sue foto? Non si può annullare.",
     elenco: elencoMercatino, vuota: () => ({ tipo: "Vendo", date: oggi() }), campi: campiAnnuncio, bozza: bozzaAnnuncio, controlla: controllaAnnuncio, carica: caricaAnnuncio,
-    fatto: fattoAnnuncio, tolto: "annuncio_tolto",
+    fatto: (d, nuovo) => fattoAnnuncio(d, nuovo ? "annuncio_aggiunto" : "annuncio_modificato"), tolto: "annuncio_tolto",
   },
   avvisi: {
     percorso: (voce) => voce === "sito" ? "data/avviso.json" : Object.hasOwn(CAPANNE, voce) ? `data/avvisi-capanne/${voce}.json` : null,
@@ -162,7 +163,7 @@ async function scheda(c, sezione, r, voce, percorso) {
     const perche = e instanceof Cambiato ? "Qualcun altro l’ha modificato mentre scrivevi. Qui sotto c’è la tua versione: se premi «Pubblica» sostituisce la sua." : e.message;
     return mostra(c, sezione, r, voce, d, sha, `${perche}${persi ? " Foto e PDF nuovi vanno scelti di nuovo." : ""}`, e.stato);
   }
-  return vai(`${dove(sezione)}?ok=${r.fatto ? r.fatto(d, voce === "nuova" ? "annuncio_aggiunto" : "annuncio_modificato") : "pubblicata"}`);
+  return vai(`${dove(sezione)}?ok=${r.fatto ? r.fatto(d, voce === "nuova") : "pubblicata"}`);
 }
 
 const scrivi = (r, d) => `${JSON.stringify(d, null, r.rientro)}\n`;
@@ -672,7 +673,7 @@ async function elencoPersone(c) {
   const quante = (n) => n === 1 ? "1 persona" : `${n} persone`;
   return pagina(c, "Persone sul sito", html`
     <h1>Persone sul sito</h1>
-    <p class="lead">Nomi, ruoli e foto delle pagine Comitato, Organizzazione e Capigita, e i contatti dei guardiani delle capanne. Ogni modifica è sul sito in un paio di minuti; i ruoli si traducono da soli.</p>
+    <p class="lead">Nomi, ruoli e foto delle pagine Comitato, Organizzazione e Capigita, e i contatti dei guardiani delle capanne. Ogni modifica è sul sito in pochi minuti; i ruoli si traducono da soli.</p>
     <section><h2>La sezione</h2>
       <ul class="elenco">${chiavi.map((k, i) => html`
         <li><a href="/gestione/persone-sito/${k}">${GRUPPI[k]}</a> <span class="muted">${file[i] ? quante(file[i].dati.persone.length) : "manca il file"}</span></li>`)}</ul>
