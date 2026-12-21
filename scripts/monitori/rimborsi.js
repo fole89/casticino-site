@@ -414,14 +414,14 @@ async function cambia(c, id) {
   } else {
     if (contributo > x.contributo) throw new Errore(`Il comitato ha approvato ${franchi(x.contributo)}: non si può versare di più.`);
     if (!(await versaRimborso(c, x, contributo))) throw new Errore("La domanda è cambiata nel frattempo: ricarica la pagina.", 409);
-    return vai("/gestione/rimborsi?ok=rimborso");
+    return vai("/gestione/rimborsi?ok=rimborso_versa");
   }
   if (!(await passa(c, "rimborsi", x, fatto, nuovi, condizione))) throw new Errore("La domanda o il budget sono cambiati nel frattempo: ricarica la pagina.", 409);
   c.ctx.waitUntil(mailA(c, "rimborsi", x.email, x.nome, `Rimborso formazione: domanda n. ${id} ${oggetto}`,
     `Ciao ${x.nome},\n\n${frase}\n\nLe tue domande: ${c.url.origin}/rimborsi\n\nCAS Ticino`, c.io.email));
   if (azione === "convalida") await avvisaResponsabili(c, `Rimborso formazione: domanda n. ${id} da versare`,
     `${c.io.nome} ha verificato la domanda n. ${id} di ${x.nome} per «${x.corso}»: da versare ${franchi(x.contributo)}.`, ["cassiere"]);
-  return vai("/gestione/rimborsi?ok=rimborso");
+  return vai(`/gestione/rimborsi?ok=rimborso_${azione}`);
 }
 
 // da_versare → versata, con l'e-mail al capogita; anche dalla pagina dei pagamenti (pagamenti.js). false: è già cambiata
