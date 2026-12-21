@@ -270,11 +270,16 @@ export async function azzera(env) {
     { dal: g(-20), al: g(-19), stato: "riconsegnata", tipo: "gita", attivita: "Pizzo Tambò", persona: 1, ...chi(1), telefono: "", righe: [["set-arva", 5]] },
   ].map((r) => ({ ...r, righe: r.righe.map(([chiave, quantita]) => ({ chiave, quantita })) })), {
     // magazzino: ramponi in parte G+S e in parte nostri, un controllo scaduto, uno in arrivo, una corda G+S rotta
+    regola: true,
     quantita: { ramponi: 12, "corda-50": 10, "kit-ferrata": 0 },
     lotti: [
       { chiave: "ramponi", nome: "Petzl Vasak", pezzi: 8, acquisto: g(-800), ogni: 12, controllo: g(-120), sostituire: "" },
       { chiave: "corda-50", nome: "Corda rossa n. 1", pezzi: 1, acquisto: g(-900), ogni: 12, controllo: g(-385), sostituire: g(1500) },
       { chiave: "corda-50", nome: "Corda blu n. 2", pezzi: 1, acquisto: g(-345), ogni: 12, controllo: "", sostituire: g(2900) },
+      { chiave: "casco", nome: "Petzl Boreo", pezzi: 12, acquisto: g(-420), ogni: 12, controllo: g(-50), sostituire: g(3200) },
+      { chiave: "pelli", nome: "", pezzi: 1, acquisto: g(-420), ogni: 0, controllo: "", sostituire: "" },
+      { chiave: "imbracatura:M", nome: "", pezzi: 6, acquisto: g(-420), ogni: 12, controllo: g(-50), sostituire: g(3200) },
+      ...["arva", "sonda", "pala"].map((chiave) => ({ chiave, nome: "", pezzi: 10, acquisto: g(-700), ogni: 12, controllo: g(-40), sostituire: "" })),
       { chiave: "kit-ferrata", nome: "Petzl Scorpio", pezzi: 10, acquisto: g(-500), ogni: 12, controllo: g(-60), sostituire: g(2500) },
     ],
     fuori: [["corda-50", 1, "Calza danneggiata durante una gita"]],

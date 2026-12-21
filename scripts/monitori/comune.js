@@ -15,7 +15,7 @@ export const COSA_FANNO = {
 
 // messaggi dopo un'azione riuscita (?ok=…): testi fissi, mai presi dall'indirizzo
 const FATTO = {
-  inserita: "Richiesta inserita e confermata.", quantita: "Salvato: vale da subito.", magazzino: "Magazzino aggiornato: vale da subito.", cambio_gs: "Cambio segnato: tutto il materiale G+S è di nuovo utilizzabile.",
+  inserita: "Richiesta inserita e confermata.", quantita: "Salvato: vale da subito.", regola_accesa: "Regola accesa: il materiale G+S è solo per le gite OG e i corsi.", regola_spenta: "Regola spenta: il materiale G+S è di nuovo per tutti.", magazzino: "Magazzino aggiornato: vale da subito.", cambio_gs: "Cambio segnato: tutto il materiale G+S è di nuovo utilizzabile.",
   materiale_chiesto: "Richiesta inviata: ti scriviamo appena è confermata.", materiale_ritirato: "Richiesta ritirata.",
   aggiunta: "Persona aggiunta.", approvata: "Accesso dato: abbiamo avvisato la persona per e-mail.", scartata: "Richiesta eliminata.", salvata: "Modifiche salvate.", eliminata: "Persona eliminata.",
   caricato: "Documento caricato.", modificato: "Documento aggiornato.", tolto: "Documento eliminato.",
@@ -333,8 +333,8 @@ export const personali = (io, imp = {}) => PERSONALI.filter(([via]) =>
 // la gestione per temi; un tema con `unica` ha una pagina sola e nel menu porta subito lì
 const GESTIONE = [
   { tema: "Materiale", voci: [
-    ["/gestione/noleggio", "Noleggio", "Richieste dei soci e per le gite, calendario, quantità e prezzi.", "materiale", "noleggio", ["Richiesta di materiale da confermare", "Richieste di materiale da confermare"]],
-    ["/gestione/magazzino", "Magazzino", "Materiale nostro da controllare e pezzi fuori uso, nostri e G+S.", "materiale", "magazzino", ["Materiale da controllare o sostituire", "Materiali da controllare o sostituire"]],
+    ["/gestione/noleggio", "Noleggio", "Richieste dei soci e per le gite, da confermare e seguire, con il calendario.", "materiale", "noleggio", ["Richiesta di materiale da confermare", "Richieste di materiale da confermare"]],
+    ["/gestione/magazzino", "Magazzino", "Quantità e prezzi di tutto il materiale, controlli e pezzi fuori uso.", "materiale", "magazzino", ["Materiale da controllare o sostituire", "Materiali da controllare o sostituire"]],
     ["/gestione/materiale", "Comande", "Accetta le comande, conferma i pagamenti e prepara gli ordini.", "materiale", "materiale", ["Comanda di materiale da elaborare", "Comande di materiale da elaborare"]],
     ["/gestione/mercatino", "Mercatino", "Approva gli annunci ricevuti e gestisci quelli sul sito.", "materiale", "mercatino", ["Annuncio del mercatino da approvare", "Annunci del mercatino da approvare"]],
   ] },
@@ -593,12 +593,6 @@ main>form.a-passi{max-width:none;gap:0;justify-items:stretch}
 .pezzo>.liberi{grid-row:2;text-align:left}
 .pezzo>select{grid-column:2;grid-row:1/3}
 }
-.elenco.magazzino li{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-end;gap:8px 14px;padding:12px 0}
-.elenco.magazzino li>span{flex:1 1 180px;align-self:center;font-weight:550}
-.elenco.magazzino label{flex:none;width:96px;gap:4px;font-size:13px}
-.magazzino input{width:96px;text-align:center}
-.elenco.magazzino .taglie{flex:1 1 100%}
-.elenco.magazzino .taglie label,.magazzino .taglie input{width:100%}
 /* calendario */
 .mese{display:flex;align-items:center;gap:12px;margin-bottom:20px}
 .mese h2{flex:0 1 8.5em;font-size:clamp(20px,2.4vw,28px);margin:0;text-align:center}

@@ -37,12 +37,15 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Noleggio materiale** (`/materiale-gite`): il capogita sceglie le date, vede il materiale libero e manda la richiesta;
   la può ritirare finché il materiale non è uscito.
 - **Gestione noleggio** (`/gestione/noleggio`, stesso ruolo *Materiale*): le richieste dei soci dal sito e quelle dei capigita,
-  l’inserimento a mano, il calendario, i pezzi G+S e i prezzi. I dati stanno nel servizio del noleggio, come funziona è nel `LEGGIMI.md` di `scripts/noleggio`, che va pubblicato prima di questo.
-- **Magazzino** (`/gestione/magazzino`, `magazzino.js`, stesso ruolo *Materiale*): il materiale nostro, un acquisto alla volta (una corda o 8 ramponi uguali), con
-  data d’acquisto, controlli (di base ogni anno) e, se c’è, data di sostituzione; il materiale G+S, sostituito ogni sei mesi, senza controlli: si segnano solo i pezzi
-  rotti, fuori uso fino a «Cambio del materiale G+S fatto». Lo stesso articolo può avere pezzi G+S e nostri. I pezzi fuori uso escono subito dalla disponibilità; un controllo
-  scaduto invece non toglie niente da solo: compare in «Da fare» e, se i promemoria sono accesi, nell’e-mail del lunedì. Aggiungendo materiale nostro si dice se era già contato
-  tra i pezzi G+S (allora si toglie da lì) o se è in più. I dati stanno nel servizio del noleggio.
+  l’inserimento a mano e il calendario. Nei moduli la tipologia si sceglie con le date, perché decide quale materiale si vede. I dati stanno nel servizio del noleggio, come funziona è nel `LEGGIMI.md` di `scripts/noleggio`, che va pubblicato prima di questo.
+- **Magazzino** (`/gestione/magazzino`, `magazzino.js`, stesso ruolo *Materiale*), due pagine. I dati stanno nel servizio del noleggio.
+  - *Quantità e prezzi*: per ogni articolo i pezzi G+S e il prezzo (si scrivono qui), i nostri, quelli fuori uso, gli utilizzabili e i prenotati.
+  - *Controlli e guasti*: il materiale nostro, un acquisto alla volta (una corda o 8 ramponi uguali), con data d’acquisto, controlli (di base ogni anno) e, se c’è, data di
+    sostituzione; il materiale G+S, sostituito ogni sei mesi, senza controlli: si segnano solo i pezzi rotti, fuori uso fino a «Cambio del materiale G+S fatto». Lo stesso articolo
+    può avere pezzi G+S e nostri. I pezzi fuori uso escono subito dalla disponibilità; un controllo scaduto non toglie niente da solo: compare in «Da fare» e, se i promemoria sono
+    accesi, nell’e-mail del lunedì. Aggiungendo materiale nostro si dice se era già contato tra i pezzi G+S (allora si toglie da lì) o se è in più.
+  - *Regola G+S*: accesa, il materiale G+S va solo alle gite e ai corsi dei giovani (OG) e ai corsi; gite sezionali e noleggi privati vedono solo i pezzi nostri. Si accende con un
+    pulsante, dopo aver messo in elenco il materiale nostro: prima è tutto contato come G+S e ai privati non resterebbe niente.
 - **Formazione** (`/formazione`, `formazione.js`): il capogita chiede l’iscrizione a un corso, aggiunge quelli già fatti (anche senza attestato) e
   vede quando deve aggiornarsi. «Chiedi il rimborso» apre la domanda al fondo con i dati del corso già scritti.
 - **Gestione corsi** (`/gestione/formazione`, solo con il ruolo *Formazione*, che riceve un’e-mail per ogni richiesta):

@@ -7,12 +7,15 @@ gestisce nell’area riservata. I dati personali stanno solo lì, mai nel reposi
 
 ## Come funziona
 
-- **Quantità e prezzi**: si cambiano nell’area riservata, *Noleggio › Quantità e prezzi* (per esempio al cambio di stagione), e valgono subito. Con 0
+- **Quantità e prezzi**: si cambiano nell’area riservata, *Magazzino › Quantità e prezzi* (per esempio al cambio di stagione), e valgono subito. Con 0
   l’articolo non si può chiedere e non compare. Stanno nelle tabelle `quantita` e `prezzi` e valgono al posto di quelli del file
   qui sotto. Le richieste già arrivate tengono il loro totale.
 - **G+S, nostro, fuori uso**: i numeri di *Quantità e prezzi* sono i pezzi G+S (tabella `quantita`; all’inizio tutto è contato lì). Il materiale nostro
   sta nella tabella `lotti` e i pezzi G+S rotti in `gs_fuori`, gestiti in *Magazzino* nell’area riservata. Si possono noleggiare G+S + nostri − fuori uso
   (`inventario()`). Chi ha segnato cosa resta in `magazzino_storia`: 24 mesi per il G+S, per il materiale nostro fino a 10 anni dopo lo scarto.
+- **Regola G+S** (tabella `regole`, `gs_solo_og`): accesa in *Magazzino*, i pezzi G+S vanno solo a `CON_GS` (giovani e corsi); le altre richieste, comprese tutte quelle dal
+  sito, usano solo i pezzi nostri. Giovani e corsi prendono prima i G+S e poi i nostri: per gli altri è libero il minimo tra i nostri non ancora presi da loro e il totale non
+  ancora preso da nessuno (`calcolaLiberi()`, `sovraccarichi()`). Chi dà il materiale lo legge nella scheda della richiesta.
 - **Inventario**: `data/noleggio-inventario.json`. Ci sono gli articoli, le quantità di partenza, le taglie (solo imbracature e pedule),
   i set e i prezzi. I gruppi con `"solo_gite": true` (le corde) li vedono solo i capigita nell’area riservata. Lo leggono la pagina (modulo) e il servizio, che lo scarica dal sito pubblicato
   (con al massimo 5 minuti di ritardo). Dopo una modifica: `python scripts/redesign/pages.py noleggio.html de/noleggio.html en/noleggio.html`,

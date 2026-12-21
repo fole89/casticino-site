@@ -84,11 +84,16 @@ CREATE TABLE IF NOT EXISTS gs_fuori (
   motivo TEXT NOT NULL DEFAULT '',
   dal TEXT NOT NULL
 );
+-- gs_solo_og = 1: il materiale G+S solo per le gite e i corsi dei giovani (OG) e per i corsi
+CREATE TABLE IF NOT EXISTS regole (
+  nome TEXT PRIMARY KEY,
+  valore TEXT NOT NULL
+);
 -- controlli, guasti, scarti e cambi del materiale G+S, con chi li ha segnati
 CREATE TABLE IF NOT EXISTS magazzino_storia (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   lotto INTEGER,                     -- NULL = materiale G+S
-  chiave TEXT NOT NULL,              -- '' = cambio di tutto il materiale G+S
+  chiave TEXT NOT NULL,              -- '' = cambio di tutto il materiale G+S, 'regola' = regola accesa o spenta
   quando TEXT NOT NULL,
   chi TEXT NOT NULL,
   fatto TEXT NOT NULL
