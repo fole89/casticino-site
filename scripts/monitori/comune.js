@@ -688,7 +688,7 @@ legend{padding:0 6px;font-size:15px;font-weight:700}
 .apri[open]>summary{background:transparent;border-color:var(--ink);color:var(--ink)}
 .corso{display:contents}
 .corso:has([value=sanitario]:checked) .c-disciplina,
-.corso:not(:has([value=sanitario]:checked)) .c-sanitario,
+.corso:not(:has([value=sanitario]:checked)) :is(.c-sanitario,.c-scadenza),
 .corso:has([value=sanitario]:checked):not(:has(.c-sanitario [value="*"]:checked)) .c-nome,
 .corso:not(:has([value=sanitario]:checked):has(.c-sanitario [value="*"]:checked)) .c-rinnovo,
 .corso:not(:has([value=cas]:checked,[value=gs]:checked)) .c-aggiornamento,

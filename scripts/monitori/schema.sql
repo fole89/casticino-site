@@ -102,6 +102,7 @@ CREATE INDEX IF NOT EXISTS rimborsi_stato ON rimborsi (stato, anno);
 CREATE INDEX IF NOT EXISTS rimborsi_persona ON rimborsi (persona);
 
 -- corsi dei capigita (formazione.js); restano finché la persona è nell'elenco
+-- database già creati: ALTER TABLE corsi ADD COLUMN scadenza TEXT NOT NULL DEFAULT '';
 CREATE TABLE IF NOT EXISTS corsi (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   persona INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,
@@ -112,6 +113,7 @@ CREATE TABLE IF NOT EXISTS corsi (
   ente TEXT NOT NULL,                -- non si chiede più: vuoto nei corsi nuovi
   dal TEXT NOT NULL,                 -- AAAA-MM-GG; la scadenza si calcola da «al»
   al TEXT NOT NULL,
+  scadenza TEXT NOT NULL DEFAULT '', -- solo sanitari: fino a quando vale l'attestato; vuota = 2 anni, vedi scadenze()
   note TEXT NOT NULL DEFAULT '',
   stato TEXT NOT NULL,               -- inviata, approvata, iscritto, concluso, rifiutata, annullata
   origine TEXT NOT NULL,             -- richiesta, dichiarata (già fatto, lo dice il capogita), responsabile

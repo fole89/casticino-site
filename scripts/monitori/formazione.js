@@ -19,7 +19,7 @@ export const vedeFormazione = (io) => !PROVA || haRuolo(io, "formazione");
 const avvisoProva = () => PROVA ? html`<p class="errore">In prova: da validare con il comitato. Le richieste fatte qui non valgono ancora come iscrizioni.</p>` : "";
 
 // le scadenze si calcolano quando servono, quindi cambiando qui cambiano anche per i corsi già inseriti. Vedi scadenze()
-const VALIDITA_ANNI = 2;         // G+S e corsi sanitari
+const VALIDITA_ANNI = 2;         // G+S, e i corsi sanitari senza una data di scadenza scritta
 const CAS_ANNI = 6, CAS_GIORNI = 3;   // Capogita CAS: almeno 3 giorni di aggiornamento ogni 6 anni
 const AVVISO_GIORNI = 183;       // «scade presto»
 const PROMEMORIA = [61, AVVISO_GIORNI];   // giorni prima della scadenza, dal più vicino: un'e-mail per tappa, se è acceso in Impostazioni
@@ -54,7 +54,7 @@ const ultimo = (elenco) => elenco.reduce((a, b) => b.al > a.al ? b : a);
 //        un giorno, quindi basta l'ultimo), che rinnova tutte le discipline G+S
 //   CAS: serve un corso CAS nella disciplina (il corso G+S non dà la qualifica CAS, né viceversa); vale 6 anni, poi finché negli
 //        ultimi 6 anni ci sono 3 giorni di aggiornamento, CAS o G+S
-//   sanitario: ogni corso per conto suo, riconosciuto dal nome; 2 anni dall'ultimo, non rinnova le altre qualifiche né viceversa
+//   sanitario: ogni corso per conto suo, riconosciuto dal nome; vale fino alla data scritta (`scadenza`), senza data 2 anni; non rinnova le altre qualifiche né viceversa
 //   disciplina «Altro»: non dà una qualifica e non scade; conta solo se è un aggiornamento
 // I soli aggiornamenti non danno una qualifica: manca il corso di base, vedi senzaBase()
 const conDisciplina = (x) => x.ambito !== "sanitario" && x.disciplina !== "altro";
@@ -87,8 +87,8 @@ function scadenze(elenco) {
     }
     const sanitario = (x) => x.ambito === "sanitario";
     for (const [k, uguali] of Map.groupBy(conclusi.filter(sanitario), chiaveSanitario)) {
-      const x = ultimo(uguali);
-      riga(x, "sanitario", "", fineAnno(x, VALIDITA_ANNI), aperti.find((y) => sanitario(y) && chiaveSanitario(y) === k));
+      const vale = (x) => x.scadenza || fineAnno(x, VALIDITA_ANNI), x = uguali.reduce((a, b) => vale(b) > vale(a) ? b : a);
+      riga(x, "sanitario", "", vale(x), aperti.find((y) => sanitario(y) && chiaveSanitario(y) === k));
     }
   }
   return righe.sort((a, b) => a.scade.localeCompare(b.scade));
@@ -146,7 +146,7 @@ const qualifica = (x) => x.ambito === "sanitario" ? `${AMBITI.sanitario} · ${x.
 const rinnovo = (x) => html`${x.ambito === "cas" ? html`<br>Per il prossimo rinnovo: ${Math.min(x.fatti, CAS_GIORNI)} giorni su ${CAS_GIORNI}` : ""}${x.rinnovo ? html`<br>Nuovo corso: ${x.rinnovo.corso}, ${periodo(x.rinnovo)} (${stato(x.rinnovo).toLowerCase()})` : ""}`;
 const regola = html`<p class="muted"><strong>G+S:</strong> serve 1 giorno di aggiornamento ogni ${VALIDITA_ANNI} anni, che rinnova tutte le discipline.<br>
   <strong>CAS:</strong> servono ${CAS_GIORNI} giorni di aggiornamento ogni ${CAS_ANNI} anni, anche separati.<br>
-  <strong>Sanitario:</strong> ogni corso vale ${VALIDITA_ANNI} anni per conto suo e non rinnova le qualifiche di capogita.</p>`;
+  <strong>Sanitario:</strong> ogni corso scade per conto suo, alla data indicata o, se manca, dopo ${VALIDITA_ANNI} anni; non rinnova le qualifiche di capogita.</p>`;
 
 // ------------------------------------------------------------------ moduli
 
@@ -154,7 +154,10 @@ const regola = html`<p class="muted"><strong>G+S:</strong> serve 1 giorno di agg
 const scelta = (nome, voci, v, tutti = "") => html`<select name="${nome}"${tutti ? "" : crudo(" required")}><option value="">${tutti || "Scegli…"}</option>${voci.map(([k, t]) => html`
   <option value="${k}"${String(v) === String(k) ? crudo(" selected") : ""}>${t}</option>`)}</select>`;
 
-function campi(d, fatto = false) {
+const campoScadenza = (v, classe = "") => html`<label class="${classe}">Valido fino al (facoltativo: senza data contano ${VALIDITA_ANNI} anni) <input type="date" name="scadenza" value="${v}"></label>`;
+
+// `scadenza`: no per le richieste, si sa solo a corso fatto
+function campi(d, fatto = false, scadenza = true) {
   const max = fatto ? html` max="${oggi()}"` : "";
   // Ambito › Disciplina › Corso: i campi che non servono li nasconde il foglio di stile (.corso in comune.js), per questo non
   // sono «required»: li controlla leggi()
@@ -174,13 +177,18 @@ function campi(d, fatto = false) {
     <label class="c-nome">Nome o numero del corso <input name="corso" maxlength="200" value="${sanitarioNoto || d.ambito === "gs" && d.disciplina && CORSI_GS[d.disciplina] && inElenco(d.disciplina) ? "" : d.corso}"></label>
     <p class="muted c-rinnovo">Se rinnovi un corso che hai già nell’elenco, scrivi lo stesso nome.</p>
     <label class="spunta c-aggiornamento"><input type="checkbox" name="aggiornamento" value="1"${d.aggiornamento ? crudo(" checked") : ""}> È un aggiornamento, non il corso con cui si diventa capogita</label>
-  </div>
   <div class="coppia">
     <label>Dal <input type="date" name="dal" required${max} value="${d.dal}"></label>
     <label>Al <input type="date" name="al" required${max} value="${d.al}"></label>
+  </div>
+  ${scadenza ? campoScadenza(d.scadenza, "c-scadenza") : ""}
   </div>`;
 }
 const campoAttestato = html`<label>Attestato (PDF o foto, facoltativo, al massimo 10 MB) <input type="file" name="attestato" accept="${ACCETTA}"></label>`;
+
+function erroreScadenza(scadenza, al) {
+  return scadenza && (!dataValida(scadenza) || scadenza < al || scadenza > "2100") ? "Controlla la data di scadenza: non può essere prima della fine del corso." : "";
+}
 
 function leggi(f) {
   const d = Object.fromEntries([["ambito", 20], ["disciplina", 20], ["corso", 200], ["dal", 10], ["al", 10]].map(([k, n]) => [k, testo(f.get(k), n)]));
@@ -188,6 +196,7 @@ function leggi(f) {
   let daScegliere = false;
   const sanitario = d.ambito === "sanitario";
   if (sanitario) d.disciplina = "";
+  d.scadenza = sanitario ? testo(f.get("scadenza"), 10) : "";
   d.aggiornamento = !sanitario && f.get("aggiornamento") === "1" ? 1 : 0;
   if (sanitario) {
     const scelto = testo(f.get("corso_sanitario"), 200);
@@ -208,7 +217,7 @@ function leggi(f) {
     !sanitario && !Object.hasOwn(DISCIPLINE, d.disciplina) ? "Scegli la disciplina." :
     daScegliere ? "Scegli il corso dall’elenco." :
     !d.corso ? "Scrivi il nome del corso." :
-    !dataValida(d.dal) || !dataValida(d.al) || d.al < d.dal || d.dal < "1950" || d.al > "2100" ? "Controlla le date del corso." : "";
+    !dataValida(d.dal) || !dataValida(d.al) || d.al < d.dal || d.dal < "1950" || d.al > "2100" ? "Controlla le date del corso." : erroreScadenza(d.scadenza, d.al);
   return [d, errore];
 }
 
@@ -217,8 +226,8 @@ async function aggiungi({ env, io }, persona, d, st, origine, f) {
   const adesso = new Date().toISOString(), file = f ? await archivia(env, f.get("attestato"), "formazione", TIPI_FILE, MAX_FILE) : null;
   try {
     const inserisci = env.DB.prepare(
-      "INSERT INTO corsi (persona, ambito, disciplina, aggiornamento, corso, ente, dal, al, note, stato, origine, attestato, creata, aggiornata) VALUES (?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?, ?)"
-    ).bind(persona, d.ambito, d.disciplina, d.aggiornamento, d.corso, d.dal, d.al, d.note, st, origine, file && file.chiave, adesso, adesso);
+      "INSERT INTO corsi (persona, ambito, disciplina, aggiornamento, corso, ente, dal, al, scadenza, note, stato, origine, attestato, creata, aggiornata) VALUES (?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ).bind(persona, d.ambito, d.disciplina, d.aggiornamento, d.corso, d.dal, d.al, d.scadenza, d.note, st, origine, file && file.chiave, adesso, adesso);
     const firma = env.DB.prepare("INSERT INTO registro (tabella, riga, quando, chi, fatto) VALUES ('corsi', last_insert_rowid(), ?, ?, ?)")
       .bind(adesso, io.nome, st === "concluso" ? "Inserito come concluso" : "Inserita l’iscrizione");
     await env.DB.batch(origine === "responsabile" ? [inserisci, firma] : [inserisci]);
@@ -274,7 +283,7 @@ export async function formazione(c) {
 }
 
 const dettagli = (x) => html`
-  <p>${tipo(x)}${x.aggiornamento ? " · aggiornamento" : ""}<br>${periodo(x)}</p>
+  <p>${tipo(x)}${x.aggiornamento ? " · aggiornamento" : ""}<br>${periodo(x)}${x.scadenza ? html`<br>Valido fino al ${dataCh(x.scadenza)}` : ""}</p>
   ${x.note ? html`<p class="testo muted">Osservazioni: ${x.note}</p>` : ""}
   ${x.messaggio ? html`<p class="testo nota">${x.messaggio}</p>` : ""}
   ${x.stato === "concluso" ? html`<p>${x.attestato ? html`<a href="/formazione/${x.id}/attestato">Attestato</a>` : html`<span class="muted">Senza attestato</span>`}</p>` : ""}`;
@@ -291,7 +300,7 @@ async function paginaMia(c, { d = {}, quale = "", errore = "" } = {}) {
     <details class="apri"${apri("richiesta")}><summary>Chiedi un’iscrizione</summary>
       <form method="post" action="/formazione">
         ${errato("richiesta")}
-        ${campi(dati("richiesta"))}
+        ${campi(dati("richiesta"), false, false)}
         <label>Osservazioni (link al corso, seconda scelta…) <textarea name="note" rows="3" maxlength="1000">${dati("richiesta").note}</textarea></label>
         <button name="azione" value="richiesta" class="primario">Invia la richiesta</button>
       </form>
@@ -318,6 +327,7 @@ async function paginaMia(c, { d = {}, quale = "", errore = "" } = {}) {
         <p><a href="/rimborsi?corso=${x.id}#nuova">Chiedi il rimborso</a></p>
         ${x.stato === "iscritto" && x.al <= oggi() ? html`
         <form method="post" action="/formazione/${x.id}" enctype="multipart/form-data">
+          ${x.ambito === "sanitario" ? campoScadenza(x.scadenza) : ""}
           ${campoAttestato}
           <button name="azione" value="concludi" class="primario">Ho concluso il corso</button>
         </form>` : ""}
@@ -334,6 +344,11 @@ async function paginaMia(c, { d = {}, quale = "", errore = "" } = {}) {
           <label>${x.attestato ? "Sostituisci l’attestato" : "Aggiungi l’attestato"} (PDF o foto, al massimo 10 MB) <input type="file" name="attestato" required accept="${ACCETTA}"></label>
           <button name="azione" value="attestato">Carica</button>
         </form>
+        ${x.ambito === "sanitario" ? html`
+        <form method="post" action="/formazione/${x.id}">
+          ${campoScadenza(x.scadenza)}
+          <button name="azione" value="scadenza">Salva la scadenza</button>
+        </form>` : ""}
         ${x.origine === "dichiarata" ? elimina(`/formazione/${x.id}`, "Eliminare il corso dal tuo elenco, con l’attestato? Non si può annullare.") : ""}
       </details>`) : html`<p class="muted">Ancora nessuno: aggiungi quelli che hai già fatto, anche senza attestato.</p>`}</div>
     </section>
@@ -363,6 +378,14 @@ async function chiedi(c) {
   return vai("/formazione?ok=iscrizione_chiesta");
 }
 
+// la scadenza scritta in un modulo che ha solo quella; se il campo non c'è resta com'era
+function leggiScadenza(f, x) {
+  if (x.ambito !== "sanitario" || !f.has("scadenza")) return x.scadenza;
+  const scadenza = testo(f.get("scadenza"), 10), errore = erroreScadenza(scadenza, x.al);
+  if (errore) throw new Errore(errore);
+  return scadenza;
+}
+
 async function cambiaMio(c, x) {
   const f = await modulo(c, MAX_FILE + 1e5), azione = f.get("azione");
   if (azione === "ritira") {
@@ -375,8 +398,13 @@ async function cambiaMio(c, x) {
   if (azione === "concludi") {
     if (x.stato !== "iscritto") throw new Errore(`Il corso è «${stato(x)}».`, 409);
     if (x.al > oggi()) throw new Errore(`Il corso finisce il ${dataCh(x.al)}: torna quando è concluso.`);
-    await conAttestato(c, x, f, "Concluso", { stato: "concluso", messaggio: "" });
+    await conAttestato(c, x, f, "Concluso", { stato: "concluso", messaggio: "", scadenza: leggiScadenza(f, x) });
     return vai("/formazione?ok=corso_concluso");
+  }
+  if (azione === "scadenza") {
+    if (x.stato !== "concluso" || x.ambito !== "sanitario") throw new Errore("La scadenza si scrive solo per i corsi sanitari conclusi.", 409);
+    if (!(await passa(c, "corsi", x, "Scadenza aggiornata", { stato: "concluso", scadenza: leggiScadenza(f, x) }))) throw new Errore("Il corso è già cambiato: ricarica la pagina.", 409);
+    return vai("/formazione?ok=corso_salvato");
   }
   if (azione === "attestato") {
     if (x.stato !== "concluso") throw new Errore("L’attestato si carica quando il corso è concluso.", 409);
@@ -441,7 +469,7 @@ function scheda(x, passi = [], conNome = true) {
       ${storia(x, passi, { richiesta: "Richiesta", dichiarata: "Aggiunto come già fatto" }[x.origine] || "")}
       ${nuova ? form(bottone("approva", "Approva e avvisa")) : ""}
       ${nuova || x.stato === "approvata" ? form(bottone("iscrivi", "Iscrizione fatta: avvisa", nuova ? "" : "primario")) : ""}
-      ${x.stato === "iscritto" && x.al <= oggi() ? form(bottone("concludi", "Corso concluso")) : ""}
+      ${x.stato === "iscritto" && x.al <= oggi() ? form(html`${x.ambito === "sanitario" ? campoScadenza(x.scadenza) : ""}${bottone("concludi", "Corso concluso")}`) : ""}
       ${aperto ? html`
       <details class="elimina"><summary>${nuova ? "Non accogliere…" : "Annulla…"}</summary>${form(html`
         <label>Messaggio per il capogita <textarea name="messaggio" rows="3" required maxlength="1000"></textarea></label>
@@ -533,12 +561,12 @@ async function cambia(c, id) {
     posta = ["iscrizione annullata", `la tua iscrizione è stata annullata.\n\n${messaggio}`];
   } else if (azione === "concludi") {
     if (x.al > oggi()) throw new Errore(`Il corso finisce il ${dataCh(x.al)}.`);
-    nuovi = { stato: "concluso" }; fatto = "Concluso";
+    nuovi = { stato: "concluso", scadenza: leggiScadenza(f, x) }; fatto = "Concluso";
   } else {
     const [d, errore] = leggi(f);
     if (errore) throw new Errore(errore);
     if (x.stato === "concluso" && d.al > oggi()) throw new Errore("Il corso è concluso: la data di fine non può essere nel futuro.");
-    nuovi = { stato: x.stato, ambito: d.ambito, disciplina: d.disciplina, aggiornamento: d.aggiornamento, corso: d.corso, dal: d.dal, al: d.al }; fatto = "Dati corretti";
+    nuovi = { stato: x.stato, ambito: d.ambito, disciplina: d.disciplina, aggiornamento: d.aggiornamento, corso: d.corso, dal: d.dal, al: d.al, scadenza: d.scadenza }; fatto = "Dati corretti";
   }
   if (!(await passa(c, "corsi", x, fatto, nuovi))) throw new Errore("Il corso è già cambiato: ricarica la pagina.", 409);
   if (posta) avvisa(c, x, ...posta);
