@@ -722,7 +722,7 @@ export class Gestione extends WorkerEntrypoint {
   }
 
   // prezzi e quantità per gruppo (set senza pezzi: sono fatti di altri articoli). gs e nostri: tutti i pezzi, fuori: di questi quelli fuori uso,
-  // tutti: quelli utilizzabili, prenotati: il massimo già prenotato in un giorno da oggi in poi. scaduti: materiale nostro da controllare
+  // tutti: quelli utilizzabili. scaduti: materiale nostro da controllare
   async quantita() {
     const { env } = this, inv = await inventario(env), tot = totali(inv), gruppi = new Map(), massimo = await prenotati(env);
     const [lotti, rotti] = (await env.DB.batch([env.DB.prepare("SELECT * FROM lotti WHERE eliminato IS NULL ORDER BY acquisto, id"), env.DB.prepare("SELECT * FROM gs_fuori")])).map((x) => x.results);
@@ -731,7 +731,7 @@ export class Gestione extends WorkerEntrypoint {
       const chiavi = Object.keys(tot).filter((k) => k.split(":")[0] === a.id);
       gruppi.set(a.gruppo, [...(gruppi.get(a.gruppo) || []), { id: a.id, nome: a.nome, prezzo: a.solo_gite ? null : Number(a.prezzo) || 0,
         pezzi: chiavi.map((chiave) => ({ chiave, taglia: chiave.split(":")[1] || "", gs: a.gs[chiave], nostri: somma(chiave, "pezzi"),
-          fuori: somma(chiave, "fuori") + Math.min(a.gs[chiave], rotti.find((x) => x.chiave === chiave)?.pezzi || 0), tutti: tot[chiave], prenotati: massimo.tutti[chiave] || 0 })) }]);
+          fuori: somma(chiave, "fuori") + Math.min(a.gs[chiave], rotti.find((x) => x.chiave === chiave)?.pezzi || 0), tutti: tot[chiave] })) }]);
     }
     return {
       gruppi: [...gruppi], troppi: troppiPrenotati(inv, massimo),

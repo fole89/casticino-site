@@ -39,7 +39,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Gestione noleggio** (`/gestione/noleggio`, stesso ruolo *Materiale*): le richieste dei soci dal sito e quelle dei capigita,
   l’inserimento a mano e il calendario. Nei moduli la tipologia si sceglie con le date, perché decide quale materiale si vede. I dati stanno nel servizio del noleggio, come funziona è nel `LEGGIMI.md` di `scripts/noleggio`, che va pubblicato prima di questo.
 - **Magazzino** (`/gestione/magazzino`, `magazzino.js`, stesso ruolo *Materiale*), due pagine. I dati stanno nel servizio del noleggio.
-  - *Quantità e prezzi*: per ogni articolo i pezzi G+S e il prezzo (si scrivono qui), i nostri, quelli fuori uso, gli utilizzabili e i prenotati.
+  - *Quantità e prezzi*: per ogni articolo i pezzi G+S e il prezzo (si scrivono qui), i nostri, quelli fuori uso e gli utilizzabili.
   - *Controlli e guasti*: il materiale nostro, un acquisto alla volta (una corda o 8 ramponi uguali), con data d’acquisto, controlli (di base ogni anno) e, se c’è, data di
     sostituzione; il materiale G+S, sostituito ogni sei mesi, senza controlli: si segnano solo i pezzi rotti, fuori uso fino a «Cambio del materiale G+S fatto». Lo stesso articolo
     può avere pezzi G+S e nostri. I pezzi fuori uso escono subito dalla disponibilità; un controllo scaduto non toglie niente da solo: compare in «Da fare» e, se i promemoria sono

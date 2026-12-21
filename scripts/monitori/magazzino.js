@@ -58,10 +58,10 @@ async function paginaQuantita(c, errore = "") {
   const campo = (nome, valore, di) => html`<input type="number" name="${nome}" required min="0" max="999" inputmode="numeric" value="${valore}" aria-label="${di}">`;
   const righe = (a) => {
     const prezzo = (n) => html`<td${n > 1 ? crudo(` rowspan="${n}"`) : ""}>${a.prezzo === null ? "" : campo(`p ${a.id}`, a.prezzo, `Franchi al giorno: ${a.nome}`)}</td>`;
-    if (!a.pezzi.length) return html`<tr><th scope="row">${a.nome}</th><td colspan="5" class="muted">Usa i pezzi singoli</td>${prezzo(1)}</tr>`;
+    if (!a.pezzi.length) return html`<tr><th scope="row">${a.nome}</th><td colspan="4" class="muted">Usa i pezzi singoli</td>${prezzo(1)}</tr>`;
     return a.pezzi.map((p, i) => {
       const nome = a.nome + (p.taglia ? `, ${p.taglia}` : "");
-      return html`<tr><th scope="row">${nome}</th><td>${campo(`q ${p.chiave}`, p.gs, `Pezzi G+S: ${nome}`)}</td><td>${p.nostri || ""}</td><td${p.fuori ? crudo(' class="rotti"') : ""}>${p.fuori || ""}</td><td><strong>${p.tutti}</strong></td><td>${p.prenotati || ""}</td>${i ? "" : prezzo(a.pezzi.length)}</tr>`;
+      return html`<tr><th scope="row">${nome}</th><td>${campo(`q ${p.chiave}`, p.gs, `Pezzi G+S: ${nome}`)}</td><td>${p.nostri || ""}</td><td${p.fuori ? crudo(' class="rotti"') : ""}>${p.fuori || ""}</td><td><strong>${p.tutti}</strong></td>${i ? "" : prezzo(a.pezzi.length)}</tr>`;
     });
   };
   return pagina(c, "Magazzino", html`
@@ -75,15 +75,15 @@ async function paginaQuantita(c, errore = "") {
       ${gruppi.map(([gruppo, voci]) => html`
       <section class="piena"><h2>${gruppo}</h2>
         <div class="scorre inventario" tabindex="0" role="region" aria-label="${gruppo}"><table>
-          <thead><tr><th scope="col">Articolo</th><th scope="col">G+S</th><th scope="col">Nostri</th><th scope="col">Fuori uso</th><th scope="col">Utilizzabili</th><th scope="col">Prenotati</th><th scope="col">Fr. al giorno</th></tr></thead>
+          <thead><tr><th scope="col">Articolo</th><th scope="col">G+S</th><th scope="col">Nostri</th><th scope="col">Fuori uso</th><th scope="col">Utilizzabili</th><th scope="col">Fr. al giorno</th></tr></thead>
           <tbody>${voci.map(righe)}</tbody></table></div>
       </section>`)}
-      <section class="piena"><p class="muted">Utilizzabili = G+S + nostri − fuori uso. Prenotati: il massimo in un giorno da oggi in poi. I pezzi nostri e quelli fuori uso si cambiano in <a href="/gestione/magazzino/materiale">Controlli e guasti</a>. Senza pezzi un articolo non si può chiedere.</p><button class="primario">Salva</button></section>
+      <section class="piena"><p class="muted">Utilizzabili = G+S + nostri − fuori uso. I pezzi nostri e quelli fuori uso si cambiano in <a href="/gestione/magazzino/materiale">Controlli e guasti</a>. Senza pezzi un articolo non si può chiedere.</p><button class="primario">Salva</button></section>
     </form>`, errore ? 400 : 200, { stile: STILE });
 }
 
 const STILE = `
-.inventario table{min-width:720px;font-size:15px;font-variant-numeric:tabular-nums}
+.inventario table{min-width:630px;font-size:15px;font-variant-numeric:tabular-nums}
 .inventario :is(td,thead th:nth-child(n+2)){width:92px;padding:8px 10px;text-align:center;vertical-align:middle}
 .inventario th[scope=row]{padding:8px 10px 8px 0;vertical-align:middle;font-size:15px;font-weight:550;color:var(--ink)}
 .inventario tr>th:first-child{position:sticky;left:0;z-index:1;min-width:130px;background:var(--bg)}
