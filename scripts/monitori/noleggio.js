@@ -14,8 +14,7 @@ const STATI = {
 
 // tipologie, nell'ordine in cui si scelgono (come TIPI nel servizio del noleggio)
 const TIPI = { noleggio: "Privato", gita: "Gita sezionale", corso: "Corso sezionale", giovani: "Gita o corso giovani (OG)" };
-const TIPI_GITE = ["gita", "corso", "giovani"];   // quelle dei capigita
-const CON_GS = ["giovani", "corso"];               // chi può avere il materiale G+S (come nel servizio)
+const TIPI_GITE = ["gita", "corso", "giovani"];   // quelle dei capigita: possono avere il materiale G+S, i privati no (CON_GS nel servizio)
 
 // quante richieste aspettano una conferma, per il menu; se il noleggio non risponde il resto dell'area va avanti
 export const noleggiDaConfermare = (env) => env.NOLEGGIO.daConfermare().catch((e) => { console.log("noleggio", e.message); return 0; });
@@ -96,7 +95,7 @@ function scheda(r, conclusa = false) {
       <p>${periodo(r)}</p>
       ${r.stato === "ritirata" && r.al < oggi() ? html`<p class="errore">Doveva tornare il ${dataCh(r.al)}: finché non segni la riconsegna, il materiale resta occupato.</p>` : ""}
       ${elencoRighe(r)}
-      ${["attesa", "confermata"].includes(r.stato) ? html`<p class="muted">${CON_GS.includes(r.tipo) ? "Può avere il materiale G+S: dai prima quello, poi il nostro." : "Solo materiale nostro, niente G+S."}</p>` : ""}
+      ${["attesa", "confermata"].includes(r.stato) ? html`<p class="muted">${TIPI_GITE.includes(r.tipo) ? "Può avere il materiale G+S: dai prima quello, poi il nostro." : "Solo materiale nostro, niente G+S."}</p>` : ""}
       <p>${prezzo(r)}</p>
       ${r.note ? html`<p class="testo muted">Osservazioni: ${r.note}</p>` : ""}
       <details class="storia"><summary>Chi ha fatto cosa</summary>
@@ -200,7 +199,7 @@ function passoMateriale(liberi, d) {
   };
   const quanti = (v, di = "") => html`<span class="liberi${v.liberi ? "" : " liberi--no"}">${v.liberi ? `${v.liberi} ${v.liberi === 1 ? "libero" : "liberi"}${di}` : "occupato"}</span>`;
   const nome = (a) => html`<span class="articolo">${a.nome}${a.prezzo ? html` <span class="muted">Fr. ${a.prezzo}.– al giorno</span>` : ""}</span>`;
-  return html`${liberi.soloNostro ? html`<p class="muted">Per le gite sezionali e i noleggi privati c’è solo il materiale nostro: quello G+S è riservato alle gite OG e ai corsi.</p>` : ""}
+  return html`${liberi.soloNostro ? html`<p class="muted">Per i noleggi privati c’è solo il materiale nostro: quello G+S è riservato alle gite e ai corsi della sezione.</p>` : ""}
     ${liberi.gruppi.length ? "" : html`<p>Per questa tipologia ora non c’è materiale.</p>`}<div class="materiale">${liberi.gruppi.map(([gruppo, articoli]) => html`
     <div class="gruppo-materiale" role="group" aria-label="${gruppo}"><h3>${gruppo}</h3>${articoli.map((a) => a.voci[0].taglia === null
       ? html`<label class="pezzo">${nome(a)} ${quanti(a.voci[0], a.voci[0].liberi < a.voci[0].tutti ? ` su ${a.voci[0].tutti}` : "")} ${scelta(a, a.voci[0])}</label>`

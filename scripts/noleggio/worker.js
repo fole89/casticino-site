@@ -37,10 +37,10 @@ const AZIONI = {
   annulla: [["attesa", "confermata"], "annullata", "annullata"],
 };
 
-// tipologie: dal sito arrivano noleggi privati e gite sezionali (senza persona), dall'area riservata tutte
+// tipologie: dal sito arrivano solo noleggi privati, dall'area riservata tutte
 const TIPI = { noleggio: "Privato", gita: "Gita sezionale", corso: "Corso sezionale", giovani: "Gita o corso giovani (OG)" };
-// chi può avere il materiale G+S: i giovani (OG) e i corsi. Gite sezionali e noleggi privati (e tutto quello che arriva dal sito) solo quello nostro
-const CON_GS = ["giovani", "corso"];
+// chi può avere il materiale G+S: le attività della sezione (gite, corsi, giovani). I noleggi privati, cioè tutto quello che arriva dal sito, solo quello nostro
+const CON_GS = ["gita", "corso", "giovani"];
 
 export default {
   async fetch(request, env, ctx) {
@@ -251,7 +251,7 @@ async function prenotati(env) {
 function troppiPrenotati(inv, max) {
   const tot = totali(inv), nostri = senzaGs(inv);
   return Object.keys(tot).map((k) => (max.tutti[k] || 0) > tot[k] ? `${nomePezzo(inv, k)}: prenotati ${max.tutti[k]}, utilizzabili ${tot[k]}`
-    : (max.senza[k] || 0) > nostri[k] ? `${nomePezzo(inv, k)}: ${max.senza[k]} prenotati per gite sezionali e privati, ma di nostri ce ne sono ${nostri[k]}` : "").filter(Boolean);
+    : (max.senza[k] || 0) > nostri[k] ? `${nomePezzo(inv, k)}: ${max.senza[k]} prenotati per noleggi privati, ma di nostri ce ne sono ${nostri[k]}` : "").filter(Boolean);
 }
 
 // ------------------------------------------------------------------ servizio pubblico
@@ -262,7 +262,7 @@ const prezziSito = (inv) => Object.fromEntries(Object.values(inv).filter((a) => 
 async function disponibilita(env, url) {
   const periodo = controllaDate(url.searchParams.get("dal"), url.searchParams.get("al"));
   if (periodo.errore) return json(periodo, 400);
-  const { inv, disp } = await calcolaLiberi(env, periodo.dal, periodo.al, "noleggio");   // dal sito solo noleggi privati e gite sezionali: stesse regole
+  const { inv, disp } = await calcolaLiberi(env, periodo.dal, periodo.al, "noleggio");   // dal sito solo noleggi privati
   for (const k of Object.keys(disp)) if (inv[k.split(":")[0]].solo_gite) delete disp[k];
   return json({ dal: periodo.dal, al: periodo.al, giorni: periodo.giorni, disponibili: disp, prezzi: prezziSito(inv) });
 }
@@ -278,17 +278,16 @@ async function richiesta(request, env, ctx) {
   if (nome.length < 3 || /https?:|www\.|[@/<>]/i.test(nome)) return json({ errore: "nome" }, 400);
   if (!/^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(email)) return json({ errore: "email" }, 400);
   if (!/^[+0-9 ()./-]{7,40}$/.test(telefono)) return json({ errore: "telefono" }, 400);
-  const tipo = d.tipo === "gita" ? "gita" : "noleggio", attivita = tipo === "gita" ? testo(d.attivita, 150) : "";
-  if (tipo === "gita" && (attivita.length < 3 || /https?:|www\.|[@<>]/i.test(attivita))) return json({ errore: "attivita" }, 400);
+  const tipo = "noleggio";   // le gite e i corsi si chiedono nell'area riservata
 
   if (!(await turnstile(env, d.token, request.headers.get("CF-Connecting-IP")))) return json({ errore: "verifica" }, 403);
 
   const x = await componi(env, periodo, d.righe, tipo);
   if (x.errore) return json({ errore: x.errore, articoli: x.articoli, disponibili: x.disponibili }, x.errore === "esaurito" ? 409 : 400);
   const { righe, totale } = x;
-  const id = await inserisci(env, { ...periodo, ...x, stato: "attesa", tipo, attivita, persona: null, nome, email, telefono, note, lingua, nota: null });
+  const id = await inserisci(env, { ...periodo, ...x, stato: "attesa", tipo, attivita: "", persona: null, nome, email, telefono, note, lingua, nota: null });
   if (id === null) return json({ errore: "esaurito", articoli: [], disponibili: (await calcolaLiberi(env, periodo.dal, periodo.al, tipo)).disp }, 409);
-  const r = { id, tipo, attivita, persona: null, dal: periodo.dal, al: periodo.al, nome, email, telefono, note, lingua, righe, totale };
+  const r = { id, tipo, attivita: "", persona: null, dal: periodo.dal, al: periodo.al, nome, email, telefono, note, lingua, righe, totale };
 
   ctx.waitUntil(Promise.all([
     aiResponsabili(env, `Noleggio: nuova richiesta n. ${r.id} di ${nome}`,
@@ -421,7 +420,7 @@ const TESTI = {
       annullata: "il tuo noleggio è stato annullato.",
       scaduta: "non siamo riusciti a confermare la tua richiesta di noleggio entro una settimana, quindi è scaduta e il materiale non è riservato. Se ti serve ancora, invia una nuova richiesta dal sito.",
     },
-    messaggio: "Messaggio del responsabile", gita: "Gita sezionale",
+    messaggio: "Messaggio del responsabile",
     periodo: (dal, al, g) => `Dal ${dal} al ${al} (${g} ${g === 1 ? "giorno" : "giorni"})`,
     totale: (t) => `Totale indicativo: Fr. ${t}.–, da pagare alla riconsegna in contanti o con TWINT.`,
     luogo: "Ritiro e riconsegna al magazzino di Manno.",
@@ -439,7 +438,7 @@ const TESTI = {
       annullata: "Ihre Miete wurde storniert.",
       scaduta: "Wir konnten Ihre Mietanfrage nicht innerhalb einer Woche bestätigen. Sie ist deshalb abgelaufen und das Material ist nicht reserviert. Falls Sie es noch brauchen, senden Sie bitte eine neue Anfrage über die Website.",
     },
-    messaggio: "Nachricht der Materialvermietung", gita: "Sektionstour",
+    messaggio: "Nachricht der Materialvermietung",
     periodo: (dal, al, g) => `Vom ${dal} bis ${al} (${g} ${g === 1 ? "Tag" : "Tage"})`,
     totale: (t) => `Total ungefähr: Fr. ${t}.–, zu bezahlen bei der Rückgabe, bar oder mit TWINT.`,
     luogo: "Abholung und Rückgabe im Lager in Manno.",
@@ -457,7 +456,7 @@ const TESTI = {
       annullata: "votre location a été annulée.",
       scaduta: "nous n’avons pas pu confirmer votre demande de location dans un délai d’une semaine : elle a donc expiré et le matériel n’est pas réservé. Si vous en avez encore besoin, envoyez une nouvelle demande depuis le site.",
     },
-    messaggio: "Message du responsable de la location", gita: "Course de section",
+    messaggio: "Message du responsable de la location",
     periodo: (dal, al, g) => `Du ${dal} au ${al} (${g} ${g === 1 ? "jour" : "jours"})`,
     totale: (t) => `Total indicatif : Fr. ${t}.–, à payer au retour en espèces ou par TWINT.`,
     luogo: "Retrait et retour au dépôt de Manno.",
@@ -475,7 +474,7 @@ const TESTI = {
       annullata: "your hire has been cancelled.",
       scaduta: "we were unable to confirm your hire request within a week, so it has expired and the equipment is not reserved. If you still need it, please send a new request from the website.",
     },
-    messaggio: "Message from the equipment manager", gita: "Section trip",
+    messaggio: "Message from the equipment manager",
     periodo: (dal, al, g) => `From ${dal} to ${al} (${g} ${g === 1 ? "day" : "days"})`,
     totale: (t) => `Approximate total: CHF ${t}, payable on return in cash or by TWINT.`,
     luogo: "Pick-up and return at the store in Manno.",
@@ -497,8 +496,7 @@ const GITA = {
   },
   firma: "CAS Ticino, materiale",
 };
-// una gita chiesta dal sito è un noleggio come gli altri, nella lingua di chi l'ha chiesto
-const dallArea = (r) => Boolean(r.tipo) && r.tipo !== "noleggio" && !(r.tipo === "gita" && !r.persona);
+const dallArea = (r) => Boolean(r.tipo) && r.tipo !== "noleggio";
 const testi = (r) => dallArea(r) ? { ...TESTI.it, ...GITA } : TESTI[r.lingua] || TESTI.it;
 
 // quanto costa, per le richieste dall'area riservata
@@ -518,7 +516,7 @@ function mailSocio(r, tipo, messaggio) {
   return [
     T.saluto(r.nome), "", T.apertura[tipo], "",
     ...(messaggio ? [`${T.messaggio}:`, messaggio, ""] : []),
-    ...(r.attivita ? [`${r.tipo === "gita" ? T.gita : TIPI[r.tipo]}: ${r.attivita}`] : []),
+    ...(r.attivita ? [`${TIPI[r.tipo]}: ${r.attivita}`] : []),
     T.periodo(dataCh(r.dal), dataCh(r.al), g), "", elencoRighe(r, r.lingua), "",
     ...(tipo === "ricevuta" || tipo === "confermata" ? [dallArea(r) ? prezzoGita(r, tipo) : T.totale(r.totale), T.luogo, ""] : []),
     T.rispondi, "", T.firma,

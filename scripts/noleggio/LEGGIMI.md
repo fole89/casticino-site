@@ -13,8 +13,8 @@ gestisce nell’area riservata. I dati personali stanno solo lì, mai nel reposi
 - **G+S, nostro, fuori uso**: i numeri di *Quantità e prezzi* sono i pezzi G+S (tabella `quantita`; all’inizio tutto è contato lì). Il materiale nostro
   sta nella tabella `lotti` e i pezzi G+S rotti in `gs_fuori`, gestiti in *Magazzino* nell’area riservata. Si possono noleggiare G+S + nostri − fuori uso
   (`inventario()`). Chi ha segnato cosa resta in `magazzino_storia`: 24 mesi per il G+S, per il materiale nostro fino a 10 anni dopo lo scarto.
-- **Regola G+S**: i pezzi G+S vanno solo a `CON_GS` (giovani e corsi); le altre richieste, comprese tutte quelle dal
-  sito, usano solo i pezzi nostri. Giovani e corsi prendono prima i G+S e poi i nostri: per gli altri è libero il minimo tra i nostri non ancora presi da loro e il totale non
+- **Regola G+S**: i pezzi G+S vanno solo a `CON_GS` (gite, corsi e giovani); i noleggi privati, cioè tutte le richieste dal
+  sito, usano solo i pezzi nostri. Gite e corsi prendono prima i G+S e poi i nostri: per i privati è libero il minimo tra i nostri non ancora presi da loro e il totale non
   ancora preso da nessuno (`calcolaLiberi()`, `sovraccarichi()`). Chi dà il materiale lo legge nella scheda della richiesta.
 - **Inventario**: `data/noleggio-inventario.json`. Ci sono gli articoli, le quantità di partenza, le taglie (solo imbracature e pedule),
   i set e i prezzi. I gruppi con `"solo_gite": true` (le corde) li vedono solo i capigita nell’area riservata. Lo leggono la pagina (modulo) e il servizio, che lo scarica dal sito pubblicato
@@ -23,8 +23,8 @@ gestisce nell’area riservata. I dati personali stanno solo lì, mai nel reposi
 - **Disponibilità**: per ogni giorno del periodo si sommano i pezzi delle richieste *da confermare*, *confermate* e
   *ritirate*. È libero il minimo su tutti i giorni. Un set (es. ARVA, sonda e pala) usa i pezzi singoli: si può
   noleggiare se tutti i suoi pezzi sono liberi, e chi noleggia il set li occupa.
-- **Richiesta**: da una settimana (`PREAVVISO`) a tre mesi avanti (`ANTICIPO`), durata 1–30 giorni, per uso privato o per
-  una gita sezionale (con il nome della gita; stesse tariffe, corde escluse). Il socio riceve subito una ricevuta, che dice che
+- **Richiesta**: da una settimana (`PREAVVISO`) a tre mesi avanti (`ANTICIPO`), durata 1–30 giorni, solo per uso
+  privato (corde escluse). Il socio riceve subito una ricevuta, che dice che
   la richiesta vale solo con la conferma. Il responsabile riceve un’e-mail con tutti i dati: rispondendo a quell’e-mail
   si scrive direttamente al socio.
 - **Gite e corsi**: i capigita chiedono il materiale nell’area riservata (*Noleggio materiale*), anche loro da una

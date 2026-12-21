@@ -297,10 +297,10 @@ def noleggio():
        "Wählen Sie die Daten, dann das Material, das noch frei ist. Wir antworten Ihnen per E-Mail.",
        "Choose the dates, then the equipment that is still free. We reply by e-mail.",
        "Choisissez les dates, puis le matériel encore libre. Nous vous répondons par e-mail.")}</p>
-<p>{tr(f'Il materiale per le gite OG e per i corsi si chiede con il modulo nell’<a href="{MONITORI}">area riservata</a>, non da qui.',
-       f'Material für JO-Touren und Kurse wird mit dem Formular im <a href="{MONITORI}">internen Bereich</a> angefragt, nicht hier.',
-       f'Equipment for youth (OG) trips and for courses is requested with the form in the <a href="{MONITORI}">internal area</a>, not here.',
-       f'Le matériel pour les courses OJ et pour les cours se demande avec le formulaire de l’<a href="{MONITORI}">espace réservé</a>, pas ici.')}</p>
+<p>{tr(f'Questo modulo è per i noleggi privati. Per le gite e i corsi della sezione i capigita chiedono il materiale nell’<a href="{MONITORI}">area riservata</a>.',
+       f'Dieses Formular ist für private Mieten. Für Touren und Kurse der Sektion fragen die Tourenleitenden das Material im <a href="{MONITORI}">internen Bereich</a> an.',
+       f'This form is for private hire. For the section’s trips and courses, trip leaders request equipment in the <a href="{MONITORI}">internal area</a>.',
+       f'Ce formulaire est destiné aux locations privées. Pour les courses et les cours de la section, les chefs de course demandent le matériel dans l’<a href="{MONITORI}">espace réservé</a>.')}</p>
 </div>
 <div>
 <p class="nol-alt" id="nol-alt">{tr(f"Per chiedere il materiale scrivi a {mail} indicando le date, gli articoli e le taglie.",
@@ -323,8 +323,6 @@ def noleggio():
 <fieldset>
 <legend class="h3">{tr("3. I tuoi dati", "3. Ihre Angaben", "3. Your details", "3. Vos coordonnées")}</legend>
 <div class="campi">
-<label class="campo campo--pieno">{tr("Tipologia", "Art", "Type", "Type")}<select name="tipo"><option value="noleggio">{tr("Privato", "Privat", "Private", "Privé")}</option><option value="gita">{tr("Gita sezionale", "Sektionstour", "Section trip", "Course de section")}</option></select></label>
-<label class="campo campo--pieno" hidden>{tr("Nome della gita", "Name der Tour", "Name of the trip", "Nom de la course")}<input name="attivita" maxlength="150" autocomplete="off"></label>
 <label class="campo">{tr("Nome e cognome", "Vor- und Nachname", "Full name", "Nom et prénom")}<input name="nome" autocomplete="name" maxlength="100" required></label>
 <label class="campo">{tr("Telefono", "Telefon", "Phone", "Téléphone")}<input type="tel" name="telefono" autocomplete="tel" maxlength="40" required></label>
 <label class="campo campo--pieno">E-mail<input type="email" name="email" autocomplete="email" maxlength="200" required></label>

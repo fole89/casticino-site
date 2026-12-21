@@ -25,7 +25,7 @@
         date: 'Indica il primo e l’ultimo giorno.', ordine: 'L’ultimo giorno viene prima del primo.',
         presto: 'Il materiale si chiede almeno una settimana prima.', lontano: 'Si può prenotare al massimo tre mesi prima.',
         durata: 'Il noleggio può durare al massimo ' + MAX_GIORNI + ' giorni.',
-        nome: 'Scrivi nome e cognome.', attivita: 'Scrivi il nome della gita.', email: 'Controlla l’indirizzo e-mail.', telefono: 'Controlla il numero di telefono.',
+        nome: 'Scrivi nome e cognome.', email: 'Controlla l’indirizzo e-mail.', telefono: 'Controlla il numero di telefono.',
         materiale: 'Scegli almeno un articolo.', verifica: 'Conferma il controllo «non sono un robot» qui sopra e riprova.',
         esaurito: 'Nel frattempo qualcuno ha prenotato una parte del materiale: controlla le quantità e riprova.',
         rete: 'Il servizio non risponde.'
@@ -44,7 +44,7 @@
         date: 'Geben Sie den ersten und den letzten Tag an.', ordine: 'Der letzte Tag liegt vor dem ersten.',
         presto: 'Material muss mindestens eine Woche im Voraus angefragt werden.', lontano: 'Reservationen sind höchstens drei Monate im Voraus möglich.',
         durata: 'Die Miete dauert höchstens ' + MAX_GIORNI + ' Tage.',
-        attivita: 'Geben Sie den Namen der Tour an.', nome: 'Geben Sie Vor- und Nachnamen an.', email: 'Prüfen Sie die E-Mail-Adresse.', telefono: 'Prüfen Sie die Telefonnummer.',
+        nome: 'Geben Sie Vor- und Nachnamen an.', email: 'Prüfen Sie die E-Mail-Adresse.', telefono: 'Prüfen Sie die Telefonnummer.',
         materiale: 'Wählen Sie mindestens einen Artikel.', verifica: 'Bestätigen Sie oben die Prüfung «Ich bin kein Roboter» und versuchen Sie es nochmals.',
         esaurito: 'Inzwischen wurde ein Teil des Materials reserviert: Prüfen Sie die Anzahl und versuchen Sie es nochmals.',
         rete: 'Der Dienst antwortet nicht.'
@@ -63,7 +63,7 @@
         date: 'Indiquez le premier et le dernier jour.', ordine: 'Le dernier jour est avant le premier.',
         presto: 'Le matériel se demande au moins une semaine à l’avance.', lontano: 'On peut réserver au plus trois mois à l’avance.',
         durata: 'La location peut durer au maximum ' + MAX_GIORNI + ' jours.',
-        nome: 'Indiquez vos nom et prénom.', attivita: 'Indiquez le nom de la course.', email: 'Vérifiez l’adresse e-mail.', telefono: 'Vérifiez le numéro de téléphone.',
+        nome: 'Indiquez vos nom et prénom.', email: 'Vérifiez l’adresse e-mail.', telefono: 'Vérifiez le numéro de téléphone.',
         materiale: 'Choisissez au moins un article.', verifica: 'Confirmez le contrôle « Je ne suis pas un robot » ci-dessus et réessayez.',
         esaurito: 'Entre-temps, une partie du matériel a été réservée : vérifiez les quantités et réessayez.',
         rete: 'Le service ne répond pas.'
@@ -82,7 +82,7 @@
         date: 'Enter the first and the last day.', ordine: 'The last day is before the first.',
         presto: 'Equipment must be requested at least a week ahead.', lontano: 'Bookings can be made at most three months ahead.',
         durata: 'A hire can last at most ' + MAX_GIORNI + ' days.',
-        attivita: 'Enter the name of the trip.', nome: 'Enter your full name.', email: 'Check the e-mail address.', telefono: 'Check the phone number.',
+        nome: 'Enter your full name.', email: 'Check the e-mail address.', telefono: 'Check the phone number.',
         materiale: 'Choose at least one item.', verifica: 'Complete the «I am not a robot» check above and try again.',
         esaurito: 'Meanwhile part of the equipment has been booked: check the quantities and try again.',
         rete: 'The service is not responding.'
@@ -258,11 +258,6 @@
     if (!scelte[k]) delete scelte[k];
     aggiorna();
   });
-  // il nome della gita si chiede solo per le gite sezionali
-  var tipo = form.elements.tipo, attivita = form.elements.attivita;
-  function tipologia() { attivita.closest('.campo').hidden = tipo.value !== 'gita'; }
-  tipo.addEventListener('change', tipologia);
-  tipologia();
   dal.addEventListener('change', dateCambiate);
   al.addEventListener('change', dateCambiate);
 
@@ -297,14 +292,13 @@
     });
     var errore = !f.dal.value || !f.al.value ? 'date'
       : !righe.length ? 'materiale'
-      : tipo.value === 'gita' && attivita.value.trim().length < 3 ? 'attivita'
       : f.nome.value.trim().length < 3 ? 'nome'
       : !f.telefono.checkValidity() || f.telefono.value.replace(/\D/g, '').length < 7 ? 'telefono'
       : !f.email.value || !f.email.checkValidity() ? 'email'
       : !token ? 'verifica' : '';
     if (errore) {
       messaggio(T.errori[errore], true);
-      var campo = { date: f.dal, attivita: attivita, nome: f.nome, telefono: f.telefono, email: f.email }[errore];
+      var campo = { date: f.dal, nome: f.nome, telefono: f.telefono, email: f.email }[errore];
       if (campo) campo.focus(); else elEsito.focus();
       return;
     }
@@ -315,7 +309,7 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        dal: f.dal.value, al: f.al.value, righe: righe, tipo: tipo.value, attivita: attivita.value, nome: f.nome.value, email: f.email.value,
+        dal: f.dal.value, al: f.al.value, righe: righe, nome: f.nome.value, email: f.email.value,
         telefono: f.telefono.value, note: f.note.value, lingua: LINGUA, token: token
       })
     })

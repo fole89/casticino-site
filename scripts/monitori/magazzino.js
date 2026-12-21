@@ -2,7 +2,7 @@
 // pezzi fuori uso, fino al cambio. Quello nostro ha data d'acquisto, controlli ed eventuale data di sostituzione. Lo stesso articolo
 // (per esempio i ramponi) può avere pezzi G+S e pezzi nostri; quelli fuori uso escono subito dalla disponibilità del noleggio.
 // Due pagine: quantità e prezzi (tutti gli articoli insieme) e, in /materiale, controlli e guasti. Il materiale G+S va solo
-// a giovani (OG) e corsi, quello nostro a tutti (CON_GS nel servizio).
+// a gite e corsi della sezione, quello nostro anche ai privati (CON_GS nel servizio).
 // I dati stanno nel servizio del noleggio (classe Gestione in scripts/noleggio/worker.js): qui solo le pagine.
 
 import { Errore, html, crudo, pagina, modulo, vai, testo, dataCh, dataValida, giorno, ora, oggi, piuGiorni } from "./comune.js";
