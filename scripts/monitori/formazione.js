@@ -30,7 +30,8 @@ const TIPI_FILE = ["pdf", "jpg", "png"];
 const ACCETTA = ".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";
 
 const AMBITI = { cas: "Capogita CAS", gs: "Capogita G+S", sanitario: "Sanitario" };   // i corsi sanitari non hanno una disciplina
-const FUORI_ELENCO = "*";        // corso G+S che non è in CORSI_GS: il nome si scrive
+const CORSI_SANITARI = ["BLS-AED", "Primo soccorso"];
+const FUORI_ELENCO = "*";        // corso che non è in CORSI_GS o CORSI_SANITARI: il nome si scrive
 export const STATI = { inviata: "Da approvare", approvata: "Approvata, da iscrivere", iscritto: "Iscritto", concluso: "Concluso", rifiutata: "Non accolta", annullata: "Annullata" };
 const APERTI = ["inviata", "approvata", "iscritto"];
 
@@ -158,6 +159,7 @@ function campi(d, fatto = false) {
   // Ambito › Disciplina › Corso: i campi che non servono li nasconde il foglio di stile (.corso in comune.js), per questo non
   // sono «required»: li controlla leggi()
   const inElenco = (k) => Object.values(CORSI_GS[k]).some((g) => g.includes(d.corso));
+  const sanitario = d.ambito === "sanitario", sanitarioNoto = sanitario && CORSI_SANITARI.includes(d.corso);
   const opzione = (v, t, si) => html`<option value="${v}"${si ? crudo(" selected") : ""}>${t}</option>`;
   return html`
   <div class="corso">
@@ -167,8 +169,10 @@ function campi(d, fatto = false) {
     <label class="c-${k}">Corso <select name="corso_${k}"><option value="">Scegli…</option>${Object.entries(gruppi).map(([g, nomi]) => html`
       <optgroup label="${g}">${nomi.map((n) => opzione(n, n, d.disciplina === k && d.corso === n))}</optgroup>`)}
       ${opzione(FUORI_ELENCO, "Altro corso, non in elenco", d.disciplina === k && d.ambito === "gs" && d.corso && !inElenco(k))}</select></label>`)}
-    <label class="c-nome">Nome o numero del corso <input name="corso" maxlength="200" value="${d.ambito === "gs" && d.disciplina && CORSI_GS[d.disciplina] && inElenco(d.disciplina) ? "" : d.corso}"></label>
-    <p class="muted c-sanitario">Se rinnovi un corso che hai già nell’elenco, scrivi lo stesso nome.</p>
+    <label class="c-sanitario">Corso <select name="corso_sanitario"><option value="">Scegli…</option>${CORSI_SANITARI.map((n) => opzione(n, n, sanitario && d.corso === n))}
+      ${opzione(FUORI_ELENCO, "Altro", sanitario && d.corso && !sanitarioNoto)}</select></label>
+    <label class="c-nome">Nome o numero del corso <input name="corso" maxlength="200" value="${sanitarioNoto || d.ambito === "gs" && d.disciplina && CORSI_GS[d.disciplina] && inElenco(d.disciplina) ? "" : d.corso}"></label>
+    <p class="muted c-rinnovo">Se rinnovi un corso che hai già nell’elenco, scrivi lo stesso nome.</p>
     <label class="spunta c-aggiornamento"><input type="checkbox" name="aggiornamento" value="1"${d.aggiornamento ? crudo(" checked") : ""}> È un aggiornamento, non il corso con cui si diventa capogita</label>
   </div>
   <div class="coppia">
@@ -185,6 +189,13 @@ function leggi(f) {
   const sanitario = d.ambito === "sanitario";
   if (sanitario) d.disciplina = "";
   d.aggiornamento = !sanitario && f.get("aggiornamento") === "1" ? 1 : 0;
+  if (sanitario) {
+    const scelto = testo(f.get("corso_sanitario"), 200);
+    if (scelto !== FUORI_ELENCO) {
+      d.corso = CORSI_SANITARI.includes(scelto) ? scelto : "";
+      daScegliere = !d.corso;
+    }
+  }
   if (d.ambito === "gs" && Object.hasOwn(CORSI_GS, d.disciplina)) {
     const scelto = testo(f.get(`corso_${d.disciplina}`), 200);
     if (scelto !== FUORI_ELENCO) {

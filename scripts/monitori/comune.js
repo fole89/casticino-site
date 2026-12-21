@@ -689,6 +689,8 @@ legend{padding:0 6px;font-size:15px;font-weight:700}
 .corso{display:contents}
 .corso:has([value=sanitario]:checked) .c-disciplina,
 .corso:not(:has([value=sanitario]:checked)) .c-sanitario,
+.corso:has([value=sanitario]:checked):not(:has(.c-sanitario [value="*"]:checked)) .c-nome,
+.corso:not(:has([value=sanitario]:checked):has(.c-sanitario [value="*"]:checked)) .c-rinnovo,
 .corso:not(:has([value=cas]:checked,[value=gs]:checked)) .c-aggiornamento,
 .corso:not(:has([value=gs]:checked):has(.c-disciplina [value=alpinismo]:checked)) .c-alpinismo,
 .corso:not(:has([value=gs]:checked):has(.c-disciplina [value=sci]:checked)) .c-sci,
