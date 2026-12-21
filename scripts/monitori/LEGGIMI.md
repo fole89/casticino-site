@@ -19,7 +19,9 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   Chi ha nel database anche il ruolo `super` ha sempre tutti i ruoli: nelle pagine appare come un normale amministratore, ma
   nessuno può modificarlo né eliminarlo, nemmeno lui stesso. Nome, e-mail e ruoli si cambiano solo dal database; il ruolo si dà scrivendo tutti i ruoli (servono per gli avvisi via e-mail):
   `UPDATE monitori SET ruoli = 'super,amministrazione,materiale,formazione,rimborsi,cassiere,redazione' WHERE email = '…'`.
-- **Gestione documenti** (`/gestione/documenti`, ruolo *Redattore*): solo PDF, fino a 20 MB, con titolo e categoria. Una categoria nuova si
+- **Gestione documenti** (`/gestione/documenti`, ruolo *Redattore*): solo PDF, fino a 20 MB, con titolo e categoria. Per i documenti importanti si può
+  chiedere a tutti la **conferma di lettura**: resta in «Da fare» di ognuno finché non preme «Ho letto il documento» (e, se i promemoria sono accesi, arriva un’e-mail
+  la notte dopo); il redattore vede chi ha confermato e chi manca. Sostituendo il PDF si sceglie se chiederla di nuovo. Tabella `letture`. Una categoria nuova si
   crea scrivendone il nome. Sostituendo il PDF il link resta lo stesso.
 - **Acquisto materiale** (`/materiale`): il capogita scrive nome, quantità e link di ogni articolo. Non c’entra con il noleggio.
 - **Gestione comande** (`/gestione/materiale`, solo con il ruolo *Materiale*, che riceve anche l’e-mail di ogni
@@ -44,7 +46,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
     insieme (si può già da 30 giorni prima); i pezzi rotti tornano utilizzabili. Le richieste che arrivano a quel giorno avvisano che le quantità possono variare.
   - *Controlli e guasti*: il materiale nostro, un acquisto alla volta (una corda o 8 ramponi uguali), con data d’acquisto, controlli (di base ogni anno) e, se c’è, data di
     sostituzione; il materiale G+S, sostituito il 1° giugno e il 1° dicembre, senza controlli: si segnano solo i pezzi rotti, fuori uso fino al cambio. Lo stesso articolo
-    può avere pezzi G+S e nostri. I pezzi fuori uso escono subito dalla disponibilità; un controllo scaduto non toglie niente da solo: compare in «Da fare» e, se i promemoria sono
+    può avere pezzi G+S e nostri. I pezzi rotti o mancanti si segnano di solito alla riconsegna, nella scheda del noleggio («Qualcosa è rotto o manca…»), scegliendo se erano G+S o nostri. I pezzi fuori uso escono subito dalla disponibilità; un controllo scaduto non toglie niente da solo: compare in «Da fare» e, se i promemoria sono
     accesi, nell’e-mail del lunedì. Aggiungendo materiale nostro si dice se era già contato tra i pezzi G+S (allora si toglie da lì) o se è in più.
   - *Chi può avere il G+S*: le gite e i corsi della sezione, giovani compresi, chiesti nell’area riservata; i noleggi privati vedono solo i pezzi nostri. È fisso nel codice del noleggio (`CON_GS`).
 - **Formazione** (`/formazione`, `formazione.js`): il capogita chiede l’iscrizione a un corso, aggiunge quelli già fatti (anche senza attestato) e

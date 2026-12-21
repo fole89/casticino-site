@@ -2,6 +2,7 @@
 // Partono di notte con le altre pulizie (worker.js). Ogni promemoria parte una volta sola: la chiave resta nella tabella «solleciti».
 //   - al capogita: l'attestato di un corso con il rimborso approvato, ATTESTATO giorni dopo la fine del corso;
 //   - al capogita: le gite con la tassa d'iscrizione da dichiarare o da versare, QUOTA giorni prima del termine della stagione;
+//   - a tutti: i documenti di cui confermare la lettura (worker.js), la notte dopo la richiesta del redattore;
 //   - a chi gestisce, il lunedì: le pratiche che aspettano un suo passo da più di FERME giorni.
 
 import { haRuolo, mailA, oggi, piuGiorni, dataCh, franchi } from "./comune.js";
@@ -16,6 +17,7 @@ export const CONSERVA_SOLLECITI = 24;   // mesi
 
 export const REGOLA_SOLLECITI = `Ai capigita: l’attestato del corso da caricare per il rimborso, ${ATTESTATO.map((n) => `${n} giorni`).join(" e ")} dopo la fine del corso; ` +
   `le gite con la tassa d’iscrizione da dichiarare o da versare, ${QUOTA} giorni prima del termine della stagione (31.5 e 30.11). ` +
+  `A tutti: i documenti importanti di cui confermare la lettura. ` +
   `A chi gestisce, il lunedì: le pratiche che aspettano un suo passo da più di ${FERME} giorni. Ogni promemoria parte una volta sola.`;
 
 const molti = (n, uno, piu) => n === 1 ? `1 ${uno}` : `${n} ${piu}`;
@@ -76,6 +78,15 @@ export async function mandaSolleciti(env) {
       if (sue.length) await manda("gestione", `ferme/${p.id}/${adesso}`, p, "Area riservata: pratiche in attesa",
         `da più di ${FERME} giorni aspettano un tuo passo:\n\n${sue.map((x) => `- ${x.testo(x.n)}: ${area}${x.via}`).join("\n")}`);
     }
+  }
+
+  // documenti da leggere: per ultimi, perché vanno a tutti; oltre MAX_NOTTE si continua le notti dopo
+  const { results: leggere } = await env.DB.prepare(`SELECT d.id, d.titolo, d.conferma, m.id AS persona FROM documenti d JOIN monitori m ON m.attivo = 1
+    WHERE d.conferma <> '' AND NOT EXISTS (SELECT 1 FROM letture l WHERE l.documento = d.id AND l.persona = m.id AND l.quando >= d.conferma) ORDER BY d.conferma, m.id`).all();
+  for (const x of leggere) {
+    const p = persone.find((y) => y.id === x.persona);
+    if (p) await manda("documenti", `lettura/${x.id}/${p.id}/${x.conferma}`, p, `Da leggere: ${x.titolo}`,
+      `ti chiediamo di leggere «${x.titolo}» e di confermarlo nell’area riservata, alla pagina Documenti.\n\n${area}/documenti`);
   }
 
   if (nuove.length) {

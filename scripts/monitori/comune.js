@@ -18,7 +18,7 @@ const FATTO = {
   inserita: "Richiesta inserita e confermata.", quantita: "Salvato: vale da subito.", magazzino: "Magazzino aggiornato: vale da subito.", cambio_gs: "Cambio registrato: le nuove quantità valgono da subito.",
   materiale_chiesto: "Richiesta inviata: ti scriviamo appena è confermata.", materiale_ritirato: "Richiesta ritirata.",
   aggiunta: "Persona aggiunta.", approvata: "Accesso dato: abbiamo avvisato la persona per e-mail.", scartata: "Richiesta eliminata.", salvata: "Modifiche salvate.", eliminata: "Persona eliminata.",
-  caricato: "Documento caricato.", modificato: "Documento aggiornato.", tolto: "Documento eliminato.",
+  caricato: "Documento caricato.", modificato: "Documento aggiornato.", tolto: "Documento eliminato.", letto: "Grazie: la tua conferma di lettura è registrata.",
   ordinata: "Comanda inviata: ti abbiamo mandato un riassunto per e-mail.", ritirata: "Comanda ritirata.",
   rimborso_approva: "Domanda approvata: ora è in «Approvate».", rimborso_lista: "Domanda messa in lista d’attesa: resta in «Da approvare».", rimborso_rifiuta: "Domanda non accolta.",
   rimborso_convalida: "Domanda verificata: ora è in «Da versare».", rimborso_rimanda: "Domanda da completare: è di nuovo in «Approvate».", rimborso_versa: "Versamento confermato: la domanda è conclusa.",
@@ -29,6 +29,7 @@ const FATTO = {
   conclusa: "Richiesta di versamento inviata.", attestato: "Attestato caricato.", attivita: "Attività salvate.",
   noleggio_conferma: "Richiesta confermata: ora è in «Confermate, da ritirare».", noleggio_rifiuta: "Richiesta rifiutata.", noleggio_annulla: "Noleggio annullato.",
   noleggio_ritira: "Materiale ritirato: la richiesta ora è in «Fuori, da riconsegnare».", noleggio_riconsegna: "Materiale riconsegnato: la richiesta è conclusa.", noleggio_correggi: "Importo corretto.",
+  noleggio_rotti: "Materiale riconsegnato: i pezzi rotti o mancanti sono fuori uso in Magazzino.", noleggio_rotti_troppi: "Materiale riconsegnato: i pezzi rotti o mancanti sono fuori uso. Ora alcune prenotazioni superano i pezzi disponibili: guarda in Magazzino.",
   spesa_chiesta: "Richiesta inviata: ti abbiamo mandato un riassunto per e-mail.", spesa_ritirata: "Richiesta ritirata.",
   spesa_approva: "Richiesta approvata: ora è in «Approvate, da versare».", spesa_rifiuta: "Richiesta non accolta.", spesa_versa: "Versamento confermato: la richiesta è conclusa.",
   pagamenti: "Segnati come versati: ogni capogita riceve la sua e-mail.", pagamenti_parte: "Alcuni pagamenti erano già cambiati nel frattempo: controlla l’elenco.",
@@ -136,6 +137,7 @@ export const TIPI_MAIL = [
   ["rimborsi", "Rimborsi formazione", "Ricevuta, decisioni e versamenti delle tue domande, promemoria per l’attestato.", "/rimborsi"],
   ["quota", "Tassa d’iscrizione", "Versamenti ricevuti o annullati, promemoria quando il termine si avvicina.", "/tassa"],
   ["spese", "Spese delle gite", "Ricevuta, decisioni e versamenti delle tue richieste.", "/spese"],
+  ["documenti", "Documenti da leggere", "Quando c’è un documento importante di cui confermare la lettura.", "/documenti"],
   ["gestione", "Pratiche da gestire", "Le nuove richieste per i tuoi ruoli e, il lunedì, quelle ferme da tempo. Le trovi comunque in «Da fare».", null],
 ];
 export const tipiMail = (io, imp) => {
@@ -776,6 +778,11 @@ li+li{margin-top:6px}
 .storia ul{margin:8px 0 0;padding-left:20px}
 .elimina form{padding-top:10px}
 .elimina p{margin:0}
+.rotture fieldset{margin:10px 0;padding:0;border:0}
+.rotture legend{padding:0;font-weight:600}
+.rotture fieldset label{display:flex;align-items:center;gap:12px;margin:6px 0;font-weight:400}
+.rotture fieldset label span{flex:1;min-width:0}
+.rotture fieldset input{flex:none;width:84px;margin:0}
 .elimina form+form{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 table{width:100%;margin-bottom:16px;border-collapse:collapse;font-size:16px}
 th,td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}

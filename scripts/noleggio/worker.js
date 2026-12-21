@@ -259,6 +259,20 @@ async function prenotati(env) {
   return { tutti, senza };
 }
 
+// da dove può venire ogni pezzo di una richiesta: (tipo, pezzi) → [{ chiave, nome, quantita, fonti: [{ fonte: "gs" o id del lotto, nome, max }] }]
+async function fontiPezzi(env) {
+  const [inv, [lotti, rotti]] = await Promise.all([inventario(env), env.DB.batch([
+    env.DB.prepare("SELECT id, chiave, nome, pezzi, fuori, acquisto FROM lotti WHERE eliminato IS NULL AND pezzi > fuori ORDER BY acquisto, id"), env.DB.prepare("SELECT chiave, pezzi FROM gs_fuori")])]);
+  const fuori = new Map(rotti.results.map((x) => [x.chiave, x.pezzi]));
+  return (tipo, pezzi) => Object.entries(pezzi).map(([chiave, quantita]) => {
+    const gs = CON_GS.includes(tipo) ? (inv[chiave.split(":")[0]]?.gs?.[chiave] || 0) - (fuori.get(chiave) || 0) : 0;
+    return { chiave, nome: nomePezzo(inv, chiave), quantita, fonti: [
+      ...(gs > 0 ? [{ fonte: "gs", nome: "G+S", max: Math.min(gs, quantita) }] : []),
+      ...lotti.results.filter((x) => x.chiave === chiave).map((x) => ({ fonte: String(x.id), nome: `nostro${x.nome ? `, ${x.nome}` : ""}, acquisto ${dataCh(x.acquisto)}`, max: Math.min(x.pezzi - x.fuori, quantita) })),
+    ] };
+  }).filter((x) => x.fonti.length);
+}
+
 // articoli prenotati oltre i pezzi che ci sono, da mostrare a chi gestisce: [testo]
 function troppiPrenotati(inv, max) {
   const tot = totali(inv), nostri = senzaGs(inv);
@@ -616,9 +630,10 @@ export class Gestione extends WorkerEntrypoint {
       this.env.DB.prepare("SELECT stato, COUNT(*) AS n FROM richieste GROUP BY stato"),
     ]);
     // cambio: la richiesta arriva al cambio del materiale G+S, dopo il quale le quantità possono variare
-    const { data } = await cambioGs(this.env);
+    const { data } = await cambioGs(this.env), fonti = richieste.results.some((r) => r.stato === "ritirata") ? await fontiPezzi(this.env) : null;
     return {
-      richieste: richieste.results.map(({ pezzi, ...r }) => ({ ...r, righe: JSON.parse(r.righe), cambio: CON_GS.includes(r.tipo) && r.al >= data ? data : "" })),
+      // rompibili: per le richieste fuori, da dove può venire ogni pezzo, per segnare alla riconsegna quelli rotti o mancanti
+      richieste: richieste.results.map(({ pezzi, ...r }) => ({ ...r, ...(r.stato === "ritirata" ? { rompibili: fonti(r.tipo, JSON.parse(pezzi)) } : {}), righe: JSON.parse(r.righe), cambio: CON_GS.includes(r.tipo) && r.al >= data ? data : "" })),
       conti: Object.fromEntries(conti.results.map((c) => [c.stato, c.n])),
     };
   }
@@ -626,7 +641,9 @@ export class Gestione extends WorkerEntrypoint {
   // chi: nome di chi l'ha fatto, resta nella richiesta con la data. { errore } se non si può
   // totale: franchi scritti da chi conferma una gita o un corso (null: resta quello calcolato), poi quelli pagati davvero alla
   // riconsegna, che possono essere diversi dal preventivo (meno giorni); le gite giovani sono gratis
-  async cambia(id, nome, messaggio, chi, totale = null) {
+  // rotti: solo alla riconsegna, i pezzi rotti o mancanti [{ chiave, fonte: "gs" o id del lotto, pezzi }], motivo: che cosa è successo;
+  // vanno fuori uso nel magazzino nella stessa transazione. Dà { fuori: pezzi, troppi: true se ora le prenotazioni superano i pezzi }
+  async cambia(id, nome, messaggio, chi, totale = null, rotti = [], motivo = "") {
     const { env, ctx } = this;
     const r = await env.DB.prepare("SELECT * FROM richieste WHERE id = ?").bind(id).first();
     if (!r) return { errore: "Richiesta non trovata: forse è già stata eliminata." };
@@ -642,6 +659,17 @@ export class Gestione extends WorkerEntrypoint {
     if (deciso && r.tipo === "corso" && totale === null) return { errore: "Scrivi il prezzo forfettario del corso (0 se è gratis)." };
     const saldo = ["riconsegna", "correggi"].includes(nome) && r.tipo !== "giovani", prima = r.totale;
     if (saldo && totale === null) return { errore: "Scrivi l’importo pagato (0 se non è stato pagato niente)." };
+    const fuori = nome === "riconsegna" ? rotti.filter((x) => x.pezzi !== 0) : [];
+    if (fuori.length) {
+      const posti = new Map((await fontiPezzi(env))(r.tipo, JSON.parse(r.pezzi)).flatMap((v) => v.fonti.map((f) => [`${v.chiave} ${f.fonte}`, { ...f, voce: v }])));
+      for (const x of fuori) {
+        const f = posti.get(`${x.chiave} ${x.fonte}`);
+        if (!f || !intero(x.pezzi, 1, f.max)) return { errore: "Controlla i pezzi rotti o mancanti: nel frattempo il magazzino può essere cambiato. Ricarica la pagina e riprova." };
+        x.dove = f; f.voce.scelti = (f.voce.scelti || 0) + x.pezzi;
+        if (f.voce.scelti > f.voce.quantita) return { errore: `${f.voce.nome}: ne erano fuori solo ${f.voce.quantita}.` };
+      }
+      if (!motivo) return { errore: "Scrivi che cosa è successo ai pezzi rotti o mancanti." };
+    }
     // confermando si ricontrolla: le quantità a magazzino possono essere scese da quando è arrivata
     if (nome === "conferma") {
       const troppi = await sovraccarichi(env, r, JSON.parse(r.pezzi));
@@ -649,15 +677,30 @@ export class Gestione extends WorkerEntrypoint {
     }
     if ((deciso || saldo) && totale !== null) r.totale = totale;
     const cosa = `${nome === "correggi" ? "Importo corretto" : STATI[nuovo]}${saldo ? `, pagati Fr. ${r.totale}.–${r.totale !== prima ? ` (prima Fr. ${prima}.–)` : ""}` : ""}`;
-    const nota = `${r.nota_gestore ? `${r.nota_gestore}\n` : ""}${dataCh(oggi())} ${cosa} · ${chi}${messaggio ? `: ${messaggio}` : ""}`;
+    const nota = `${r.nota_gestore ? `${r.nota_gestore}\n` : ""}${dataCh(oggi())} ${cosa} · ${chi}${messaggio ? `: ${messaggio}` : ""}${
+      fuori.length ? `\nRotti o mancanti: ${fuori.map((x) => `${x.pezzi} × ${x.dove.voce.nome} (${x.dove.nome})`).join(", ")}: ${motivo}` : ""}`;
     // solo se nel frattempo non è cambiata: un doppio clic non manda due e-mail
-    const { meta } = await env.DB.prepare("UPDATE richieste SET stato = ?, aggiornata = ?, nota_gestore = ?, totale = ? WHERE id = ? AND stato = ?")
-      .bind(nuovo, new Date().toISOString(), nota, r.totale, id, r.stato).run();
+    // (i pezzi rotti si scrivono solo se la riga della richiesta porta la nota di questa riconsegna)
+    const perche = `${motivo} (noleggio n. ${id})`, fatta = "EXISTS (SELECT 1 FROM richieste WHERE id = ? AND stato = 'riconsegnata' AND nota_gestore = ? AND aggiornata = ?)", adesso = new Date().toISOString();
+    const [{ meta }] = await env.DB.batch([
+      env.DB.prepare("UPDATE richieste SET stato = ?, aggiornata = ?, nota_gestore = ?, totale = ? WHERE id = ? AND stato = ?").bind(nuovo, adesso, nota, r.totale, id, r.stato),
+      ...fuori.flatMap((x) => [
+        x.fonte === "gs"
+          ? env.DB.prepare(`INSERT INTO gs_fuori (chiave, pezzi, motivo, dal) SELECT ?, ?, ?, ? WHERE ${fatta}
+              ON CONFLICT (chiave) DO UPDATE SET pezzi = pezzi + excluded.pezzi, motivo = CASE motivo WHEN '' THEN excluded.motivo ELSE motivo || '; ' || excluded.motivo END`)
+            .bind(x.chiave, x.pezzi, perche, oggi(), id, nota, adesso)
+          : env.DB.prepare(`UPDATE lotti SET fuori = MIN(pezzi, fuori + ?), motivo = CASE motivo WHEN '' THEN ? ELSE motivo || '; ' || ? END WHERE id = ? AND ${fatta}`)
+            .bind(x.pezzi, perche, perche, Number(x.fonte), id, nota, adesso),
+        env.DB.prepare(`INSERT INTO magazzino_storia (lotto, chiave, quando, chi, fatto) SELECT ?, ?, ?, ?, ? WHERE ${fatta}`)
+          .bind(x.fonte === "gs" ? null : Number(x.fonte), x.chiave, adesso, chi, `${x.pezzi} fuori uso alla riconsegna: ${perche}`, id, nota, adesso),
+      ]),
+    ]);
     if (!meta.changes) return giaCambiata;
     if (tipoMail) {
       ctx.waitUntil(allaPersona(env, r, testi(r).oggetto(tipoMail),
         mailSocio({ ...r, righe: JSON.parse(r.righe) }, tipoMail, messaggio)));
     }
+    if (fuori.length) return { fuori: fuori.reduce((s, x) => s + x.pezzi, 0), troppi: troppiPrenotati(await inventario(env), await prenotati(env)).length > 0 };
     return {};
   }
 

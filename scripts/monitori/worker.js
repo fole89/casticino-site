@@ -164,6 +164,7 @@ async function instrada(c) {
   }
   let m = via.match(/^\/documenti\/(\d+)$/);
   if (m && metodo === "GET") return scarica(c, Number(m[1]));
+  if (m && metodo === "POST") return confermaLettura(c, Number(m[1]));
 
   if (via === "/materiale-gite" || via.startsWith("/materiale-gite/")) return materialeGite(c);
   if (via === "/materiale" || via.startsWith("/materiale/")) return materiale(c);
@@ -433,9 +434,11 @@ async function mieDaFare({ env, io }) {
   const [mie, corsi, quote] = await Promise.all([env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM comande WHERE monitore = ?1 AND stato = 'da_pagare') AS pagare,
             (SELECT COUNT(*) FROM comande WHERE monitore = ?1 AND stato = 'arrivata') AS ritirare,
-            (SELECT COUNT(*) FROM rimborsi WHERE persona = ?1 AND stato = 'approvata' AND al <= ?2 AND attestato IS NULL) AS concludere`
+            (SELECT COUNT(*) FROM rimborsi WHERE persona = ?1 AND stato = 'approvata' AND al <= ?2 AND attestato IS NULL) AS concludere,
+            (SELECT COUNT(*) FROM documenti d WHERE conferma <> '' AND NOT EXISTS (SELECT 1 FROM letture WHERE documento = d.id AND persona = ?1 AND quando >= d.conferma)) AS leggere`
   ).bind(io.id, oggi()).first(), formazioneDaFare(env, io), tasseDaFare(env, io)]);
   return [
+    ["/documenti", mie.leggere, ["Documento importante da leggere e confermare", "Documenti importanti da leggere e confermare"]],
     ["/materiale", mie.pagare, ["La tua comanda è da pagare", "Le tue comande da pagare"]],
     ["/materiale", mie.ritirare, ["La tua comanda è arrivata: da ritirare", "Le tue comande arrivate, da ritirare"]],
     ["/rimborsi", mie.concludere, ["Il tuo corso è finito: carica l’attestato", "I tuoi corsi finiti: carica gli attestati"]],
@@ -479,15 +482,27 @@ async function elencoDocumenti(env) {
 }
 
 async function paginaDocumenti(c) {
-  const gruppi = Map.groupBy(await elencoDocumenti(c.env), (d) => d.categoria);
+  const [documenti, { results: letture }] = await Promise.all([elencoDocumenti(c.env), c.env.DB.prepare("SELECT documento, quando FROM letture WHERE persona = ?").bind(c.io.id).all()]);
+  const gruppi = Map.groupBy(documenti, (d) => d.categoria), mie = new Map(letture.map((x) => [x.documento, x.quando]));
+  const letto = (d) => d.conferma && mie.get(d.id) >= d.conferma, leggere = documenti.filter((d) => d.conferma && !letto(d));
   return pagina(c, "Documenti", html`
     <h1>Documenti</h1>
     <p class="lead">Manuali, moduli e regolamenti della sezione, da consultare e scaricare.</p>
+    ${leggere.length ? html`
+      <section>
+        <h2>Da leggere</h2>
+        <p>Apri il documento, leggilo e poi conferma.</p>
+        ${leggere.map((d) => html`
+        <article class="comanda">
+          <p><strong><a href="/documenti/${d.id}">${d.titolo}</a></strong> <span class="muted">PDF, ${peso(d.dimensione)} · ${giorno(d.aggiornato)}</span></p>
+          <form method="post" action="/documenti/${d.id}"><input type="hidden" name="conferma" value="${d.conferma}"><button class="primario" aria-label="Ho letto «${d.titolo}»">Ho letto il documento</button></form>
+        </article>`)}
+      </section>` : ""}
     ${gruppi.size ? [...gruppi].map(([categoria, documenti]) => html`
       <section>
         <h2>${categoria}</h2>
         <ul class="elenco">${documenti.map((d) => html`
-          <li><a href="/documenti/${d.id}">${d.titolo}</a> <span class="muted">PDF, ${peso(d.dimensione)} · ${giorno(d.aggiornato)}</span></li>`)}
+          <li><a href="/documenti/${d.id}">${d.titolo}</a> <span class="muted">PDF, ${peso(d.dimensione)} · ${giorno(d.aggiornato)}${letto(d) ? ` · letto il ${giorno(mie.get(d.id))}` : ""}</span></li>`)}
         </ul>
       </section>`) : html`<p class="muted">Non c’è ancora nessun documento.</p>`}`);
 }
@@ -497,8 +512,33 @@ async function scarica({ env }, id) {
   return invia(env, d && d.chiave, d && d.titolo);
 }
 
+// «conferma» è la richiesta che la persona ha visto: se nel frattempo il documento è stato sostituito, va letto quello nuovo
+async function confermaLettura(c, id) {
+  const f = await modulo(c), { meta } = await c.env.DB.prepare(
+    `INSERT INTO letture (documento, persona, quando) SELECT id, ?, ? FROM documenti WHERE id = ? AND conferma <> '' AND conferma = ?
+     ON CONFLICT (documento, persona) DO UPDATE SET quando = excluded.quando WHERE letture.quando < ?4`
+  ).bind(c.io.id, new Date().toISOString(), id, testo(f.get("conferma"), 40)).run();
+  if (!meta.changes && !(await c.env.DB.prepare("SELECT 1 FROM letture l JOIN documenti d ON d.id = l.documento WHERE d.id = ? AND l.persona = ? AND d.conferma <> '' AND l.quando >= d.conferma").bind(id, c.io.id).first())) {
+    throw new Errore("Nel frattempo il documento è cambiato: torna alla pagina Documenti e apri la versione nuova.", 409);
+  }
+  return vai("/documenti?ok=letto");
+}
+
 async function paginaGestioneDocumenti(c) {
-  const documenti = await elencoDocumenti(c.env);
+  const [documenti, { results: persone }, { results: letture }] = await Promise.all([elencoDocumenti(c.env),
+    c.env.DB.prepare("SELECT id, nome FROM monitori WHERE attivo = 1 ORDER BY nome COLLATE NOCASE").all(), c.env.DB.prepare("SELECT * FROM letture").all()]);
+  const quando = new Map(letture.map((x) => [`${x.documento}/${x.persona}`, x.quando]));
+  const stato = (d) => {
+    const si = persone.filter((p) => quando.get(`${d.id}/${p.id}`) >= d.conferma), no = persone.filter((p) => !si.includes(p));
+    return { si, no };
+  };
+  const chi = (d) => {
+    const { si, no } = stato(d);
+    return html`
+        <p>Lettura chiesta il ${giorno(d.conferma)}: ${si.length === 1 ? "ha confermato 1 persona" : `hanno confermato ${si.length} persone`} su ${persone.length}.</p>
+        ${no.length ? html`<details class="storia"><summary>Chi manca (${no.length})</summary><p>${no.map((p) => p.nome).join(", ")}</p></details>` : ""}
+        ${si.length ? html`<details class="storia"><summary>Chi ha confermato (${si.length})</summary><p>${si.map((p) => `${p.nome} (${giorno(quando.get(`${d.id}/${p.id}`))})`).join(", ")}</p></details>` : ""}`;
+  };
   return pagina(c, "Documenti interni", html`
     <h1>Documenti interni</h1>
     <p class="lead">Li vede chiunque può entrare nell’area riservata.</p>
@@ -514,7 +554,8 @@ async function paginaGestioneDocumenti(c) {
       <h2>Documenti caricati (${documenti.length})</h2>
       ${documenti.map((d) => html`
       <details class="voce">
-        <summary><strong>${d.titolo}</strong> <span class="muted">${d.categoria} · ${giorno(d.aggiornato)}</span></summary>
+        <summary><strong>${d.titolo}</strong> <span class="muted">${d.categoria} · ${giorno(d.aggiornato)}${d.conferma ? ` · letto da ${stato(d).si.length} su ${persone.length}` : ""}</span></summary>
+        ${d.conferma ? chi(d) : ""}
         <form method="post" action="/gestione/documenti/${d.id}" enctype="multipart/form-data">
           ${campiDocumento(d)}
           <label>Sostituisci il PDF (facoltativo) <input type="file" name="file" accept="application/pdf,.pdf"></label>
@@ -528,7 +569,9 @@ async function paginaGestioneDocumenti(c) {
 function campiDocumento(d = {}) {
   return html`
     <label>Titolo <input name="titolo" required maxlength="150" value="${d.titolo || ""}"></label>
-    <label>Categoria <input name="categoria" required maxlength="60" list="categorie" value="${d.categoria || ""}" placeholder="per esempio Formazione"></label>`;
+    <label>Categoria <input name="categoria" required maxlength="60" list="categorie" value="${d.categoria || ""}" placeholder="per esempio Formazione"></label>
+    <label class="spunta"><input type="checkbox" name="leggere" value="1"${d.conferma ? crudo(" checked") : ""}> <span>Chiedi a tutti di confermare la lettura<small>Resta in «Da fare» di ognuno finché non conferma. Usalo solo per i documenti importanti.</small></span></label>
+    ${d.conferma ? html`<label class="spunta"><input type="checkbox" name="ancora" value="1"> <span>Chiedila di nuovo a chi ha già confermato<small>Per esempio se sostituisci il PDF con una versione che cambia qualcosa di importante.</small></span></label>` : ""}`;
 }
 
 function datiDocumento(f) {
@@ -541,8 +584,8 @@ async function caricaDocumento(c) {
   const f = await modulo(c, MAX_PDF + 1e5), { titolo, categoria } = datiDocumento(f);
   const file = await archivia(c.env, f.get("file"), "documenti", ["pdf"], MAX_PDF);
   if (!file) throw new Errore("Scegli il PDF da caricare.");
-  await c.env.DB.prepare("INSERT INTO documenti (titolo, categoria, chiave, dimensione, aggiornato) VALUES (?, ?, ?, ?, ?)")
-    .bind(titolo, categoria, file.chiave, file.dimensione, new Date().toISOString()).run();
+  await c.env.DB.prepare("INSERT INTO documenti (titolo, categoria, chiave, dimensione, aggiornato, conferma) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(titolo, categoria, file.chiave, file.dimensione, new Date().toISOString(), f.get("leggere") === "1" ? new Date().toISOString() : "").run();
   return vai("/gestione/documenti?ok=caricato");
 }
 
@@ -556,8 +599,9 @@ async function cambiaDocumento(c, id) {
     return vai("/gestione/documenti?ok=tolto");
   }
   const { titolo, categoria } = datiDocumento(f), file = await archivia(env, f.get("file"), "documenti", ["pdf"], MAX_PDF);
-  await env.DB.prepare("UPDATE documenti SET titolo = ?, categoria = ?, chiave = ?, dimensione = ?, aggiornato = ? WHERE id = ?")
-    .bind(titolo, categoria, file ? file.chiave : d.chiave, file ? file.dimensione : d.dimensione, file ? new Date().toISOString() : d.aggiornato, id).run();
+  await env.DB.prepare("UPDATE documenti SET titolo = ?, categoria = ?, chiave = ?, dimensione = ?, aggiornato = ?, conferma = ? WHERE id = ?")
+    .bind(titolo, categoria, file ? file.chiave : d.chiave, file ? file.dimensione : d.dimensione, file ? new Date().toISOString() : d.aggiornato,
+      f.get("leggere") !== "1" ? "" : d.conferma && f.get("ancora") !== "1" ? d.conferma : new Date().toISOString(), id).run();
   if (file) await env.ARCHIVIO.delete(d.chiave);
   return vai("/gestione/documenti?ok=modificato");
 }

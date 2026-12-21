@@ -108,7 +108,7 @@ export async function salvaDemo(env, { percorso, sha, testo }, Cambiato) {
 // ------------------------------------------------------------------ dati di partenza
 
 const TABELLE = ["sessioni", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "idee", "proposte", "programma", "storico_gite",
-  "tasse", "versamenti", "spese", "rimborsi", "corsi", "comande", "annunci", "documenti", "impostazioni", "posta", "demo_file", "monitori"];
+  "tasse", "versamenti", "spese", "rimborsi", "corsi", "comande", "annunci", "letture", "documenti", "impostazioni", "posta", "demo_file", "monitori"];
 
 const riga = (env, tabella, o) => env.DB.prepare(`INSERT INTO ${tabella} (${Object.keys(o).join(", ")}) VALUES (${Object.keys(o).map(() => "?").join(", ")})`)
   .bind(...Object.values(o).map((v) => v !== null && typeof v === "object" ? JSON.stringify(v) : v));
@@ -239,7 +239,7 @@ export async function azzera(env) {
   for (const [titolo, categoria, testo] of [["Regolamento gite (esempio)", "Regolamenti", "Regolamento gite - documento di prova"], ["Verbale della seduta di comitato (esempio)", "Comitato", "Verbale di comitato - documento di prova"]]) {
     const chiave = `documenti/${casuale().slice(0, 16)}.pdf`, pdf = pdfSemplice(testo);
     await env.ARCHIVIO.put(chiave, pdf, { httpMetadata: { contentType: "application/pdf" } });
-    righe.push(riga(env, "documenti", { titolo, categoria, chiave, dimensione: pdf.byteLength, aggiornato: ts(-30) }));
+    righe.push(riga(env, "documenti", { titolo, categoria, chiave, dimensione: pdf.byteLength, aggiornato: ts(-30), conferma: categoria === "Regolamenti" ? ts(-3) : "" }));
   }
 
   // il «sito» della redazione: news e annunci inventati, gli altri file copiati da quelli pubblici

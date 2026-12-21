@@ -47,7 +47,17 @@ CREATE TABLE IF NOT EXISTS documenti (
   categoria TEXT NOT NULL,
   chiave TEXT NOT NULL,              -- nome del file in R2
   dimensione INTEGER NOT NULL,       -- byte
-  aggiornato TEXT NOT NULL           -- data e ora ISO dell'ultimo caricamento
+  aggiornato TEXT NOT NULL,          -- data e ora ISO dell'ultimo caricamento
+  conferma TEXT NOT NULL DEFAULT ''  -- da quando (data e ora ISO) si chiede a tutti di confermare la lettura; '' = non si chiede
+);
+-- database già creati: ALTER TABLE documenti ADD COLUMN conferma TEXT NOT NULL DEFAULT '';
+
+-- chi ha confermato di aver letto un documento; vale se «quando» non viene prima di documenti.conferma
+CREATE TABLE IF NOT EXISTS letture (
+  documento INTEGER NOT NULL REFERENCES documenti (id) ON DELETE CASCADE,
+  persona INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,
+  quando TEXT NOT NULL,
+  PRIMARY KEY (documento, persona)
 );
 
 -- comande di materiale personale (materiale.js)
@@ -286,7 +296,7 @@ CREATE INDEX IF NOT EXISTS storico_gite_dal ON storico_gite (dal);
 
 -- promemoria sulle pratiche già spediti (solleciti.js): uno per chiave; si cancellano dopo 24 mesi
 CREATE TABLE IF NOT EXISTS solleciti (
-  chiave TEXT PRIMARY KEY,           -- attestato/<domanda>/<tappa>, quota/<persona>/<termine>, ferme/<persona>/<giorno>
+  chiave TEXT PRIMARY KEY,           -- attestato/<domanda>/<tappa>, quota/<persona>/<termine>, ferme/<persona>/<giorno>, lettura/<documento>/<persona>/<conferma>
   quando TEXT NOT NULL
 );
 
@@ -300,7 +310,7 @@ CREATE TABLE IF NOT EXISTS calendari (
 -- e-mail spente da ognuno nelle sue Impostazioni (preferenze.js, TIPI_MAIL in comune.js): una riga per tipo spento, senza righe arrivano tutte
 CREATE TABLE IF NOT EXISTS mail_spente (
   persona INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,
-  tipo TEXT NOT NULL,                -- comande, noleggio, formazione, scadenze, rimborsi, quota, spese, gestione
+  tipo TEXT NOT NULL,                -- comande, noleggio, formazione, scadenze, rimborsi, quota, spese, documenti, gestione
   PRIMARY KEY (persona, tipo)
 );
 

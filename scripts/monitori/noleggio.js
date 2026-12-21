@@ -29,8 +29,13 @@ export async function gestioneNoleggio(c) {
   if (!m || !post) throw new Errore("Pagina non trovata.", 404);
 
   const f = await modulo(c);
-  const r = await env.NOLEGGIO.cambia(Number(m[1]), testo(f.get("azione"), 20), testo(f.get("messaggio"), 2000, true), io.nome, franchiInteri(f.get("totale")));
+  const r = await env.NOLEGGIO.cambia(Number(m[1]), testo(f.get("azione"), 20), testo(f.get("messaggio"), 2000, true), io.nome, franchiInteri(f.get("totale")),
+    [...f.keys()].filter((k) => k.startsWith("rotti ")).map((k) => {   // «rotti <chiave> <gs o lotto>»
+      const v = testo(f.get(k), 5), [, chiave, fonte] = k.split(" ");
+      return { chiave, fonte, pezzi: /^\d{0,3}$/.test(v) ? Number(v) : NaN };
+    }), testo(f.get("motivo"), 300));
   if (r.errore) throw new Errore(r.errore, 409);
+  if (r.fuori) return vai(`/gestione/noleggio?ok=noleggio_${r.troppi ? "rotti_troppi" : "rotti"}`);
   return vai(`/gestione/noleggio?ok=noleggio_${testo(f.get("azione"), 20)}`);   // in cima: la scheda ha cambiato gruppo, il messaggio dice che cosa è successo
 }
 
@@ -81,6 +86,15 @@ function periodo(r) {
 const elencoRighe = (r) => html`<ul>${r.righe.map((x) => html`<li>${x.quantita} × ${x.nome}${x.taglia ? ` (${x.taglia})` : ""}</li>`)}</ul>`;
 
 // conclusa: dentro «Ultime concluse», senza la cornice e con il pulsante per eliminarla
+// alla riconsegna: i pezzi rotti o mancanti vanno subito fuori uso in Magazzino
+const rotture = (r) => r.rompibili?.length ? html`
+        <details class="elimina rotture"><summary>Qualcosa è rotto o manca…</summary>
+          <p class="muted">Scrivi quanti pezzi non si possono più usare: vanno subito fuori uso in Magazzino.</p>
+          ${r.rompibili.map((v) => html`<fieldset><legend>${v.nome} <span class="muted">(${v.quantita})</span></legend>${v.fonti.map((f) => html`
+            <label><span>${f.nome}</span> <input type="number" name="rotti ${v.chiave} ${f.fonte}" min="0" max="${f.max}" inputmode="numeric" placeholder="0" aria-label="${v.nome}, ${f.nome}: pezzi rotti o mancanti"></label>`)}</fieldset>`)}
+          <label>Che cosa è successo <input name="motivo" maxlength="300" placeholder="Per esempio: fibbia rotta"></label>
+        </details>` : "";
+
 function scheda(r, conclusa = false) {
   const [stato, classe] = STATI[r.stato];
   const bottone = (azione, nome, tipo = "primario") => html`<button name="azione" value="${azione}" class="${tipo}">${nome}</button>`;
@@ -109,9 +123,8 @@ function scheda(r, conclusa = false) {
       ${r.stato === "confermata" ? html`
         ${invia(bottone("ritira", "Materiale ritirato"))}
         <details class="elimina"><summary>Annulla…</summary>${invia(html`${messaggio("Motivo (facoltativo)")}${bottone("annulla", "Annulla il noleggio e avvisa", "")}`)}</details>` : ""}
-      ${r.stato === "ritirata" ? invia(r.tipo === "giovani" ? bottone("riconsegna", "Materiale riconsegnato") : html`${
-        pagato(`Previsto: Fr. ${r.totale}.–${r.tipo !== "corso" && giorni > 1 ? ` per ${giorni} giorni` : ""}. Correggilo se il costo è diverso, per esempio per meno giorni.`)}${bottone("riconsegna", "Riconsegnato e pagato")}`) : ""}
-      ${r.stato === "ritirata" ? html`<p class="muted">Qualcosa è tornato rotto? Segnalo in <a href="/gestione/magazzino/materiale">Magazzino</a>.</p>` : ""}
+      ${r.stato === "ritirata" ? invia(html`${rotture(r)}${r.tipo === "giovani" ? bottone("riconsegna", "Materiale riconsegnato") : html`${
+        pagato(`Previsto: Fr. ${r.totale}.–${r.tipo !== "corso" && giorni > 1 ? ` per ${giorni} giorni` : ""}. Correggilo se il costo è diverso, per esempio per meno giorni.`)}${bottone("riconsegna", "Riconsegnato e pagato")}`}`) : ""}
       ${r.stato === "riconsegnata" && r.tipo !== "giovani" ? html`<details class="elimina"><summary>Correggi l’importo…</summary>${invia(html`${pagato()}${bottone("correggi", "Salva l’importo", "")}`)}</details>` : ""}
       ${conclusa ? elimina(`/gestione/noleggio/${r.id}`, "Eliminare la richiesta? Non si può annullare, e non conterà più nel riepilogo dell’anno.") : ""}
     </article>`;
