@@ -23,10 +23,10 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   Chi ha nel database anche il ruolo `super` ha sempre tutti i ruoli: nelle pagine appare come un normale amministratore, ma
   nessuno può modificarlo né eliminarlo, nemmeno lui stesso. Nome, e-mail e ruoli si cambiano solo dal database:
   `UPDATE monitori SET ruoli = 'super,amministrazione,materiale,formazione,rimborsi,cassiere,redazione' WHERE email = '…'`.
-- **Accesso delle capanne** (`capanna.js`): in *Accesso e ruoli* › «Aggiungi una capanna» si collega l’indirizzo e-mail di una capanna (colonna
-  `capanna` di `monitori`, nessun ruolo). Chi entra con quell’indirizzo vede solo l’avviso, «Chi vi accoglie» e «La cucina» della sua capanna, con i moduli della
+- **Accesso delle capanne** (`capanna.js`): ogni capanna entra con il suo indirizzo e-mail (colonna `capanna` di `monitori`, nessun ruolo; in *Accesso e ruoli* › «Capanne»).
+  Sono già tutte inserite; per aggiungerne una si usa il database: `INSERT INTO monitori (nome, email, capanna, creato) VALUES ('Capanna …', '…', '<chiave di CAPANNE in comune.js>', '<data ISO>')`. Chi entra con quell’indirizzo vede solo l’avviso, «Chi vi accoglie» e «La cucina» della sua capanna, con i moduli della
   redazione, e pubblica subito; tutto il resto dell’area risponde «non fa parte dell’accesso della capanna». I redattori continuano a vedere e
-  cambiare tutto. La Baita del Luca ha solo l’avviso. Rientra con un codice ogni 7 giorni. Aggiungendola non parte nessuna e-mail.
+  cambiare tutto. La Baita del Luca ha solo l’avviso. Rientra con un codice ogni 7 giorni.
   Quando cambia il guardiano: nuova password della casella e-mail, poi «Scollega tutti i dispositivi».
 - **E-mail sospese** (*Impostazioni › Per tutta l’area* › «Sospendi le e-mail», riga `email_sospese` di `impostazioni`): finché la spunta c’è tutte
   le e-mail, codice compreso, partono solo verso gli amministratori (`mail()` in `comune.js`), anche quelle di noleggio e mercatino. Il noleggio ne

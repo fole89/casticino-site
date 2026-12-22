@@ -33,7 +33,7 @@ export const partiCapanna = (k) => k === "baitadelluca" ? {} : PARTI;
 const FATTO = {
   inserita: "Richiesta inserita e confermata.", quantita: "Salvato: vale da subito.", magazzino: "Magazzino aggiornato: vale da subito.", cambio_gs: "Cambio registrato: le nuove quantità valgono da subito.",
   materiale_chiesto: "Richiesta inviata: ti scriviamo appena è confermata.", materiale_ritirato: "Richiesta ritirata.",
-  aggiunta: "Persona aggiunta.", capanna_aggiunta: "Capanna aggiunta: può entrare con il suo indirizzo. Nessuna e-mail è partita.", scollegata: "Scollegata da tutti i dispositivi: per rientrare serve un nuovo codice.", approvata: "Accesso dato: abbiamo avvisato la persona per e-mail.", scartata: "Richiesta eliminata.", salvata: "Modifiche salvate.", eliminata: "Persona eliminata.", referenti: "Salvato: da ora le e-mail di servizio vanno ai referenti scelti.",
+  aggiunta: "Persona aggiunta.", scollegata: "Scollegata da tutti i dispositivi: per rientrare serve un nuovo codice.", approvata: "Accesso dato: abbiamo avvisato la persona per e-mail.", scartata: "Richiesta eliminata.", salvata: "Modifiche salvate.", eliminata: "Persona eliminata.", referenti: "Salvato: da ora le e-mail di servizio vanno ai referenti scelti.",
   caricato: "Documento caricato.", modificato: "Documento aggiornato.", tolto: "Documento eliminato.", letto: "Grazie: la tua conferma di lettura è registrata.",
   ordinata: "Comanda inviata: ti abbiamo mandato un riassunto per e-mail.", ritirata: "Comanda ritirata.",
   rimborso_approva: "Domanda approvata: ora è in «Approvate».", rimborso_lista: "Domanda messa in lista d’attesa: resta in «Da approvare».", rimborso_rifiuta: "Domanda non accolta.",

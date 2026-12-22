@@ -26,7 +26,7 @@ import { mandaSolleciti, CONSERVA_SOLLECITI } from "./solleciti.js";
 import { CONSERVA_PROGRAMMA, paginaMieGite } from "./programma.js";
 import { sostituti, sostitutiDaFare } from "./sostituti.js";
 import { instradaCapanna } from "./capanna.js";
-import { CAPANNE, RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, mailSospese, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
+import { RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, mailSospese, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
 import { pagamenti } from "./pagamenti.js";
 import { calendarioIcs } from "./calendario.js";
@@ -694,14 +694,6 @@ async function paginaPersone(c) {
         <button class="primario">Aggiungi</button>
       </form>
     </details>
-    <details class="apri"><summary>Aggiungi una capanna</summary>
-      <form method="post" action="/gestione/persone">
-        <p>Con questo accesso si cambiano solo l’avviso e i testi («Chi vi accoglie» e «La cucina») della capanna scelta. Il resto dell’area non si vede.</p>
-        <label>Capanna <select name="capanna" required><option value="">Scegli…</option>${Object.entries(CAPANNE).map(([k, nome]) => html`<option value="${k}">${nome}</option>`)}</select></label>
-        <label>Indirizzo e-mail della capanna <input type="email" name="email" required maxlength="200" autocomplete="off"></label>
-        <button class="primario">Aggiungi</button>
-      </form>
-    </details>
     ${richieste.length ? html`
     <section>
       <h2>Richieste di accesso (${richieste.length})</h2>
@@ -742,7 +734,7 @@ async function paginaPersone(c) {
           <button name="azione" value="salva" class="primario">Salva</button>
           <button name="azione" value="scollega" formnovalidate>Scollega tutti i dispositivi</button>
         </form>
-        ${elimina(`/gestione/persone/${p.id}`, "Eliminare l’accesso di questa capanna? Avviso e testi sul sito restano.")}
+        ${elimina(`/gestione/persone/${p.id}`, "Eliminare l’accesso di questa capanna? Da qui non si può riaggiungere: per sospenderlo basta togliere la spunta «Può entrare nell’area riservata». Avviso e testi sul sito restano.")}
       </details>`)}
     </section>` : ""}
     <section>
@@ -770,23 +762,12 @@ async function paginaPersone(c) {
 
 async function aggiungiPersona(c) {
   const f = await modulo(c);
-  if (f.has("capanna")) return aggiungiCapanna(c, f);
   const nome = testo(f.get("nome"), 50), cognome = testo(f.get("cognome"), 49), email = leggiEmail(f.get("email"));
   if (!nome || !cognome || !email) throw new Errore("Servono nome, cognome e un indirizzo e-mail valido.");
   const r = await c.env.DB.prepare("INSERT INTO monitori (nome, email, creato) VALUES (?, ?, ?) ON CONFLICT (email) DO NOTHING")
     .bind(`${nome} ${cognome}`, email, new Date().toISOString()).run();
   if (!r.meta.changes) throw new Errore("Questo indirizzo e-mail è già nell’elenco.", 409);
   return vai("/gestione/persone?ok=aggiunta");
-}
-
-// l'accesso di una capanna (capanna.js): il nome è quello della capanna, niente ruoli
-async function aggiungiCapanna(c, f) {
-  const capanna = f.get("capanna"), email = leggiEmail(f.get("email"));
-  if (!Object.hasOwn(CAPANNE, capanna) || !email) throw new Errore("Scegli la capanna e scrivi un indirizzo e-mail valido.");
-  const r = await c.env.DB.prepare("INSERT INTO monitori (nome, email, capanna, creato) VALUES (?, ?, ?, ?) ON CONFLICT (email) DO NOTHING")
-    .bind(CAPANNE[capanna], email, capanna, new Date().toISOString()).run();
-  if (!r.meta.changes) throw new Errore("Questo indirizzo e-mail è già nell’elenco.", 409);
-  return vai("/gestione/persone?ok=capanna_aggiunta");
 }
 
 // approva: entra nell'elenco senza ruoli, che si danno poi dalla sua scheda
