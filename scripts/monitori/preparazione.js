@@ -372,7 +372,7 @@ async function paginaAnteprima(c, x, p, altrui = false) {
       <p><strong>${x.titolo}</strong>, ${quandoGita(x)} · ${part.lista.length === 1 ? "1 persona" : `${part.lista.length} persone`}</p>
       <table class="pr-tabella pr-contatti"><thead><tr><th scope="col">Nome</th><th scope="col">Telefono</th><th scope="col">Contatto d’emergenza</th></tr></thead><tbody>${part.lista.map((q) => html`<tr><td data-nome="Nome"><strong>${q.nome}</strong>${guidata({ nome: q.nome }, x.capigita) ? " (capogita)" : ""}</td>
         <td data-nome="Telefono">${q.telefono ? chiama(q.telefono) : "—"}</td><td data-nome="Contatto d’emergenza">${q.emergenza ? chiama(q.emergenza) : html`<strong class="pr-manca">manca</strong>`}</td></tr>`)}</tbody></table>
-      <p class="muted">Lista del ${ora(part.quando)} (${part.chi}). Dati personali: solo per la gita e per un’emergenza. Nell’area si cancella ${CONSERVA_PARTECIPANTI} giorni dopo la gita.</p></aside>` : ""}
+      <p class="muted">Lista del ${ora(part.quando)} (${part.chi}).</p></aside>` : ""}
     ${FOGLIO(inv, logo(env))}`, 200, { script: `const conLista = document.getElementById("con-lista"); if (conLista) conLista.onchange = () => { document.getElementById("partecipanti").hidden = !conLista.checked; }; document.getElementById("stampa").onclick = () => print(); document.getElementById("con-foglio").onchange = (e) => { document.getElementById("foglio").hidden = !e.target.checked; };`, stile: STILE() });
 }
 
