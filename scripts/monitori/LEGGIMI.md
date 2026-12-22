@@ -127,15 +127,13 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   co-capogita con il link accanto alla gita. Gli altri vedono la ricerca in «Da fare» e premono «Mi offro» o «Non posso» (tabella `no_sostituti`: toglie la ricerca dal loro «Da fare», chi cerca non lo sa); lui sceglie, chi è scelto riceve i contatti e gli altri sanno che è stato trovato.
   Per la ricerca non parte nessuna e-mail, di proposito (consumerebbe quelle del giorno): si scrive solo a chi cerca quando qualcuno si offre, e a chi si è offerto quando è deciso. Il nome su
   Droptour va cambiato a mano: «Da fare» lo ricorda finché il programma copiato di notte non è aggiornato. Ricerche, offerte e telefoni si cancellano la notte dopo l’inizio della gita.
-- **App e notifiche** (`/impostazioni`, `notifiche.js`, `push.js`; **per ora solo nell’area di prova**): l’area si installa sul telefono come un’app e le novità arrivano come notifiche al posto delle
+- **App e notifiche** (`/impostazioni`, `notifiche.js`, `push.js`; accese nell’area vera dal 22.12.2026, con le e-mail ancora sospese per tutti gli altri): l’area si installa sul telefono come un’app e le novità arrivano come notifiche al posto delle
   e-mail; se nessun dispositivo le riceve parte l’e-mail. Restano per e-mail il codice e le ricevute di quello che uno manda da sé. Il noleggio passa da qui con il collegamento `AREA` (`Avvisi` in `worker.js`). Testi generici, senza nomi né importi. Le
   ricerche di «Cerca sostituto» avvisano chi ha le notifiche. Su iPhone funzionano solo con l’app installata (Safari › Condividi › Aggiungi alla schermata Home);
   su Android conviene installarla con Chrome: con Edge le notifiche hanno l’icona del browser (provato il 22.12.2026).
-  Per accenderle nell’area vera, **solo con l’indirizzo definitivo** (se cambia, tutti devono reinstallare e riattivare):
-  1. `npx wrangler queues create casticino-notifiche`; in `wrangler.toml` copiare i blocchi `queues` di `[env.demo]` senza `env.demo.` e con questo nome;
-  2. creare una chiave P-256 in formato JWK (`kty`, `crv`, `x`, `y`, `d`) e salvarla con `npx wrangler secret put VAPID_PRIVATA`, senza scriverla altrove: se cambia, tutti devono riattivare le notifiche;
-  3. in `noleggio/wrangler.toml` copiare il blocco `services` con `AREA` (servizio `casticino`);
-  4. pubblicare l’area, poi il noleggio. La tabella `dispositivi` c’è già.
+  App e iscrizioni valgono per l’indirizzo: **se cambia, tutti devono reinstallare e riattivare**, quindi conviene annunciarla ai capigita solo con quello definitivo.
+  Servono: la coda (`npx wrangler queues create casticino-notifiche`, blocchi `queues` di `wrangler.toml`), il segreto `VAPID_PRIVATA` (una chiave P-256 in formato JWK: `kty`, `crv`, `x`, `y`, `d`;
+  mai scriverla altrove, e se cambia tutti devono riattivare) e il collegamento `AREA` in `noleggio/wrangler.toml`. Senza coda o segreto l’area funziona come prima, solo con le e-mail.
 - **Statistiche** (Gestione › Gite, `/gestione/statistiche`, ruoli *Programma gite*, *Amministratore*, *Formazione*, *Rimborsi e spese*; `statistiche.js`): le gite dal 2017
   (tabella `storico_gite`), con la vista Capigita: attività per anno, giorni già fatti e gite ancora in programma nell’anno scelto. `/gestione/capigita`, la pagina di prima, rimanda lì.
 - **Le mie impostazioni** (`/impostazioni`, tutti, ultima voce del menu personale; nella barra larga è la rotella accanto al nome; `preferenze.js`; chi ha il ruolo *Amministratore* vede in fondo anche le impostazioni dell’area, vedi sotto): quali e-mail ricevere, per tipologia (`TIPI_MAIL` in `comune.js`:
@@ -152,7 +150,8 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   `proposte` di D1; anno e chiusura in `impostazioni` (`programma_anno`, `programma_chiusura`). I capigita vedono la voce solo con le proposte aperte; finché sono aperte e la chiusura non è passata, la pagina iniziale mostra in cima il riquadro «Programma gite <anno>» (`richiamoProposte()`); le gite inserite qui
   hanno `autore = area:<numero della persona>` e le modifica o elimina solo chi le ha inserite, finché l’inserimento è aperto. Le liste di tipologie (con i colori),
   difficoltà, gruppi e condizione fisica sono in cima a `proposte.js`. I nomi suggeriti per capogita e co-capogita vengono da `data/capigita.json` del sito, da chi è
-  nell’area e dai nomi già usati. Fino a 720px di larghezza `proposte-browser.js` mostra il calendario come elenco per mese (le barre non si leggerebbero più).
+  nell’area e dai nomi già usati. Chi non sa con chi fare la gita spunta «Cerco un co-capogita» (`cerca_co`): lo vedono tutti nella pagina iniziale, in «Cercano un co-capogita», nel calendario
+  e nella proiezione; con «La guido con te» il nome di chi si offre entra nella gita. Nessuna e-mail né notifica, di proposito. Fino a 720px di larghezza `proposte-browser.js` mostra il calendario come elenco per mese (le barre non si leggerebbero più).
   Fino a dicembre 2026 i dati stavano nel Postgres (Neon) di **cas-calendario**, un’app Flask su Render: le 179 gite del programma 2027 sono state copiate qui con gli
   stessi numeri (`impostazioni.proposte_copiate`) e l’app è stata chiusa.
 - **Programma gite** (`/gestione/programma`, ruolo *Programma gite*, nel menu sotto Gite): apre e chiude le proposte (spunta `proposte_gite` in D1), imposta anno e chiusura,

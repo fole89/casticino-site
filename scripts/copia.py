@@ -26,7 +26,7 @@ from pathlib import Path
 
 RADICE = Path(__file__).resolve().parent.parent
 SERVIZI = ["noleggio", "monitori"]          # cartelle in scripts/
-TEMPORANEE = ("codici", "sessioni")         # tabelle che restano vuote nella copia
+TEMPORANEE = ("codici", "sessioni", "dispositivi")   # tabelle che restano vuote nella copia (dispositivi: le notifiche valgono solo per l'indirizzo di adesso)
 # dove i database citano i file: wrangler non sa elencare il contenuto di R2. Un nuovo tipo di file va aggiunto qui
 FILE = [("documenti", "chiave"), ("rimborsi", "attestato"), ("rimborsi", "ricevuta"), ("corsi", "attestato"),
         ("annunci", "foto"), ("spese", "ricevute")]

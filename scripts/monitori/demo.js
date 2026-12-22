@@ -211,17 +211,18 @@ export async function azzera(env) {
   // le proposte si raccolgono in autunno: da novembre in poi sono già per l'anno dopo il prossimo
   const prossimo = anno + (Number(oggi().slice(5, 7)) >= 11 ? 2 : 1), d = (m, gg) => `${prossimo}-${String(m).padStart(2, "0")}-${String(gg).padStart(2, "0")}`;
   const PROPOSTE = [
-    ["Pizzo Campo Tencia", 1, 9, [1, 18], [1, 18], "SA", ["Attivi"], "AD", "2"], ["Corso valanghe", 9, 12, [1, 10], [1, 11], "COR", ["Tutti"], "", ""],
-    ["Cima di Gana Bianca", 10, 0, [2, 8], [2, 8], "SA", ["Attivi"], "PD", "2"], ["Racchette in Val Bavona", 11, 0, [2, 15], [2, 15], "RA", ["Senior"], "", "1"],
-    ["Settimana bianca in Engadina", 1, 0, [3, 9], [3, 14], "SA", ["Attivi"], "AD", "3"], ["Cascate a Cogne", 10, 0, [1, 25], [1, 26], "CASC", ["Attivi"], "", "3"],
-    ["Arrampicata a Ponte Brolla", 12, 0, [4, 19], [4, 19], "ARR", ["Giovani"], "5b", "2"], ["Ferrata del Pizzo d’Erna", 12, 0, [5, 24], [5, 24], "FER", ["Giovani"], "", "2"],
-    ["Escursione al Pizzo di Claro", 11, 0, [6, 14], [6, 14], "ESC", ["Senior"], "", "2"], ["Rheinwaldhorn", 1, 10, [7, 11], [7, 12], "ALP", ["Attivi"], "PD+", "3"],
-    ["Cena di fine stagione", 13, 0, [11, 20], [11, 20], "EVE", ["Tutti"], "", ""], ["Basodino per la via normale", 9, 0, [8, 22], [8, 23], "ALP", ["Attivi"], "PD", "2"],
+    ["Pizzo Campo Tencia", 1, 9, [1, 18], [1, 18], "SA", ["Attivi"], "AD", "B"], ["Corso valanghe", 9, 12, [1, 10], [1, 11], "COR", ["Tutti"], "", ""],
+    ["Cima di Gana Bianca", 10, 0, [2, 8], [2, 8], "SA", ["Attivi"], "PD", "B"], ["Racchette in Val Bavona", 11, 0, [2, 15], [2, 15], "RA", ["Senior"], "", "A"],
+    ["Settimana bianca in Engadina", 1, 0, [3, 9], [3, 14], "SA", ["Attivi"], "AD", "C"], ["Cascate a Cogne", 10, 0, [1, 25], [1, 26], "CASC", ["Attivi"], "", "C"],
+    ["Arrampicata a Ponte Brolla", 12, 0, [4, 19], [4, 19], "ARR", ["Giovani"], "5b", "B"], ["Ferrata del Pizzo d’Erna", 12, 0, [5, 24], [5, 24], "FER", ["Giovani"], "", "B"],
+    ["Escursione al Pizzo di Claro", 11, 0, [6, 14], [6, 14], "ESC", ["Senior"], "", "B"], ["Rheinwaldhorn", 1, 10, [7, 11], [7, 12], "ALP", ["Attivi"], "PD+", "C"],
+    ["Cena di fine stagione", 13, 0, [11, 20], [11, 20], "EVE", ["Tutti"], "", ""], ["Basodino per la via normale", 9, 0, [8, 22], [8, 23], "ALP", ["Attivi"], "PD", "B"],
   ];
+  const CERCANO = ["Settimana bianca in Engadina", "Cascate a Cogne", "Basodino per la via normale"];
   for (const [titolo, capo, co, [m1, g1], [m2, g2], tipologia, gruppi, difficolta, condizione] of PROPOSTE) righe.push(riga(env, "proposte", {
-    titolo, capogita: capo === 13 ? "Comitato" : P[capo].nome, co_capogita: co ? P[co].nome : "", data_inizio: d(m1, g1), data_fine: d(m2, g2), gruppi, tipologia, difficolta, condizione,
+    titolo, capogita: capo === 13 ? "Comitato" : P[capo].nome, co_capogita: co ? P[co].nome : "", data_inizio: d(m1, g1), data_fine: d(m2, g2), data_alternativa: new Date(Date.parse(d(m1, g1)) + 7 * 864e5).toISOString().slice(0, 10), gruppi, tipologia, difficolta, condizione,
     numero_partecipanti: tipologia === "EVE" ? "" : "8", descrizione: tipologia === "EVE" ? "" : "Itinerario classico, materiale da sci alpinismo o da alpinismo secondo la stagione.",
-    creata_il: adesso.slice(0, 19).replace("T", " "), autore: capo === 1 ? "area:1" : "" }));
+    creata_il: adesso.slice(0, 19).replace("T", " "), autore: P[capo] && capo !== 13 ? `area:${capo}` : "", cerca_co: CERCANO.includes(titolo) ? 1 : 0 }));
   const chiusura = `${g(45)}T23:59`;
   for (const [nome, valore] of [["programma_anno", String(prossimo)], ["programma_chiusura", chiusura], ["proposte_gite", "1"], ["email_sospese", "0"]]) {
     righe.push(riga(env, "impostazioni", { nome, valore, chi: P[7].nome, aggiornata: adesso }));

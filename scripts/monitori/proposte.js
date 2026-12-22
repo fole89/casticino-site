@@ -7,6 +7,7 @@
 // Le gite inserite qui hanno autore «area:<numero della persona>»: gli altri le correggono o eliminano solo se le hanno inserite loro,
 // finché l'inserimento è aperto.
 
+import { chiave } from "./programma.js";
 import { Errore, html, crudo, pagina, modulo, vai, testo, dataCh, dataValida, haRuolo, casuale, politica } from "./comune.js";
 import { salva as salvaImpostazione, ultima } from "./impostazioni.js";
 import { xlsx } from "./xlsx.js";
@@ -62,12 +63,14 @@ async function impostazioni(env) {
 }
 
 // per la pagina iniziale: il riquadro in evidenza finché le proposte sono accese e l'inserimento è aperto (worker.js)
-export async function richiamoProposte(env, imp) {
+export async function richiamoProposte(env, imp, io) {
   if (!accese(imp)) return "";
   const s = await impostazioni(env);
   if (!s.aperto) return "";
+  const n = (await env.DB.prepare("SELECT capogita, autore FROM proposte WHERE cerca_co = 1 AND data_inizio LIKE ?").bind(`${s.anno}-%`).all()).results.filter((r) => !guida(io, r)).length;
   return html`<section class="piena richiamo"><h2>Programma gite ${s.anno}</h2>
       <p>Le proposte per il programma ${s.anno} sono aperte${s.chiusura ? html` fino al <strong>${dataCh(s.chiusura.slice(0, 10))} alle ${s.chiusura.slice(11)}</strong>` : ""}: guarda il calendario e proponi le tue gite.</p>
+      ${n ? html`<p><a href="/proposte#cercano">${n === 1 ? "Una gita cerca" : `${n} gite cercano`} un co-capogita</a>: puoi guidarla tu?</p>` : ""}
       <p><a class="bottone" href="/proposte/nuova">Proponi una gita</a> <a href="/proposte">Vedi il calendario</a></p>
     </section>`;
 }
@@ -83,33 +86,38 @@ export async function proposte(c) {
   if (!accese(imp) && !gestisce(c.io)) throw new Errore("Pagina non trovata.", 404);
   if (via === "/proposte" && !post) return paginaProgramma(c);
   if (via === "/proposte/nuova") return post ? salva(c) : paginaModulo(c, {});
-  const m = via.match(/^\/proposte\/(\d{1,9})(\/modifica|\/elimina)?$/);
+  const m = via.match(/^\/proposte\/(\d{1,9})(\/modifica|\/elimina|\/co)?$/);
   if (!m) throw new Errore("Pagina non trovata.", 404);
   const id = Number(m[1]);
   if (!m[2] && !post) return paginaGita(c, id);
   if (m[2] === "/modifica") return post ? salva(c, id) : paginaModulo(c, {}, id);
   if (m[2] === "/elimina" && post) return elimina(c, id);
+  if (m[2] === "/co" && post) return cambiaCo(c, id);
   throw new Errore("Pagina non trovata.", 404);
 }
 
 async function paginaProgramma(c) {
   const { env, io } = c, s = await impostazioni(env);
-  const righe = (await env.DB.prepare("SELECT id, titolo, capogita, co_capogita, data_inizio, data_fine, tipologia, autore FROM proposte ORDER BY data_inizio, id").all()).results;
+  const righe = (await env.DB.prepare("SELECT id, titolo, capogita, co_capogita, data_inizio, data_fine, tipologia, autore, cerca_co FROM proposte ORDER BY data_inizio, id").all()).results;
   const mie = righe.filter((r) => r.autore === autore(io));
   // per lo script del calendario: la fine è esclusiva
   const dati = { anno: s.anno, colori: Object.fromEntries(Object.entries(TIPOLOGIE).map(([k, [, colore]]) => [k, colore])),
     nomi: Object.fromEntries(Object.entries(TIPOLOGIE).map(([k, [nome]]) => [k, nome])),
-    gite: righe.map((r) => ({ id: r.id, nome: r.titolo, capogita: r.capogita, co: r.co_capogita, dal: r.data_inizio, fine: dopo(r.data_fine), tipo: r.tipologia, url: `/proposte/${r.id}` })) };
-  const delAnno = righe.filter((r) => r.data_inizio.startsWith(String(s.anno)));
+    gite: righe.map((r) => ({ id: r.id, nome: r.titolo, capogita: r.capogita, co: co(r), dal: r.data_inizio, fine: dopo(r.data_fine), tipo: r.tipologia, url: `/proposte/${r.id}` })) };
+  const delAnno = righe.filter((r) => r.data_inizio.startsWith(String(s.anno))), cercano = delAnno.filter((r) => r.cerca_co === 1 && !guida(io, r));
   return pagina(c, `Programma gite ${s.anno}`, html`
     <h1>Programma gite ${s.anno}</h1>
     <p class="lead">Le gite proposte per il programma ${s.anno}: vedi dove sono già previsti corsi e altre gite, poi proponi le tue.</p>
     ${s.aperto ? "" : html`<p class="muted">L’inserimento delle proposte è chiuso${gestisce(io) ? ": tu puoi ancora inserire e correggere" : ""}.</p>`}
     ${s.aperto || gestisce(io) ? html`<p><a class="bottone" href="/proposte/nuova">Proponi una gita</a></p>` : ""}
     ${gestisce(io) ? html`<p class="muted">Anno, chiusura, esportazione in Excel e proiezione: <a href="/gestione/programma">Gestione › Programma gite</a>.</p>` : ""}
+    ${cercano.length ? html`<section id="cercano"><h2>Cercano un co-capogita</h2>
+      <ul class="elenco">${cercano.map((r) => html`<li><span class="lungo"><a href="/proposte/${r.id}"><strong>${r.titolo}</strong></a><br>
+        <span class="muted">${periodo(r)} · ${TIPOLOGIE[r.tipologia]?.[0] || r.tipologia} · con ${r.capogita}</span></span> <a href="/proposte/${r.id}">Guarda</a></li>`)}</ul>
+    </section>` : ""}
     <section><h2>Le mie proposte</h2>
       ${mie.length ? html`<ul class="elenco">${mie.map((r) => html`<li><span class="lungo"><a href="/proposte/${r.id}"><strong>${r.titolo}</strong></a><br>
-        <span class="muted">${periodo(r)} · ${TIPOLOGIE[r.tipologia]?.[0] || r.tipologia}</span></span>${s.aperto || gestisce(io) ? html` <a href="/proposte/${r.id}/modifica">Modifica</a>` : ""}</li>`)}</ul>`
+        <span class="muted">${periodo(r)} · ${TIPOLOGIE[r.tipologia]?.[0] || r.tipologia}${co(r) ? ` · ${r.cerca_co === 1 ? co(r) : `con ${co(r)}${r.cerca_co === 2 ? ", che si è offerto da qui" : ""}`}` : ""}</span></span>${s.aperto || gestisce(io) ? html` <a href="/proposte/${r.id}/modifica">Modifica</a>` : ""}</li>`)}</ul>`
         : html`<p class="muted">Non hai ancora proposto gite da qui.</p>`}
     </section>
     <section class="piena programma"><h2 id="titolo-calendario">Calendario ${s.anno}</h2>
@@ -124,22 +132,53 @@ async function paginaProgramma(c) {
 
 const dopo = (d) => { const x = new Date(`${d}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };
 const periodo = (r) => r.data_fine && r.data_fine !== r.data_inizio ? `${dataCh(r.data_inizio)} – ${dataCh(r.data_fine)}` : dataCh(r.data_inizio);
-const capi = (r) => r.capogita + (r.co_capogita ? ` + ${r.co_capogita}` : "");
+// il co-capogita, o che lo si cerca: così compare anche nel calendario e nella proiezione
+const co = (r) => r.co_capogita || (r.cerca_co === 1 ? "cerca co-capogita" : "");
+const capi = (r) => r.capogita + (co(r) ? ` + ${co(r)}` : "");
+const guida = (io, r) => r.autore === autore(io) || chiave(r.capogita) === chiave(io.nome);
 
 async function paginaGita(c, id) {
   const { env, io } = c, [g, s] = await Promise.all([gita(env, id), impostazioni(env)]);
   if (!g) throw new Errore("Gita non trovata.", 404);
   const valore = (k) => k === "gruppi" ? g.gruppi.join(", ") : k === "tipologia" ? `${g.tipologia} (${TIPOLOGIE[g.tipologia]?.[0] || "?"})`
-    : k === "condizione" && g.condizione ? CONDIZIONE[g.condizione] || g.condizione : k.startsWith("data_") && g[k] ? dataCh(g[k]) : g[k] || "—";
+    : k === "condizione" && g.condizione ? CONDIZIONE[g.condizione] || g.condizione : k.startsWith("data_") && g[k] ? dataCh(g[k]) : k === "co_capogita" && g.cerca_co === 1 ? "Si cerca" : g[k] || "—";
   return pagina(c, g.titolo, html`
     <h1>${g.titolo}</h1>
     <table><tbody>${CAMPI.filter((k) => k !== "titolo").map((k) => html`<tr><th scope="row">${ETICHETTE[k]}</th><td class="testo">${valore(k)}</td></tr>`)}
       ${gestisce(io) ? html`<tr><th scope="row">Inserita da</th><td>${await chiHaInserito(env, g)}, ${quando(g.creata_il)}${g.modificata_il ? html`; modificata ${quando(g.modificata_il)}` : ""}</td></tr>` : ""}</tbody></table>
+    ${await sezioneCo(c, g, s)}
     <p><a href="/proposte">Torna al programma</a>${puoModificare(io, g, s) ? html` · <a href="/proposte/${g.id}/modifica">Modifica</a>` : ""}</p>
     ${puoModificare(io, g, s) ? html`
     <details class="elimina"><summary>Elimina la gita…</summary>
       <form method="post" action="/proposte/${g.id}/elimina"><p>Eliminare «${g.titolo}» dal programma? Non si può annullare.</p><button>Sì, elimina</button></form>
     </details>` : ""}`);
+}
+
+// «Cerco un co-capogita» (cerca_co = 1): chi si offre entra subito nella gita (cerca_co = 2) e può tornare indietro finché l'inserimento è
+// aperto. Nessuna e-mail né notifica, di proposito: chi ha proposto la gita lo vede in «Le mie proposte»
+async function sezioneCo({ env, io }, g, s) {
+  const aperto = s.aperto || gestisce(io), offerto = g.cerca_co === 2 && chiave(g.co_capogita) === chiave(io.nome);
+  if (offerto && aperto) return html`<details class="elimina"><summary>Non posso più guidarla…</summary>
+      <form method="post" action="/proposte/${g.id}/co"><p>Il tuo nome viene tolto e la gita cerca di nuovo un co-capogita.</p><button name="azione" value="togli">Sì, togli il mio nome</button></form></details>`;
+  if (g.cerca_co !== 1 || guida(io, g)) return "";
+  const m = /^area:(\d+)$/.exec(g.autore || ""), p = m && await env.DB.prepare("SELECT nome, email FROM monitori WHERE id = ? AND attivo = 1").bind(Number(m[1])).first();
+  return html`<div class="nota"><p><strong>${g.capogita} cerca un co-capogita.</strong>${p ? html` Per parlarne prima: <a href="mailto:${p.email}">${p.email}</a>` : ""}</p>
+      ${aperto ? html`<form method="post" action="/proposte/${g.id}/co"><button name="azione" value="offri" class="primario">La guido con te</button></form>` : ""}</div>`;
+}
+
+async function cambiaCo(c, id) {
+  const { env, io } = c, azione = (await modulo(c)).get("azione"), [g, s] = await Promise.all([gita(env, id), impostazioni(env)]);
+  if (!g) throw new Errore("Gita non trovata.", 404);
+  if (!s.aperto && !gestisce(io)) throw new Errore("L’inserimento delle gite è chiuso.", 409);
+  if (azione === "offri") {
+    if (guida(io, g)) throw new Errore("Questa gita la guidi già.");
+    const r = await env.DB.prepare("UPDATE proposte SET co_capogita = ?, cerca_co = 2, modificata_il = ? WHERE id = ? AND cerca_co = 1").bind(io.nome.slice(0, MAX.co_capogita), utc(), id).run();
+    if (!r.meta.changes) throw new Errore("Questa gita non cerca più un co-capogita: forse qualcuno è arrivato prima.", 409);
+    return vai(`/proposte/${id}?ok=co_offerto`);
+  }
+  if (azione !== "togli" || g.cerca_co !== 2 || chiave(g.co_capogita) !== chiave(io.nome)) throw new Errore("Azione non valida.", 403);
+  await env.DB.prepare("UPDATE proposte SET co_capogita = '', cerca_co = 1, modificata_il = ? WHERE id = ? AND cerca_co = 2 AND co_capogita = ?").bind(utc(), id, g.co_capogita).run();
+  return vai(`/proposte/${id}?ok=co_tolto`);
 }
 
 // per chi gestisce: le gite dell'area portano il numero della persona; le altre vengono da cas-calendario o dall'import Excel di allora
@@ -190,11 +229,13 @@ async function paginaModulo(c, d, id = null, errore = "") {
     <p class="muted">I campi con * sono obbligatori.${gestisce(io) ? "" : " Finché l’inserimento è aperto puoi correggere o eliminare la gita da «Le mie proposte»."}</p>
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
     <form method="post" action="${id ? `/proposte/${id}/modifica` : "/proposte/nuova"}" id="proposta">
+      ${id ? html`<input type="hidden" name="co_prima" value="${d.co_prima ?? d.co_capogita}">` : ""}
       <label>Titolo gita * <textarea name="titolo" rows="2" required maxlength="${MAX.titolo}">${v("titolo")}</textarea></label>
       <div class="coppia">
         <label>Capogita * <input name="capogita" required maxlength="100" list="capigita" autocomplete="off" value="${v("capogita")}"></label>
         <label>Co-capogita <input name="co_capogita" maxlength="100" list="capigita" autocomplete="off" value="${v("co_capogita")}"></label>
       </div>
+      <label class="spunta"><input type="checkbox" name="cerca_co" value="1"${d.cerca_co === 1 ? crudo(" checked") : ""}> <span>Cerco un co-capogita<small>Se non sai ancora con chi farla: lo vedono tutti i capigita e chi vuole si aggiunge. Se scrivi un nome qui sopra, vale il nome.</small></span></label>
       <datalist id="capigita">${(await nomiCapigita(env)).map((n) => html`<option value="${n}"></option>`)}</datalist>
       <div class="coppia">
         <label>Data inizio * <input type="date" name="data_inizio" required${limiti} value="${v("data_inizio")}"></label>
@@ -224,6 +265,8 @@ async function paginaModulo(c, d, id = null, errore = "") {
 function leggi(f) {
   const d = Object.fromEntries(CAMPI.filter((k) => k !== "gruppi").map((k) => [k, testo(f.get(k), MAX[k] || 20, ["descrizione", "alloggio", "titolo"].includes(k))]));
   d.gruppi = [...new Set(f.getAll("gruppi"))];
+  d.cerca_co = !d.co_capogita && f.get("cerca_co") === "1" ? 1 : 0;
+  d.co_prima = testo(f.get("co_prima"), MAX.co_capogita);
   for (const k of ["titolo", "capogita", "data_inizio", "data_fine", "data_alternativa"]) if (!d[k]) return { d, errore: `Compila il campo: ${ETICHETTE[k]}.` };
   if (!d.gruppi.length || d.gruppi.some((x) => !GRUPPI.includes(x))) return { d, errore: "Seleziona almeno un gruppo valido." };
   if (!Object.hasOwn(TIPOLOGIE, d.tipologia)) return { d, errore: "Seleziona una tipologia valida." };
@@ -245,14 +288,17 @@ async function salva(c, id = null) {
   if (id) {
     const g = await gita(env, id);
     if (!g || !puoModificare(io, g, s)) throw new Errore("Questa gita non la puoi modificare: l’ha inserita un’altra persona o l’inserimento è chiuso.", 403);
+    // qualcuno si è offerto mentre il modulo era aperto: il suo nome resta
+    if (g.cerca_co === 2 && !d.co_prima && !d.co_capogita) valori[CAMPI.indexOf("co_capogita")] = d.co_capogita = g.co_capogita;
+    if (g.cerca_co === 2 && d.co_capogita === g.co_capogita) d.cerca_co = 2;   // resta scritto che si è offerto da qui
     // chi gestisce corregge anche le gite degli altri: l'autore resta quello di prima
-    await env.DB.prepare(`UPDATE proposte SET ${CAMPI.map((k) => `${k} = ?`).join(", ")}, modificata_il = ? WHERE id = ?${gestisce(io) ? "" : " AND autore = ?"}`)
-      .bind(...valori, utc(), id, ...(gestisce(io) ? [] : [autore(io)])).run();
+    await env.DB.prepare(`UPDATE proposte SET ${CAMPI.map((k) => `${k} = ?`).join(", ")}, cerca_co = ?, modificata_il = ? WHERE id = ?${gestisce(io) ? "" : " AND autore = ?"}`)
+      .bind(...valori, d.cerca_co, utc(), id, ...(gestisce(io) ? [] : [autore(io)])).run();
     return vai(`/proposte/${id}?ok=proposta_salvata`);
   }
   if (!s.aperto && !gestisce(io)) throw new Errore("L’inserimento delle gite è chiuso.", 409);
-  const r = await env.DB.prepare(`INSERT INTO proposte (${[...CAMPI, "autore", "creata_il"].join(", ")}) VALUES (${[...CAMPI, "", ""].map(() => "?").join(", ")}) RETURNING id`)
-    .bind(...valori, autore(io), utc()).first();
+  const r = await env.DB.prepare(`INSERT INTO proposte (${[...CAMPI, "cerca_co", "autore", "creata_il"].join(", ")}) VALUES (${[...CAMPI, "", "", ""].map(() => "?").join(", ")}) RETURNING id`)
+    .bind(...valori, d.cerca_co, autore(io), utc()).first();
   return vai(`/proposte/${r.id}?ok=proposta_inviata`);
 }
 
@@ -385,11 +431,11 @@ async function paginaProiezione(c) {
 // le gite per la proiezione, l'ETag fa rispondere 304 se non è cambiato niente; solo le gite che cominciano nell'anno del programma: quelle degli anni prima restano salvate ma non contano
 async function giteProiezione({ env, request }) {
   const s = await impostazioni(env);
-  const { results } = await env.DB.prepare("SELECT id, titolo, capogita, co_capogita, data_inizio, data_fine, tipologia, creata_il, modificata_il FROM proposte WHERE data_inizio LIKE ? ORDER BY data_inizio, id")
+  const { results } = await env.DB.prepare("SELECT id, titolo, capogita, co_capogita, data_inizio, data_fine, tipologia, creata_il, modificata_il, cerca_co FROM proposte WHERE data_inizio LIKE ? ORDER BY data_inizio, id")
     .bind(`${s.anno}-%`).all();
   const corpo = JSON.stringify(results.map((r) => {
     const agg = r.modificata_il > r.creata_il ? r.modificata_il : r.creata_il;
-    return { id: r.id, nome: r.titolo, capogita: r.capogita, co: r.co_capogita, dal: r.data_inizio, fine: dopo(r.data_fine), tipo: r.tipologia,
+    return { id: r.id, nome: r.titolo, capogita: r.capogita, co: co(r), dal: r.data_inizio, fine: dopo(r.data_fine), tipo: r.tipologia,
       url: `/proposte/${r.id}`, agg: `${agg.replace(" ", "T")}Z`, modificata: !!r.modificata_il };
   }));
   const impronta = [...new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(corpo)))].map((b) => b.toString(16).padStart(2, "0")).join("");

@@ -20,6 +20,17 @@ binding = "NOLEGGIO"
 service = "casticino-noleggio"
 entrypoint = "Gestione"
 
+# notifiche sul telefono a molte persone (push.js): un gruppo di dispositivi per esecuzione. Con il segreto VAPID_PRIVATA le accende
+[[queues.producers]]
+binding = "CODA"
+queue = "casticino-notifiche"
+
+[[queues.consumers]]
+queue = "casticino-notifiche"
+max_batch_size = 1
+max_batch_timeout = 1
+max_retries = 1
+
 # richiesta e verifica del codice: al massimo 30 al minuto per indirizzo IP
 [[ratelimits]]
 name = "LIMITE_ACCESSO"

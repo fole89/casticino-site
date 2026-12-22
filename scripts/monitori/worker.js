@@ -14,7 +14,7 @@
 //   GITHUB_APP_ID    Client ID dell'applicazione GitHub della redazione
 // Segreti (npx wrangler secret put …):
 //   BREVO_API_KEY    chiave API di Brevo: senza, nessuno riceve il codice e nessuno entra
-//   VAPID_PRIVATA    chiave delle notifiche sul telefono (push.js): con la coda CODA le accende, per ora solo nell'area di prova
+//   VAPID_PRIVATA    chiave delle notifiche sul telefono (push.js): con la coda CODA le accende
 //   GITHUB_APP_KEY   chiave privata dell'applicazione GitHub (il file .pem): senza, la redazione non si apre
 // Solo in .dev.vars, per le prove:
 //   SVILUPPO=1       scrive le e-mail nel terminale invece di spedirle (vale solo su localhost)
@@ -493,7 +493,7 @@ async function paginaIniziale(c) {
   // «Per te» per temi come la gestione (il tema è il quinto campo di PERSONALI); le voci senza tema in fondo, sotto «Altro»
   const per = [...Map.groupBy(personali(io, c.imp), (v) => v[4] || "Altro")].sort(([a], [b]) => (a === "Altro") - (b === "Altro"));
   const scheda = (via, nome, spiega) => html`<li><a href="${via}"><strong>${nome}</strong><span>${spiega}</span></a></li>`;
-  const richiamo = await richiamoProposte(c.env, c.imp);
+  const richiamo = await richiamoProposte(c.env, c.imp, io);
   return pagina(c, "Inizio", html`
     <h1>Ciao ${io.nome.split(" ")[0]}</h1>
     ${richiamo}

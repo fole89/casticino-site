@@ -337,7 +337,8 @@ CREATE TABLE IF NOT EXISTS proposte (
   gruppi TEXT NOT NULL DEFAULT '[]', tipologia TEXT NOT NULL, difficolta TEXT NOT NULL DEFAULT '',
   condizione TEXT NOT NULL DEFAULT '', guida TEXT NOT NULL DEFAULT '', numero_partecipanti TEXT NOT NULL DEFAULT '',
   descrizione TEXT NOT NULL DEFAULT '', alloggio TEXT NOT NULL DEFAULT '', ritrovo TEXT NOT NULL DEFAULT '',
-  creata_il TEXT NOT NULL, modificata_il TEXT NOT NULL DEFAULT '', autore TEXT NOT NULL DEFAULT ''
+  creata_il TEXT NOT NULL, modificata_il TEXT NOT NULL DEFAULT '', autore TEXT NOT NULL DEFAULT '',
+  cerca_co INTEGER NOT NULL DEFAULT 0 -- 1: cerca un co-capogita; 2: trovato, si è offerto da qui
 );
 CREATE INDEX IF NOT EXISTS proposte_inizio ON proposte (data_inizio);
 

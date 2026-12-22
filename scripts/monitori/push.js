@@ -2,7 +2,7 @@
 // Le usa mailA() in comune.js: a chi le ha attivate la notifica arriva al posto dell'e-mail; se nessun suo dispositivo la riceve parte
 // l'e-mail. I testi sono generici, mai importi o nomi: si leggono anche con il telefono bloccato. Pagina e app: notifiche.js.
 //
-// Accese solo dove ci sono la coda CODA (wrangler.toml) e il segreto VAPID_PRIVATA (chiave P-256 in JWK, LEGGIMI.md): per ora l'area di prova.
+// Accese solo dove ci sono la coda CODA (wrangler.toml) e il segreto VAPID_PRIVATA (chiave P-256 in JWK, LEGGIMI.md): area vera e area di prova, ognuna con la sua chiave.
 
 export const notificheAttive = (env) => !!(env.CODA && env.VAPID_PRIVATA);
 

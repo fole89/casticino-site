@@ -54,6 +54,7 @@ const FATTO = {
   ricerca_no: "Va bene: non te lo ricordiamo più.", ricerca_chiusa: "Ricerca chiusa.", offerta_fatta: "Grazie! La tua offerta è arrivata a chi cerca.", offerta_tolta: "Offerta ritirata.", sostituto_scelto: "Scelto: gli scriviamo subito. Ora aggiorna il nome su Droptour.",
   idea_inviata: "Idea inviata. Grazie!", idea_anonima: "Idea inviata in forma anonima. Grazie!", idea_letta: "Idea aggiornata.", idea_eliminata: "Idea eliminata.",
   programma: "Impostazioni del programma salvate.",
+  co_offerto: "Grazie! Ora sei il co-capogita di questa gita.", co_tolto: "Il tuo nome è stato tolto: la gita cerca di nuovo un co-capogita.",
   proposta_inviata: "Gita inserita nel programma. Grazie!", proposta_salvata: "Modifiche salvate.", proposta_eliminata: "Gita eliminata dal programma.",
   impostazioni: "Impostazioni salvate.", avviso: "Avviso pubblicato: si vede da subito.", avviso_tolto: "Avviso tolto.",
   gita_dichiarata: "Gita dichiarata.", versamento_annullato: "Versamento annullato: le gite sono di nuovo da versare.", versamento_ricevuto: "Versamento confermato: ora è in «Ricevuti».", versamento_annulla: "Versamento annullato: le gite sono di nuovo da versare.", gite_aggiornate: "Gite aggiornate.",

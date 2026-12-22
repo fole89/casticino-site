@@ -92,7 +92,7 @@ Si fa **prima** di toccare i `wrangler.toml`: lo script prende da lì i database
   `npx wrangler r2 bucket create casticino-demo`, i nuovi `database_id` nelle sezioni `[env.demo]` dei due `wrangler.toml` (con `SITO`, `AREA`, `GESTIONE`),
   `schema.sql` su entrambi con `--env demo --remote`, poi `npx wrangler deploy --env demo`, il noleggio per primo. Non si copia niente: si riempie da sola.
 - [ ] Solo con la strada A: `casticino` › **Settings › Domains & Routes › Add › Custom domain** › `intranet.casticino.ch`.
-- [ ] Con l’indirizzo definitivo: accendere app e notifiche (`monitori/LEGGIMI.md`, «App e notifiche»: coda e segreto `VAPID_PRIVATA`; coda e chiave nuove anche per l’area di prova).
+- [ ] App e notifiche (`monitori/LEGGIMI.md`, «App e notifiche»): creare le code `casticino-notifiche` e `casticino-demo-notifiche` e una chiave `VAPID_PRIVATA` nuova per ciascuna area. Chi aveva l’app la reinstalla dal nuovo indirizzo.
 - [ ] `python scripts/redesign/pages.py`, commit e push.
 
 ## 5. Dominio casticino.ch
