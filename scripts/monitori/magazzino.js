@@ -65,7 +65,7 @@ async function paginaQuantita(c, errore = "") {
       return html`<tr${conTaglie ? crudo(' class="taglia"') : ""}><th scope="row">${nome}</th><td>${campo(`q ${p.chiave}`, p.gs, `Pezzi G+S: ${nome}`)}</td>${numeri(p)}${conTaglie ? html`<td></td>` : prezzo}</tr>`;
     });
     if (!conTaglie) return pezzi;
-    // articolo a taglie: una riga con i totali, le taglie si aprono con la casella (solo CSS, vedi STILE)
+    // articolo a taglie: una riga con i totali, le taglie si aprono con la casella (solo CSS, in comune.js)
     const somma = (k) => a.pezzi.reduce((s, p) => s + p[k], 0);
     return html`<tr><th scope="row">${a.nome}<label class="apri-taglie"><input type="checkbox" class="nascosto" aria-label="Mostra le ${a.pezzi.length} taglie: ${a.nome}">${a.pezzi.length} taglie</label></th><td>${somma("gs")}</td>${
       numeri({ nostri: somma("nostri"), fuori: somma("fuori"), tutti: somma("tutti") })}${prezzo}</tr>${pezzi}`;
@@ -110,16 +110,8 @@ const STILE = `
 .azioni>details{margin:0}
 .azioni>details[open]{flex:1 1 100%;order:1;margin:6px 0 10px}
 @media (max-width:820px){.lotti .voce>summary>strong{flex-basis:100%}.lotti .voce>summary>span:nth-of-type(n){flex:none}}
-/* taglie chiuse finché non si apre la casella; restano aperte se un numero è sbagliato, se no il browser non potrebbe mostrarlo */
-.inventario tbody:not(:has(.apri-taglie :checked)):not(:has(.taglia input:invalid)) .taglia{display:none}
 .inventario .taglia th[scope=row]{padding-left:18px;font-weight:450}
-.apri-taglie{position:relative;display:inline-flex;align-items:center;gap:8px;width:auto;min-height:36px;margin-left:10px;padding:0 12px;border:1.5px solid var(--line-strong);border-radius:var(--r);font-size:14px;color:var(--ink);white-space:nowrap;cursor:pointer}
-.apri-taglie:hover{border-color:var(--ink)}
-.apri-taglie:has(:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
-.apri-taglie::after{content:"";width:7px;height:7px;margin-top:-4px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
-.apri-taglie:has(:checked)::after{margin-top:4px;transform:rotate(225deg)}
-.inventario .apri-taglie input{width:1px;min-height:0;height:1px;margin:0}
-@media (max-width:600px){.apri-taglie{display:flex;width:max-content;margin:4px 0 0}}`;
+.inventario .apri-taglie input{width:1px;min-height:0}`;
 
 async function salvaQuantita(c) {
   const f = await modulo(c), nuove = {}, prezzi = {};

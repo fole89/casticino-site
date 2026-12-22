@@ -933,7 +933,7 @@ export class Gestione extends WorkerEntrypoint {
        WHERE stato IN (${ATTIVI.map(() => "?").join(",")}) AND dal <= ? AND (al >= ? OR stato = 'ritirata') ORDER BY dal, id`).bind(...ATTIVI, al, dal).all();
     const voci = Object.entries(tot).map(([chiave, tutti]) => {
       const [id, taglia] = chiave.split(":");
-      return { nome: `${inv[id].nome}${taglia ? `, ${taglia}` : ""}`, tutti, usati: perGiorno.map((g) => g[chiave] || 0) };
+      return { articolo: inv[id].nome, taglia: taglia || "", nome: `${inv[id].nome}${taglia ? `, ${taglia}` : ""}`, tutti, usati: perGiorno.map((g) => g[chiave] || 0) };
     }).filter((v) => v.tutti || v.usati.some(Boolean));
     return { giorni, voci, richieste: results };
   }

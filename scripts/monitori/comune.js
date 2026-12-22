@@ -623,6 +623,18 @@ main>.scorre.calendario{max-width:none;margin-bottom:16px}
 .calendario thead .oggi{box-shadow:inset 0 -3px var(--ink);color:var(--ink)}
 .calendario td.usato{background:var(--surface-2);font-weight:600}
 .calendario td.pieno{background:var(--accent);color:#fff;font-weight:700}
+.calendario td.in-parte{box-shadow:inset 0 -4px var(--accent)}
+.calendario .taglia th:first-child{padding-left:14px;font-weight:450}
+.calendario .apri-taglie{display:flex;width:max-content;margin:3px 0 0;min-height:32px;font-size:13px}
+/* tabelle con articoli a taglie (Magazzino, calendario del noleggio): taglie chiuse finché non si apre la casella; restano aperte se un numero è sbagliato, se no il browser non potrebbe mostrarlo */
+tbody:not(:has(.apri-taglie :checked)):not(:has(.taglia input:invalid)) .taglia{display:none}
+.apri-taglie{position:relative;display:inline-flex;align-items:center;gap:8px;width:auto;min-height:36px;margin-left:10px;padding:0 12px;border:1.5px solid var(--line-strong);border-radius:var(--r);font-size:14px;color:var(--ink);white-space:nowrap;cursor:pointer}
+.apri-taglie:hover{border-color:var(--ink)}
+.apri-taglie:has(:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
+.apri-taglie::after{content:"";width:7px;height:7px;margin-top:-4px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.apri-taglie:has(:checked)::after{margin-top:4px;transform:rotate(225deg)}
+.apri-taglie input{width:1px;min-height:0;height:1px;margin:0}
+@media (max-width:600px){.apri-taglie{display:flex;width:max-content;margin:4px 0 0}}
 .errore ul{margin:6px 0 0;padding-left:20px;font-weight:400}
 .errore>p:has(+ul){margin:0}
 .totali th[scope=row]{font-size:16px;font-weight:550;color:var(--ink)}

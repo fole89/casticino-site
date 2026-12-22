@@ -139,8 +139,19 @@ const nomeMese = (mese) => `${MESI[Number(mese.slice(5)) - 1]} ${mese.slice(0, 4
 async function paginaCalendario(c) {
   const scelto = c.url.searchParams.get("mese") || "", mese = /^20\d{2}-(0[1-9]|1[0-2])$/.test(scelto) ? scelto : oggi().slice(0, 7);
   const tutti = c.url.searchParams.get("tutti") === "1", { giorni, voci, richieste } = await c.env.NOLEGGIO.calendario(mese);
-  const righe = tutti ? voci : voci.filter((v) => v.usati.some(Boolean));
+  // un articolo a taglie sta in una riga con la somma, le taglie si aprono con la casella (CSS in comune.js); una taglia esaurita si vede anche lì
+  const gruppi = [...Map.groupBy(voci, (v) => v.articolo)].map(([nome, sue]) => ({ nome, sue, righe: tutti ? sue : sue.filter((v) => v.usati.some(Boolean)) })).filter((g) => g.righe.length);
   const classe = (i) => [[0, 6].includes(new Date(`${giorni[i]}T00:00:00Z`).getUTCDay()) && "festa", giorni[i] === oggi() && "oggi"].filter(Boolean).join(" ");
+  const piena = (v, i) => v.usati[i] > 0 && v.usati[i] >= v.tutti;
+  const riga = (v, taglia = false) => html`<tr${taglia ? crudo(' class="taglia"') : ""}><th scope="row">${v.nome} <span class="muted">${v.tutti}</span></th>${v.usati.map((n, i) => html`<td class="${classe(i)}${n ? piena(v, i) ? " pieno" : " usato" : ""}">${n || ""}</td>`)}</tr>`;
+  const righe = ({ nome, sue, righe }) => {
+    if (!sue[0].taglia) return righe.map((v) => riga(v));
+    const somma = { tutti: sue.reduce((s, v) => s + v.tutti, 0), usati: giorni.map((_, i) => sue.reduce((s, v) => s + v.usati[i], 0)) }, quante = righe.length === 1 ? "1 taglia" : `${righe.length} taglie`;
+    return html`<tr><th scope="row">${nome} <span class="muted">${somma.tutti}</span><label class="apri-taglie"><input type="checkbox" class="nascosto" aria-label="Mostra ${quante}: ${nome}">${quante}</label></th>${somma.usati.map((n, i) => {
+      const esaurite = sue.filter((v) => piena(v, i)).map((v) => v.taglia), tutto = piena(somma, i);
+      return html`<td class="${classe(i)}${n ? tutto ? " pieno" : " usato" : ""}${esaurite.length && !tutto ? " in-parte" : ""}"${esaurite.length && !tutto ? html` title="Esaurite: ${esaurite.join(", ")}"` : ""}>${n || ""}</td>`;
+    })}</tr>${righe.map((v) => riga(v, true))}`;
+  };
   // ritiri e riconsegne del mese, per giorno; chi è in ritardo sta in cima
   const movimenti = richieste.flatMap((r) => [["Ritiro", r.dal, r], ["Riconsegna", r.al, r]]).filter(([, g]) => g.startsWith(mese)).sort((a, b) => a[1].localeCompare(b[1]));
   const ritardi = richieste.filter((r) => r.stato === "ritirata" && r.al < oggi());
@@ -153,12 +164,12 @@ async function paginaCalendario(c) {
     ${sezioni("calendario")}
     <div class="mese">${freccia(-1, "←")} <h2>${nomeMese(mese)}</h2> ${freccia(1, "→")}</div>
     ${ritardi.length ? html`<div class="errore"><p>Non ancora tornati:</p><ul>${ritardi.map((r) => html`<li>${chi(r)}, entro il ${dataCh(r.al)}</li>`)}</ul></div>` : ""}
-    ${righe.length ? html`
+    ${gruppi.length ? html`
     <div class="scorre calendario" tabindex="0" role="region" aria-label="Materiale occupato giorno per giorno"><table>
       <thead><tr><th scope="col">Articolo</th>${giorni.map((g, i) => html`<th scope="col" class="${classe(i)}">${Number(g.slice(8))}</th>`)}</tr></thead>
-      <tbody>${righe.map((v) => html`<tr><th scope="row">${v.nome} <span class="muted">${v.tutti}</span></th>${v.usati.map((n, i) => html`<td class="${classe(i)}${n ? n >= v.tutti ? " pieno" : " usato" : ""}">${n || ""}</td>`)}</tr>`)}</tbody>
+      ${gruppi.map((g) => html`<tbody>${righe(g)}</tbody>`)}
     </table></div>
-    <p class="muted">Pezzi occupati ogni giorno, comprese le richieste da confermare; accanto al nome, quanti ne abbiamo. In rosso: tutti occupati.</p>` : html`<p class="muted">In questo mese non c’è niente di prenotato.</p>`}
+    <p class="muted">Pezzi occupati ogni giorno, comprese le richieste da confermare; accanto al nome, quanti ne abbiamo. In rosso: tutti occupati; con la riga rossa sotto: occupate tutte quelle di almeno una taglia.</p>` : html`<p class="muted">In questo mese non c’è niente di prenotato.</p>`}
     <p><a href="?mese=${mese}${tutti ? "" : "&tutti=1"}">${tutti ? "Mostra solo gli articoli occupati" : "Mostra tutti gli articoli"}</a></p>
     <section><h2>Ritiri e riconsegne</h2>
       ${movimenti.length ? html`<ul class="elenco">${movimenti.map(([cosa, g, r]) => html`<li><span class="lungo">${chi(r)}</span> <span>${cosa} <strong>${dataCh(g)}</strong></span></li>`)}</ul>` : html`<p class="muted">Nessuno in questo mese.</p>`}
