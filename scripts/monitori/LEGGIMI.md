@@ -124,8 +124,13 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Le mie gite** (`/gite`, tutti; `programma.js`): dall’archivio del programma, le gite guidate come capogita o co-capogita anno per anno. Contano le gite fatte e non annullate. Il titolo apre i dettagli nell’area (`/gite/<numero>`, dove portano anche statistiche, ricerca e calendario; tabella `programma_schede`, copiata ogni notte da `data/gite.json`: restano anche dopo che Droptour toglie la gita; per quelle più vecchie dell’archivio, dati essenziali da `storico_gite`); le modifiche si fanno solo su Droptour.
   Non stanno nella pagina iniziale, apposta: le gite si gestiscono su Droptour, qui solo alcune cose legate alle gite.
 - **Preparazione della gita** (`/gite/<numero>/preparazione`, pulsante su ogni gita futura in «Le mie gite», tranne eventi, soccorso e cultura; `preparazione.js`, tabelle `preparazioni` e
-  `preparazioni_storia`): itinerario, alternative, note datate su meteo e neve, 3x3, cordate, materiale (elenco secondo la tipologia, `MATERIALE`), organizzazione, emergenza, decisione. Un modulo
-  per gita, lo stesso per capogita e co-capogita (chi risulta su Droptour), nessun altro lo vede. Si salva e si riprende; se intanto l’altro ha salvato, i campi si uniscono e solo quelli
+  `preparazioni_storia`): itinerario, tabella di marcia, alternative, note datate su meteo e condizioni, 3x3, cordate, materiale (elenco secondo la tipologia, `MATERIALE`), organizzazione, emergenza,
+  controllo in sei punti e decisione. **Estiva o invernale**: proposta da tipologia e mese (`stagioneProposta()`), si cambia in cima al modulo; cambiano gli aiuti e le parti con «solo» (inverno: zone a rischio
+  valanghe, bollettino, fauna; estate: Riskbox del formulario CAS). Quello che la stagione nasconde resta salvato, ma non si stampa. I tempi si calcolano in chilometri-sforzo (`marcia()` in `preparazione-browser.js`,
+  usata anche dal server); le soglie della Riskbox (`riskbox()`) sono nostre, il formulario dà solo l’immagine della scatola. In fondo alla stampa, se si vuole, il foglio d’emergenza (`foglio-emergenza.js`, riassunto
+  di quello CAS/SGGM/G+S con il protocollo da compilare a mano: niente di quello che ci si scrive arriva nell’area). Un modulo
+  per gita, lo stesso per capogita e co-capogita (chi risulta su Droptour); lo legge, senza poterlo cambiare, anche il ruolo *Sicurezza*, che in Gestione › Gite › Sicurezza (`/gestione/sicurezza`) vede per ogni
+  gita, prossima o passata, se la preparazione manca, è in corso o è pronta (dal 22.12.2026, `DAL`). Si salva e si riprende; se intanto l’altro ha salvato, i campi si uniscono e solo quelli
   cambiati da tutti e due si ripropongono. Ogni salvataggio resta nella storia con ora, nome e campi cambiati, e compare in fondo alla stampa (`/anteprima`). Dal giorno dopo la gita si può
   solo leggere e stampare; si cancella dopo 36 mesi (`CONSERVA_PREPARAZIONI`).
 - **In caso d’incidente** (`/emergenza`, nel menu sotto Gite, tutti tranne le capanne; `emergenza.js`): dal libretto dei capigita, chi chiamare per un evento maggiore o lieve, che cosa fare,
@@ -225,7 +230,7 @@ già aggiunti continuano a funzionare.
 
 `https://casticino-demo.fole89.workers.dev/`: la stessa area con persone e dati inventati, per presentarla al comitato e ai capigita
 (`demo.js`, `[env.demo]` in `wrangler.toml` di questa cartella e di `scripts/noleggio`). Con la variabile `DEMO = "1"`:
-- si entra scegliendo una delle nove persone di `DEMO_PERSONE` (`comune.js`), una per ruolo, una capanna e il presidente con tutti; la barra gialla in cima
+- si entra scegliendo una delle dieci persone di `DEMO_PERSONE` (`comune.js`), una per ruolo, una capanna e il presidente con tutti; la barra gialla in cima
   cambia persona in un clic e, per chi ha il ruolo di amministratore, «Riparti da capo»;
 - le e-mail non partono: `mail()` le scrive nella tabella `posta` e si leggono in «Posta inviata» (`/demo/posta`), con quelle del noleggio di prova;
 - la redazione non scrive su GitHub: `github.js` legge e salva nella tabella `demo_file` (news e annunci inventati, gli altri file copiati dal sito pubblico);

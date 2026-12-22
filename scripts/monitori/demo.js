@@ -236,7 +236,8 @@ export async function azzera(env) {
   }
 
   // la preparazione cominciata di una gita di Laura
-  const cominciata = { percorso: "Da All’Acqua per la Val Rotondo, salita nel canalone est, discesa per lo stesso percorso.", orario: "05:30 partenza\n08:30 deposito sci\n10:30 cima\n13:00 rientro",
+  const cominciata = { percorso: "Da All’Acqua per la Val Rotondo, salita nel canalone est, discesa per lo stesso percorso.", partenza: "06:00",
+    tappe: [["All’Acqua", "1614", "", "", "", ""], ["Alpe di Rotondo", "2100", "3", "", "10", ""], ["Deposito sci", "2900", "3.5", "", "20", "canalone est, ramponi"], ["Pizzo Rotondo", "3192", "0.4", "90", "30", "PD, tratto esposto"], ["All’Acqua", "1614", "7", "120", "", "discesa con gli sci"]],
     alternative: "Pizzo Gallina, se il canalone non è in condizioni.", materiale: ["ARTVA, pala e sonda per tutti", "Ramponi e piccozza", "Farmacia"] };
   const nota = { id: 1, k: "neve", testo: "Bollettino: grado 2, attenzione agli accumuli sopra i 2400 m, versanti nord ed est.", quando: ts(-1), chi: P[1].nome };
   righe.push(riga(env, "preparazioni", { gita: 900109, dal: g(12), versione: 2, dati: { ...cominciata, note: [nota], ultima_nota: 1 }, pronta: 0, chi: P[1].nome, creata: ts(-3), aggiornata: ts(-1) }),
@@ -338,10 +339,10 @@ const PERSONE = [
   ...[
     [1, "laura.bianchi", ""], [2, "marco.verdi", "materiale"], [3, "giulia.ferrari", "formazione"], [4, "paolo.rossi", "rimborsi"],
     [5, "anna.galli", "cassiere"], [6, "davide.pedrazzini", "redazione"], [7, "chiara.lombardi", "programma"],
-    [8, "sergio.bernasconi", "amministrazione,materiale,formazione,rimborsi,cassiere,redazione,programma"],
+    [8, "sergio.bernasconi", "amministrazione,materiale,formazione,rimborsi,cassiere,redazione,programma,sicurezza"],
   ].map(([id, email, ruoli]) => ({ id, nome: DEMO_PERSONE.find((p) => p.id === id).nome, email: `${email}@esempio.ch`, ruoli })),
   { id: 9, nome: "Luca Moretti", email: "luca.moretti@esempio.ch", ruoli: "" },
-  { id: 10, nome: "Elena Rusconi", email: "elena.rusconi@esempio.ch", ruoli: "" },
+  { id: 10, nome: "Elena Rusconi", email: "elena.rusconi@esempio.ch", ruoli: "sicurezza" },
   { id: 11, nome: "Fabio Cattaneo", email: "fabio.cattaneo@esempio.ch", ruoli: "" },
   { id: 12, nome: "Martina Delcò", email: "martina.delco@esempio.ch", ruoli: "" },
   { id: 13, nome: "Capanna Cristallina", email: "cristallina@esempio.ch", ruoli: "", capanna: "cristallina" },

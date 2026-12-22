@@ -86,6 +86,12 @@ export async function gitePersona(env, io, da) {
   return results.map(leggi).filter((x) => guidata(io, x.capigita));
 }
 
+// tutte le gite che finiscono dopo `da` e cominciano entro `a`, dalla prima (preparazione.js)
+export async function giteTra(env, da, a) {
+  const { results } = await env.DB.prepare("SELECT * FROM programma WHERE coalesce(nullif(al, ''), dal) >= ? AND dal <= ? ORDER BY dal, id").bind(da, a).all();
+  return results.map(leggi);
+}
+
 export async function gitaProgramma(env, id) {
   const x = await env.DB.prepare("SELECT * FROM programma WHERE id = ?").bind(id).first();
   return x && leggi(x);

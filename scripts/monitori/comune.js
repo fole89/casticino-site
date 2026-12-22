@@ -4,7 +4,7 @@ import { notificheAttive, notifica, testoNotifica } from "./push.js";
 import { testaApp } from "./notifiche.js";
 
 // ruoli oltre a quello di capogita semplice
-export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale", formazione: "Formazione", rimborsi: "Rimborsi e spese", cassiere: "Cassiere", redazione: "Redattore", programma: "Programma gite" };
+export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale", formazione: "Formazione", rimborsi: "Rimborsi e spese", cassiere: "Cassiere", redazione: "Redattore", programma: "Programma gite", sicurezza: "Sicurezza" };
 // chi vede le statistiche: chi fa il programma e chi segue capigita, formazione e rimborsi (giorni di gita per le regole dei rimborsi)
 export const RUOLI_STATISTICHE = ["programma", "amministrazione", "formazione", "rimborsi"];
 // cosa può fare ognuno, per Accesso e ruoli
@@ -16,6 +16,7 @@ export const COSA_FANNO = {
   cassiere: "Conferma le tasse d’iscrizione ricevute e versa i rimborsi formazione e le spese delle gite approvati.",
   redazione: "Pubblica news, avvisi e testi delle capanne, carica i documenti interni e legge le idee mandate dalla casella delle idee.",
   programma: "Apre e chiude le proposte per il programma gite, imposta anno e chiusura, corregge tutte le gite proposte, esporta il programma e apre la proiezione.",
+  sicurezza: "Vede per ogni gita se il modulo di preparazione è stato usato e ne legge i dettagli, senza poterli cambiare.",
 };
 
 // le capanne: chiave = nome dei file (data/avvisi-capanne/, data/testi/) e della pagina sul sito. Per la redazione e per gli accessi delle capanne (capanna.js)
@@ -101,6 +102,7 @@ export const DEMO_PERSONE = [
   { id: 5, nome: "Anna Galli", breve: "cassiere", chi: "Cassiere: tasse d’iscrizione, versamenti di rimborsi e spese." },
   { id: 6, nome: "Davide Pedrazzini", breve: "redazione", chi: "Redattore: news, avvisi, testi delle capanne, documenti e idee." },
   { id: 7, nome: "Chiara Lombardi", breve: "programma gite", chi: "Programma gite: apre le proposte, esporta e proietta il calendario." },
+  { id: 10, nome: "Elena Rusconi", breve: "sicurezza", chi: "Sicurezza: vede quali gite sono state preparate e legge i dettagli." },
   { id: 13, nome: "Capanna Cristallina", breve: "capanna", chi: "Accesso di una capanna: cambia solo il suo avviso, «Chi vi accoglie» e «La cucina»." },
   { id: 8, nome: "Sergio Bernasconi", breve: "tutti i ruoli", chi: "Presidente con tutti i ruoli, anche l’amministrazione delle persone." },
 ];
@@ -428,6 +430,7 @@ const GESTIONE = [
     ["/gestione/tassa", "Tassa d’iscrizione", "Versamenti dei capigita e gite ancora da dichiarare.", "cassiere", "tasse", ["Versamento di tasse d’iscrizione da controllare", "Versamenti di tasse d’iscrizione da controllare"]],
     ["/gestione/spese", "Spese", "Approva e versa le spese dei capigita.", ["rimborsi", "cassiere"], "spese", ["Richiesta di spese gite da elaborare", "Richieste di spese gite da elaborare"]],
     ["/gestione/programma", "Programma gite", "Apri e chiudi le proposte, anno e chiusura, esporta in Excel e proietta il calendario.", "programma"],
+    ["/gestione/sicurezza", "Sicurezza", "Quali gite hanno una preparazione, con i dettagli.", "sicurezza"],
     ["/gestione/statistiche", "Statistiche", "Le gite dal 2017: tipologie, andamento per anno, lista in Excel, attività dei capigita.", ["programma", "amministrazione", "formazione", "rimborsi"]],
   ] },
   { tema: "Formazione", voci: [

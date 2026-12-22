@@ -24,7 +24,7 @@ import { WorkerEntrypoint } from "cloudflare:workers";
 import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./tasse.js";
 import { mandaSolleciti, CONSERVA_SOLLECITI } from "./solleciti.js";
 import { CONSERVA_PROGRAMMA, paginaMieGite, paginaGitaProgramma } from "./programma.js";
-import { preparazione, CONSERVA_PREPARAZIONI } from "./preparazione.js";
+import { preparazione, gestioneSicurezza, CONSERVA_PREPARAZIONI } from "./preparazione.js";
 import { sostituti, sostitutiDaFare } from "./sostituti.js";
 import { instradaCapanna } from "./capanna.js";
 import { RUOLI, RUOLI_STATISTICHE, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, mailSospese, biscotto, leggiBiscotto, ricordaPagina, paginaChiesta, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
@@ -252,6 +252,10 @@ async function instrada(c) {
   if (via === "/gestione/programma" || via.startsWith("/gestione/programma/")) {
     if (!haRuolo(c.io, "programma")) throw new Errore("Questa pagina è riservata a chi gestisce il programma gite.", 403);
     return gestioneProgramma(c);
+  }
+  if (via === "/gestione/sicurezza") {
+    if (!haRuolo(c.io, "sicurezza")) throw new Errore("Questa pagina è riservata ai responsabili della sicurezza.", 403);
+    return gestioneSicurezza(c);
   }
   if (via === "/cerca") return paginaCerca(c);
   if (via === "/idee") return idee(c);
