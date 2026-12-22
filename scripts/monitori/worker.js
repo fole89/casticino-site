@@ -22,7 +22,7 @@
 import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./tasse.js";
 import { mandaSolleciti, CONSERVA_SOLLECITI } from "./solleciti.js";
 import { CONSERVA_PROGRAMMA, paginaMieGite } from "./programma.js";
-import { sostituti, sostitutiDaFare, richiamoSostituti } from "./sostituti.js";
+import { sostituti, sostitutiDaFare } from "./sostituti.js";
 import { instradaCapanna } from "./capanna.js";
 import { CAPANNE, RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, mailSospese, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
@@ -457,6 +457,7 @@ async function mieDaFare({ env, io }) {
     ["/tassa", quote, ["Tassa d’iscrizione da dichiarare per una tua gita", "Tassa d’iscrizione da dichiarare per le tue gite"]],
     ["/sostituti", cerco.scegliere, ["Qualcuno si offre per la tua gita: scegli", "Tue ricerche con offerte: scegli"]],
     ["/sostituti", cerco.droptour, ["Sostituto trovato: aggiorna il nome su Droptour", "Sostituti trovati: aggiorna i nomi su Droptour"]],
+    ["/sostituti", cerco.altre, [cerco.chi, "Capigita che cercano un sostituto o un co-capogita"]],
   ].filter(([, n]) => n);
 }
 
@@ -469,11 +470,10 @@ async function paginaIniziale(c) {
   // «Per te» per temi come la gestione (il tema è il quinto campo di PERSONALI); le voci senza tema in fondo, sotto «Altro»
   const per = [...Map.groupBy(personali(io, c.imp), (v) => v[4] || "Altro")].sort(([a], [b]) => (a === "Altro") - (b === "Altro"));
   const scheda = (via, nome, spiega) => html`<li><a href="${via}"><strong>${nome}</strong><span>${spiega}</span></a></li>`;
-  const [richiamo, aiuto] = await Promise.all([richiamoProposte(c.env, c.imp), richiamoSostituti(c.env, io)]);
+  const richiamo = await richiamoProposte(c.env, c.imp);
   return pagina(c, "Inizio", html`
     <h1>Ciao ${io.nome.split(" ")[0]}</h1>
     ${richiamo}
-    ${aiuto}
     ${fare.length ? html`
     <section class="piena"><h2>Da fare</h2>
       <ul class="elenco da-fare">${fare.map(([via, n, [uno, molti]]) => html`<li><a href="${via}"><span><span class="numero">${n}</span>${n === 1 ? uno : molti}</span></a></li>`)}</ul>

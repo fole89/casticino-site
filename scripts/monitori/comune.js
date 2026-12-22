@@ -47,7 +47,7 @@ const FATTO = {
   spesa_approva: "Richiesta approvata: ora è in «Approvate, da versare».", spesa_rifiuta: "Richiesta non accolta.", spesa_versa: "Versamento confermato: la richiesta è conclusa.",
   pagamenti: "Segnati come versati: ogni capogita riceve la sua e-mail.", pagamenti_parte: "Alcuni pagamenti erano già cambiati nel frattempo: controlla l’elenco.",
   preferenze: "Scelta delle e-mail salvata.", calendario: "Calendario pronto: aggiungilo con uno dei pulsanti.", calendario_tolto: "Calendario spento: l’indirizzo non funziona più.",
-  ricerca_avvisati: "Ricerca aperta: avvisiamo per e-mail i capigita scelti.", ricerca_aperta: "Ricerca aperta: gli altri la vedono nella pagina iniziale.", ricerca_gia: "Ricerca aperta. Le e-mail non ripartono: le avevi già mandate nelle ultime 24 ore.",
+  ricerca_aperta: "Ricerca aperta: gli altri capigita la vedono in «Da fare».",
   ricerca_chiusa: "Ricerca chiusa.", offerta_fatta: "Grazie! La tua offerta è arrivata a chi cerca.", offerta_tolta: "Offerta ritirata.", sostituto_scelto: "Scelto: gli scriviamo subito. Ora aggiorna il nome su Droptour.",
   idea_inviata: "Idea inviata. Grazie!", idea_anonima: "Idea inviata in forma anonima. Grazie!", idea_letta: "Idea aggiornata.", idea_eliminata: "Idea eliminata.",
   programma: "Impostazioni del programma salvate.",
@@ -167,8 +167,7 @@ export const TIPI_MAIL = [
   ["rimborsi", "Rimborsi formazione", "Ricevuta, decisioni e versamenti delle tue domande, promemoria per l’attestato.", "/rimborsi"],
   ["quota", "Tassa d’iscrizione", "Versamenti ricevuti o annullati, promemoria quando il termine si avvicina.", "/tassa"],
   ["spese", "Spese delle gite", "Ricevuta, decisioni e versamenti delle tue richieste.", "/spese"],
-  ["sostituti", "Cerca sostituto: chi cerca", "Quando un altro capogita cerca un sostituto o un co-capogita per un tipo di gita che guidi.", "/sostituti"],
-  ["offerte", "Cerca sostituto: risposte", "Le offerte per le tue ricerche e le risposte alle tue offerte.", "/sostituti"],
+  ["offerte", "Cerca sostituto", "Le offerte per le tue ricerche e le risposte alle tue offerte.", "/sostituti"],
   ["gestione", "Pratiche da gestire", "Le nuove richieste per i ruoli di cui sei referente e, il lunedì, quelle ferme da tempo. Le trovi comunque in «Da fare».", null],
 ];
 export const tipiMail = (io, imp) => {
@@ -183,29 +182,6 @@ export async function mailA(c, tipo, a, nome, oggetto, corpo, rispondiA) {
   const spenta = await c.env.DB.prepare("SELECT 1 FROM mail_spente s JOIN monitori m ON m.id = s.persona WHERE m.email = ? AND s.tipo = ?")
     .bind(String(a).toLowerCase(), tipo).first();
   return spenta ? true : mail(c, a, nome, oggetto, corpo, rispondiA);
-}
-
-// la stessa e-mail a più persone [{ nome, email }], ognuna per conto suo e senza vedere le altre, con una chiamata sola: una per persona
-// supererebbe i limiti del piano gratuito di Cloudflare (50 chiamate per richiesta). Salta chi ha spento quel tipo e, a e-mail sospese, chi non è amministratore
-export async function mailMolti(c, tipo, persone, oggetto, corpo) {
-  const { env, url } = c, ferme = env.DEMO !== "1" && await mailSospese(env), admin = ferme ? (await amministratori(env)).map((p) => p.email) : [];
-  const spente = new Set((await env.DB.prepare("SELECT m.email FROM mail_spente s JOIN monitori m ON m.id = s.persona WHERE s.tipo = ?").bind(tipo).all()).results.map((r) => r.email));
-  const a = persone.filter((p) => !spente.has(p.email) && (!ferme || admin.includes(p.email)));
-  if (a.length < persone.length) console.log(`e-mail non inviata a ${persone.length - a.length}: spenta o sospesa`);
-  if (!a.length) return;
-  if (env.DEMO === "1") {
-    await env.DB.batch(a.map((p) => env.DB.prepare("INSERT INTO posta (quando, a, nome, oggetto, corpo) VALUES (?, ?, ?, ?, ?)").bind(new Date().toISOString(), p.email, p.nome, oggetto, corpo)));
-    return;
-  }
-  if (env.SVILUPPO === "1" && ["localhost", "127.0.0.1"].includes(url.hostname)) return console.log(`e-mail a ${a.map((p) => p.email).join(", ")}: ${oggetto}\n${corpo}\n`);
-  if (!env.BREVO_API_KEY) return console.log("e-mail non inviata: manca BREVO_API_KEY");
-  const r = await fetch("https://api.brevo.com/v3/smtp/email", {
-    method: "POST",
-    headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ sender: { name: "CAS Ticino – Area riservata", email: env.MAIL_MITTENTE }, subject: oggetto, textContent: corpo,
-      messageVersions: a.map((p) => ({ to: [{ email: p.email, name: p.nome }] })) }),
-  });
-  if (!r.ok) console.log("e-mail non inviata", r.status, await r.text());
 }
 
 // il referente di un ruolo, l'unico che riceve le e-mail di servizio e le risposte: un elenco con lui solo, vuoto se nessuno ha il ruolo.

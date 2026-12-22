@@ -113,10 +113,6 @@ const TABELLE = ["sessioni", "codici", "accessi", "calendari", "mail_spente", "p
 const riga = (env, tabella, o) => env.DB.prepare(`INSERT INTO ${tabella} (${Object.keys(o).join(", ")}) VALUES (${Object.keys(o).map(() => "?").join(", ")})`)
   .bind(...Object.values(o).map((v) => v !== null && typeof v === "object" ? JSON.stringify(v) : v));
 
-// chi guida che cosa, al posto di data/capigita.json del sito (sostituti.js)
-export const CAPIGITA_DEMO = [["Laura Bianchi", "invernale", "escursionismo"], ["Marco Verdi", "invernale", "estivo"], ["Sergio Bernasconi", "estivo", "invernale"], ["Luca Moretti", "invernale", "estivo"],
-  ["Elena Rusconi", "invernale", "arrampicata"], ["Fabio Cattaneo", "escursionismo", "seniori"], ["Martina Delcò", "arrampicata"]].map(([nome, ...ruoli]) => ({ nome, ruoli }));
-
 // cancella tutto e rimette i dati di partenza, con le date spostate su oggi
 export async function azzera(env) {
   await tabelle(env);

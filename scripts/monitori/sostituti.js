@@ -4,22 +4,15 @@
 //
 //   aperta → (scegli) → trovata; ritirata: da chi ha cercato, o quando cerca di nuovo per la stessa gita
 //
-// Con la ricerca parte un'e-mail a chi, secondo la pagina Capigita del sito, guida quel tipo di gite: chi cerca può cambiare le categorie.
+// Quando uno cerca non parte nessuna e-mail, per non consumare quelle del giorno: gli altri lo vedono in «Da fare» quando entrano.
+// Si scrive solo a una persona per volta: a chi cerca quando qualcuno si offre, a chi si è offerto quando è deciso.
 // Il giorno dopo l'inizio della gita ricerca e offerte, con i telefoni, si cancellano (scheduled() in worker.js).
 
-import { Errore, html, crudo, pagina, modulo, vai, testo, oggi, dataCh, giorno, mailA, mailMolti, passa } from "./comune.js";
+import { Errore, html, pagina, modulo, vai, testo, oggi, giorno, mailA, passa } from "./comune.js";
 import { chiave, guidata, gitePersona, gitaProgramma, quandoGita, DROPTOUR, DROPTOUR_CAPIGITA } from "./programma.js";
-import { capigitaSito } from "./proposte.js";
-import { CAPIGITA_DEMO } from "./demo.js";
 
 const MAX_TESTO = 1000, MAX_NOTA = 500, MAX_TELEFONO = 40;
 const TIPI = { sostituto: ["un sostituto", "Un sostituto: io non posso esserci"], co: ["un co-capogita", "Un co-capogita: guidiamo insieme"] };
-// le categorie della pagina Capigita (RUOLI_CAPIGITA in redazione.js) che si possono avvisare
-const CATEGORIE = [["estivo", "Estivo"], ["invernale", "Invernale"], ["arrampicata", "Arrampicata"], ["escursionismo", "Escursionismo"], ["seniori", "Seniori"]];
-// proposte secondo il tipo di gita di Droptour; per gli altri (corsi, eventi, bici…) sceglie chi cerca
-const PER_TIPO = { ALP: ["estivo"], ESC: ["escursionismo", "estivo"], FER: ["arrampicata", "estivo"], ARR: ["arrampicata"], BOU: ["arrampicata"],
-  SA: ["invernale"], RA: ["invernale"], CASC: ["invernale"] };
-const proposteCategorie = (g) => [...PER_TIPO[g.sigla] || [], ...(g.gruppi.length && g.gruppi.every((x) => /^senior/i.test(x)) ? ["seniori"] : [])];
 
 // ------------------------------------------------------------------ dati
 
@@ -32,24 +25,16 @@ const offerte = async (env, righe) => Map.groupBy((await env.DB.prepare("SELECT 
 // su Droptour c'è già chi è stato scelto (e, se è un sostituto, non c'è più chi ha cercato)
 const sistemata = (x) => x.guide.some((n) => chiave(n) === chiave(x.scelto)) && (x.tipo === "co" || !guidata({ nome: x.nome }, x.guide));
 
-// per «Da fare»: ricerche mie con offerte da guardare, e nomi da cambiare su Droptour
+// per «Da fare»: ricerche mie con offerte da guardare, nomi da cambiare su Droptour, e ricerche degli altri a cui non ho ancora risposto
 export async function sostitutiDaFare(env, io) {
-  const { results } = await env.DB.prepare(`SELECT ${CAMPI.replace(" FROM", ", (SELECT COUNT(*) FROM offerte_sostituti o WHERE o.richiesta = s.id) AS offerte FROM")}
-    WHERE s.persona = ? AND s.stato IN ('aperta', 'trovata') AND s.dal >= ? AND coalesce(p.annullata, 0) = 0`).bind(io.id, oggi()).all();
+  const [{ results }, altri] = await env.DB.batch([env.DB.prepare(`SELECT ${CAMPI.replace(" FROM", ", (SELECT COUNT(*) FROM offerte_sostituti o WHERE o.richiesta = s.id) AS offerte FROM")}
+    WHERE s.persona = ? AND s.stato IN ('aperta', 'trovata') AND s.dal >= ? AND coalesce(p.annullata, 0) = 0`).bind(io.id, oggi()),
+  env.DB.prepare(`SELECT ${CAMPI} WHERE s.stato = 'aperta' AND s.dal >= ?1 AND s.persona <> ?2 AND coalesce(p.annullata, 0) = 0
+    AND NOT EXISTS (SELECT 1 FROM offerte_sostituti o WHERE o.richiesta = s.id AND o.persona = ?2) ORDER BY s.dal, s.id`).bind(oggi(), io.id)]);
+  const altre = altri.results.map(leggi).filter((x) => !guidata(io, x.guide)), x = altre[0];
   const mie = results.map(leggi);
-  return { scegliere: mie.filter((x) => x.stato === "aperta" && x.offerte).length, droptour: mie.filter((x) => x.stato === "trovata" && !sistemata(x)).length };
-}
-
-// nella pagina iniziale: le ricerche aperte degli altri a cui la persona non ha ancora risposto
-export async function richiamoSostituti(env, io) {
-  const { results } = await env.DB.prepare(`SELECT ${CAMPI} WHERE s.stato = 'aperta' AND s.dal >= ?1 AND s.persona <> ?2 AND coalesce(p.annullata, 0) = 0
-    AND NOT EXISTS (SELECT 1 FROM offerte_sostituti o WHERE o.richiesta = s.id AND o.persona = ?2) ORDER BY s.dal, s.id`).bind(oggi(), io.id).all();
-  const altre = results.map(leggi).filter((x) => !guidata(io, x.guide));
-  if (!altre.length) return "";
-  return html`<section class="piena richiamo"><h2>Puoi dare una mano?</h2>
-      ${altre.slice(0, 3).map((x) => html`<p><strong>${x.titolo}</strong>, ${quandoGita(x)}: ${x.nome} cerca ${TIPI[x.tipo][0]}.</p>`)}
-      <p><a class="bottone" href="/sostituti">${altre.length > 3 ? `Vedi tutte (${altre.length})` : "Guarda e rispondi"}</a></p>
-    </section>`;
+  return { scegliere: mie.filter((x) => x.stato === "aperta" && x.offerte).length, droptour: mie.filter((x) => x.stato === "trovata" && !sistemata(x)).length,
+    altre: altre.length, chi: x ? `${x.nome} cerca ${TIPI[x.tipo][0]}: ${x.titolo}, ${quandoGita(x)}` : "" };
 }
 
 // ------------------------------------------------------------------ pagine
@@ -94,10 +79,7 @@ const moduloNuova = (g) => html`
         <label>Cosa cerchi <select name="tipo" required>${Object.entries(TIPI).map(([k, [, nome]]) => html`<option value="${k}">${nome}</option>`)}</select></label>
         <label>Cosa è utile sapere (facoltativo) <textarea name="testo" rows="4" maxlength="${MAX_TESTO}"></textarea></label>
         <p class="muted">Per esempio quanti iscritti ci sono o cosa è già organizzato. Lo leggono tutti i capigita: niente nomi dei partecipanti né motivi di salute.</p>
-        <fieldset class="scegli"><legend>Avvisa per e-mail i capigita di</legend>${CATEGORIE.map(([k, nome]) => html`
-          <label class="spunta"><input type="checkbox" name="avvisa" value="${k}"${proposteCategorie(g).includes(k) ? crudo(" checked") : ""}> <span>${nome}</span></label>`)}
-        </fieldset>
-        <p class="muted">Gli altri vedono comunque la ricerca nella pagina iniziale.</p>
+        <p class="muted">Gli altri capigita vedono la ricerca in «Da fare» quando entrano nell’area. Non parte nessuna e-mail: se manca poco alla gita, senti anche tu qualcuno.</p>
         <button class="primario">Cerca</button>
       </form>`;
 
@@ -146,13 +128,11 @@ const altra = (x, o) => html`<article class="comanda" id="n${x.id}">${testata(x)
 const saluto = "\n\nCAS Ticino";
 
 async function cerca(c) {
-  const { env, io, ctx, url } = c, f = await modulo(c), id = f.get("gita"), tipo = f.get("tipo");
+  const { env, io } = c, f = await modulo(c), id = f.get("gita"), tipo = f.get("tipo");
   const g = /^\d{1,9}$/.test(id || "") ? await gitaProgramma(env, Number(id)) : null;
   if (!g || g.annullata || g.dal < oggi() || !guidata(io, g.capigita)) throw new Errore("Scegli una tua gita futura del programma.");
   if (!Object.hasOwn(TIPI, tipo)) throw new Errore("Scegli che cosa cerchi.");
-  const avvisa = f.getAll("avvisa").filter((k) => CATEGORIE.some(([x]) => x === k)), nota = testo(f.get("testo"), MAX_TESTO, true), adesso = new Date();
-  // chi chiude e riapre subito non fa ripartire le e-mail a tutti
-  const gia = await env.DB.prepare("SELECT 1 FROM sostituti WHERE gita = ? AND persona = ? AND creata > ?").bind(g.id, io.id, new Date(adesso - 24 * 3600e3).toISOString()).first();
+  const nota = testo(f.get("testo"), MAX_TESTO, true), adesso = new Date();
   const [, r] = await env.DB.batch([
     env.DB.prepare("UPDATE sostituti SET stato = 'ritirata', aggiornata = ? WHERE gita = ? AND persona = ? AND stato = 'trovata'").bind(adesso.toISOString(), g.id, io.id),
     env.DB.prepare(`INSERT INTO sostituti (gita, titolo, dal, al, tipo, testo, persona, nome, email, stato, creata, aggiornata)
@@ -160,18 +140,7 @@ async function cerca(c) {
       .bind(g.id, g.titolo, g.dal, g.al, tipo, nota, io.id, io.nome, io.email, adesso.toISOString()),
   ]);
   if (!r.meta.changes) throw new Errore("Per questa gita hai già una ricerca aperta.", 409);
-  if (avvisa.length && !gia) ctx.waitUntil(avvisaCapigita(c, g, tipo, nota, avvisa).catch((e) => console.log("sostituti", e.message)));
-  return vai(`/sostituti?ok=${!avvisa.length ? "ricerca_aperta" : gia ? "ricerca_gia" : "ricerca_avvisati"}`);
-}
-
-// chi guida quel tipo di gite secondo il sito, ha l'accesso e non guida già questa
-async function avvisaCapigita(c, g, tipo, nota, categorie) {
-  const { env, io, url } = c, elenco = env.DEMO === "1" ? CAPIGITA_DEMO : await capigitaSito(env);
-  const adatti = new Set(elenco.filter((p) => (p.ruoli || []).some((r) => categorie.includes(r))).map((p) => chiave(p.nome)));
-  const { results } = await env.DB.prepare("SELECT nome, email FROM monitori WHERE attivo = 1 AND capanna = '' AND id <> ?").bind(io.id).all();
-  const chi = results.filter((p) => adatti.has(chiave(p.nome)) && !guidata(p, g.capigita));
-  await mailMolti(c, "sostituti", chi, `${io.nome} cerca ${TIPI[tipo][0]}: ${g.titolo}, ${dataCh(g.dal)}`,
-    `Ciao,\n\n${io.nome} cerca ${TIPI[tipo][0]} per questa gita:\n${g.titolo}, ${quandoGita(g)}\n${nota ? `\n${nota}\n` : ""}\nPuoi dare una mano? Rispondi qui: ${url.origin}/sostituti\n\nQueste e-mail si spengono nelle Impostazioni dell’area riservata.${saluto}`);
+  return vai("/sostituti?ok=ricerca_aperta");
 }
 
 async function cambia(c, id) {

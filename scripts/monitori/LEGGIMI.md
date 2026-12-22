@@ -124,10 +124,9 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Le mie gite** (`/gite`, tutti; `programma.js`): dall’archivio del programma, le gite guidate come capogita o co-capogita anno per anno. Contano le gite fatte e non annullate. Quelle in programma portano alla gita su Droptour.
   Non stanno nella pagina iniziale, apposta: le gite si gestiscono su Droptour, qui solo alcune cose legate alle gite.
 - **Cerca sostituto** (`/sostituti`, tutti, nel menu sotto Gite; `sostituti.js`, tabelle `sostituti` e `offerte_sostituti`): per una sua gita futura del programma il capogita cerca un sostituto o un
-  co-capogita (anche da «Le mie gite»). Gli altri vedono la ricerca nella pagina iniziale («Puoi dare una mano?») e premono «Mi offro»; lui sceglie, chi è scelto riceve i contatti e gli altri sanno
-  che è stato trovato. E-mail (`mailMolti()`, una chiamata sola a Brevo) a chi, secondo la pagina Capigita del sito, guida quel tipo di gite: categorie proposte da `PER_TIPO`, che chi cerca può
-  cambiare; per la stessa gita non ripartono entro 24 ore. Il nome su Droptour va cambiato a mano: «Da fare» lo ricorda finché il programma copiato di notte non è aggiornato. Ricerche, offerte e telefoni si
-  cancellano la notte dopo l’inizio della gita. Nell’area di prova chi guida cosa è in `CAPIGITA_DEMO` (`demo.js`).
+  co-capogita (anche da «Le mie gite»). Gli altri vedono la ricerca in «Da fare» e premono «Mi offro»; lui sceglie, chi è scelto riceve i contatti e gli altri sanno che è stato trovato.
+  Per la ricerca non parte nessuna e-mail, di proposito (consumerebbe quelle del giorno): si scrive solo a chi cerca quando qualcuno si offre, e a chi si è offerto quando è deciso. Il nome su
+  Droptour va cambiato a mano: «Da fare» lo ricorda finché il programma copiato di notte non è aggiornato. Ricerche, offerte e telefoni si cancellano la notte dopo l’inizio della gita.
 - **Statistiche** (Gestione › Gite, `/gestione/statistiche`, ruoli *Programma gite*, *Amministratore*, *Formazione*, *Rimborsi e spese*; `statistiche.js`): le gite dal 2017
   (tabella `storico_gite`), con la vista Capigita: attività per anno, giorni già fatti e gite ancora in programma nell’anno scelto. `/gestione/capigita`, la pagina di prima, rimanda lì.
 - **Le mie impostazioni** (`/impostazioni`, tutti, ultima voce del menu personale; nella barra larga è la rotella accanto al nome; `preferenze.js`; chi ha il ruolo *Amministratore* vede in fondo anche le impostazioni dell’area, vedi sotto): quali e-mail ricevere, per tipologia (`TIPI_MAIL` in `comune.js`:

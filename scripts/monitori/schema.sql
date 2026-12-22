@@ -312,7 +312,7 @@ CREATE TABLE IF NOT EXISTS calendari (
 -- e-mail spente da ognuno nelle sue Impostazioni (preferenze.js, TIPI_MAIL in comune.js): una riga per tipo spento, senza righe arrivano tutte
 CREATE TABLE IF NOT EXISTS mail_spente (
   persona INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,
-  tipo TEXT NOT NULL,                -- comande, noleggio, formazione, scadenze, rimborsi, quota, spese, sostituti, offerte, gestione
+  tipo TEXT NOT NULL,                -- comande, noleggio, formazione, scadenze, rimborsi, quota, spese, offerte, gestione
   PRIMARY KEY (persona, tipo)
 );
 
