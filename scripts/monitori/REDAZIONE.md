@@ -45,7 +45,8 @@ visibili. Si scrive solo in italiano: le altre lingue si traducono da sole. Per 
 La parte «Chi vi accoglie» della pagina di ogni capanna, sempre nello stesso formato: una **foto** (orizzontale) con la sua
 descrizione e il **testo**. Sotto si possono aggiungere delle **persone**, fino a 6: nome, descrizione di poche parole e
 piccola foto, obbligatoria. Si scrive solo in italiano: il resto si traduce da solo. Con **Anteprima** si vede com’è prima di
-pubblicare. Il titolo è uguale per tutte; tariffe e note per prenotare si cambiano nel repository (`data/testi/capanne/`).
+pubblicare. Le capanne con un accesso proprio possono cambiare da sole il loro avviso e questa parte: chi ha pubblicato cosa si legge in
+`/redazione/modifiche`. Il titolo è uguale per tutte; tariffe e note per prenotare si cambiano nel repository (`data/testi/capanne/`).
 
 ## Persone sul sito
 

@@ -125,7 +125,7 @@ export async function azzera(env) {
   const chi = (id) => ({ nome: P[id].nome, email: P[id].email });
   const righe = [];
 
-  for (const p of PERSONE) righe.push(riga(env, "monitori", { id: p.id, nome: p.nome, email: p.email, ruoli: p.ruoli, attivo: 1, creato: ts(-400) }));
+  for (const p of PERSONE) righe.push(riga(env, "monitori", { id: p.id, nome: p.nome, email: p.email, ruoli: p.ruoli, capanna: p.capanna || "", attivo: 1, creato: ts(-400) }));
 
   // archivio del programma: gite passate e future, con i capigita inventati
   const GITE = [
@@ -317,4 +317,5 @@ const PERSONE = [
   { id: 10, nome: "Elena Rusconi", email: "elena.rusconi@esempio.ch", ruoli: "" },
   { id: 11, nome: "Fabio Cattaneo", email: "fabio.cattaneo@esempio.ch", ruoli: "" },
   { id: 12, nome: "Martina Delcò", email: "martina.delco@esempio.ch", ruoli: "" },
+  { id: 13, nome: "Capanna Cristallina", email: "cristallina@esempio.ch", ruoli: "", capanna: "cristallina" },
 ];

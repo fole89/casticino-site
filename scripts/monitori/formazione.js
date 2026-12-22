@@ -501,7 +501,7 @@ async function vistaScadenze(c) {
   return html`${regola}${incompleti.length ? html`<p class="nota">Hanno solo aggiornamenti, manca il corso di base: ${incompleti.map(([id, nome], i) => html`${i ? ", " : ""}<a href="/gestione/formazione?vista=elenco&persona=${id}">${nome}</a>`)}.</p>` : ""}${gruppo("Scaduti", "scaduto")}${gruppo("Scadono entro 6 mesi", "presto")}${gruppo("Validi", "valido")}`;
 }
 
-const persone = async (env) => (await env.DB.prepare("SELECT id, nome FROM monitori WHERE attivo = 1 ORDER BY nome COLLATE NOCASE").all()).results.map((p) => [p.id, p.nome]);
+const persone = async (env) => (await env.DB.prepare("SELECT id, nome FROM monitori WHERE attivo = 1 AND capanna = '' ORDER BY nome COLLATE NOCASE").all()).results.map((p) => [p.id, p.nome]);
 
 async function tutti(c) {
   const q = (k) => testo(c.url.searchParams.get(k), 20), persona = q("persona"), ambito = q("ambito"), disciplina = q("disciplina"), anno = q("anno");
@@ -539,7 +539,7 @@ async function moduloInserisci(c, { d = {}, errore = "" }) {
 async function inserisciPerAltri(c) {
   const f = await modulo(c, MAX_FILE + 1e5), [d, errore] = leggi(f);
   d.persona = testo(f.get("persona"), 12);
-  const p = /^\d+$/.test(d.persona) && await c.env.DB.prepare("SELECT id, nome, email FROM monitori WHERE id = ? AND attivo = 1").bind(Number(d.persona)).first();
+  const p = /^\d+$/.test(d.persona) && await c.env.DB.prepare("SELECT id, nome, email FROM monitori WHERE id = ? AND attivo = 1 AND capanna = ''").bind(Number(d.persona)).first();
   if (!p || errore) return mostra(c, "inserisci", { d, errore: p ? errore : "Scegli la persona." });
   const fatto = d.al < oggi();
   await aggiungi(c, p.id, d, fatto ? "concluso" : "iscritto", "responsabile", fatto ? f : null);

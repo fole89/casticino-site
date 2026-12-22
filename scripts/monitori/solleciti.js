@@ -35,7 +35,7 @@ const FERME_PER_RUOLO = [
 
 export async function mandaSolleciti(env) {
   const c = { env, url: new URL(env.AREA) }, area = c.url.origin, adesso = oggi();
-  const persone = (await env.DB.prepare("SELECT id, nome, email, ruoli FROM monitori WHERE attivo = 1").all()).results;
+  const persone = (await env.DB.prepare("SELECT id, nome, email, ruoli FROM monitori WHERE attivo = 1 AND capanna = ''").all()).results;
   const gia = new Set((await env.DB.prepare("SELECT chiave FROM solleciti").all()).results.map((r) => r.chiave));
   const nuove = [];
   const manda = async (tipo, chiave, p, oggetto, testo) => {

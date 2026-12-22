@@ -9,9 +9,11 @@ CREATE TABLE IF NOT EXISTS monitori (
   ruoli TEXT NOT NULL DEFAULT '',    -- separati da virgola, vedi RUOLI in worker.js; vuoto = capogita semplice
   attivo INTEGER NOT NULL DEFAULT 1, -- 0 = accesso tolto
   creato TEXT NOT NULL,
+  capanna TEXT NOT NULL DEFAULT '',  -- accesso di una capanna (capanna.js): cristallina, adula…; vuoto = una persona
   ultimo_accesso TEXT              -- data e ora ISO, al massimo una scrittura all'ora (chiSono() in worker.js); vuoto = mai entrato
 );
 -- database già creati: ALTER TABLE monitori ADD COLUMN ultimo_accesso TEXT;
+-- ALTER TABLE monitori ADD COLUMN capanna TEXT NOT NULL DEFAULT '';
 
 -- chi ha chiesto l'accesso dalla pagina di login, finché l'amministrazione non approva o elimina
 CREATE TABLE IF NOT EXISTS accessi (

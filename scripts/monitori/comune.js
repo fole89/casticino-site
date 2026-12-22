@@ -13,11 +13,18 @@ export const COSA_FANNO = {
   programma: "Apre e chiude le proposte per il programma gite, imposta anno e chiusura, corregge tutte le gite proposte, esporta il programma e apre la proiezione.",
 };
 
+// le capanne: chiave = nome dei file (data/avvisi-capanne/, data/testi/) e della pagina sul sito. Per la redazione e per gli accessi delle capanne (capanna.js)
+export const CAPANNE = {
+  campotencia: "Capanna Campo Tencia", cristallina: "Capanna Cristallina", adula: "Capanna Adula",
+  motterascio: "Capanna Motterascio", montebar: "Capanna Monte Bar", baitadelluca: "Baita del Luca",
+};
+export const SENZA_GUARDIANI = ["baitadelluca"];
+
 // messaggi dopo un'azione riuscita (?ok=…): testi fissi, mai presi dall'indirizzo
 const FATTO = {
   inserita: "Richiesta inserita e confermata.", quantita: "Salvato: vale da subito.", magazzino: "Magazzino aggiornato: vale da subito.", cambio_gs: "Cambio registrato: le nuove quantità valgono da subito.",
   materiale_chiesto: "Richiesta inviata: ti scriviamo appena è confermata.", materiale_ritirato: "Richiesta ritirata.",
-  aggiunta: "Persona aggiunta.", approvata: "Accesso dato: abbiamo avvisato la persona per e-mail.", scartata: "Richiesta eliminata.", salvata: "Modifiche salvate.", eliminata: "Persona eliminata.", referenti: "Salvato: da ora le e-mail di servizio vanno ai referenti scelti.",
+  aggiunta: "Persona aggiunta.", capanna_aggiunta: "Capanna aggiunta: può entrare con il suo indirizzo. Nessuna e-mail è partita.", scollegata: "Scollegata da tutti i dispositivi: per rientrare serve un nuovo codice.", approvata: "Accesso dato: abbiamo avvisato la persona per e-mail.", scartata: "Richiesta eliminata.", salvata: "Modifiche salvate.", eliminata: "Persona eliminata.", referenti: "Salvato: da ora le e-mail di servizio vanno ai referenti scelti.",
   caricato: "Documento caricato.", modificato: "Documento aggiornato.", tolto: "Documento eliminato.", letto: "Grazie: la tua conferma di lettura è registrata.",
   ordinata: "Comanda inviata: ti abbiamo mandato un riassunto per e-mail.", ritirata: "Comanda ritirata.",
   rimborso_approva: "Domanda approvata: ora è in «Approvate».", rimborso_lista: "Domanda messa in lista d’attesa: resta in «Da approvare».", rimborso_rifiuta: "Domanda non accolta.",
@@ -62,8 +69,8 @@ export class Errore extends Error {
 export const eSuper = (persona) => persona.ruoli.split(",").includes("super");
 
 // chi può pubblicare sul sito: news e testi il redattore, annunci del mercatino il materiale, le persone (comitato, dicasteri,
-// capigita) l'amministrazione. Le sue sessioni durano meno (worker.js)
-export const pubblicaSulSito = (persona) => ["redazione", "materiale", "amministrazione"].some((r) => haRuolo(persona, r));
+// capigita) l'amministrazione, il suo avviso e i suoi guardiani l'accesso di una capanna. Le sue sessioni durano meno (worker.js)
+export const pubblicaSulSito = (persona) => !!persona.capanna || ["redazione", "materiale", "amministrazione"].some((r) => haRuolo(persona, r));
 
 export function haRuolo(persona, ruolo) {
   return eSuper(persona) || persona.ruoli.split(",").includes(ruolo);
@@ -80,6 +87,7 @@ export const DEMO_PERSONE = [
   { id: 5, nome: "Anna Galli", breve: "cassiere", chi: "Cassiere: tasse d’iscrizione, versamenti di rimborsi e spese." },
   { id: 6, nome: "Davide Pedrazzini", breve: "redazione", chi: "Redattore: news, avvisi, guardiani, documenti e idee." },
   { id: 7, nome: "Chiara Lombardi", breve: "programma gite", chi: "Programma gite: apre le proposte, esporta e proietta il calendario." },
+  { id: 13, nome: "Capanna Cristallina", breve: "capanna", chi: "Accesso di una capanna: cambia solo il suo avviso e «Chi vi accoglie»." },
   { id: 8, nome: "Sergio Bernasconi", breve: "tutti i ruoli", chi: "Presidente con tutti i ruoli, anche l’amministrazione delle persone." },
 ];
 
@@ -93,6 +101,13 @@ function barraDemo(io) {
 
 // ------------------------------------------------------------------ e-mail (Brevo)
 
+// MAIL_SOLO (wrangler.toml): finché l'area non è aperta le e-mail, codice compreso, partono solo verso questi indirizzi (separati da
+// virgola). Vuoto = a tutti. Lo stesso blocco è nel servizio del noleggio
+export const mailBloccata = (env, a) => {
+  const solo = (env.MAIL_SOLO || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+  return solo.length > 0 && !solo.includes(String(a).trim().toLowerCase());
+};
+
 // true se è partita
 export async function mail({ env, url }, a, nome, oggetto, corpo, rispondiA, da = "CAS Ticino – Area riservata") {
   // area di prova (demo.js): non parte niente, si legge in «Posta inviata»
@@ -102,6 +117,10 @@ export async function mail({ env, url }, a, nome, oggetto, corpo, rispondiA, da 
       env.DB.prepare("INSERT INTO posta (quando, a, nome, oggetto, corpo) VALUES (?, ?, ?, ?, ?)").bind(new Date().toISOString(), String(a), nome || "", oggetto, corpo),
     ]);
     return true;
+  }
+  if (mailBloccata(env, a)) {
+    console.log("e-mail non inviata: per ora solo verso MAIL_SOLO");
+    return false;
   }
   if (env.SVILUPPO === "1" && ["localhost", "127.0.0.1"].includes(url.hostname)) {
     console.log(`e-mail a ${a}: ${oggetto}\n${corpo}\n`);
@@ -348,9 +367,14 @@ export const PERSONALI = [
 ];
 // le voci che la persona vede: «Tassa d’iscrizione», «Spese» e «Corsi» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js, spese.js e formazione.js)
 // «Proposte programma» solo con la spunta accesa in Gestione › Programma gite, o per chi ha il ruolo «programma» (proposte.js)
-export const personali = (io, imp = {}) => PERSONALI.filter(([via]) =>
+// l'accesso di una capanna ha solo le sue due voci (capanna.js)
+export const personali = (io, imp = {}) => io.capanna ? vociCapanna(io.capanna) : PERSONALI.filter(([via]) =>
   via === "/tassa" ? haRuolo(io, "cassiere") : via === "/formazione" ? haRuolo(io, "formazione") : via === "/spese" ? ["rimborsi", "cassiere"].some((r) => haRuolo(io, r))
     : via === "/proposte" ? haRuolo(io, "programma") || !!imp.proposte_gite && imp.proposte_gite.valore === "1" : true);
+const vociCapanna = (k) => [
+  [`/redazione/avvisi/${k}`, "Avviso", "L’avviso sulla pagina della capanna."],
+  ...(SENZA_GUARDIANI.includes(k) ? [] : [[`/redazione/capanne/${k}`, "Chi vi accoglie", "Foto, testo e persone sulla pagina della capanna."]]),
+];
 // la gestione per temi; un tema con `unica` ha una pagina sola e nel menu porta subito lì
 const GESTIONE = [
   { tema: "Materiale", voci: [
@@ -395,12 +419,12 @@ const dentro = (url, via) => url.pathname === via || url.pathname.startsWith(`${
 const INTERMEDI = [["/gestione/persone-sito/capigita", "Capigita"], ["/gestione/persone-sito/guardiani", "Contatti delle capanne"], ["/redazione/capanne", "Testi guardiani"]];
 
 // il percorso in cima alle pagine, come sul sito
-function percorso(url, titolo, gestione) {
-  const mia = PERSONALI.find(([via]) => dentro(url, via)), tema = !mia && gestione.find((t) => t.voci.some((v) => dentro(url, v.via)));
+function percorso(url, titolo, gestione, io) {
+  const mia = (io.capanna ? vociCapanna(io.capanna) : PERSONALI).find(([via]) => dentro(url, via)), tema = !mia && gestione.find((t) => t.voci.some((v) => dentro(url, v.via)));
   if (!mia && !tema) return "";
   const sua = tema && tema.voci.find((v) => dentro(url, v.via));
   const passi = [["/", "Area riservata"], ...(mia ? [...(mia[4] ? [["", mia[4]]] : []), [mia[0], mia[1]]] : tema.unica ? [[sua.via, tema.tema]] : [["", tema.tema], [sua.via, sua.nome]])];
-  for (const [via, nome] of INTERMEDI) if (url.pathname.startsWith(`${via}/`) && !passi.some(([v]) => v === via)) passi.push([via, nome]);
+  if (!io.capanna) for (const [via, nome] of INTERMEDI) if (url.pathname.startsWith(`${via}/`) && !passi.some(([v]) => v === via)) passi.push([via, nome]);
   const fondo = passi.at(-1)[0];
   if (url.pathname !== fondo) passi.push(["", titolo]);
   else passi.at(-1)[0] = "";
@@ -451,9 +475,9 @@ export function pagina({ env, url, io, avviso, conti = {}, fare = [], imp = {} }
   ${pubblica ? html`<span class="qui">${nome}</span><a class="torna" href="${pubblica.dove}">${pubblica.torna}</a>`
     : io ? html`<a class="qui" href="/"${url.pathname === "/" ? crudo(' aria-current="page"') : ""}>${nome}</a>` : html`<span class="qui">${nome}</span><a class="torna torna--area" href="${env.SITO}">Torna al sito</a>`}
   ${io ? html`<nav class="voci" aria-label="Area riservata">${mie(false)}</nav>
-  <div class="uscita">${lente()}${rotella()}${esci()}</div>
+  <div class="uscita">${io.capanna ? "" : html`${lente()}${rotella()}`}${esci()}</div>
   <details class="menu"><summary><span class="riga-menu">Menu</span>${numero(attesa)}</summary>
-    <div class="tendina"><nav aria-labelledby="menu-mio"><p class="capo" id="menu-mio">Per te</p>${voce("/cerca", "Cerca", 0)}${mie(true)}</nav>
+    <div class="tendina"><nav aria-labelledby="menu-mio"><p class="capo" id="menu-mio">${io.capanna ? io.nome : "Per te"}</p>${io.capanna ? "" : voce("/cerca", "Cerca", 0)}${mie(true)}</nav>
     ${gestione.length ? html`<nav aria-labelledby="menu-gestione"><p class="capo" id="menu-gestione">Gestione</p>${gestione.map((t) => t.unica ? sue(t) : html`<p>${t.tema}</p><div class="dentro">${sue(t)}</div>`)}</nav>` : ""}
     ${esci()}</div>
   </details>` : ""}
@@ -462,7 +486,7 @@ export function pagina({ env, url, io, avviso, conti = {}, fare = [], imp = {} }
 ${gestione.length ? html`<div class="gestione"><nav class="largo voci" aria-labelledby="gestione"><span id="gestione">Gestione</span>${temi()}</nav></div>` : ""}
 ${env.DEMO === "1" ? barraDemo(io) : ""}${avviso ? barra(avviso) : ""}
 <main class="largo">
-${io ? percorso(url, titolo, gestione) : ""}
+${io ? percorso(url, titolo, gestione, io) : ""}
 ${fatto ? html`<p class="fatto" role="status">${fatto}</p>` : ""}
 ${corpo}
 </main>

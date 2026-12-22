@@ -22,7 +22,8 @@
 import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./tasse.js";
 import { mandaSolleciti, CONSERVA_SOLLECITI } from "./solleciti.js";
 import { CONSERVA_PROGRAMMA, paginaMieGite } from "./programma.js";
-import { RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
+import { instradaCapanna } from "./capanna.js";
+import { CAPANNE, RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
 import { pagamenti } from "./pagamenti.js";
 import { calendarioIcs } from "./calendario.js";
@@ -152,16 +153,19 @@ async function instrada(c) {
   if (via === "/richiesta") return c.io ? vai("/") : metodo === "POST" ? chiediAccesso(c) : paginaRichiesta(c);
   if (!c.io) return metodo === "GET" && via === "/" ? paginaAccesso(c) : vai("/");
 
+  if (via === "/esci" && metodo === "POST") {
+    await env.DB.prepare("DELETE FROM sessioni WHERE id = ?").bind(c.io.sessione).run();
+    return vai("/", [biscotto("sessione", "", 0)]);
+  }
+  // l'accesso di una capanna si ferma qui: vede solo le sue due pagine (capanna.js), mai quelle dei capigita
+  if (c.io.capanna) return env.DEMO === "1" && via === "/demo/posta" && metodo === "GET" ? paginaPosta(c) : instradaCapanna(c);
+
   // da qui in poi c'è una persona collegata e con l'accesso attivo
   [c.imp, c.conti, c.fare] = await Promise.all([leggiImpostazioni(env), c.io.ruoli ? daElaborare(c) : {}, mieDaFare(c)]);
   c.avviso = avvisoAttivo(c.imp);
   if (env.DEMO === "1" && via === "/demo/posta" && metodo === "GET") return paginaPosta(c);
   if (via === "/" && metodo === "GET") return paginaIniziale(c);
   if (via === "/documenti" && metodo === "GET") return paginaDocumenti(c);
-  if (via === "/esci" && metodo === "POST") {
-    await env.DB.prepare("DELETE FROM sessioni WHERE id = ?").bind(c.io.sessione).run();
-    return vai("/", [biscotto("sessione", "", 0)]);
-  }
   let m = via.match(/^\/documenti\/(\d+)$/);
   if (m && metodo === "GET") return scarica(c, Number(m[1]));
   if (m && metodo === "POST") return confermaLettura(c, Number(m[1]));
@@ -267,7 +271,7 @@ async function chiSono({ request, env }) {
   if (!gettone) return null;
   const id = await impronta(gettone);
   const r = await env.DB.prepare(
-    `SELECT m.id, m.nome, m.email, m.ruoli, m.ultimo_accesso FROM sessioni s JOIN monitori m ON m.id = s.monitore
+    `SELECT m.id, m.nome, m.email, m.ruoli, m.capanna, m.ultimo_accesso FROM sessioni s JOIN monitori m ON m.id = s.monitore
      WHERE s.id = ? AND s.scade > ? AND m.attivo = 1`
   ).bind(id, Date.now()).first();
   if (!r) return null;
@@ -342,7 +346,7 @@ async function verifica(c) {
   ).bind(id, adesso, CODICE_TENTATIVI).first();
   if (!r) return paginaCodice(c, "Il codice non vale più: chiedine uno nuovo.", 400);
   const giusto = uguali(r.impronta, await impronta(`${gettone}:${codice}`));
-  const persona = giusto && await env.DB.prepare("SELECT id, ruoli FROM monitori WHERE email = ? AND attivo = 1").bind(r.email).first();
+  const persona = giusto && await env.DB.prepare("SELECT id, ruoli, capanna FROM monitori WHERE email = ? AND attivo = 1").bind(r.email).first();
   if (!persona) {
     return paginaCodice(c, r.tentativi >= CODICE_TENTATIVI ? "Troppi codici sbagliati: chiedine uno nuovo." : "Il codice non è giusto: controllalo e riprova.", 400);
   }
@@ -360,6 +364,7 @@ const aiuto = ({ env }) => html`<p class="muted">Problemi di accesso? Scrivi a <
 function paginaAccesso(c) {
   return pagina(c, "Accesso", ingresso(html`
       <h1>Login area riservata</h1>
+      ${c.env.MAIL_SOLO ? html`<p class="nota">L’area è ancora in preparazione: per ora i codici per entrare non vengono spediti.</p>` : ""}
       <p>Scrivi l’indirizzo e-mail con cui sei registrato: ti mandiamo un codice per entrare.</p>
       <form method="post" action="/accedi">
         <label>E-mail <input type="email" name="email" required autocomplete="email" maxlength="200" autofocus></label>
@@ -527,7 +532,7 @@ async function confermaLettura(c, id) {
 
 async function paginaGestioneDocumenti(c) {
   const [documenti, { results: persone }, { results: letture }] = await Promise.all([elencoDocumenti(c.env),
-    c.env.DB.prepare("SELECT id, nome FROM monitori WHERE attivo = 1 ORDER BY nome COLLATE NOCASE").all(), c.env.DB.prepare("SELECT * FROM letture").all()]);
+    c.env.DB.prepare("SELECT id, nome FROM monitori WHERE attivo = 1 AND capanna = '' ORDER BY nome COLLATE NOCASE").all(), c.env.DB.prepare("SELECT * FROM letture").all()]);
   const quando = new Map(letture.map((x) => [`${x.documento}/${x.persona}`, x.quando]));
   const stato = (d) => {
     const si = persone.filter((p) => quando.get(`${d.id}/${p.id}`) >= d.conferma), no = persone.filter((p) => !si.includes(p));
@@ -630,7 +635,8 @@ async function cambiaReferenti(c) {
 }
 
 async function paginaPersone(c) {
-  const { results } = await c.env.DB.prepare("SELECT * FROM monitori ORDER BY attivo DESC, nome COLLATE NOCASE").all();
+  const { results: tutti } = await c.env.DB.prepare("SELECT * FROM monitori ORDER BY attivo DESC, nome COLLATE NOCASE").all();
+  const results = tutti.filter((p) => !p.capanna), capanne = tutti.filter((p) => p.capanna);   // le capanne hanno un elenco loro, senza ruoli
   const attivi = results.filter((p) => p.attivo).length;
   const cerca = testo(c.url.searchParams.get("cerca"), 100), piano = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   const trovate = cerca ? results.filter((p) => piano(`${p.nome} ${p.email}`).includes(piano(cerca))) : [...results];
@@ -647,6 +653,7 @@ async function paginaPersone(c) {
   return pagina(c, "Accesso e ruoli", html`
     <h1>Accesso e ruoli</h1>
     <p class="lead">Chi può entrare nell’area riservata e con quali ruoli.</p>
+    ${c.env.MAIL_SOLO ? html`<p class="nota">Le e-mail sono sospese: partono solo verso ${c.env.MAIL_SOLO}, codice per entrare compreso. Chiunque altro per ora non può entrare e non riceve avvisi, anche dove una pagina dice «abbiamo avvisato».</p>` : ""}
     <details class="apri"><summary>Aggiungi una persona</summary>
       <form method="post" action="/gestione/persone">
         <div class="coppia">
@@ -654,6 +661,14 @@ async function paginaPersone(c) {
           <label>Cognome <input name="cognome" required maxlength="49" autocomplete="off"></label>
         </div>
         <label>Indirizzo e-mail <input type="email" name="email" required maxlength="200" autocomplete="off"></label>
+        <button class="primario">Aggiungi</button>
+      </form>
+    </details>
+    <details class="apri"><summary>Aggiungi una capanna</summary>
+      <form method="post" action="/gestione/persone">
+        <p>Con questo accesso si cambiano solo l’avviso e «Chi vi accoglie» della capanna scelta. Il resto dell’area non si vede.</p>
+        <label>Capanna <select name="capanna" required><option value="">Scegli…</option>${Object.entries(CAPANNE).map(([k, nome]) => html`<option value="${k}">${nome}</option>`)}</select></label>
+        <label>Indirizzo e-mail della capanna <input type="email" name="email" required maxlength="200" autocomplete="off"></label>
         <button class="primario">Aggiungi</button>
       </form>
     </details>
@@ -684,6 +699,22 @@ async function paginaPersone(c) {
       })}</ul>
       ${daScegliere ? html`<button class="primario">Salva i referenti</button>` : ""}</form>
     </section>
+    ${capanne.length ? html`
+    <section>
+      <h2>Capanne (${capanne.length})</h2>
+      <p>Quando cambia il guardiano: prima si cambia la password della casella e-mail, poi qui «Scollega tutti i dispositivi».</p>
+      ${capanne.map((p) => html`
+      <details class="voce">
+        <summary><strong>${p.nome}</strong> <span class="muted">${p.email}${p.attivo ? "" : " · accesso tolto"} · ${p.ultimo_accesso ? `ultimo accesso ${giorno(p.ultimo_accesso)}` : "mai entrato"}</span></summary>
+        <form method="post" action="/gestione/persone/${p.id}">
+          <label>E-mail <input type="email" name="email" required maxlength="200" value="${p.email}"></label>
+          <label class="spunta"><input type="checkbox" name="attivo" value="1"${p.attivo ? crudo(" checked") : ""}> Può entrare nell’area riservata</label>
+          <button name="azione" value="salva" class="primario">Salva</button>
+          <button name="azione" value="scollega" formnovalidate>Scollega tutti i dispositivi</button>
+        </form>
+        ${elimina(`/gestione/persone/${p.id}`, "Eliminare l’accesso di questa capanna? Avviso e testi sul sito restano.")}
+      </details>`)}
+    </section>` : ""}
     <section>
       <h2>Con accesso: ${attivi}${results.length > attivi ? ` · senza: ${results.length - attivi}` : ""}</h2>
       ${results.length > 10 ? html`
@@ -708,12 +739,24 @@ async function paginaPersone(c) {
 }
 
 async function aggiungiPersona(c) {
-  const f = await modulo(c), nome = testo(f.get("nome"), 50), cognome = testo(f.get("cognome"), 49), email = leggiEmail(f.get("email"));
+  const f = await modulo(c);
+  if (f.has("capanna")) return aggiungiCapanna(c, f);
+  const nome = testo(f.get("nome"), 50), cognome = testo(f.get("cognome"), 49), email = leggiEmail(f.get("email"));
   if (!nome || !cognome || !email) throw new Errore("Servono nome, cognome e un indirizzo e-mail valido.");
   const r = await c.env.DB.prepare("INSERT INTO monitori (nome, email, creato) VALUES (?, ?, ?) ON CONFLICT (email) DO NOTHING")
     .bind(`${nome} ${cognome}`, email, new Date().toISOString()).run();
   if (!r.meta.changes) throw new Errore("Questo indirizzo e-mail è già nell’elenco.", 409);
   return vai("/gestione/persone?ok=aggiunta");
+}
+
+// l'accesso di una capanna (capanna.js): il nome è quello della capanna, niente ruoli
+async function aggiungiCapanna(c, f) {
+  const capanna = f.get("capanna"), email = leggiEmail(f.get("email"));
+  if (!Object.hasOwn(CAPANNE, capanna) || !email) throw new Errore("Scegli la capanna e scrivi un indirizzo e-mail valido.");
+  const r = await c.env.DB.prepare("INSERT INTO monitori (nome, email, capanna, creato) VALUES (?, ?, ?, ?) ON CONFLICT (email) DO NOTHING")
+    .bind(CAPANNE[capanna], email, capanna, new Date().toISOString()).run();
+  if (!r.meta.changes) throw new Errore("Questo indirizzo e-mail è già nell’elenco.", 409);
+  return vai("/gestione/persone?ok=capanna_aggiunta");
 }
 
 // approva: entra nell'elenco senza ruoli, che si danno poi dalla sua scheda
@@ -736,11 +779,15 @@ async function cambiaPersona(c, id) {
   const { env, ctx } = c, f = await modulo(c);
   const p = await env.DB.prepare("SELECT * FROM monitori WHERE id = ?").bind(id).first();
   if (!p) throw new Errore("Persona non trovata.", 404);
+  if (p.capanna && f.get("azione") === "scollega") {
+    await env.DB.prepare("DELETE FROM sessioni WHERE monitore = ?").bind(id).run();
+    return vai("/gestione/persone?ok=scollegata");
+  }
   const via = f.get("azione") === "elimina";
   // il super-amministratore si cambia solo dal database
   if (eSuper(p)) throw new Errore("Questa persona non si può modificare né eliminare.", 403);
   const attivo = !via && f.get("attivo") === "1";
-  const ruoli = via ? "" : f.getAll("ruoli").filter((r) => Object.hasOwn(RUOLI, r)).join(",");
+  const ruoli = via || p.capanna ? "" : f.getAll("ruoli").filter((r) => Object.hasOwn(RUOLI, r)).join(",");
 
   // deve sempre restare qualcuno che può gestire l'elenco
   if (!attivo || !haRuolo({ ruoli }, "amministrazione")) {
@@ -758,7 +805,7 @@ async function cambiaPersona(c, id) {
     ctx.waitUntil(aggiornaNoleggio(env));
     return vai("/gestione/persone?ok=eliminata");
   }
-  const nome = testo(f.get("nome"), 100), email = leggiEmail(f.get("email"));
+  const nome = p.capanna ? p.nome : testo(f.get("nome"), 100), email = leggiEmail(f.get("email"));
   if (!nome || !email) throw new Errore("Servono nome e un indirizzo e-mail valido.");
   const doppia = await env.DB.prepare("SELECT 1 FROM monitori WHERE email = ? AND id <> ?").bind(email, id).first();
   if (doppia) throw new Errore("Questo indirizzo e-mail è già di un’altra persona.", 409);

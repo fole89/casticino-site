@@ -66,8 +66,8 @@ Si fa **prima** di toccare i `wrangler.toml`: lo script prende da lì i database
 
   | File | Cosa |
   |---|---|
-  | `scripts/noleggio/wrangler.toml` | `database_id`, `ALLOWED_ORIGINS`, `INVENTARIO_URL`, `MAIL_MITTENTE` (`noreply@casticino.ch`, non serve una casella), `GESTIONE` |
-  | `scripts/monitori/wrangler.toml` | `database_id`, `REPO`, `SITO`, `AREA`, `MAIL_MITTENTE` (come sopra) (`GITHUB_APP_ID` resta uguale se l’applicazione è stata trasferita) |
+  | `scripts/noleggio/wrangler.toml` | `database_id`, `ALLOWED_ORIGINS`, `INVENTARIO_URL`, `MAIL_SOLO` (vuoto quando l’area si apre a tutti), `MAIL_MITTENTE` (`noreply@casticino.ch`, non serve una casella), `GESTIONE` |
+  | `scripts/monitori/wrangler.toml` | `database_id`, `REPO`, `SITO`, `AREA`, `MAIL_SOLO`, `MAIL_MITTENTE` (come sopra) (`GITHUB_APP_ID` resta uguale se l’applicazione è stata trasferita) |
   | `scripts/redesign/pagine_servizi.py` | `NOLEGGIO_API`, `NOLEGGIO_TURNSTILE` |
   | `scripts/redesign/shared.py` | `MONITORI`, `SITO` (punto 5); `NOTIFICHE_API` solo se si riattivano le notifiche |
   | `admin/index.html` | i due indirizzi dell’area riservata |

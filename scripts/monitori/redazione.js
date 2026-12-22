@@ -10,9 +10,10 @@
 //   /gestione/persone-sito/guardiani[/<capanna>]     contatti delle capanne: «Senti il guardiano prima di partire» (nomi, telefoni, e-mail)
 //   /redazione/modifiche                             chi ha pubblicato cosa
 //   /redazione/anteprima                             la news o il testo come apparirà, senza pubblicare niente
+// Le capanne con un accesso loro (capanna.js) aprono solo il modulo del proprio avviso e dei propri guardiani, e poi tornano alla pagina iniziale.
 // Le pagine funzionano anche senza JavaScript: redazione-browser.js aggiunge i pulsanti del testo e rimpicciolisce le foto.
 
-import { Errore, html, crudo, pagina, vai, modulo, testo, oggi, dataValida, dataCh, piuGiorni, elimina, ora, invia, annota } from "./comune.js";
+import { CAPANNE, SENZA_GUARDIANI, Errore, html, crudo, pagina, vai, modulo, testo, oggi, dataValida, dataCh, piuGiorni, elimina, ora, invia, annota } from "./comune.js";
 import { TIPI, MAX_FOTO, daApprovare, prenota, approvato, rifiutato } from "./annunci.js";
 import { cartella, leggiFile, salva, base64, Cambiato } from "./github.js";
 import { markdown } from "./markdown.js";
@@ -24,11 +25,6 @@ const GIORNI_ANNUNCIO = 90;              // senza scadenza: come GIORNI_DEFAULT 
 // le stesse, e nello stesso ordine, di CATEGORIE in scripts/redesign/pagine_media.py
 const CATEGORIE = ["Capanne", "Gite", "Corsi", "Giovani", "Senior", "Sezione", "Eventi", "Incontri", "Itinerario", "Sicurezza"];
 const LINGUE = { de: "tedesco", fr: "francese", en: "inglese" };
-const CAPANNE = {
-  campotencia: "Capanna Campo Tencia", cristallina: "Capanna Cristallina", adula: "Capanna Adula",
-  motterascio: "Capanna Motterascio", montebar: "Capanna Monte Bar", baitadelluca: "Baita del Luca",
-};
-const SENZA_GUARDIANI = ["baitadelluca"];
 const SEZIONI = ["news", "avvisi", "capanne"];
 
 // ------------------------------------------------------------------ raccolte
@@ -119,6 +115,7 @@ export async function personeSito(c) {
 
 const DOVE = { mercatino: "/gestione/mercatino", persone: "/gestione/persone-sito", capigita: "/gestione/persone-sito/capigita", contatti: "/gestione/persone-sito/guardiani" };
 const dove = (sezione) => DOVE[sezione] || `/redazione/${sezione}`;
+const torna = (c, sezione) => c.io.capanna ? "/" : dove(sezione);   // l'elenco, o la pagina iniziale di una capanna
 
 async function raccolta(c, sezione, voce) {
   const r = RACCOLTE[sezione], percorso = r && voce ? r.percorso(voce) : null;
@@ -150,7 +147,7 @@ async function scheda(c, sezione, r, voce, percorso) {
   if (f.get("azione") === "elimina") {
     if (!percorso || !r.elimina) throw new Errore("Richiesta non valida.");
     await pubblica(c, { percorso, sha, testo: r.svuota ? scrivi(r, r.svuota(originale, voce)) : null }, r.cosa[2], r.nome(originale, voce));
-    return vai(`${dove(sezione)}?ok=${typeof r.tolto === "function" ? r.tolto(voce) : r.tolto || "tolta_dal_sito"}`);
+    return vai(`${torna(c, sezione)}?ok=${typeof r.tolto === "function" ? r.tolto(voce) : r.tolto || "tolta_dal_sito"}`);
   }
   const d = r.bozza(f, originale, voce);
   try {
@@ -166,7 +163,7 @@ async function scheda(c, sezione, r, voce, percorso) {
     const perche = e instanceof Cambiato ? "Qualcun altro l’ha modificato mentre scrivevi. Qui sotto c’è la tua versione: se premi «Pubblica» sostituisce la sua." : e.message;
     return mostra(c, sezione, r, voce, d, sha, `${perche}${persi ? " Foto e PDF nuovi vanno scelti di nuovo." : ""}`, e.stato);
   }
-  return vai(`${dove(sezione)}?ok=${r.fatto ? r.fatto(d, voce === "nuova", voce, originale) : "pubblicata"}`);
+  return vai(`${torna(c, sezione)}?ok=${r.fatto ? r.fatto(d, voce === "nuova", voce, originale) : "pubblicata"}`);
 }
 
 const scrivi = (r, d) => `${JSON.stringify(d, null, r.rientro)}\n`;
@@ -178,7 +175,7 @@ async function pubblica({ env, io }, file, cosa, nome) {
 
 function mostra(c, sezione, r, voce, d, sha, errore = "", stato = 200) {
   // modifica: un titolo fisso o, per comitato, capigita e contatti, il nome del gruppo, della persona o della capanna
-  const vecchio = sha && voce !== "nuova", titolo = vecchio ? (typeof r.modifica === "function" ? r.modifica(d, voce) : r.modifica) : r.nuova, domanda = vecchio && r.elimina && r.elimina(d, voce);
+  const vecchio = sha && voce !== "nuova", titolo = c.io.capanna && sezione === "capanne" ? "Chi vi accoglie" : vecchio ? (typeof r.modifica === "function" ? r.modifica(d, voce) : r.modifica) : r.nuova, domanda = vecchio && r.elimina && r.elimina(d, voce);
   return pagina(c, titolo, html`
     <h1>${titolo}</h1>
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
@@ -188,7 +185,7 @@ function mostra(c, sezione, r, voce, d, sha, errore = "", stato = 200) {
       <div class="azioni">
         <button class="primario" name="azione" value="pubblica">Pubblica</button>
         ${r.anteprima ? html`<button name="sezione" value="${sezione}" formaction="/redazione/anteprima" formtarget="_blank" formnovalidate>Anteprima</button>` : ""}
-        <a href="${dove(sezione)}">Annulla</a>
+        <a href="${torna(c, sezione)}">Annulla</a>
       </div>
     </form>
     ${domanda ? elimina(`${dove(sezione)}/${voce}`, domanda) : ""}`, stato, { script: SCRIPT, stile: STILE });
@@ -913,7 +910,7 @@ function controllaContatti(d) {
 
 // la pagina come la farà il sito (news_article() in scripts/redesign/pagine_media.py), con il suo foglio di stile
 async function anteprima(c) {
-  const { env } = c, f = await modulo(c, MAX_INVIO), news = f.get("sezione") === "news", sito = new URL(env.SITO).origin;
+  const { env } = c, f = await modulo(c, MAX_INVIO), news = f.get("sezione") === "news" && !c.io.capanna, sito = new URL(env.SITO).origin;
   const mostrabile = async (file) => { const { tipo, contenuto } = await apri(file, FOTO); return `data:${MIME[tipo]};base64,${base64(contenuto)}`; };
   const nuove = {};
   for (const [i, file] of scelti(f, "foto_testo").entries()) nuove[`foto-nuova-${i + 1}`] = await mostrabile(file);

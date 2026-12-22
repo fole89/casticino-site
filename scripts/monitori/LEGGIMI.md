@@ -23,6 +23,14 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   Chi ha nel database anche il ruolo `super` ha sempre tutti i ruoli: nelle pagine appare come un normale amministratore, ma
   nessuno può modificarlo né eliminarlo, nemmeno lui stesso. Nome, e-mail e ruoli si cambiano solo dal database:
   `UPDATE monitori SET ruoli = 'super,amministrazione,materiale,formazione,rimborsi,cassiere,redazione' WHERE email = '…'`.
+- **Accesso delle capanne** (`capanna.js`): in *Accesso e ruoli* › «Aggiungi una capanna» si collega l’indirizzo e-mail di una capanna (colonna
+  `capanna` di `monitori`, nessun ruolo). Chi entra con quell’indirizzo vede solo l’avviso e «Chi vi accoglie» della sua capanna, con i moduli della
+  redazione, e pubblica subito; tutto il resto dell’area risponde «non fa parte dell’accesso della capanna». I redattori continuano a vedere e
+  cambiare tutto. La Baita del Luca ha solo l’avviso. Rientra con un codice ogni 7 giorni. Aggiungendola non parte nessuna e-mail.
+  Quando cambia il guardiano: nuova password della casella e-mail, poi «Scollega tutti i dispositivi».
+- **E-mail sospese** (`MAIL_SOLO` in `wrangler.toml`, qui e in `scripts/noleggio`): finché l’area non è aperta tutte le e-mail, codice compreso,
+  partono solo verso gli indirizzi scritti lì; gli altri non possono entrare. Per aprire a tutti: `MAIL_SOLO = ""` in tutti e due i file e
+  `npx wrangler deploy` in tutte e due le cartelle. Le e-mail saltate nel frattempo non si recuperano, tranne i promemoria notturni, se accesi.
 - **Gestione documenti** (`/gestione/documenti`, ruolo *Redattore*): solo PDF, fino a 20 MB, con titolo e categoria. Per i documenti importanti si può
   chiedere a tutti la **conferma di lettura**: resta in «Da fare» di ognuno finché non preme «Ho letto il documento» (nessuna e-mail, per scelta); il redattore vede chi ha confermato e chi manca. Sostituendo il PDF si sceglie se chiederla di nuovo. Tabella `letture`. Una categoria nuova si
   crea scrivendone il nome. Sostituendo il PDF il link resta lo stesso.
@@ -193,7 +201,7 @@ già aggiunti continuano a funzionare.
 
 `https://casticino-demo.fole89.workers.dev/`: la stessa area con persone e dati inventati, per presentarla al comitato e ai capigita
 (`demo.js`, `[env.demo]` in `wrangler.toml` di questa cartella e di `scripts/noleggio`). Con la variabile `DEMO = "1"`:
-- si entra scegliendo una delle otto persone di `DEMO_PERSONE` (`comune.js`), una per ruolo più il presidente con tutti; la barra gialla in cima
+- si entra scegliendo una delle nove persone di `DEMO_PERSONE` (`comune.js`), una per ruolo, una capanna e il presidente con tutti; la barra gialla in cima
   cambia persona in un clic e, per chi ha il ruolo di amministratore, «Riparti da capo»;
 - le e-mail non partono: `mail()` le scrive nella tabella `posta` e si leggono in «Posta inviata» (`/demo/posta`), con quelle del noleggio di prova;
 - la redazione non scrive su GitHub: `github.js` legge e salva nella tabella `demo_file` (news e annunci inventati, gli altri file copiati dal sito pubblico);

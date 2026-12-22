@@ -419,6 +419,9 @@ async function mail(env, a, nome, oggetto, corpo, rispondiA) {
       .bind(new Date().toISOString(), String(a || ""), nome || "", oggetto, corpo)]);
     return;
   }
+  // MAIL_SOLO (wrangler.toml): per ora si scrive solo a questi indirizzi, come nell'area riservata (mailBloccata() in comune.js); vuoto = a tutti
+  const solo = (env.MAIL_SOLO || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+  if (solo.length && !solo.includes(String(a || "").trim().toLowerCase())) return console.log("e-mail non inviata: per ora solo verso MAIL_SOLO");
   if (!env.BREVO_API_KEY || !env.MAIL_MITTENTE || !a) return;
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",

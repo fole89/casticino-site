@@ -166,7 +166,7 @@ export async function capigitaSito(env) {
 // i suggerimenti: i capigita del sito, chi è nell'area e i nomi già usati
 async function nomiCapigita(env) {
   const [elenco, usati, monitori] = await Promise.all([capigitaSito(env),
-    env.DB.prepare("SELECT capogita, co_capogita FROM proposte").all(), env.DB.prepare("SELECT nome FROM monitori WHERE attivo = 1").all()]);
+    env.DB.prepare("SELECT capogita, co_capogita FROM proposte").all(), env.DB.prepare("SELECT nome FROM monitori WHERE attivo = 1 AND capanna = ''").all()]);
   const nomi = new Set([...elenco.map((p) => p.nome), ...usati.results.flatMap((r) => [r.capogita, r.co_capogita]), ...monitori.results.map((r) => r.nome)]);
   return [...nomi].filter((n) => n && !/[\d,@]/.test(n)).sort((a, b) => a.localeCompare(b, "it"));
 }
