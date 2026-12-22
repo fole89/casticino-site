@@ -3,7 +3,7 @@
 // salvato, i campi si uniscono e solo quelli cambiati da tutti e due si chiedono di nuovo. In caso d'incidente deve poter mostrare come ci si è
 // preparati: ogni salvataggio resta in «preparazioni_storia» con data, ora e nome, meteo e neve sono note datate, e dopo la gita si può solo leggere e stampare.
 
-import { Errore, haRuolo, html, crudo, pagina, modulo, vai, testo, oggi, dataCh, piuGiorni } from "./comune.js";
+import { Errore, haRuolo, html, crudo, pagina, modulo, vai, testo, oggi, dataCh, piuGiorni, archivia, invia } from "./comune.js";
 import { SCRIPT, marcia, riassunto, totale, durata } from "./preparazione-browser.js";
 import { FOGLIO, STILE_FOGLIO, logo, icona } from "./foglio-emergenza.js";
 import { gitaProgramma, gitaStorico, guidata, giteTra, quandoGita, DROPTOUR_CAPIGITA } from "./programma.js";
@@ -11,7 +11,8 @@ import { contatti, STILE as STILE_CONTATTI } from "./emergenza.js";
 
 export const CONSERVA_PREPARAZIONI = 36;   // mesi dopo la gita
 export const SENZA_PREPARAZIONE = ["EVE", "SOC", "CUL"];
-const MAX = 4000, NOTE = [["meteo", "Meteo"], ["neve", "Neve, valanghe e condizioni"]];
+const MAX_IMMAGINI = 4, MAX_FILE = 10 * 1024 * 1024;
+const MAX = 4000, NOTE = [["meteo", "Meteo"], ["neve", "Neve, valanghe e condizioni"]], NEVE_ESTATE = "Stato del percorso";
 
 // Contenuti dal manuale G+S «3×3 Sport in montagna» (30.905.111), dal formulario CAS per le gite estive (Riskbox, controllo della pianificazione), dal modulo G+S
 // «Pianificare un'escursione» (chilometri-sforzo) e da «Montagne sicure» del Cantone (zone a rischio valanghe).
@@ -30,6 +31,7 @@ const SEZIONI = [
     ["carta", "Carte, guide e ricognizione", "Fogli della carta nazionale, relazioni, link; ricognizione fatta, quando e da chi", 3],
   ]],
   ["marcia", "Tabella di marcia", "Un punto per riga, dalla partenza al rientro: i passaggi chiave, le soste, la cima. Con quota e distanza il tempo si calcola da solo; se lo scrivi tu, vale il tuo.", []],
+  ["immagini", "Cartina e foto", "Per esempio uno screenshot della carta con l’itinerario, lo schizzo della via o una foto con il tracciato. Fino a quattro immagini JPG o PNG; si stampano grandi, dopo la tabella di marcia.", []],
   ["alternative", "Alternative", "", [
     ["alternative", "Percorsi alternativi e altre mete", "Che cosa si fa se le condizioni non sono quelle previste", 4],
     ["rinuncia", "Quando si rinuncia", "Punti di decisione, ora limite, condizioni che fanno tornare indietro", 3],
@@ -124,13 +126,22 @@ const leggi = async (env, id) => {
   return r ? { ...r, dati: JSON.parse(r.dati) } : { versione: 0, dati: {} };
 };
 
-export async function preparazione(c, id, anteprima) {
+// le immagini stanno nell'archivio privato; una tolta non si vede più ma resta, come le note, fino alla cancellazione della preparazione
+const leggiImmagini = async (env, id) => (await env.DB.prepare("SELECT id, chiave, didascalia, quando, chi FROM preparazioni_immagini WHERE gita = ? AND tolta IS NULL ORDER BY id").bind(id).all()).results;
+const figura = (x, m, extra = "") => html`<figure><img src="${base(x)}/immagine/${m.id}" alt="${m.didascalia || "Immagine dell’itinerario"}">${m.didascalia || extra ? html`<figcaption>${m.didascalia}${extra}</figcaption>` : ""}</figure>`;
+
+export async function preparazione(c, id, anteprima, immagine) {
   const { env, io, request } = c, x = await gitaProgramma(env, id) || await gitaStorico(env, io, id);
   if (!x) throw new Errore("Gita non trovata.", 404);
   if (!guidata(io, x.capigita)) {
     if (!haRuolo(io, "sicurezza")) throw new Errore("La preparazione la vedono solo i capigita della gita e chi si occupa della sicurezza.", 403);
     if (request.method === "POST") throw new Errore("La preparazione la cambiano solo i capigita della gita.", 403);
-    return paginaAnteprima(c, x, await leggi(env, id), true);
+    if (!immagine) return paginaAnteprima(c, x, await leggi(env, id), true);
+  }
+  if (immagine) {
+    const m = (await leggiImmagini(env, id)).find((q) => q.id === immagine);
+    if (!m) throw new Errore("Immagine non trovata.", 404);
+    return invia(env, m.chiave, `${x.titolo} ${m.id}`);
   }
   if (anteprima) return paginaAnteprima(c, x, await leggi(env, id));
   if (request.method === "POST") return salva(c, x);
@@ -141,7 +152,8 @@ export async function preparazione(c, id, anteprima) {
 
 // ------------------------------------------------------------------ modulo
 
-function paginaModulo(c, x, p, d, conflitti = {}, nuove = {}) {
+async function paginaModulo(c, x, p, d, conflitti = {}, nuove = {}, rifiutate = []) {
+  const immagini = await leggiImmagini(c.env, x.id);
   const v = (k) => d[k] || "", ha = Object.keys(conflitti).length;
   const intanto = (k) => k in conflitti ? html`<span class="pr-intanto"><strong>Intanto ${p.chi} ha scritto:</strong> <span class="testo">${conflitti[k] || "(vuoto)"}</span></span>` : "";
   const campo = ([k, nome, aiuto, righe, quando]) => html`<label class="${solo(quando)}">${nome}${aiutoDi(aiuto)} <textarea name="${k}" rows="${righe}" maxlength="${MAX}">${v(k)}</textarea>${intanto(k)}</label>`;
@@ -157,10 +169,13 @@ function paginaModulo(c, x, p, d, conflitti = {}, nuove = {}) {
         <output>${riassunto(calcolo.punti[i])}</output></div>`; })}
       <button type="button" id="altra-tappa" hidden>Aggiungi un punto</button>
       <p class="pr-totale" id="totale-marcia">${totale(calcolo.tot)}</p>${intanto("tappe")}${intanto("partenza")}${intanto("fattore")}`,
+    immagini: () => html`${immagini.length ? html`<div class="pr-immagini">${immagini.map((m) => html`<div>${figura(x, m)}<label class="spunta"><input type="checkbox" name="togli_immagine" value="${m.id}"> <span>Togli questa immagine</span></label></div>`)}</div>` : ""}
+      ${Array.from({ length: MAX_IMMAGINI - immagini.length }, (_, i) => html`<div class="coppia pr-nuova" data-immagine><label>Nuova immagine <input type="file" name="immagine${i}" accept="image/jpeg,image/png,image/webp"></label>
+        <label>Didascalia e fonte <input name="didascalia${i}" maxlength="200" placeholder="Salita in rosso. Carta: swisstopo"></label></div>`)}`,
     riskbox: () => { const e = riskbox(d.risk); return html`<div class="pr-risk">${RISK.map((nome, i) => html`<fieldset><legend>${nome}</legend><span class="pr-scala"><span>${RISK_SCALA.map((t, n) => html`<input type="radio" name="risk${i}" value="${n + 1}" title="${t}" aria-label="${t}"${risk[i] === String(n + 1) ? crudo(" checked") : ""}>`)}</span><label class="pr-vuoto"><input type="radio" name="risk${i}" value=""${risk[i] ? "" : crudo(" checked")}> non so</label></span></fieldset>`)}</div>
       ${e ? html`<p class="data">${e.esito}.${e.vuoti ? ` Punti senza risposta: ${e.vuoti}.` : ""}</p>` : html`<p class="muted">Il risultato compare dopo il salvataggio.</p>`}${intanto("risk")}`; },
     condizioni: () => html`<p class="pr-link">${LINK.map(([u, n, q]) => html`<a class="${solo(q)}" href="${u}" rel="noopener" target="_blank">${n}</a>`)}</p>
-      ${NOTE.map(([k, nome]) => html`<h3>${nome}</h3>
+      ${NOTE.map(([k, nome]) => html`<h3>${k === "neve" ? html`<span class="solo-${ESTATE}">${NEVE_ESTATE}</span><span class="solo-${INVERNO}">${nome}</span>` : nome}</h3>
       ${note.filter((n) => n.k === k).map((n) => html`<div class="pr-nota"><p class="muted">${ora(n.quando)} · ${n.chi}</p><p class="testo">${n.testo}</p>
         <label class="spunta"><input type="checkbox" name="togli" value="${n.id}"> <span>Togli questa nota</span></label></div>`)}
       ${k === "neve" ? html`<div class="coppia solo-${INVERNO}"><label>Grado di pericolo valanghe <select name="grado"><option value="">—</option>${GRADI.map((g) => html`<option>${g}</option>`)}</select></label>
@@ -181,7 +196,8 @@ function paginaModulo(c, x, p, d, conflitti = {}, nuove = {}) {
     <p class="lead"><a href="/gite/${x.id}">${x.titolo}</a>, ${quandoGita(x)}</p>
     <p class="muted">${p.versione ? `Ultimo salvataggio: ${ora(p.aggiornata)}, ${p.chi}. ` : ""}${x.capigita.length > 1 ? `Lo stesso modulo lo aprono tutti i capigita: ${x.capigita.join(", ")}. ` : ""}Compila quello che serve, anche in più giorni; fino alla fine della gita puoi riprendere e aggiornare. La leggono anche i responsabili della sicurezza.</p>
     ${ha ? html`<p class="errore" role="alert">Mentre scrivevi, ${p.chi} ha salvato e ha cambiato gli stessi campi. Il resto è salvato: controlla i campi segnati, tieni quello che serve e salva di nuovo.</p>` : ""}
-    <form method="post" action="${base(x)}" id="preparazione"${ha ? crudo(' data-aperta="1"') : ""}>
+    ${rifiutate.length ? html`<p class="errore" role="alert">Il resto è salvato, ma non ${rifiutate.length > 1 ? "queste immagini" : "questa immagine"}: ${rifiutate.join(", ")}. Si possono avere al massimo quattro immagini, JPG o PNG, fino a 10 MB l’una.</p>` : ""}
+    <form method="post" enctype="multipart/form-data" action="${base(x)}" id="preparazione"${ha ? crudo(' data-aperta="1"') : ""}>
       <input type="hidden" name="versione" value="${p.versione}">
       <fieldset class="scegli pr-stagione"><legend>Modulo</legend>${[[ESTATE, "Gita estiva"], [INVERNO, "Gita invernale"]].map(([k, t]) => html`<label class="spunta"><input type="radio" name="stagione" value="${k}"${sua === k ? crudo(" checked") : ""}> <span>${t}</span></label>`)}</fieldset>
       <nav class="sezioni" aria-label="Sezioni">${SEZIONI.map(([k, nome, , , q]) => html`<a class="${solo(q)}" href="#s-${k}">${nome}</a>`)}</nav>
@@ -201,7 +217,7 @@ const leggibile = (k, w) => !w ? "" : k === "tappe" ? w.map((t) => t.filter(Bool
 async function salva(c, x) {
   const { env, io } = c;
   if (finita(x) || x.annullata) throw new Errore("La gita è finita o annullata: la preparazione non si può più cambiare.", 409);
-  const f = await modulo(c, 6e5), da = Number(f.get("versione")) || 0;
+  const f = await modulo(c, MAX_IMMAGINI * MAX_FILE + 6e5), da = Number(f.get("versione")) || 0;
   const mio = Object.fromEntries(TESTI.map((k) => [k, testo(f.get(k), MAX, true)]));
   mio.materiale = listaMateriale(x).filter((m) => f.getAll("materiale").includes(m));
   if (!mio.materiale.length) mio.materiale = "";
@@ -223,6 +239,17 @@ async function salva(c, x) {
   // i dati del bollettino diventano la prima riga della nota
   const bollettino = [scelta("grado", GRADI) && `Grado ${f.get("grado")}`, testo(f.get("esposizioni"), 120), PROBLEMI.filter((g) => f.getAll("problema").includes(g)).join(", ").toLowerCase()].filter(Boolean).join(" · ");
   if (bollettino) nuove.neve = [bollettino, nuove.neve].filter(Boolean).join("\n");
+  // le immagini vanno prima nell'archivio; una sbagliata non deve far perdere il testo appena scritto
+  const caricate = [], rifiutate = [], toglieImmagini = f.getAll("togli_immagine").map(Number), visibili = await leggiImmagini(env, x.id);
+  const tolteImmagini = visibili.filter((m) => toglieImmagini.includes(m.id));
+  for (let i = 0; i < MAX_IMMAGINI; i++) {
+    const file = f.get(`immagine${i}`);
+    if (!(file instanceof File) || !file.size) continue;
+    if (visibili.length - tolteImmagini.length + caricate.length >= MAX_IMMAGINI) { rifiutate.push(file.name); continue; }
+    try { caricate.push({ chiave: (await archivia(env, file, "preparazioni", ["jpg", "png"], MAX_FILE)).chiave, didascalia: testo(f.get(`didascalia${i}`), 200) }); }
+    catch (e) { if (!(e instanceof Errore)) throw e; rifiutate.push(file.name); }
+  }
+  const viaCaricate = () => caricate.length && env.ARCHIVIO.delete(caricate.map((m) => m.chiave));
   for (let volta = 0; ; volta++) {
     const p = await leggi(env, x.id), d = { ...p.dati }, cambi = {}, conflitti = {};
     // com'erano i campi quando questa pagina è stata aperta: l'ultimo valore scritto fino a quella versione
@@ -243,6 +270,8 @@ async function salva(c, x) {
     if (tolte.length || aggiunte.length) { d.note = [...rimaste, ...aggiunte]; d.ultima_nota = id; }
     if (aggiunte.length) cambi.nota_aggiunta = aggiunte;
     if (tolte.length) cambi.nota_tolta = tolte;
+    if (caricate.length) cambi.immagine_aggiunta = caricate;
+    if (tolteImmagini.length) cambi.immagine_tolta = tolteImmagini.map(({ id, didascalia }) => ({ id, didascalia }));
     let versione = p.versione, ultimo = p;
     if (Object.keys(cambi).length) {
       versione++;
@@ -253,26 +282,31 @@ async function salva(c, x) {
           env.DB.prepare(`INSERT INTO preparazioni (gita, dal, versione, dati, pronta, chi, creata, aggiornata) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)
             ON CONFLICT (gita) DO UPDATE SET dal = excluded.dal, versione = excluded.versione, dati = excluded.dati, pronta = excluded.pronta, chi = excluded.chi, aggiornata = excluded.aggiornata`)
             .bind(x.id, x.dal, versione, JSON.stringify(d), d.pronta ? 1 : 0, io.nome, quando),
+          ...caricate.map((m) => env.DB.prepare("INSERT INTO preparazioni_immagini (gita, chiave, didascalia, quando, chi) VALUES (?, ?, ?, ?, ?)").bind(x.id, m.chiave, m.didascalia, quando, io.nome)),
+          ...tolteImmagini.map((m) => env.DB.prepare("UPDATE preparazioni_immagini SET tolta = ? WHERE id = ? AND gita = ? AND tolta IS NULL").bind(quando, m.id, x.id)),
         ]);
       } catch (e) {
         if (volta < 2 && /UNIQUE|constraint/i.test(e.message)) continue;
+        await viaCaricate();
         throw e;
       }
     }
-    if (Object.keys(conflitti).length) return paginaModulo(c, x, { ...ultimo, versione }, { ...d, ...Object.fromEntries(Object.keys(conflitti).map((k) => [k, mio[k]])) }, conflitti);
+    if (Object.keys(conflitti).length) return paginaModulo(c, x, { ...ultimo, versione }, { ...d, ...Object.fromEntries(Object.keys(conflitti).map((k) => [k, mio[k]])) }, conflitti, {}, rifiutate);
+    if (rifiutate.length) return paginaModulo(c, x, await leggi(env, x.id), d, {}, {}, rifiutate);
     return vai(f.get("azione") === "anteprima" ? `${base(x)}/anteprima?ok=preparazione` : `${base(x)}?ok=preparazione`);
   }
 }
 
 // ------------------------------------------------------------------ anteprima e stampa
 
-const NOMI = { stagione: "stagione", partenza: "tabella di marcia", fattore: "tabella di marcia", tappe: "tabella di marcia", risk: "riskbox", controllo: "controllo e decisione", materiale: "materiale", decisione: "controllo e decisione", pronta: "stato", nota_aggiunta: "nota su meteo o condizioni", nota_tolta: "nota tolta" };
+const NOMI = { stagione: "stagione", partenza: "tabella di marcia", fattore: "tabella di marcia", tappe: "tabella di marcia", risk: "riskbox", controllo: "controllo e decisione", materiale: "materiale", decisione: "controllo e decisione", pronta: "stato", nota_aggiunta: "nota su meteo o condizioni", nota_tolta: "nota tolta", immagine_aggiunta: "cartina e foto", immagine_tolta: "immagine tolta" };
 const sezioneDi = (k) => NOMI[k] || (/^(tre|luce)_/.test(k) ? "3x3" : (SEZIONI.find(([, , , campi]) => campi.some(([n]) => n === k)) || ["", k])[1].toLowerCase());
 
 async function paginaAnteprima(c, x, p, altrui = false) {
   const { env, imp } = c, d = p.dati, chiusa = finita(x) || x.annullata;
   if (!p.versione) throw new Errore("Per questa gita non è ancora stata salvata nessuna preparazione.", 404);
   const { results: storia } = await env.DB.prepare("SELECT quando, chi, campi FROM preparazioni_storia WHERE gita = ? ORDER BY versione").bind(x.id).all();
+  const immagini = await leggiImmagini(env, x.id);
   const testoCampo = (k, nome) => d[k] ? html`<h3>${nome}</h3><p class="testo">${d[k]}</p>` : "";
   const note = d.note || [], tel = contatti(imp), persone = (l) => l.map((q) => `${q.nome} ${q.telefono}`).join(" · ");
   const haTre = FILTRI.some(([f]) => d[`luce_${f}`] || FATTORI.some(([k]) => d[tre(f, k)]));
@@ -281,15 +315,16 @@ async function paginaAnteprima(c, x, p, altrui = false) {
     marcia: () => tappe.length ? html`<table class="pr-tabella pr-marcia"><thead><tr>${["Ora", "Luogo", "Quota", "Km", "Dislivello", "Durata", "Sosta", "Note"].map((t) => html`<th scope="col">${t}</th>`)}</tr></thead><tbody>${tappe.map((t, i) => { const q = m.punti[i];
       return html`<tr>${[["Ora", q.ora], ["Luogo", t[0]], ["Quota", t[1] && `${t[1]} m`], ["Km", t[2]], ["Dislivello", [q.su && `+${q.su}`, q.giu && `−${q.giu}`].filter(Boolean).join(" ")], ["Durata", q.inizio ? "" : durata(q.minuti)], ["Sosta", t[4] && `${t[4]} min`], ["Note", t[5]]].map(([n, w]) => html`<td data-nome="${n}">${w || ""}</td>`)}</tr>`; })}</tbody></table>
       <p>${totale(m.tot)}. Fattore velocità ${d.fattore || 4}.</p>` : "",
-    riskbox: () => risk ? html`<p><strong>${risk.esito}.</strong></p><ul class="pr-storia">${RISK.map((t, i) => html`<li>${t}: ${d.risk[i] ? RISK_SCALA[d.risk[i] - 1] : "senza risposta sicura"}</li>`)}</ul>` : "",
-    condizioni: () => note.length ? NOTE.map(([k, nome]) => { const n = note.filter((q) => q.k === k); return n.length ? html`<h3>${nome}</h3>${n.map((q) => html`<div class="pr-nota"><p class="muted">${ora(q.quando)} · ${q.chi}</p><p class="testo">${q.testo}</p></div>`)}` : ""; }) : "",
+    immagini: () => html`<div class="pr-immagini">${immagini.map((m) => figura(x, m))}</div>`,
+    riskbox: () => risk ? html`<p><strong>${risk.esito}.</strong></p><ul class="pr-storia pr-materiale">${RISK.map((t, i) => html`<li>${t}: ${d.risk[i] ? RISK_SCALA[d.risk[i] - 1] : "senza risposta sicura"}</li>`)}</ul>` : "",
+    condizioni: () => note.length ? NOTE.map(([k, nome]) => { const n = note.filter((q) => q.k === k); return n.length ? html`<h3>${k === "neve" && !inv ? NEVE_ESTATE : nome}</h3>${n.map((q) => html`<div class="pr-nota"><p class="muted">${ora(q.quando)} · ${q.chi}</p><p class="testo">${q.testo}</p></div>`)}` : ""; }) : "",
     "3x3": () => haTre ? html`<table class="pr-tabella"><thead><tr><td></td>${FATTORI.map(([, t]) => html`<th scope="col">${t}</th>`)}</tr></thead><tbody>${FILTRI.map(([f, nome]) => html`<tr><th scope="row">${nome}${d[`luce_${f}`] ? html`<br><span class="pr-${d[`luce_${f}`]}">${LUCI[d[`luce_${f}`]]}</span>` : ""}</th>${FATTORI.map(([k, t]) => html`<td class="testo" data-nome="${t}">${d[tre(f, k)] || "—"}</td>`)}</tr>`)}</tbody></table>` : "",
     materiale: () => d.materiale && d.materiale.length ? html`<ul class="pr-materiale">${d.materiale.filter((m) => inv || m !== VALANGHE).map((m) => html`<li>${m}</li>`)}</ul>` : "",
     emergenza: () => html`<p class="fe-numeri"><strong>Rega 1414 · Ambulanza 144 · Polizia 117 · Europeo 112</strong></p>${tel.maggiore.length ? html`<p>Evento maggiore, in quest’ordine: ${persone(tel.maggiore)}</p>` : ""}${tel.lieve.length ? html`<p>Evento lieve, a fine gita: ${persone(tel.lieve)}</p>` : ""}`,
     decisione: () => html`<ul class="pr-controllo">${CONTROLLO.map((t, i) => html`<li>${(d.controllo || []).includes(String(i)) ? "☑" : "☐"} ${t}</li>`)}</ul>${d.decisione ? html`<h3>Decisione</h3><p><strong>${d.decisione}</strong></p>` : ""}`,
   };
-  const vuota = ([k, , , campi]) => !(campi.some(([n, , , , q]) => d[n] && qui(q)) || k === "marcia" && tappe.length || k === "riskbox" && risk || k === "decisione" && d.controllo || k === "condizioni" && note.length || k === "3x3" && haTre || k === "materiale" && d.materiale?.length || k === "decisione" && d.decisione);
-  const parti = SEZIONI.filter((z) => qui(z[4])), mancano = parti.filter(vuota).map(([, nome]) => nome);
+  const vuota = ([k, , , campi]) => !(campi.some(([n, , , , q]) => d[n] && qui(q)) || k === "marcia" && tappe.length || k === "immagini" && immagini.length || k === "riskbox" && risk || k === "decisione" && d.controllo || k === "condizioni" && note.length || k === "3x3" && haTre || k === "materiale" && d.materiale?.length || k === "decisione" && d.decisione);
+  const parti = SEZIONI.filter((z) => qui(z[4])), mancano = parti.filter((z) => z[0] !== "immagini" && vuota(z)).map(([, nome]) => nome);
   return pagina(c, "Anteprima", html`
     <div class="pr-schermo">
       <p class="pr-tasti"><button type="button" class="primario" id="stampa">Stampa o salva in PDF</button>${altrui ? html` <a class="bottone bottone--chiaro" href="/gestione/sicurezza">Tutte le gite</a>` : chiusa ? "" : html` <a class="bottone bottone--chiaro" href="${base(x)}">Torna al modulo</a>`}</p>
@@ -332,6 +367,8 @@ const STILE = () => `${STILE_CONTATTI}${STILE_FOGLIO}
 .pr-intanto{padding:10px 14px;border-left:4px solid var(--accent);background:var(--surface);font-weight:400}
 .pr-salva{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;width:100%;padding:14px 0;background:var(--bg);border-top:1px solid var(--line-strong)}
 .pr-salva .spunta{width:auto;margin-right:auto}
+.pr-immagini{display:grid;gap:22px}.pr-immagini figure{margin:0}.pr-immagini img{display:block;max-width:100%;max-height:80vh;width:auto;height:auto;border:1px solid var(--line);border-radius:var(--r)}.pr-immagini figcaption{margin-top:8px;font-size:15px;color:var(--muted)}
+.pr-campi .pr-immagini{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}.pr-campi .pr-immagini img{max-height:260px}.pr-campi .pr-immagini .spunta{margin-top:10px;font-size:14px}.pr-nuova[hidden]{display:none}
 .pr-tasti{display:flex;flex-wrap:wrap;gap:10px}
 .pr-testata{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;padding-bottom:14px;border-bottom:3px solid var(--accent)}
 .pr-tipo{padding:5px 12px;border-radius:var(--r-s);background:var(--accent);color:#fff;font-size:14px;font-weight:650}
@@ -345,7 +382,7 @@ const STILE = () => `${STILE_CONTATTI}${STILE_FOGLIO}
 .cima,.gestione,.avviso,.crumbs,.fatto,.pr-schermo{display:none!important}
 body{font-size:10.5pt;line-height:1.4}.largo{max-width:none;padding:0;margin:0}
 .pr-foglio section{display:block;position:relative;margin:0 0 11pt;padding:0 0 0 32pt;border:0}.pr-foglio h2{min-height:21pt;break-inside:avoid}.pr-foglio h2 .ic{position:absolute;left:0;top:0;width:21pt;height:21pt}.pr-marcia+p{break-before:avoid}.pr-foglio .pr-marcia{margin-bottom:6pt}.pr-foglio .pr-marcia :is(td,th){padding-top:2.6pt;padding-bottom:2.6pt}.pr-testata{margin-bottom:14pt;padding-bottom:8pt}.pr-dati{padding-bottom:6pt}.pr-foglio h1{font-size:22pt}.pr-foglio h2{font-size:13pt;margin:0 0 3pt;break-after:avoid}.pr-foglio h3{font-size:10.5pt;break-after:avoid}
-.pr-foglio p{margin:0 0 6pt}.pr-foglio .pr-nota p{margin:0}.pr-nota{padding:5pt 8pt;border-left:2pt solid var(--c);border-radius:0;break-inside:avoid}.pr-tabella tr{break-inside:avoid}.pr-tabella :is(td,th){font-size:9.5pt;line-height:1.35;padding:4pt 6pt 4pt 0}.pr-foglio tr>:first-child{padding-left:6pt}.pr-storia,.muted{font-size:9pt}}
+.pr-foglio p{margin:0 0 6pt}.pr-foglio .pr-nota p{margin:0}.pr-nota{padding:5pt 8pt;border-left:2pt solid var(--c);border-radius:0;break-inside:avoid}.pr-foglio :is(.ic-riskbox,.ic-emergenza,.ic-decisione){break-inside:avoid}.pr-immagini{display:block}.pr-immagini figure{break-inside:avoid;margin:0 0 10pt}.pr-immagini img{max-height:205mm;border-radius:4pt}.pr-immagini figcaption{margin-top:4pt;font-size:9.5pt}.pr-tabella tr{break-inside:avoid}.pr-tabella :is(td,th){font-size:9.5pt;line-height:1.35;padding:4pt 6pt 4pt 0}.pr-foglio tr>:first-child{padding-left:6pt}.pr-storia,.muted{font-size:9pt}}
 `;
 
 // ------------------------------------------------------------------ gestione (ruolo «sicurezza»)

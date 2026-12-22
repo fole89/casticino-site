@@ -48,6 +48,24 @@ function browser() {
     righe.forEach((r, i) => { r.querySelector("output").textContent = riassunto(punti[i]); });
     somma.textContent = totale(tot);
   };
+  // le immagini si rimpiccioliscono qui (la carta resta leggibile): si caricano in fretta e perdono luogo e ora dello scatto. Un posto vuoto alla volta
+  const posti = [...f.querySelectorAll("[data-immagine]")], tasti = [...f.querySelectorAll(".pr-salva button")];
+  const liberi = () => { let uno = false; for (const p of posti) { const pieno = p.querySelector("[type=file]").files.length > 0; p.hidden = !pieno && uno; if (!pieno) uno = true; } };
+  let lavori = 0;
+  const riduci = async (input) => {
+    const file = input.files[0];
+    if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) return;
+    lavori++; for (const b of tasti) b.disabled = true;
+    try {
+      const b = await createImageBitmap(file), k = Math.min(1, 2600 / Math.max(b.width, b.height)), tela = document.createElement("canvas"), g = tela.getContext("2d");
+      tela.width = Math.round(b.width * k); tela.height = Math.round(b.height * k);
+      g.fillStyle = "#fff"; g.fillRect(0, 0, tela.width, tela.height); g.drawImage(b, 0, 0, tela.width, tela.height);
+      const x = await new Promise((ok) => tela.toBlob(ok, "image/jpeg", 0.9)), d = new DataTransfer();
+      if (x && input.files[0] === file) { d.items.add(new File([x], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" })); input.files = d.files; }
+    } catch { /* resta il file scelto: lo controlla il servizio */ } finally { if (!--lavori) for (const b of tasti) b.disabled = false; }
+  };
+  for (const p of posti) p.querySelector("[type=file]").addEventListener("change", (e) => { liberi(); riduci(e.target); });
+  liberi();
   let viste = Math.max(3, righe.findLastIndex((r) => valori(r).some(Boolean)) + 1);
   const mostra = () => { righe.forEach((r, i) => { r.hidden = i >= viste; }); altra.hidden = viste >= righe.length; };
   altra.addEventListener("click", () => { viste++; mostra(); righe[viste - 1].querySelector("input").focus(); });

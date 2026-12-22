@@ -6,6 +6,8 @@
 
 import { DEMO_PERSONE, Errore, html, pagina, modulo, vai, biscotto, ricordaPagina, paginaChiesta, casuale, impronta, oggi, piuGiorni, ora, haRuolo, aggiornaNoleggio } from "./comune.js";
 import { passaA } from "./notifiche.js";
+import CARTA from "./demo/carta.jpg";
+import VIA from "./demo/via.jpg";
 
 const ORA = 3600e3;
 const SESSIONE_ORE = 12;
@@ -109,7 +111,7 @@ export async function salvaDemo(env, { percorso, sha, testo }, Cambiato) {
 
 // ------------------------------------------------------------------ dati di partenza
 
-const TABELLE = ["preparazioni_storia", "preparazioni", "sessioni", "dispositivi", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "no_sostituti", "offerte_sostituti", "sostituti", "idee", "no_proposte", "proposte", "programma_schede", "programma", "storico_gite",
+const TABELLE = ["preparazioni_immagini", "preparazioni_storia", "preparazioni", "sessioni", "dispositivi", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "no_sostituti", "offerte_sostituti", "sostituti", "idee", "no_proposte", "proposte", "programma_schede", "programma", "storico_gite",
   "tasse", "versamenti", "spese", "rimborsi", "corsi", "comande", "annunci", "letture", "documenti", "impostazioni", "posta", "demo_file", "monitori"];
 
 const riga = (env, tabella, o) => env.DB.prepare(`INSERT INTO ${tabella} (${Object.keys(o).join(", ")}) VALUES (${Object.keys(o).map(() => "?").join(", ")})`)
@@ -130,6 +132,8 @@ export async function azzera(env) {
   for (const p of PERSONE) righe.push(riga(env, "monitori", { id: p.id, nome: p.nome, email: p.email, ruoli: p.ruoli, capanna: p.capanna || "", attivo: 1, creato: ts(-400) }));
 
   // archivio del programma: gite passate e future, con i capigita inventati
+  let estate = 30;   // la gita estiva: il secondo sabato di luglio
+  while (!/-07-(0[89]|1[0-4])$/.test(g(estate)) || new Date(g(estate)).getUTCDay() !== 6) estate++;
   const GITE = [
     [900101, "Pizzo Centrale", -150, -150, "SA", ["Attivi"], [1, 9]], [900102, "Traversata del Basodino", -120, -119, "SA", ["Attivi"], [1]],
     [900103, "Cascate di ghiaccio in Val Bedretto", -95, -95, "CASC", ["Attivi"], [10]], [900104, "Poncione di Braga", -60, -60, "ESC", ["Attivi", "Senior"], [1, 11]],
@@ -137,13 +141,14 @@ export async function azzera(env) {
     [900107, "Ferrata del Monte San Salvatore", -20, -20, "FER", ["Giovani"], [12]], [900108, "Piz Medel", -8, -8, "SA", ["Attivi"], [1, 10]],
     [900113, "Cima di Gana Bianca", 0, 0, "SA", ["Attivi"], [1]], [900114, "Racchette al Passo del Sole", 1, 1, "RA", ["Attivi"], [10]], [900109, "Pizzo Rotondo", 12, 13, "SA", ["Attivi"], [1, 9]], [900110, "Racchette al Lucomagno", 20, 20, "RA", ["Senior"], [11]],
     [900111, "Haute Route Ticino", 45, 48, "SA", ["Attivi"], [1, 9]], [900112, "Arrampicata a Ponte Brolla", 70, 70, "ARR", ["Giovani"], [12]],
+    [900115, "Poncione di Valscura, spigolo sud", estate, estate, "ALP", ["Attivi"], [1, 9]],
   ];
   for (const [id, titolo, dal, al, sigla, gruppi, capi] of GITE) righe.push(riga(env, "programma", {
     id, titolo, dal: g(dal), al: dal === al ? "" : g(al), sigla, gruppi, capigita: capi.map((x) => P[x].nome), annullata: 0, aggiornata: adesso,
     ...(dal >= 0 && { iscritti: (id % 7) + 4, posti: id % 2 ? 12 : 0 }) }));
   // storico delle statistiche: le stesse gite quest'anno e, spostate di un anno alla volta, nei tre anni prima (una su sei annullata)
-  const TIPI = { SA: "Scialpinismo", CASC: "Cascate di ghiaccio", ESC: "Escursionismo", COR: "Corso di formazione", FER: "Ferrata", RA: "Racchette", ARR: "Arrampicata" };
-  const DIFF = { SA: ["B", "PD"], CASC: ["C", "WI3"], ESC: ["A", "T2"], COR: ["", ""], FER: ["B", "K3"], RA: ["A", "WT2"], ARR: ["B", "5a"] };
+  const TIPI = { SA: "Scialpinismo", CASC: "Cascate di ghiaccio", ESC: "Escursionismo", COR: "Corso di formazione", FER: "Ferrata", RA: "Racchette", ARR: "Arrampicata", ALP: "Alpinismo" };
+  const DIFF = { SA: ["B", "PD"], CASC: ["C", "WI3"], ESC: ["A", "T2"], COR: ["", ""], FER: ["B", "K3"], RA: ["A", "WT2"], ARR: ["B", "5a"], ALP: ["C", "AD, 5a"] };
   for (let k = 0; k <= 3; k++) for (const [id, titolo, dal, al, sigla, gruppi, capi] of GITE) righe.push(riga(env, "storico_gite", {
     id: id + k * 1000, titolo, dal: g(dal - 365 * k), al: dal === al ? "" : g(al - 365 * k), sigla, tipo: TIPI[sigla], gruppi,
     capigita: capi.map((x) => P[x].nome), cond: DIFF[sigla][0], tecn: DIFF[sigla][1], stato: (id + k) % 6 ? "" : "annullata",
@@ -235,11 +240,12 @@ export async function azzera(env) {
     righe.push(riga(env, "impostazioni", { nome, valore, chi: P[7].nome, aggiornata: adesso }));
   }
 
-  // le preparazioni: quella di Pizzo Rotondo è completa, fatta da Laura e Luca in più giorni (contenuto inventato); quella della Haute Route è appena cominciata
+  // le preparazioni: quella di Pizzo Rotondo è completa, fatta da Laura e Luca in più giorni (contenuto inventato); quella della Haute Route è appena cominciata, quella del Poncione di Valscura (montagna inventata) è estiva e completa, con cartina e schizzo della via
   const preparazione = (gita, dal, pronta, passi) => {
     const dati = { note: [], ultima_nota: 0 }, storia = passi.map(([giorni, persona, campi, note = []], i) => {
       const quando = ts(giorni), chi = P[persona].nome, nuove = note.map(([k, testo]) => ({ id: ++dati.ultima_nota, k, testo, quando, chi }));
-      Object.assign(dati, campi); dati.note.push(...nuove);
+      const { immagine_aggiunta, ...testi } = campi;   // le immagini stanno nella loro tabella
+      Object.assign(dati, testi); dati.note.push(...nuove);
       return { gita, versione: i + 1, quando, chi, campi: { ...campi, ...(nuove.length && { nota_aggiunta: nuove }) } };
     }), ultimo = storia.at(-1);
     righe.push(riga(env, "preparazioni", { gita, dal: g(dal), versione: storia.length, dati, pronta, chi: ultimo.chi, creata: storia[0].quando, aggiornata: ultimo.quando }),
@@ -285,6 +291,53 @@ export async function azzera(env) {
     [["neve", "Grado 2 moderato · N–E sopra 2400 m · neve ventata\nNessuna nevicata negli ultimi cinque giorni, accumuli vecchi ben visibili. Traccia presente fino al deposito sci."]]],
   ]);
   preparazione(900111, 45, 0, [[-1, 1, { percorso: "Quattro giorni da capanna a capanna, da definire con Luca secondo l’innevamento.", alternative: "Due gite in giornata dalla stessa capanna, se la traversata non è in condizioni." }]]);
+
+  const immagini = [];
+  for (const [contenuto, didascalia, giorni, persona] of [[CARTA, "Salita e spigolo in rosso, discesa in blu. Carta inventata.", -6, 1], [VIA, "Spigolo sud, 6 tiri fino al 5a. Schizzo inventato.", -4, 9]]) {
+    const m = { chiave: `preparazioni/${crypto.randomUUID()}.jpg`, didascalia };
+    await env.ARCHIVIO.put(m.chiave, contenuto);
+    righe.push(riga(env, "preparazioni_immagini", { gita: 900115, ...m, quando: ts(giorni), chi: P[persona].nome }));
+    immagini.push(m);
+  }
+  preparazione(900115, estate, 1, [
+    [-6, 1, {
+      percorso: "Esempio inventato per l’area di prova: la montagna non esiste.\nDal posteggio all’Alpe di Valscura per la strada alpestre, poi traccia segnata bianco-rosso e pietraia fino all’attacco. Spigolo sud, 6 tiri, 225 m, 5a. Discesa a ovest per la bocchetta (tracce, un passaggio attrezzato) e ritorno all’alpe.",
+      passaggi: "1. Pietraia sotto l’attacco: blocchi mobili, caduta sassi se c’è già qualcuno in parete. Casco dall’inizio della pietraia, si passa distanziati.\n2. Quarto tiro, 5a: 3 fix, il resto da proteggere con friend 0.5–1.\n3. Terrazzo dopo il quarto tiro: ultimo punto da cui ci si cala bene.\n4. Discesa verso la bocchetta: ripida ed esposta, corda corta o corda fissa se è bagnato.",
+      misure: "AD, 5a, 6 tiri. Avvicinamento T4. Circa 1220 m di dislivello, giornata di 10 ore: gruppo allenato, che arrampica da secondo sul 5a con lo zaino.",
+      carta: "Carta nazionale 1:25 000, guida di arrampicata. Via ripetuta da Luca due anni fa.",
+      partenza: "05:00", fattore: "4.5",
+      tappe: [["Posteggio", "1460", "", "", "", "Controllo del materiale"], ["Alpe di Valscura", "1558", "1.2", "", "5", "Ultima acqua"], ["Attacco", "2452", "2.2", "", "20", "Decisione: roccia asciutta, meteo, orario"],
+        ["Poncione di Valscura", "2677", "", "180", "30", "6 tiri; al terrazzo entro le 10:30"], ["Bocchetta", "2204", "0.8", "75", "10", "Ripido, passaggio attrezzato"], ["Alpe di Valscura", "1558", "2", "", "15", ""], ["Posteggio", "1460", "1.2", "", "", ""]],
+      immagine_aggiunta: [immagini[0]] }],
+    [-4, 9, {
+      alternative: "Piano B: solo i primi tre tiri, poi si esce a destra per la cengia e si scende a piedi.\nPiano C: falesia sopra l’alpe, se la roccia è bagnata o il tempo è incerto.",
+      rinuncia: "Temporali previsti prima delle 15:00. Roccia bagnata all’attacco. Attacco non raggiunto entro le 08:30 o terrazzo non raggiunto entro le 10:30. Più di due cordate davanti.",
+      fuga: "Dalla cengia (3ª sosta) a piedi verso destra. Dal terrazzo tre calate da 45 m sulla via. Più in alto conviene uscire in cima. Riparo: Alpe di Valscura, aperta da fine giugno.",
+      gruppo: "Quattro partecipanti e due capigita. Tutti arrampicano da secondo sul 5a; due sono alla prima via lunga.",
+      cordate: "Tre cordate da due. Laura con Marta, Luca con Nicola, Andrea con Sara: Andrea va da primo sui tiri fino al 4c, sul quarto tiro Luca gli lascia le protezioni.\nOrdine: Luca, Andrea, Laura per ultima. Ci si aspetta a ogni sosta comoda.",
+      immagine_aggiunta: [immagini[1]] },
+    [["meteo", "Di solito questa nota si scrive pochi giorni prima; qui serve da esempio.\nTendenza: alta pressione, dal pomeriggio possibili temporali di calore. Fonte: MeteoSvizzera."], ["neve", "Il guardiano della capanna vicina: pietraia senza neve, canale di discesa ancora con un nevaio di 30 m, aggirabile a sinistra."]]],
+    [-3, 1, {
+      materiale: ["Casco e imbracatura", "Corda", "Protezioni e rinvii", "Farmacia", "Sacco bivacco o telo termico", "Carta topografica 1:25 000 su carta", "Bussola, altimetro o GPS", "Telefono carico e batteria di riserva", "Lampada frontale"],
+      altro_materiale: "Per cordata: due mezze corde da 50 m, 10 rinvii, friend 0.3–2, dadi, fettucce lunghe.\nLaura: farmacia, spezzone da 20 m per la discesa.\nLuca: radio, telo termico, maglie rapide e cordini per le calate.\nCaschi per due partecipanti dal noleggio della sezione.",
+      logistica: "Ritrovo alle 04:00 al posteggio di Rivera, due auto. Posteggio a pagamento, servono monete.\nRientro alle auto verso le 16:00.",
+      soccorso: "Campo sullo spigolo e in cima; all’alpe no, si torna cinque minuti verso il posteggio.\nElicottero: prato sotto l’alpe, attenzione al cavo della teleferica. Sullo spigolo solo con il verricello.",
+      tre_casa_condizioni: "Meteo ogni giorno dal mercoledì. Spigolo a sud: asciuga in mezza giornata. Temporali di calore dal pomeriggio, quindi cima entro mezzogiorno.",
+      tre_casa_terreno: "Passaggi chiave: pietraia, quarto tiro, discesa. Punti di decisione: attacco, cengia, terrazzo.",
+      tre_casa_gruppo: "Sei persone, tre cordate autonome. Due alla prima via lunga: ripasso di soste e calate in falesia la settimana prima.",
+      tre_posto_condizioni: "Roccia asciutta? Nuvole che crescono già al mattino? Vento in cresta. Nevaio nel canale di discesa.",
+      tre_posto_terreno: "Altre cordate davanti o sopra? Sassi mobili nella pietraia. Soste in buono stato.",
+      tre_posto_gruppo: "Controllo del compagno all’attacco. Tempi della prima cordata sui primi due tiri. Chi ha freddo o paura lo dice subito." },
+    ],
+    [-2, 9, {
+      tre_pendio_condizioni: "Quarto tiro: in ombra fino alle 9, può restare umido. Tuoni o cumuli scuri: ci si cala.",
+      tre_pendio_terreno: "Una caduta al quarto tiro finisce sul terrazzo: proteggere subito. In discesa niente sassi sopra chi precede.",
+      tre_pendio_gruppo: "Al terrazzo ci si ferma tutti: chi è stanco scende con Luca. Decide Laura.",
+      luce_casa: "verde", luce_posto: "verde", luce_pendio: "giallo",
+      risk: ["1", "2", "1", "2", "3", "3", "3", "2", "2", "2", "3", "3"], risk_note: "Pesano la lunghezza e le due persone alla prima via lunga. Lo spigolo è ben protetto fino al terrazzo." }],
+    [-1, 1, { controllo: ["0", "1", "2", "3", "4", "5"], decisione: "Si parte come previsto", motivo: "Roccia asciutta, temporali solo dal tardo pomeriggio, gruppo preparato. All’attacco si ricontrolla: se alle 08:30 non siamo pronti a partire, vale il piano C.", pronta: "1" },
+    [["meteo", "Soleggiato, zero termico a 4200 m, vento debole. Cumuli dal primo pomeriggio, rischio di temporali basso prima delle 17. Fonte: MeteoSvizzera."]]],
+  ]);
 
   // «Cerca sostituto»: Fabio e Martina cercano; per la gita di Laura si parte da zero, per la dimostrazione
   const ricerca = (id, gita, persona, tipo, testo, quando) => { const x = GITE.find((y) => y[0] === gita); return riga(env, "sostituti", { id, gita, titolo: x[1], dal: g(x[2]), al: x[2] === x[3] ? "" : g(x[3]),

@@ -424,3 +424,14 @@ CREATE TABLE IF NOT EXISTS preparazioni_storia (
   campi TEXT NOT NULL,               -- JSON
   PRIMARY KEY (gita, versione)
 );
+-- cartine, schizzi e foto della preparazione: i file sono nell'archivio privato. Quelle tolte restano fino alla cancellazione della preparazione
+CREATE TABLE IF NOT EXISTS preparazioni_immagini (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  gita INTEGER NOT NULL,
+  chiave TEXT NOT NULL,
+  didascalia TEXT NOT NULL DEFAULT '',
+  quando TEXT NOT NULL,
+  chi TEXT NOT NULL,
+  tolta TEXT                         -- quando è stata tolta
+);
+CREATE INDEX IF NOT EXISTS preparazioni_immagini_gita ON preparazioni_immagini (gita);

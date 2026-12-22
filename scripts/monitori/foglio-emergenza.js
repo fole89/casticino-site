@@ -9,6 +9,7 @@ export const logo = (env) => html`<span class="pr-logo"><img src="${env.SITO}ass
 const TONDO = "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18";
 const ICONE = {
   itinerario: "M2.5 19.5 9 7l4.2 7.6 2.3-3.6 6 8.5zM7 11l2 2 2-2.2", marcia: `${TONDO}M12 7v5.2l3.4 2`,
+  immagini: "M3 6.500 9 4l6 2.500L21 4v13.500L15 20l-6-2.500L3 20zM9 4v13.500M15 6.500V20",
   alternative: "M12 21v-6.5C12 9.500 6 10.500 6 4M12 14.500C12 9.500 18 10.500 18 4M3.500 6.500 6 4l2.500 2.500M15.500 6.500 18 4l2.500 2.500",
   condizioni: "M7.200 15.500h9.600a4 4 0 0 0 .3-8A5.800 5.800 0 0 0 6 9a3.300 3.300 0 0 0 1.200 6.500M8 19.500h.01M12 19.500h.01M16 19.500h.01",
   "3x3": "M4 4h16v16H4zM9.300 4v16M14.700 4v16M4 9.300h16M4 14.700h16", riskbox: "M12 4v16M8 20h8M5 7h14M5 7l-2.500 6h5zM19 7l-2.500 6h5z",
@@ -43,7 +44,7 @@ export const FOGLIO = (inverno, marchio) => html`<aside class="fe ic-emergenza" 
 </aside>`;
 
 export const STILE_FOGLIO = `
-.pr-foglio section,.fe{--c:var(--ink);--t:var(--surface)}.pr-foglio :is(.ic-itinerario,.ic-marcia,.ic-alternative){--c:#2F7A4A;--t:#E9F3EC}.pr-foglio :is(.ic-condizioni,.ic-3x3,.ic-riskbox){--c:#1D659B;--t:#E8F1F8}
+.pr-foglio section,.fe{--c:var(--ink);--t:var(--surface)}.pr-foglio :is(.ic-itinerario,.ic-marcia,.ic-immagini,.ic-alternative){--c:#2F7A4A;--t:#E9F3EC}.pr-foglio :is(.ic-condizioni,.ic-3x3,.ic-riskbox){--c:#1D659B;--t:#E8F1F8}
 .pr-foglio :is(.ic-gruppo,.ic-materiale,.ic-organizzazione){--c:#965A00;--t:#FAF1E2}:is(.pr-foglio,.fe).ic-emergenza,.pr-foglio .ic-emergenza{--c:#C9141B;--t:#FDEBEC}
 .ic{flex:none}.ic rect{fill:var(--c)}.ic path{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pr-logo{display:flex;align-items:center;gap:10px;line-height:1.15}.pr-logo img{display:block}.pr-logo strong,.pr-logo small{display:block}.pr-logo strong{font-size:18px;letter-spacing:-.02em}.pr-logo small{font-size:12.5px;color:var(--ink-2)}

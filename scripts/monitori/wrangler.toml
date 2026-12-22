@@ -3,6 +3,7 @@ name = "casticino"     # indirizzo casticino.fole89.workers.dev; fino al 18.12.2
 main = "worker.js"
 compatibility_date = "2026-10-01"
 keep_names = false      # redazione-browser.js e noleggio-browser.js vanno nella pagina così come sono scritti: senza, conterrebbero un aiuto che nel browser non c'è
+rules = [{ type = "Data", globs = ["**/*.jpg"], fallthrough = true }]   # le immagini inventate dell'area di prova
 
 [[d1_databases]]
 binding = "DB"
