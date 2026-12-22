@@ -487,7 +487,7 @@ export function protetta(r) {
   return r;
 }
 
-// aspetto del sito (assets/site.css): stessi colori, caratteri, misure, pulsanti e spigoli vivi
+// aspetto del sito (assets/site.css): stessi colori, caratteri, misure, pulsanti e angoli arrotondati
 const stile = (sito) => `
 @font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(${sito}assets/fonts/geist-latin.woff2) format("woff2")}
 :root{--bg:#fff;--surface:#F0F2F0;--surface-2:#E2E6E2;--ink:#121816;--ink-2:#36403C;--muted:#5B6661;--line:rgba(18,24,22,.14);--line-strong:rgba(18,24,22,.32);--accent:#EF1C24;--accent-hover:#C9141B;--ok:#2F7A4A;--shadow:0 22px 44px -24px rgba(18,30,26,.45);--font:Geist,system-ui,-apple-system,"Segoe UI",sans-serif;--ease:cubic-bezier(.16,1,.3,1);--gutter:clamp(20px,4vw,48px);--fascia:clamp(44px,5vw,72px);color-scheme:light}
@@ -790,4 +790,16 @@ th{overflow-wrap:normal;font-size:14px;color:var(--muted)}
 .qr{display:block;width:min(100%,300px);height:auto;margin-bottom:24px;border:1px solid var(--line)}
 .scorre table{min-width:640px}
 .scorre.stretta table{min-width:0}   /* tabelle piccole (totali): scorrono solo se proprio non ci stanno */
+/* angoli arrotondati, stesse misure del sito (fondo di assets/site.css); dritte le fasce larghe come lo schermo e le griglie dei calendari */
+:root{--r-s:6px;--r:12px;--r-l:20px}
+button,.bottone,.apri>summary,.menu>summary,input:not([type=checkbox],[type=radio]),textarea,select,.mese a,.sezioni a,
+.errore,.fatto,.nota,.data,.qr{border-radius:var(--r)}
+.sotto{border-radius:16px;overflow:hidden}
+.stato{border-radius:var(--r-s)}
+.numero{border-radius:99px}
+section.richiamo,.schede a,.scheda-demo,.materiale,.gruppo-materiale,.riga,.apri>form,.comanda{border-radius:var(--r-l)}
+.comanda--dentro{border-radius:0}
+/* dritto il lato con la barretta colorata */
+section.richiamo,.errore,.fatto,.data{border-top-left-radius:0;border-bottom-left-radius:0}
+@media (max-width:600px){:root{--r-l:16px}}
 `;

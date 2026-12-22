@@ -398,7 +398,7 @@ async function giteProiezione({ env, request }) {
   return new Response(corpo, { headers: { "Content-Type": "application/json; charset=utf-8", ETag: etag } });
 }
 
-// come calendario.css di cas-calendario (la parte della proiezione), con i caratteri e gli spigoli vivi dell'area
+// come calendario.css di cas-calendario (la parte della proiezione), con i caratteri e gli angoli arrotondati dell'area
 const STILE_PROIEZIONE = (sito) => `
 @font-face{font-family:Geist;font-weight:100 900;font-display:swap;src:url(${sito}assets/fonts/geist-latin.woff2) format("woff2")}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -449,6 +449,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F0F2F0;color:#121816;
 .comandi{position:fixed;right:16px;bottom:10px;z-index:5;display:flex;gap:7px}
 .comandi button{font:inherit;font-size:12px;padding:4px 10px;border:0;background:#121816;color:#fff;opacity:.55;cursor:pointer}
 .comandi button:hover,.comandi button:focus-visible{opacity:1}
+.mese,.lato{border-radius:12px}.entra,.conto,.pausa,.comandi button,.ultime li{border-radius:8px}.legenda i{border-radius:2px}
 @media (prefers-reduced-motion:reduce){.ultime li.arrivata,.conto.cresciuto{animation:none;background:#ffe38a}}
 `;
 
@@ -456,7 +457,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F0F2F0;color:#121816;
 const STILE = `
 .pg-legenda{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .pg-legenda span{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid var(--line);font-size:12px}
-.pg-legenda i{width:10px;height:10px;display:inline-block}
+.pg-legenda span{border-radius:6px}.pg-legenda i{border-radius:3px;width:10px;height:10px;display:inline-block}
 .pg-anno{display:grid;gap:28px}
 .pg-mese{min-width:0}
 .pg-mese h3{margin:0 0 10px;font-size:22px}
@@ -467,7 +468,6 @@ const STILE = `
 .pg-giorni span.pg-fuori{color:transparent}
 .pg-barre{grid-auto-rows:auto;padding:3px 0 6px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
 .pg-mese>:last-child{border-bottom:1px solid var(--line)}
-/* le gite sono l'unica cosa arrotondata dell'area: si distinguono meglio dalla griglia */
 .pg-barra{display:flex;flex-direction:column;justify-content:center;min-width:0;margin:2px 3px;padding:5px 9px;border-radius:6px;color:#fff;text-decoration:none;font-size:13px;font-weight:650;line-height:1.3;overflow:hidden}
 .pg-barra:hover{filter:brightness(.88);color:#fff}
 .pg-barra span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

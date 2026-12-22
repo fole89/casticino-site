@@ -1,6 +1,6 @@
 /* CAS Ticino - sistema grafico condiviso
    Tema chiaro e freddo (neve, granito, ardesia) con un solo accento: il rosso CAS.
-   Sempre chiaro (niente tema scuro automatico). Spigoli vivi ovunque (raggio 0). */
+   Sempre chiaro (niente tema scuro automatico). Angoli arrotondati (blocco in fondo al file). */
 
 /* ------------------------------------------------------------------ caratteri */
 @font-face{font-family:'Geist';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/geist-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -1206,3 +1206,27 @@ main:has(> .section--surface:last-child) ~ .site-footer{border-top:1px solid var
 .contatti-capanna.fascia{padding-block:clamp(36px,4vw,60px)}
 .factgroup .facts+p{margin-top:16px}
 @media (max-width:480px){#prima-di-partire .tag{display:none}}
+
+/* ------------------------------------------------------------------ angoli arrotondati
+   Tutto lo stile arrotondato sta qui, fino alla fine del file (stesse misure in stile(), scripts/monitori/comune.js).
+   Tre misure: --r-s etichette e voci di menu, --r pulsanti e campi, --r-l foto e riquadri.
+   Restano dritte le fasce larghe come lo schermo (foto grandi, menu, bande colorate). */
+:root{--r-s:6px;--r:12px;--r-l:20px}
+.btn,.menu-toggle,.mnav-close,.filtro button,.subnav-links a,.campo input:not([type=checkbox],[type=radio]),.campo select,.campo textarea,
+.nol-articoli select,.filtri-tendina select,.cerca-form input,.ann-foto button,.ann-foto img,.album-nav,.schermo-chiudi,.schermo-nav,
+.album-thumbs button,.annuncio-altre a,.nol-avviso,.nol-esito,.emergenza-numeri a,.logos li,.skip-link{border-radius:var(--r)}
+.dd-menu,.nav-langs-menu,.bio{border-radius:16px}
+.dd-menu a,.nav-lang,.album-count,.credito,.member .tag-nuovo,.prose .file-link::before,.pub figure,.pub-feature figure,.pub-feature img{border-radius:var(--r-s)}
+.tile,.pillar,.hut figure,.mini-hut figure,.hut-team figure,.hut-story figure,.hut-sheet,.rate,.gallery a,.page-hero--split figure,
+.callout,.contact:not(.contact--linea),.avviso-capanna,.fb-feed iframe,.person,.annuncio,.annuncio-foto>a,.nol-gruppo,.nol-fatto,
+.prossima,.scatto,.gita-riepilogo,.group,.price,.course-row figure,.news-page .news-date,.album-frame,.section--cifre .stats,
+.news-card figure,.article-pager a,.tappa-figura{border-radius:var(--r-l)}
+.prossima,.annuncio,.tappa-figura--foto{overflow:hidden}
+.annuncio,.gita-riepilogo{border-top-left-radius:0;border-top-right-radius:0}  /* dritto il lato con la riga colorata */
+.gita-barra,.gita-barra span{border-radius:99px}
+.tappa-nodo,.giro-pausa{border-radius:50%}
+.article .article-figure img,.prose img{border-radius:var(--r)}
+@media (max-width:600px){:root{--r-l:16px}.hut figure,.scorri .news-card figure{border-radius:var(--r)}}
+/* la foto grande degli album prende la sua misura, così gli angoli tondi sono i suoi e non quelli del riquadro */
+.album-frame>img{position:absolute;inset:0;margin:auto;width:auto;height:auto;max-width:100%;max-height:100%;border-radius:var(--r)}
+.album-thumbs button{border-radius:8px}

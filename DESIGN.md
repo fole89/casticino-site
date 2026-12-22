@@ -54,6 +54,9 @@ typography:
     fontFeature: "tnum"
 rounded:
   none: "0px"
+  s: "6px"
+  m: "12px"
+  l: "20px"
 spacing:
   gutter: "clamp(20px, 4vw, 48px)"
   section: "clamp(72px, 10vw, 136px)"
@@ -67,7 +70,7 @@ components:
   button-primary:
     backgroundColor: "{colors.rosso-cas}"
     textColor: "#FFFFFF"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.m}"
     padding: "0 22px"
     height: "48px"
   button-primary-hover:
@@ -76,13 +79,13 @@ components:
   button-secondary:
     backgroundColor: "transparent"
     textColor: "{colors.ardesia}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.m}"
     padding: "0 22px"
     height: "48px"
   button-light:
     backgroundColor: "{colors.bianco-su-foto}"
     textColor: "{colors.ardesia}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.m}"
     padding: "0 22px"
     height: "48px"
   navlink:
@@ -94,7 +97,7 @@ components:
     textColor: "{colors.rosso-cas}"
   callout:
     backgroundColor: "{colors.granito-chiaro}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.l}"
     padding: "clamp(24px, 3vw, 36px)"
 ---
 
@@ -106,13 +109,13 @@ components:
 
 The site reads like the logbook kept in a mountain hut: plain, exact, written by people who have been there. Real numbers carry the authority (altitudes, walking times, beds, founding years), set in a sharp grotesque and a monospaced figure face. The mountain itself speaks through real photography of the huts, courses and trips; the interface around it stays cold and mineral, snow, granite and slate, so the photos and the CAS red are the only warm things on the page.
 
-Density is generous and editorial: big display headings set tight, wide sections, a 12-column feel inside a 1320px container. Every corner is square. The site is always light, on a white page, whatever the device theme: the section confirmed it prefers a bright site (reference: caslocarno.ch).
+Density is generous and editorial: big display headings set tight, wide sections, a 12-column feel inside a 1320px container. Corners are rounded. The site is always light, on a white page, whatever the device theme: the section confirmed it prefers a bright site (reference: caslocarno.ch).
 
 The system is moving towards two decisions confirmed by the section that the current pages express only in part: **the CAS red may be more present** than a rare signpost, and **components should feel solid and tactile**, with real weight and depth on interactive elements rather than the current mostly-flat surfaces. New work should push in that direction; refinements of existing pages should bring them closer to it.
 
 **Key Characteristics:**
 - Cold mineral neutrals (neve, granito, ardesia) with one warm voice: rosso CAS.
-- Square corners everywhere (0px radius). The one exception: people's portraits (Comitato, Organizzazione, capigita, hut keepers) are squircles (`corner-shape: squircle`, fallback `border-radius: 30%`), so faces read as people, not as photos.
+- Rounded corners in three sizes (6px labels, 12px buttons and fields, 20px photos and boxes, 16px on phones); bands as wide as the screen stay square. People's portraits (Comitato, Organizzazione, capigita, hut keepers) are squircles (`corner-shape: squircle`, fallback `border-radius: 30%`), so faces read as people, not as photos.
 - Geist for everything readable, Geist Mono for data: altitudes, years, times, counts.
 - Real photography only, under dark gradient scrims when text sits on it.
 - Solid, tactile interactive elements; depth earned by state and by photos.
@@ -182,12 +185,12 @@ Depth comes from three sources: photographs with dark scrims, tonal layering bet
 
 ## Shapes
 
-Square corners everywhere (0px radius): buttons, cards, images, inputs, tiles, menus. Borders are 1px hairlines in `--line` or 1.5px in `--line-strong` on secondary buttons and menu toggles. Photos are cropped to fixed ratios (3:2 huts, 4:5 courses, 4:3 bands on mobile) and zoom slightly (1.03–1.04) on hover inside their frame.
+Rounded corners, set in the last block of `assets/site.css`: `--r-s` 6px (labels, menu items, publication covers), `--r` 12px (buttons, inputs, filters, thumbnails on phones), `--r-l` 20px, 16px up to 600px (photos, cards, tiles, boxes); dropdown menus 16px. Bands as wide as the screen (cover photos, grey bands, header) and sponsor logos stay square. Borders are 1px hairlines in `--line` or 1.5px in `--line-strong` on secondary buttons and menu toggles. Photos are cropped to fixed ratios (3:2 huts, 4:5 courses, 4:3 bands on mobile) and zoom slightly (1.03–1.04) on hover inside their frame.
 
 ## Components
 
 ### Buttons
-- **Shape:** square (0px), min height 48px, 22px horizontal padding, Geist 600 15px.
+- **Shape:** rounded (12px), min height 48px, 22px horizontal padding, Geist 600 15px.
 - **Primary:** rosso CAS fill, white text; hover rosso CAS profondo; press nudges down 1px and scales to 0.985.
 - **Secondary:** transparent with 1.5px `--line-strong` border, ardesia text; border turns ardesia on hover.
 - **Light / Ghost-light:** for use on photos: bianco-su-foto fill with ardesia text, or a translucent white outline.
@@ -212,7 +215,7 @@ Hut pages open with a row of big facts (quota, posti, tempo d'accesso) at clamp(
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep every corner at 0px radius. The one exception, chosen by the section: profile portraits (Comitato, Organizzazione, Capigita) are squircles (`corner-shape: squircle` at 50% radius, falling back to a 30% rounded square).
+- **Do** use only the three radii (`--r-s`, `--r`, `--r-l`) and keep straight the side that carries a coloured bar. Profile portraits (Comitato, Organizzazione, Capigita) are squircles (`corner-shape: squircle` at 50% radius, falling back to a 30% rounded square).
 - **Do** set altitudes, years, times and counts in Geist Mono or tabular figures.
 - **Do** use real photographs from `assets/img/` and Droptour; put text on photos only over the dark scrim gradients.
 - **Do** give interactive elements weight: pressed states, hover lift, firm borders.
@@ -220,7 +223,7 @@ Hut pages open with a row of big facts (quota, posti, tempo d'accesso) at clamp(
 - **Do** keep every color in the `:root` tokens; don't reintroduce an automatic dark theme.
 
 ### Don't:
-- **Don't** introduce rounded corners, pills or soft blobs.
+- **Don't** introduce other radii, pill buttons or soft blobs; don't round bands as wide as the screen.
 - **Don't** add warm neutrals (beige, cream) or a second accent color.
 - **Don't** use stock or illustrative imagery in place of real section photos.
 - **Don't** put shadows on static text blocks or whole sections.
