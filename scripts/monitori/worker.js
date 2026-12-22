@@ -36,6 +36,7 @@ import { preferenze } from "./preferenze.js";
 import { proposte, gestioneProgramma, richiamoProposte, proposteDaFare } from "./proposte.js";
 import { statistiche } from "./statistiche.js";
 import { paginaCerca } from "./cerca.js";
+import { emergenza, emergenzaDaFare } from "./emergenza.js";
 import { idee, gestioneIdee, CONSERVA_IDEE } from "./idee.js";
 import { sospese, avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso, salva as salvaImpostazione } from "./impostazioni.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
@@ -78,7 +79,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|magazzino|formazione|rimborsi|tassa|spese|pagamenti|capigita|avviso|mercatino|idee|programma)|documenti|materiale-gite|materiale|formazione|rimborsi|tassa|spese|gite|impostazioni|proposte|idee|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|magazzino|formazione|rimborsi|tassa|spese|pagamenti|capigita|avviso|mercatino|idee|programma)|documenti|materiale-gite|materiale|formazione|rimborsi|tassa|spese|gite|emergenza|impostazioni|proposte|idee|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -233,6 +234,7 @@ async function instrada(c) {
   const gita = metodo === "GET" && via.match(/^\/gite\/(\d{1,9})$/);
   if (gita) return paginaGitaProgramma(c, Number(gita[1]));
   if (via === "/gite/sostituto" || via.startsWith("/gite/sostituto/")) return sostituti(c);
+  if (via === "/emergenza" || via.startsWith("/emergenza/")) return emergenza(c);
   if (via === "/notifiche" && metodo === "POST") return notifiche(c);
   if (via === "/impostazioni") return preferenze(c);
   if (via === "/calendario") return vai("/impostazioni#calendario");   // la pagina di prima
@@ -471,13 +473,14 @@ async function chiediAccesso(c) {
 
 // le cose che aspettano la persona stessa: [voce del menu, quante, [testo per una, per più]]. Per «Da fare» e per i numeri sulle voci personali del menu
 async function mieDaFare({ env, io }) {
-  const [mie, corsi, quote, cerco, co] = await Promise.all([env.DB.prepare(
+  const [mie, corsi, quote, cerco, co, guida] = await Promise.all([env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM comande WHERE monitore = ?1 AND stato = 'da_pagare') AS pagare,
             (SELECT COUNT(*) FROM comande WHERE monitore = ?1 AND stato = 'arrivata') AS ritirare,
             (SELECT COUNT(*) FROM rimborsi WHERE persona = ?1 AND stato = 'approvata' AND al <= ?2 AND attestato IS NULL) AS concludere,
             (SELECT COUNT(*) FROM documenti d WHERE conferma <> '' AND NOT EXISTS (SELECT 1 FROM letture WHERE documento = d.id AND persona = ?1 AND quando >= d.conferma)) AS leggere`
-  ).bind(io.id, oggi()).first(), formazioneDaFare(env, io), tasseDaFare(env, io), sostitutiDaFare(env, io), proposteDaFare(env, io)]);
+  ).bind(io.id, oggi()).first(), formazioneDaFare(env, io), tasseDaFare(env, io), sostitutiDaFare(env, io), proposteDaFare(env, io), emergenzaDaFare(env, io)]);
   return [
+    ["/emergenza#gita", guida.n, [guida.testo, "Oggi guidi più gite: liste partecipanti, fine gita e numeri d’emergenza"]],
     ["/documenti", mie.leggere, ["Documento importante da leggere e confermare", "Documenti importanti da leggere e confermare"]],
     ["/materiale", mie.pagare, ["La tua comanda è da pagare", "Le tue comande da pagare"]],
     ["/materiale", mie.ritirare, ["La tua comanda è arrivata: da ritirare", "Le tue comande arrivate, da ritirare"]],

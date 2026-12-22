@@ -135,7 +135,7 @@ export async function azzera(env) {
     [900103, "Cascate di ghiaccio in Val Bedretto", -95, -95, "CASC", ["Attivi"], [10]], [900104, "Poncione di Braga", -60, -60, "ESC", ["Attivi", "Senior"], [1, 11]],
     [900105, "Corso valanghe base", -45, -44, "COR", ["Tutti"], [9, 12]], [900106, "Pizzo Tambò", -30, -30, "SA", ["Attivi"], [1]],
     [900107, "Ferrata del Monte San Salvatore", -20, -20, "FER", ["Giovani"], [12]], [900108, "Piz Medel", -8, -8, "SA", ["Attivi"], [1, 10]],
-    [900109, "Pizzo Rotondo", 12, 13, "SA", ["Attivi"], [1]], [900110, "Racchette al Lucomagno", 20, 20, "RA", ["Senior"], [11]],
+    [900113, "Cima di Gana Bianca", 0, 0, "SA", ["Attivi"], [1]], [900109, "Pizzo Rotondo", 12, 13, "SA", ["Attivi"], [1]], [900110, "Racchette al Lucomagno", 20, 20, "RA", ["Senior"], [11]],
     [900111, "Haute Route Ticino", 45, 48, "SA", ["Attivi"], [1, 9]], [900112, "Arrampicata a Ponte Brolla", 70, 70, "ARR", ["Giovani"], [12]],
   ];
   for (const [id, titolo, dal, al, sigla, gruppi, capi] of GITE) righe.push(riga(env, "programma", {
@@ -230,7 +230,8 @@ export async function azzera(env) {
     numero_partecipanti: tipologia === "EVE" ? "" : "8", descrizione: tipologia === "EVE" ? "" : "Itinerario classico, materiale da sci alpinismo o da alpinismo secondo la stagione.",
     creata_il: adesso.slice(0, 19).replace("T", " "), autore: P[capo] && capo !== 13 ? `area:${capo}` : "", cerca_co: CERCANO.includes(titolo) ? 1 : 0 }));
   const chiusura = `${g(45)}T23:59`;
-  for (const [nome, valore] of [["programma_anno", String(prossimo)], ["programma_chiusura", chiusura], ["proposte_gite", "1"], ["email_sospese", "0"]]) {
+  for (const [nome, valore] of [["programma_anno", String(prossimo)], ["programma_chiusura", chiusura], ["proposte_gite", "1"], ["email_sospese", "0"],
+    ["emergenza", JSON.stringify([[8, 1, 0, 1], [9, 0, 0, 0], [10, 1, 1, 0]].map(([p, lieve, inverno, estate], i) => ({ nome: P[p].nome, telefono: `079 000 00 1${i}`, lieve: !!lieve, inverno: !!inverno, estate: !!estate })))]]) {
     righe.push(riga(env, "impostazioni", { nome, valore, chi: P[7].nome, aggiornata: adesso }));
   }
 

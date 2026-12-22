@@ -110,6 +110,7 @@ export async function paginaMieGite(c) {
     <p class="lead">Le gite del programma che guidi come capogita o co-capogita, anno per anno.</p>
     <p><a class="bottone" href="${DROPTOUR_CAPIGITA}" rel="noopener">Gestisci le tue gite su Droptour</a></p>
     <p class="muted">Iscritti, comunicazioni ai partecipanti e resoconto si gestiscono su Droptour, con il tuo accesso da capogita.</p>
+    <p><a href="/emergenza">In caso d’incidente, lista partecipanti e fine gita</a></p>
     ${sezioni}
     ${future.length ? html`
     <section><h2>In programma</h2>
