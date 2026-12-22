@@ -4,7 +4,9 @@
 function browser() {
   const box = document.getElementById("app"), mostra = (nome, si = true) => { box.querySelector(`[data-se="${nome}"]`).hidden = !si; };
   const app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  // non «navigator.userAgent»: pubblicando, wrangler lo sostituisce con «Cloudflare-Workers» anche qui dentro
+  const { userAgent } = navigator;
+  const ios = /iPhone|iPad|iPod/.test(userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const errore = (testo) => { const p = box.querySelector("[data-se=errore]"); p.textContent = testo; p.hidden = !testo; };
   const chiedi = (dati) => fetch("/notifiche", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(dati) }).then((r) => r.ok ? r.json() : Promise.reject(new Error("servizio")));
   const pulsante = (nome, fai) => {
@@ -19,7 +21,7 @@ function browser() {
   // installare: Android e computer con un pulsante, iPhone solo da Condividi
   let richiesta = null;
   if (ios && !app) mostra("ios");
-  if (/Android/.test(navigator.userAgent) && !app) mostra("android");
+  if (/Android/.test(userAgent) && !app) mostra("android");
   addEventListener("beforeinstallprompt", (e) => { if (ios) return; e.preventDefault(); richiesta = e; mostra("installa"); });
   addEventListener("appinstalled", () => mostra("installa", false));
   pulsante("installa", async () => { if (richiesta) { richiesta.prompt(); await richiesta.userChoice; richiesta = null; mostra("installa", false); } });
