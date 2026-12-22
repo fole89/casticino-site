@@ -403,8 +403,8 @@ const GESTIONE = [
     ["/gestione/documenti", "Documenti interni", "Carica, sostituisci o togli i documenti dell’area riservata.", "redazione"],
     ["/redazione/news", "News", "Scrivi e correggi le news del sito.", "redazione"],
     ["/redazione/avvisi", "Avvisi", "La barra in cima al sito e gli avvisi delle capanne.", "redazione"],
-    ["/redazione/capanne", "Testi capanne", "I guardiani («Chi vi accoglie») e la cucina, per ogni capanna.", "redazione"],
     ["/gestione/idee", "Idee", "Le idee e i suggerimenti mandati dalla casella delle idee.", "redazione", "idee", ["Idea da leggere", "Idee da leggere"]],
+    ["/redazione/capanne", "Testi capanne", "I guardiani («Chi vi accoglie») e la cucina, per ogni capanna.", "redazione"],
   ] },
   { tema: "Amministrazione", voci: [
     ["/gestione/persone", "Accesso e ruoli", "Chi può entrare e con quali ruoli.", "amministrazione", "accessi", ["Richiesta di accesso da approvare", "Richieste di accesso da approvare"]],
