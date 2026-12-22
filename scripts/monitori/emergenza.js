@@ -4,7 +4,8 @@
 
 import { Errore, haRuolo, html, pagina, modulo, vai, testo, oggi, piuGiorni } from "./comune.js";
 import { salva as salvaImpostazione, ultima } from "./impostazioni.js";
-import { gitePersona, quandoGita } from "./programma.js";
+import { gitePersona, quandoGita, guidata } from "./programma.js";
+import { leggiLista } from "./preparazione.js";
 
 const INVERNALI = ["SA", "RA", "CASC"], INCERTE = ["COR", "ESC"];   // corsi ed escursioni ci sono tutto l'anno: si mostrano tutti e due i referenti
 const SENZA_LISTA = ["EVE", "SOC", "CUL"];
@@ -44,21 +45,27 @@ export async function emergenza(c) {
 }
 
 const whatsapp = (p, messaggio, nome) => html`<a class="bottone bottone--chiaro" href="https://wa.me/${internazionale(p.telefono).slice(1)}?text=${encodeURIComponent(messaggio)}" rel="noopener">${nome}</a>`;
+// il messaggio con la lista caricata nella preparazione della gita; senza lista solo la prima riga, i nomi li aggiunge il capogita
+const testoLista = (x, persone) => `Lista partecipanti «${x.titolo}», ${quandoGita(x)}${persone.length ? ` (${persone.length === 1 ? "1 persona" : `${persone.length} persone`})` : ""}:\n${persone.map((p, i) =>
+  `\n${i + 1}. ${p.nome}${guidata({ nome: p.nome }, x.capigita) ? " (capogita)" : ""}${p.telefono ? `, ${p.telefono}` : ""}\nEmergenza: ${p.emergenza || "manca"}`).join("\n")}`;
 // i pulsanti solo se c'è una gita (x) oggi o domani; il fine gita da quando è cominciata fino al mattino dopo
-const messaggi = (p, x) => { const gita = x && ` «${x.titolo}», ${quandoGita(x)}`; return html`<p><strong>${p.nome}</strong> · <a href="tel:${internazionale(p.telefono)}">${p.telefono}</a></p>
-      ${x ? html`<p class="em-tasti">${finita(x) ? "" : whatsapp(p, `Lista partecipanti${gita}:\n`, "Manda la lista")} ${x.dal <= oggi() ? whatsapp(p, `Fine gita${gita}.`, "Comunica il fine gita") : ""}</p>` : ""}`; };
+const messaggi = (p, x, persone) => { const gita = x && ` «${x.titolo}», ${quandoGita(x)}`; return html`<p><strong>${p.nome}</strong> · <a href="tel:${internazionale(p.telefono)}">${p.telefono}</a></p>
+      ${x ? html`<p class="em-tasti">${finita(x) ? "" : whatsapp(p, testoLista(x, persone), "Manda la lista")} ${x.dal <= oggi() ? whatsapp(p, `Fine gita${gita}.`, "Comunica il fine gita") : ""}</p>` : ""}`; };
 
 // in «Le mie gite» (programma.js): a chi mandare la lista e il fine gita; in cima dal giorno prima della gita (`vicina`), se no più sotto e senza pulsanti
 export async function sezioneLista({ env, io, imp }) {
   const mie = await giteVicine(env, io), tutti = contatti(imp);
   const referenti = (x) => x && !INCERTE.includes(x.sigla) ? [INVERNALI.includes(x.sigla) ? "inverno" : "estate"] : ["inverno", "estate"];
+  const liste = new Map(await Promise.all(mie.map(async (x) => [x.id, (await leggiLista(env, x.id)).lista])));
   const lista = (x) => referenti(x).map((k) => html`<h3>${k === "inverno" ? "Gite invernali" : "Gite estive"}</h3>
-      ${tutti[k].map((p) => messaggi(p, x))}`);
+      ${tutti[k].map((p) => messaggi(p, x, x && liste.get(x.id)))}`);
+  const contenuto = (x) => finita(x) ? "" : liste.get(x.id).length ? html`<details class="em-testo"><summary>Leggi il messaggio con la lista</summary><p class="testo">${testoLista(x, liste.get(x.id))}</p></details>`
+    : html`<p class="nota">Non hai ancora caricato la lista dei partecipanti: <a href="/gite/${x.id}/preparazione#lista">caricala nella preparazione</a> e il messaggio si compila da solo.</p>`;
   return { vicina: mie.length > 0, sezione: !tutti.inverno.length && !tutti.estate.length ? "" : html`
     <section id="gita"><h2>Prima e dopo ogni gita</h2>
       <p><strong>La sera prima o al mattino</strong> manda la lista dei partecipanti e l’eventuale cambio di meta, per telefono o WhatsApp. Se alla partenza cambia qualcosa, mandala di nuovo. <strong>A fine gita</strong> comunica che è finita.</p>
-      ${mie.length ? mie.map((x) => html`<div class="em-gita"><p>${x.dal > oggi() ? "Domani" : finita(x) ? "Ieri" : "Oggi"}: <a href="/gite/${x.id}">${x.titolo}</a></p>${lista(x)}</div>`) : lista(null)}
-      <p class="muted">${mie.length ? "I pulsanti aprono WhatsApp con il messaggio già cominciato: aggiungi i nomi, o una foto della lista, e invialo tu." : "Dal giorno prima di una tua gita qui trovi i pulsanti per mandare i messaggi con WhatsApp."}</p>
+      ${mie.length ? mie.map((x) => html`<div class="em-gita"><p>${x.dal > oggi() ? "Domani" : finita(x) ? "Ieri" : "Oggi"}: <a href="/gite/${x.id}">${x.titolo}</a></p>${contenuto(x)}${lista(x)}</div>`) : lista(null)}
+      <p class="muted">${mie.length ? "I pulsanti aprono WhatsApp con il messaggio già scritto, con i partecipanti e i contatti d’emergenza se hai caricato la lista: controllalo e invialo tu." : "Dal giorno prima di una tua gita qui trovi i pulsanti per mandare i messaggi con WhatsApp."}</p>
     </section>` };
 }
 
@@ -141,5 +148,6 @@ export const STILE = `
 .em-ordine{display:grid;gap:10px}
 .bottone--chiaro{background:transparent;border-color:var(--line-strong);color:var(--ink)}
 .bottone--chiaro:hover{background:transparent;border-color:var(--ink);color:var(--ink)}
+.em-testo{margin:0 0 16px}.em-testo summary{cursor:pointer;font-weight:600}.em-testo .testo{margin:10px 0 0;padding:14px 16px;background:var(--surface);border-radius:var(--r)}
 .em-gita+.em-gita{margin-top:28px}.em-riga{width:100%}.em-riga .coppia{margin-bottom:12px}
 `;

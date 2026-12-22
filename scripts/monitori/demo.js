@@ -262,7 +262,7 @@ export async function azzera(env) {
   const preparazione = (gita, dal, pronta, passi) => {
     const dati = { note: [], ultima_nota: 0 }, storia = passi.map(([giorni, persona, campi, note = []], i) => {
       const quando = ts(giorni), chi = P[persona].nome, nuove = note.map(([k, testo]) => ({ id: ++dati.ultima_nota, k, testo, quando, chi }));
-      const { immagine_aggiunta, ...testi } = campi;   // le immagini stanno nella loro tabella
+      const { immagine_aggiunta, partecipanti, ...testi } = campi;   // le immagini e la lista stanno nelle loro tabelle
       Object.assign(dati, testi); dati.note.push(...nuove);
       return { gita, versione: i + 1, quando, chi, campi: { ...campi, ...(nuove.length && { nota_aggiunta: nuove }) } };
     }), ultimo = storia.at(-1);
@@ -308,6 +308,7 @@ export async function azzera(env) {
     [-1, 1, { controllo: ["0", "1", "2", "3", "4", "5"], decisione: "Si parte come previsto", motivo: "Pericolo sceso a moderato, meteo stabile, gruppo preparato. Il canalone si decide sul posto, alla conca. Se il bollettino della sera prima cambia, vale il piano C.", pronta: "1" },
     [["neve", "Grado 2 moderato · N–E sopra 2400 m · neve ventata\nNessuna nevicata negli ultimi cinque giorni, accumuli vecchi ben visibili. Traccia presente fino al deposito sci."]]],
   ]);
+  preparazione(900113, 0, 0, [[-1, 1, { percorso: "Esempio inventato: salita classica, discesa per lo stesso percorso.", partecipanti: 7 }]]);
   preparazione(900111, 45, 0, [[-1, 1, { percorso: "Quattro giorni da capanna a capanna, da definire con Luca secondo l’innevamento.", alternative: "Due gite in giornata dalla stessa capanna, se la traversata non è in condizioni." }]]);
 
   const immagini = [];
@@ -357,8 +358,8 @@ export async function azzera(env) {
     [["meteo", "Soleggiato, zero termico a 4200 m, vento debole. Cumuli dal primo pomeriggio, rischio di temporali basso prima delle 17. Fonte: MeteoSvizzera."]]],
   ]);
 
-  for (const [gita, fine, quanti] of [[900109, 13, 6], [900115, estate, 4]]) righe.push(riga(env, "preparazioni_partecipanti", { gita, fine: g(fine), quando: ts(-1), chi: P[1].nome,
-    lista: [{ nome: P[1].nome, telefono: "079 000 00 11", emergenza: "Marco Bianchi (marito), 079 000 02 11" }, { nome: P[9].nome, telefono: "079 000 00 19", emergenza: "Giulia Moretti 079 000 02 19" }, ...ISCRITTI.slice(0, quanti).map(([nome, cognome, telefono, emergenza]) => ({ nome: `${nome} ${cognome}`, telefono, emergenza }))] }));
+  for (const [gita, fine, quanti] of [[900113, 0, 6], [900109, 13, 6], [900115, estate, 4]]) righe.push(riga(env, "preparazioni_partecipanti", { gita, fine: g(fine), quando: ts(-1), chi: P[1].nome,
+    lista: [{ nome: P[1].nome, telefono: "079 000 00 11", emergenza: "Marco Bianchi (marito), 079 000 02 11" }, ...(gita === 900113 ? [] : [{ nome: P[9].nome, telefono: "079 000 00 19", emergenza: "Giulia Moretti 079 000 02 19" }]), ...ISCRITTI.slice(0, quanti).map(([nome, cognome, telefono, emergenza]) => ({ nome: `${nome} ${cognome}`, telefono, emergenza }))] }));
 
   // «Cerca sostituto»: Fabio e Martina cercano; per la gita di Laura si parte da zero, per la dimostrazione
   const ricerca = (id, gita, persona, tipo, testo, quando) => { const x = GITE.find((y) => y[0] === gita); return riga(env, "sostituti", { id, gita, titolo: x[1], dal: g(x[2]), al: x[2] === x[3] ? "" : g(x[3]),

@@ -132,7 +132,7 @@ const leggiImmagini = async (env, id) => (await env.DB.prepare("SELECT id, chiav
 const figura = (x, m, extra = "") => html`<figure><img src="${base(x)}/immagine/${m.id}" alt="${m.didascalia || "Immagine dell’itinerario"}">${m.didascalia || extra ? html`<figcaption>${m.didascalia}${extra}</figcaption>` : ""}</figure>`;
 
 // partecipanti e contatti d'emergenza: una lista per gita, che si sovrascrive. Nella storia va solo quante persone sono, mai i loro dati
-const leggiLista = async (env, id) => { const r = await env.DB.prepare("SELECT lista, quando, chi, fine FROM preparazioni_partecipanti WHERE gita = ?").bind(id).first(); return r ? { ...r, lista: JSON.parse(r.lista) } : { lista: [], quando: "" }; };
+export const leggiLista = async (env, id) => { const r = await env.DB.prepare("SELECT lista, quando, chi, fine FROM preparazioni_partecipanti WHERE gita = ?").bind(id).first(); return r ? { ...r, lista: JSON.parse(r.lista) } : { lista: [], quando: "" }; };
 const DROPTOUR_ISCRITTI = "https://ssl.dropnet.ch/casticino/dropnetapps/tours/admin.php?page=anmeldungen&selected_status=0&tourID=";
 const chiama = (t) => String(t || "").split(/(\+?\d(?:[\s'’./()-]{0,2}\d){7,})/).map((p, i) => i % 2 ? html`<a href="tel:${p.replace(/[^\d+]/g, "")}">${p}</a>` : p);
 
