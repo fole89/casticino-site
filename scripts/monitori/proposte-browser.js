@@ -1,5 +1,6 @@
 // Proposte di gite, nel browser. proposte.js mette la funzione nella pagina così com'è: non può usare niente che stia fuori da lei.
-// - Modulo: la difficoltà mostra solo la scala della tipologia scelta; gli asterischi seguono i campi obbligatori; la data fine
+// - Modulo: la difficoltà mostra solo la scala della tipologia scelta; gli asterischi seguono i campi obbligatori; per un corso nuovo
+//   al posto della data ci sono la giornata di prova e le uscite, una riga alla volta; sotto il titolo gli esempi della tipologia; la data fine
 //   segue la data d'inizio tenendo la durata (una gita di un giorno resta di un giorno; allungata a mano, resta lunga così). Senza JavaScript si vedono tutte le scale e controlla il servizio.
 // - Calendario: i dodici mesi uno sotto l'altro, a tutta larghezza, con le gite come barre su più giorni, come calendario.js di
 //   cas-calendario senza la proiezione (quella resta là). Su schermo stretto (STRETTO) le barre non si leggono più: allora un
@@ -14,7 +15,20 @@ function browser() {
   if (form) {
     const tipo = form.elements.tipologia, dif = form.elements.difficolta, scale = JSON.parse(dif.dataset.scale), vecchia = dif.dataset.valore;
     const obbligo = (nome, si) => { form.elements[nome].required = si; const s = form.querySelector(`[data-obbligo="${nome}"]`); if (s) s.hidden = !si; };
+    const uscite = [...form.querySelectorAll("[data-uscita]")], esempi = document.getElementById("esempi"), titoli = JSON.parse(esempi.dataset.esempi);
     const aggiorna = (tieni) => {
+      const corso = tipo.value === "COR" && uscite.length > 0;
+      // i campi nascosti (lo fa il CSS) non si mandano e non bloccano l'invio
+      for (const n of ["data_inizio", "data_fine"]) form.elements[n].disabled = corso;
+      if (uscite.length) {
+        form.elements.prova.disabled = !corso;
+        uscite.forEach((u, i) => u.querySelectorAll("input").forEach((x) => { x.disabled = !corso; x.required = corso && !i; }));
+      }
+      const riserva = !["COR", "EVE"].includes(tipo.value);
+      form.elements.data_alternativa.disabled = !riserva; form.elements.data_alternativa.required = riserva;
+      const suoi = titoli[tipo.value];
+      esempi.hidden = !suoi;
+      esempi.textContent = suoi ? `Per esempio: ${suoi.map((x) => `«${x}»`).join(", ")}.` : "";
       // obbligatori finché non si sceglie «Evento», anche prima di scegliere la tipologia
       const a = scale[tipo.value] || [], serve = tipo.value !== "EVE";
       const prima = tieni ? vecchia : dif.value;
@@ -27,18 +41,28 @@ function browser() {
     };
     tipo.addEventListener("change", () => aggiorna(false));
     aggiorna(true);
-    const inizio = form.elements.data_inizio, fine = form.elements.data_fine;
     const giorno = (x) => Date.parse(`${x}T00:00:00Z`), adIso = (t) => new Date(t).toISOString().slice(0, 10);
-    let prima = inizio.value;
-    const sincro = () => {
-      if (!inizio.value) return;
-      const durata = prima && fine.value && fine.value >= prima ? giorno(fine.value) - giorno(prima) : 0;
-      fine.min = inizio.value;
-      fine.value = adIso(giorno(inizio.value) + durata);
-      prima = inizio.value;
+    // «giorni»: quanto dura in più finché non si è scelta una fine (le uscite dei corsi sono di solito weekend)
+    const segue = (inizio, fine, giorni) => {
+      let prima = inizio.value;
+      inizio.addEventListener("change", () => {
+        if (!inizio.value) return;
+        const durata = prima && fine.value && fine.value >= prima ? giorno(fine.value) - giorno(prima) : giorni * 864e5;
+        fine.min = inizio.value;
+        fine.value = adIso(giorno(inizio.value) + durata);
+        prima = inizio.value;
+      });
+      if (inizio.value) fine.min = inizio.value;
     };
-    inizio.addEventListener("change", sincro);
-    if (inizio.value) fine.min = inizio.value;
+    segue(form.elements.data_inizio, form.elements.data_fine, 0);
+    if (uscite.length) {
+      const altra = document.getElementById("altra-uscita");
+      let viste = Math.max(1, uscite.findLastIndex((u) => [...u.querySelectorAll("input")].some((x) => x.value)) + 1);
+      const mostra = () => { uscite.forEach((u, i) => { u.hidden = i >= viste; }); altra.hidden = viste >= uscite.length; };
+      uscite.forEach((u) => segue(...u.querySelectorAll("input"), 1));
+      altra.addEventListener("click", () => { viste++; mostra(); uscite[viste - 1].querySelector("input").focus(); });
+      mostra();
+    }
   }
 
   // ------------------------------------------------ calendario

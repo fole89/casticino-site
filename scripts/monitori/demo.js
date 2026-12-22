@@ -226,7 +226,7 @@ export async function azzera(env) {
   ];
   const CERCANO = ["Settimana bianca in Engadina", "Cascate a Cogne", "Basodino per la via normale"];
   for (const [titolo, capo, co, [m1, g1], [m2, g2], tipologia, gruppi, difficolta, condizione] of PROPOSTE) righe.push(riga(env, "proposte", {
-    titolo, capogita: capo === 13 ? "Comitato" : P[capo].nome, co_capogita: co ? P[co].nome : "", data_inizio: d(m1, g1), data_fine: d(m2, g2), data_alternativa: new Date(Date.parse(d(m1, g1)) + 7 * 864e5).toISOString().slice(0, 10), gruppi, tipologia, difficolta, condizione,
+    titolo, capogita: capo === 13 ? "Comitato" : P[capo].nome, co_capogita: co ? P[co].nome : "", data_inizio: d(m1, g1), data_fine: d(m2, g2), data_alternativa: ["COR", "EVE"].includes(tipologia) ? "" : new Date(Date.parse(d(m1, g1)) + 7 * 864e5).toISOString().slice(0, 10), gruppi, tipologia, difficolta, condizione,
     numero_partecipanti: tipologia === "EVE" ? "" : "8", descrizione: tipologia === "EVE" ? "" : "Itinerario classico, materiale da sci alpinismo o da alpinismo secondo la stagione.",
     creata_il: adesso.slice(0, 19).replace("T", " "), autore: P[capo] && capo !== 13 ? `area:${capo}` : "", cerca_co: CERCANO.includes(titolo) ? 1 : 0 }));
   const chiusura = `${g(45)}T23:59`;

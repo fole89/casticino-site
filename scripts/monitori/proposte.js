@@ -28,6 +28,17 @@ const DIFFICOLTA = {
   CASC: scala("WI", 1, 5), RA: scala("WT", 1, 6), ARR: ROCCIA, BOU: ROCCIA, EVE: [],
 };
 const FACOLTATIVI = ["EVE"];   // TIPOLOGIE_CAMPI_FACOLTATIVI
+const SENZA_RISERVA = ["COR", "EVE"];   // niente data alternativa
+const USCITE = 8;   // le uscite che si possono inserire insieme per un corso, oltre alla giornata di prova
+// titoli ben fatti dei programmi passati, mostrati sotto il titolo secondo la tipologia
+const ESEMPI = {
+  ALP: ["Galenstock 3586 m (traversata S-N) - UR", "Piz Balzet 2868 m - GR"], ARR: ["Vie lunghe al Grimsel - BE", "Multitiro a Cavergno - Valle Maggia"],
+  SA: ["Pazolastock 2740 m - UR", "Monte Ponteranica 2378 m (Val Gerola) - Italia"], RA: ["Gridone 2186 m - Locarnese", "Da Splügen a Sufers 1650 m - GR"],
+  ESC: ["Piz Giübin 2776 m - Val Leventina", "Cimadera - Capanna Pairolo 1349 m - Luganese"], COR: ["Corso base di alpinismo", "Corso di sci alpinismo"],
+  CASC: ["Cascate di ghiaccio (Val d’Avers) - GR", "Cascate serali a San Bernardino - GR"], EVE: ["Assemblea CAS Ticino - Lugano", "Castagnata - Luganese"],
+  FER: ["Ferrata del San Salvatore 913 m - Lugano", "Ferrata di Leukerbad - VS"], BOU: ["Boulder al Gottardo - Valle Leventina", "Boulder ad Avegno - Locarnese"],
+  MTB: ["MTB all’alpe Brusino 674 m - Mendrisiotto", "Piana del Laveggio in MTB - Mendrisio"],
+};
 const CONDIZIONE = {
   A: "A - Poco impegnativo (3 - 5 h; fino 800 m di salita)", B: "B - Abbastanza impegnativo (4 - 7 h; ca. 800 - 1300 m di salita)",
   C: "C - Impegnativo (6 - 10 h; 1300 - 1600 m di salita)", D: "D - Molto impegnativo (più di 10 h; più di 1600 m di salita)",
@@ -152,7 +163,7 @@ async function paginaGita(c, id) {
     : k === "condizione" && g.condizione ? CONDIZIONE[g.condizione] || g.condizione : k.startsWith("data_") && g[k] ? dataCh(g[k]) : k === "co_capogita" && g.cerca_co === 1 ? "Si cerca" : g[k] || "—";
   return pagina(c, g.titolo, html`
     <h1>${g.titolo}</h1>
-    <table><tbody>${CAMPI.filter((k) => k !== "titolo").map((k) => html`<tr><th scope="row">${ETICHETTE[k]}</th><td class="testo">${valore(k)}</td></tr>`)}
+    <table><tbody>${CAMPI.filter((k) => k !== "titolo" && (k !== "data_alternativa" || g[k] || !SENZA_RISERVA.includes(g.tipologia))).map((k) => html`<tr><th scope="row">${ETICHETTE[k]}</th><td class="testo">${valore(k)}</td></tr>`)}
       ${gestisce(io) ? html`<tr><th scope="row">Inserita da</th><td>${await chiHaInserito(env, g)}, ${quando(g.creata_il)}${g.modificata_il ? html`; modificata ${quando(g.modificata_il)}` : ""}</td></tr>` : ""}</tbody></table>
     ${await sezioneCo(c, g, s)}
     <p><a href="/proposte">Torna al programma</a>${puoModificare(io, g, s) ? html` · <a href="/proposte/${g.id}/modifica">Modifica</a>` : ""}</p>
@@ -248,22 +259,37 @@ async function paginaModulo(c, d, id = null, errore = "") {
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
     <form method="post" action="${id ? `/proposte/${id}/modifica` : "/proposte/nuova"}" id="proposta">
       ${id ? html`<input type="hidden" name="co_prima" value="${d.co_prima ?? d.co_capogita}">` : ""}
-      <label>Titolo gita * <textarea name="titolo" rows="2" required maxlength="${MAX.titolo}">${v("titolo")}</textarea></label>
+      <label>Tipologia * <select name="tipologia" required><option value="">Scegli…</option>${Object.entries(TIPOLOGIE).map(([k, [nome]]) => html`
+        <option value="${k}"${v("tipologia") === k ? crudo(" selected") : ""}>${k} (${nome})</option>`)}</select></label>
+      <label>Titolo * <textarea name="titolo" rows="2" required maxlength="${MAX.titolo}" aria-describedby="aiuto-titolo">${v("titolo")}</textarea></label>
+      <div class="nota pg-aiuto" id="aiuto-titolo">
+        <p class="non-corso non-evento">Meta, quota, via o versante fra parentesi se serve, poi « - » e la regione (o il cantone, o Italia). Al massimo 50 caratteri: Droptour taglia il resto.</p>
+        <p class="solo-evento">Che cosa e, se serve, « - » e dove. Al massimo 50 caratteri: Droptour taglia il resto.</p>
+        <p class="solo-corso">${nuova ? "Solo il nome del corso, meglio se entro 30 caratteri: «giornata di prova», «1a uscita», «2a uscita»… si aggiungono da soli." : "Il nome del corso e l’uscita, per esempio «Corso base di alpinismo, 2a uscita». Al massimo 50 caratteri: Droptour taglia il resto."}</p>
+        <p id="esempi" data-esempi="${JSON.stringify(ESEMPI)}" hidden></p>
+      </div>
       <div class="coppia">
         <label>Capogita * <input name="capogita" required maxlength="100" list="capigita" autocomplete="off" value="${v("capogita")}"></label>
         <label>Co-capogita <input name="co_capogita" maxlength="100" list="capigita" autocomplete="off" value="${v("co_capogita")}"></label>
       </div>
       <label class="spunta"><input type="checkbox" name="cerca_co" value="1"${d.cerca_co === 1 ? crudo(" checked") : ""}> <span>Cerco un co-capogita<small>Se non sai ancora con chi farla: lo vedono tutti i capigita e chi vuole si aggiunge. Se scrivi un nome qui sopra, vale il nome.</small></span></label>
       <datalist id="capigita">${(await nomiCapigita(env)).map((n) => html`<option value="${n}"></option>`)}</datalist>
-      <div class="coppia">
+      ${nuova ? html`<fieldset class="scegli solo-corso pg-uscite"><legend>Date del corso *</legend>
+        <p class="muted">Ogni data diventa una voce del programma, con gli altri dati uguali per tutte; poi le puoi correggere una per una.</p>
+        <label>Giornata di prova (se c’è) <input type="date" name="prova"${limiti} value="${v("prova")}"></label>
+        ${Array.from({ length: USCITE }, (_, i) => html`<div class="coppia" data-uscita>
+          <label>${i + 1}a uscita, dal${i ? "" : " *"} <input type="date" name="uscita_dal"${limiti} value="${d.uscite?.[i]?.[0] || ""}"></label>
+          <label>al <input type="date" name="uscita_al" min="${primo}" value="${d.uscite?.[i]?.[1] || ""}"></label>
+        </div>`)}
+        <button type="button" id="altra-uscita" hidden>Aggiungi un’uscita</button>
+      </fieldset>` : ""}
+      <div class="coppia${nuova ? " non-corso" : ""}">
         <label>Data inizio * <input type="date" name="data_inizio" required${limiti} value="${v("data_inizio")}"></label>
         <label>Data fine * <input type="date" name="data_fine" required${nuova ? html` min="${primo}"` : ""} value="${v("data_fine")}"></label>
       </div>
-      <label>Data alternativa * <input type="date" name="data_alternativa" required${nuova ? html` min="${primo}"` : ""} value="${v("data_alternativa")}"></label>
+      <label class="non-corso non-evento">Data alternativa * <input type="date" name="data_alternativa"${nuova ? html` min="${primo}"` : ""} value="${v("data_alternativa")}"></label>
       <fieldset class="scegli"><legend>Gruppo *</legend>${GRUPPI.map((x) => html`
         <label class="spunta"><input type="checkbox" name="gruppi" value="${x}"${gruppi.includes(x) ? crudo(" checked") : ""}> <span>${x}</span></label>`)}</fieldset>
-      <label>Tipologia * <select name="tipologia" required><option value="">Scegli…</option>${Object.entries(TIPOLOGIE).map(([k, [nome]]) => html`
-        <option value="${k}"${v("tipologia") === k ? crudo(" selected") : ""}>${k} (${nome})</option>`)}</select></label>
       <label>${obbl("Difficoltà", "difficolta")} <select name="difficolta" data-scale="${JSON.stringify(DIFFICOLTA)}" data-valore="${v("difficolta")}"><option value="">Scegli…</option>${
         Object.entries(DIFFICOLTA).filter(([, a]) => a.length).map(([k, a]) => html`<optgroup label="${k}">${a.map((x) => html`<option value="${x}"${v("difficolta") === x ? crudo(" selected") : ""}>${x}</option>`)}</optgroup>`)}</select></label>
       <label>${obbl("Condizione fisica", "condizione")} <select name="condizione"><option value="">Non specificata</option>${Object.entries(CONDIZIONE).map(([k, t]) => html`
@@ -275,34 +301,59 @@ async function paginaModulo(c, d, id = null, errore = "") {
       <label>${obbl("Descrizione itinerario e materiale", "descrizione")} <textarea name="descrizione" rows="5" maxlength="${MAX.descrizione}">${v("descrizione")}</textarea></label>
       <label>Alloggio, capanna e costi <textarea name="alloggio" rows="3" maxlength="${MAX.alloggio}">${v("alloggio")}</textarea></label>
       <label>Orario e luogo di ritrovo <input name="ritrovo" maxlength="${MAX.ritrovo}" value="${v("ritrovo")}"></label>
-      <button class="primario">${id ? "Salva le modifiche" : "Inserisci la gita"}</button> <a href="/proposte">Annulla</a>
-    </form>`, errore ? 400 : 200, { script: SCRIPT });
+      <button class="primario">${id ? "Salva le modifiche" : "Inserisci nel programma"}</button> <a href="/proposte">Annulla</a>
+    </form>`, errore ? 400 : 200, { script: SCRIPT, stile: STILE_MODULO });
 }
 
-// le stesse regole di incoming() di cas-calendario
-function leggi(f) {
+// le date di un corso nuovo: la giornata di prova e le uscite, in ordine; le righe vuote non contano
+function leggiDate(f, d) {
+  const al = f.getAll("uscita_al");
+  d.prova = testo(f.get("prova"), 20);
+  d.uscite = f.getAll("uscita_dal").slice(0, USCITE).map((x, i) => [testo(x, 20), testo(al[i], 20)]).filter(([a, b]) => a || b);
+  if (!d.uscite.length) return "Inserisci almeno un’uscita del corso.";
+  if (d.uscite.some(([a]) => !a)) return "Manca la data d’inizio di un’uscita.";
+  d.uscite = d.uscite.map(([a, b]) => [a, b || a]);
+  if (![d.prova || d.uscite[0][0], ...d.uscite.flat()].every(dataValida)) return "Inserisci date valide.";
+  if (d.uscite.some(([a, b]) => b < a)) return "Un’uscita finisce prima di cominciare: controlla le date.";
+  d.uscite.sort((x, y) => x[0].localeCompare(y[0]));
+  if (d.uscite.some(([a], i) => i && a <= d.uscite[i - 1][1])) return "Due uscite del corso si sovrappongono: controlla le date.";
+  if (d.prova && d.prova >= d.uscite[0][0]) return "La giornata di prova deve venire prima della 1a uscita.";
+  return "";
+}
+// le voci del programma di un corso nuovo, con i titoli come nei programmi passati; una data sola tiene il titolo com'è
+function vociCorso(d) {
+  if (!d.prova && d.uscite.length === 1) return [{ ...d, data_inizio: d.uscite[0][0], data_fine: d.uscite[0][1] }];
+  return [...(d.prova ? [[d.prova, d.prova, "giornata di prova"]] : []), ...d.uscite.map(([a, b], i) => [a, b, `${i + 1}a uscita`])]
+    .map(([data_inizio, data_fine, nome]) => ({ ...d, titolo: `${d.titolo}, ${nome}`, data_inizio, data_fine }));
+}
+
+// le stesse regole di incoming() di cas-calendario; un corso nuovo ha più date (leggiDate())
+function leggi(f, nuova) {
   const d = Object.fromEntries(CAMPI.filter((k) => k !== "gruppi").map((k) => [k, testo(f.get(k), MAX[k] || 20, ["descrizione", "alloggio", "titolo"].includes(k))]));
   d.gruppi = [...new Set(f.getAll("gruppi"))];
   d.cerca_co = !d.co_capogita && f.get("cerca_co") === "1" ? 1 : 0;
   d.co_prima = testo(f.get("co_prima"), MAX.co_capogita);
-  for (const k of ["titolo", "capogita", "data_inizio", "data_fine", "data_alternativa"]) if (!d[k]) return { d, errore: `Compila il campo: ${ETICHETTE[k]}.` };
-  if (!d.gruppi.length || d.gruppi.some((x) => !GRUPPI.includes(x))) return { d, errore: "Seleziona almeno un gruppo valido." };
+  const riserva = !SENZA_RISERVA.includes(d.tipologia), corso = nuova && d.tipologia === "COR", date = corso ? leggiDate(f, d) : "";
+  if (!riserva) d.data_alternativa = "";
   if (!Object.hasOwn(TIPOLOGIE, d.tipologia)) return { d, errore: "Seleziona una tipologia valida." };
+  for (const k of ["titolo", "capogita", ...(corso ? [] : ["data_inizio", "data_fine"]), ...(riserva ? ["data_alternativa"] : [])]) if (!d[k]) return { d, errore: `Compila il campo: ${ETICHETTE[k]}.` };
+  if (!d.gruppi.length || d.gruppi.some((x) => !GRUPPI.includes(x))) return { d, errore: "Seleziona almeno un gruppo valido." };
   const obbligo = !FACOLTATIVI.includes(d.tipologia), ammesse = DIFFICOLTA[d.tipologia] || [];
   if (d.difficolta && !ammesse.includes(d.difficolta)) return { d, errore: "Difficoltà non valida per questa tipologia." };
   if (obbligo && ammesse.length && !d.difficolta) return { d, errore: `Compila il campo: ${ETICHETTE.difficolta}.` };
   if (d.condizione && !Object.hasOwn(CONDIZIONE, d.condizione)) return { d, errore: "Condizione non valida." };
   if (obbligo) for (const k of ["condizione", "numero_partecipanti", "descrizione"]) if (!d[k]) return { d, errore: `Compila il campo: ${ETICHETTE[k]}.` };
   if (d.numero_partecipanti && !/^[1-9]\d*$/.test(d.numero_partecipanti)) return { d, errore: "Il numero di partecipanti deve essere un numero intero maggiore di zero." };
-  if (![d.data_inizio, d.data_fine, d.data_alternativa].every(dataValida)) return { d, errore: "Inserisci date valide." };
+  if (corso) return { d, errore: date };
+  if (![d.data_inizio, d.data_fine, ...(riserva ? [d.data_alternativa] : [])].every(dataValida)) return { d, errore: "Inserisci date valide." };
   if (d.data_fine < d.data_inizio) return { d, errore: "Data fine non valida." };
   return { d, errore: "" };
 }
 
 async function salva(c, id = null) {
-  const { env, io } = c, { d, errore } = leggi(await modulo(c));
+  const { env, io } = c, { d, errore } = leggi(await modulo(c), !id);
   if (errore) return paginaModulo(c, d, id, errore);
-  const s = await impostazioni(env), valori = CAMPI.map((k) => k === "gruppi" ? JSON.stringify(d.gruppi) : d[k]);
+  const s = await impostazioni(env), perCampi = (x) => CAMPI.map((k) => k === "gruppi" ? JSON.stringify(x.gruppi) : x[k]), valori = perCampi(d);
   if (id) {
     const g = await gita(env, id);
     if (!g || !puoModificare(io, g, s)) throw new Errore("Questa gita non la puoi modificare: l’ha inserita un’altra persona o l’inserimento è chiuso.", 403);
@@ -315,9 +366,10 @@ async function salva(c, id = null) {
     return vai(`/proposte/${id}?ok=proposta_salvata`);
   }
   if (!s.aperto && !gestisce(io)) throw new Errore("L’inserimento delle gite è chiuso.", 409);
-  const r = await env.DB.prepare(`INSERT INTO proposte (${[...CAMPI, "cerca_co", "autore", "creata_il"].join(", ")}) VALUES (${[...CAMPI, "", "", ""].map(() => "?").join(", ")}) RETURNING id`)
-    .bind(...valori, d.cerca_co, autore(io), utc()).first();
-  return vai(`/proposte/${r.id}?ok=proposta_inviata`);
+  const voci = d.tipologia === "COR" ? vociCorso(d) : [d];
+  const r = await env.DB.batch(voci.map((x) => env.DB.prepare(`INSERT INTO proposte (${[...CAMPI, "cerca_co", "autore", "creata_il"].join(", ")}) VALUES (${[...CAMPI, "", "", ""].map(() => "?").join(", ")}) RETURNING id`)
+    .bind(...perCampi(x), d.cerca_co, autore(io), utc())));
+  return vai(voci.length > 1 ? "/proposte?ok=corso_inviato" : `/proposte/${r[0].results[0].id}?ok=proposta_inviata`);
 }
 
 async function elimina(c, id) {
@@ -515,6 +567,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F0F2F0;color:#121816;
 .comandi button:hover,.comandi button:focus-visible{opacity:1}
 .mese,.lato{border-radius:12px}.entra,.conto,.pausa,.comandi button,.ultime li{border-radius:8px}.legenda i{border-radius:2px}
 @media (prefers-reduced-motion:reduce){.ultime li.arrivata,.conto.cresciuto{animation:none;background:#ffe38a}}
+`;
+
+// modulo: i campi seguono la tipologia, anche senza JavaScript
+const STILE_MODULO = `
+#proposta:not(:has(option[value=COR]:checked)) .solo-corso,#proposta:has(option[value=COR]:checked) .non-corso,
+#proposta:not(:has(option[value=EVE]:checked)) .solo-evento,#proposta:has(option[value=EVE]:checked) .non-evento,
+.pg-uscite [hidden],.pg-aiuto [hidden]{display:none}
+.pg-aiuto{width:100%;font-size:15px}.pg-aiuto p{margin:0}.pg-aiuto p+p{margin-top:6px}
+.pg-uscite{width:100%}.pg-uscite>*{margin-bottom:12px}
 `;
 
 // calendario: come calendario.css di cas-calendario, con i colori dell'area
