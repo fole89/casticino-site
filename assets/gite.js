@@ -106,11 +106,11 @@
   // Tenere allineato con TIPI_GITA_L in pages.py
   var TIPI = {
     de: { ALP: 'Hochtour', ARR: 'Klettern', COR: 'Ausbildungskurs', CUL: 'Kultur', ESC: 'Wandern', EVE: 'Anlass', FER: 'Klettersteig',
-          MTB: 'Mountainbike', RAC: 'Schneeschuhtour', SA: 'Skitour', SOC: 'Bergrettung' },
+          MTB: 'Mountainbike', RA: 'Schneeschuhtour', BOU: 'Bouldern', CASC: 'Eisklettern', SA: 'Skitour', SOC: 'Bergrettung' },
     fr: { ALP: 'Alpinisme', ARR: 'Escalade', COR: 'Cours de formation', CUL: 'Culture', ESC: 'Randonnée', EVE: 'Événement', FER: 'Via ferrata',
-          MTB: 'VTT', RAC: 'Raquettes', SA: 'Ski de randonnée', SOC: 'Secours en montagne' },
+          MTB: 'VTT', RA: 'Raquettes', BOU: 'Bloc', CASC: 'Cascade de glace', SA: 'Ski de randonnée', SOC: 'Secours en montagne' },
     en: { ALP: 'Mountaineering', ARR: 'Climbing', COR: 'Training course', CUL: 'Culture', ESC: 'Hiking', EVE: 'Event', FER: 'Via ferrata',
-          MTB: 'Mountain biking', RAC: 'Snowshoeing', SA: 'Ski touring', SOC: 'Mountain rescue' }
+          MTB: 'Mountain biking', RA: 'Snowshoeing', BOU: 'Bouldering', CASC: 'Ice climbing', SA: 'Ski touring', SOC: 'Mountain rescue' }
   }[LINGUA] || {};
   function nomeTipo(g) { return TIPI[g.sigla] || g.tipo; }
   var GIORNI = TX.giorni, MESI = TX.mesi, MESI_BREVI = TX.mesiBrevi, IMPEGNO = TX.impegno;
@@ -192,14 +192,16 @@
     if (g.capigita.length) meta += '<span>' + (g.capigita.length > 1 ? TX.capigita : TX.capogita) + ': ' + esc(g.capigita.join(', ')) + '</span>';
     var posti = g.posti ? g.iscritti + '/' + g.posti + TX.iscritti : g.iscritti ? g.iscritti + TX.iscritti : '';
     var modalita = g.modalita && classe !== 'annullata'
-      ? '<span class="gita-nota">' + TX.iscrizione + (LINGUA === 'it' && g.modalita.indexOf('tramite') === 0 ? ' ' : ': ') + esc(g.modalita) + '</span>' : '';
+      ? '<p class="gita-nota">' + (LINGUA !== 'it' ? TX.iscrizione + (LINGUA === 'fr' ? ' : ' : ': ') : /^(l['’])?iscrizion/i.test(g.modalita) ? '' : TX.iscrizione + (g.modalita.indexOf('tramite') === 0 ? ' ' : ': ')) + esc(g.modalita) + '</p>' : '';
+    var icona = 'ic-' + (document.getElementById('ic-' + g.sigla) ? g.sigla : '');
     return '<article class="gita' + (classe === 'annullata' ? ' gita--annullata' : '') + '" id="gita-' + esc(g.id) + '" data-fine="' + esc(g.al || g.dal) + '" data-gruppi="' + esc(g.gruppi.join(' ')) + '" data-tipo="' + esc(g.sigla) + '">' +
       '<p class="gita-data"><span class="gita-giorno num">' + gg + '</span><span class="gita-sotto">' + sotto + '</span></p>' +
+      '<svg class="gita-icona" aria-hidden="true" focusable="false"><use href="#' + esc(icona) + '"/></svg>' +
       '<div class="gita-corpo"><p class="gita-tipo">' + tipo + '</p>' +
       '<h3 class="gita-titolo"><a href="gita.html?id=' + esc(g.id) + '"' + (LINGUA === 'it' ? '' : ' lang="it"') + '>' + esc(g.titolo) + '</a></h3>' +
-      (meta ? '<p class="gita-meta">' + meta + '</p>' : '') + '</div>' +
+      (meta ? '<p class="gita-meta">' + meta + '</p>' : '') + modalita + '</div>' +
       '<div class="gita-stato"><span class="stato' + (classe ? ' stato--' + classe : '') + '">' + st[1] + '</span>' +
-      (posti ? '<span class="gita-posti num">' + posti + '</span>' : '') + modalita +
+      (posti ? '<span class="gita-posti num">' + posti + '</span>' : '') +
       '<a class="link gita-link" href="gita.html?id=' + esc(g.id) + '">' + (classe === 'annullata' || !g.iscrizione ? TX.dettagli : TX.dettagliIscr) +
         '<span class="visually-hidden">: <span' + (LINGUA === 'it' ? '' : ' lang="it"') + '>' + esc(g.titolo) + '</span></span></a></div></article>';
   }

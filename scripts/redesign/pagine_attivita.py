@@ -2,6 +2,7 @@
 e il riquadro «Prima di partire»."""
 from shared import GITE_DROPTOUR
 from comune import *
+from gite_icone import icona_gita, icona_riga, icone_programma
 from pagine_servizi import DOCS, DOCS_DE, DOCS_EN, DOCS_FR
 
 
@@ -33,11 +34,11 @@ GRUPPI_L = {"de": {"Tutti": "Alle", "Attivi": "Aktive", "Giovani": "Jugend", "Se
 # tipi di gita (category di Droptour, sempre in italiano) per codice; un codice nuovo resta in italiano.
 # Tenere allineato con TIPI in assets/gite.js
 TIPI_GITA_L = {"de": {"ALP": "Hochtour", "ARR": "Klettern", "COR": "Ausbildungskurs", "CUL": "Kultur", "ESC": "Wandern", "EVE": "Anlass",
-                      "FER": "Klettersteig", "MTB": "Mountainbike", "RAC": "Schneeschuhtour", "SA": "Skitour", "SOC": "Bergrettung"},
+                      "FER": "Klettersteig", "MTB": "Mountainbike", "RA": "Schneeschuhtour", "BOU": "Bouldern", "CASC": "Eisklettern", "SA": "Skitour", "SOC": "Bergrettung"},
                "fr": {"ALP": "Alpinisme", "ARR": "Escalade", "COR": "Cours de formation", "CUL": "Culture", "ESC": "Randonnée", "EVE": "Événement",
-                      "FER": "Via ferrata", "MTB": "VTT", "RAC": "Raquettes", "SA": "Ski de randonnée", "SOC": "Secours en montagne"},
+                      "FER": "Via ferrata", "MTB": "VTT", "RA": "Raquettes", "BOU": "Bloc", "CASC": "Cascade de glace", "SA": "Ski de randonnée", "SOC": "Secours en montagne"},
                "en": {"ALP": "Mountaineering", "ARR": "Climbing", "COR": "Training course", "CUL": "Culture", "ESC": "Hiking", "EVE": "Event",
-                      "FER": "Via ferrata", "MTB": "Mountain biking", "RAC": "Snowshoeing", "SA": "Ski touring", "SOC": "Mountain rescue"}}
+                      "FER": "Via ferrata", "MTB": "Mountain biking", "RA": "Snowshoeing", "BOU": "Bouldering", "CASC": "Ice climbing", "SA": "Ski touring", "SOC": "Mountain rescue"}}
 
 
 def nome_tipo(g):
@@ -112,21 +113,25 @@ def gita_html(g, oggi):
         meta.append(f'<span>{tr("Capigita" if piu else "Capogita", "Leitung", "Leaders" if piu else "Leader", "Chefs de course" if piu else "Chef de course")}: {esc(", ".join(g["capigita"]))}</span>')
     iscritti = tr("iscritti", "Angemeldete", "registered", "inscrits")
     posti = (f'{g["iscritti"]}/{g["posti"]} {iscritti}' if g["posti"] else f'{g["iscritti"]} {iscritti}' if g["iscritti"] else "")
-    modalita = (f'<span class="gita-nota">{tr("Iscrizione" + ("" if g["modalita"].startswith("tramite") else ":"), "Anmeldung:", "Registration:", "Inscription :")} {esc(g["modalita"])}</span>'
+    # in italiano niente «Iscrizione:» davanti a un testo che comincia già così
+    etichetta = tr("" if re.match(r"(l['’])?iscrizion", g["modalita"], re.I) else "Iscrizione " if g["modalita"].startswith("tramite") else "Iscrizione: ",
+                   "Anmeldung: ", "Registration: ", "Inscription : ")
+    modalita = (f'<p class="gita-nota">{etichetta}{esc(g["modalita"])}</p>'
                 if g["modalita"] and classe != "annullata" else "")
     dettagli = (tr("Dettagli", "Details", "Details", "Détails") if classe == "annullata" or not g["iscrizione"]
                 else tr("Dettagli e iscrizione", "Details und Anmeldung", "Details and registration", "Détails et inscription"))
     link = L("gita.html") + f"?id={g['id']}"
     return f"""<article class="gita{' gita--annullata' if classe == 'annullata' else ''}" id="gita-{g['id']}" data-fine="{g['al'] or g['dal']}" data-gruppi="{esc(' '.join(g['gruppi']))}" data-tipo="{esc(g['sigla'])}">
 <p class="gita-data"><span class="gita-giorno num">{giorno}</span><span class="gita-sotto">{sotto}</span></p>
+{icona_riga(g["sigla"])}
 <div class="gita-corpo">
 <p class="gita-tipo">{tipo}</p>
 <h3 class="gita-titolo"><a href="{link}"{'' if LINGUA["lang"] == "it" else ' lang="it"'}>{esc(g['titolo'])}</a></h3>
-{f'<p class="gita-meta">{"".join(meta)}</p>' if meta else ""}
+{f'<p class="gita-meta">{"".join(meta)}</p>' if meta else ""}{modalita}
 </div>
 <div class="gita-stato">
 <span class="stato{' stato--' + classe if classe else ''}">{stato}</span>
-{f'<span class="gita-posti num">{posti}</span>' if posti else ""}{modalita}
+{f'<span class="gita-posti num">{posti}</span>' if posti else ""}
 <a class="link gita-link" href="{link}">{dettagli}<span class="visually-hidden">: <span{'' if LINGUA["lang"] == "it" else ' lang="it"'}>{esc(g['titolo'])}</span></span></a>
 </div>
 </article>"""
@@ -171,6 +176,7 @@ def prossime_gite(n=10):
         schede.append(f"""<a class="prossima" href="gita.html?id={g['id']}" data-fine="{g['al'] or g['dal']}">
 <p class="prossima-tipo">{esc(tipo or gruppi)}</p>
 <p class="prossima-data"><span class="prossima-giorno num">{d.day}</span><span>{quando}</span></p>
+{icona_gita(g["sigla"])}
 <h3 class="prossima-titolo"{in_it()}>{esc(g['titolo'])}</h3>
 {f'<p class="prossima-gruppi">{esc(gruppi)}</p>' if tipo and tipo != gruppi else ''}
 <span class="stato{' stato--' + classe if classe else ''}">{stato}</span>
@@ -204,6 +210,7 @@ def gite():
 </div>
 </div>
 <p class="small filtro-stato" id="gite-stato" aria-live="polite"></p>
+{icone_programma()}
 <div class="gite" id="gite" data-api="{GITE_API}" data-copia="{su}{asset('data/gite.json')}">
 {gite_lista(lista, oggi) if lista else '<p>' + tr("Il programma non è disponibile in questo momento: lo trovi su", "Das Programm ist im Moment nicht verfügbar: Sie finden es auf", "The programme is not available at the moment: you can find it on", "Le programme n’est pas disponible pour le moment : vous le trouverez sur") + ' <a href="' + GITE_DROPTOUR + '">Droptour</a>.</p>'}
 </div>

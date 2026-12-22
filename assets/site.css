@@ -690,7 +690,7 @@ body:has(.salti.is-fisso) .site-nav.scrolled{box-shadow:none}
 .gite-mese[hidden],.gita[hidden]{display:none}
 .gite-mese>h2{padding-bottom:12px;border-bottom:1.5px solid var(--ink)}
 .gite-righe{display:grid}
-.gita{display:grid;grid-template-columns:100px minmax(0,1fr) minmax(200px,auto);gap:12px 28px;align-items:start;padding:20px 0;border-bottom:1px solid var(--line);scroll-margin-top:calc(var(--nav-h) + 24px)}
+.gita{display:grid;grid-template-columns:100px 48px minmax(0,1fr) minmax(200px,auto);gap:12px 28px;align-items:start;padding:20px 0;border-bottom:1px solid var(--line);scroll-margin-top:calc(var(--nav-h) + 24px)}
 .gita-data{display:grid;gap:2px}
 .gita-giorno{white-space:nowrap;font-size:clamp(24px,2.2vw,30px);font-weight:650;letter-spacing:-.04em;line-height:1}
 .gita-sotto{font-size:14px;color:var(--muted)}
@@ -707,8 +707,9 @@ body:has(.salti.is-fisso) .site-nav.scrolled{box-shadow:none}
 .stato--aperte::before{background:var(--ok)}
 .stato--completa,.stato--annullata{color:var(--accent)}
 .stato--completa::before,.stato--annullata::before{background:var(--accent)}
-.gita-posti,.gita-nota{font-size:14px;color:var(--muted)}
-.gita-nota{overflow-wrap:anywhere}   /* note da Droptour con indirizzi lunghi: vanno a capo anche a 320px */
+.gita-posti{font-size:14px;color:var(--muted)}
+/* modalità d’iscrizione da Droptour, a volte lunghe: sotto la gita a tutta larghezza, con gli indirizzi che vanno a capo */
+.gita-nota{max-width:72ch;font-size:14.5px;line-height:1.5;color:var(--ink-2);overflow-wrap:anywhere}
 .gita-link{min-height:36px}
 .gita--annullata .gita-titolo a{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--muted)}
 .display--gita{font-size:clamp(36px,4.4vw,64px);line-height:1;letter-spacing:-.04em}
@@ -716,8 +717,16 @@ body:has(.salti.is-fisso) .site-nav.scrolled{box-shadow:none}
 .prossime{margin-bottom:clamp(32px,4vw,56px)}
 .prossime .section-row{margin-bottom:20px;align-items:center}
 .scorri--gite{--scorri-w:clamp(260px,26vw,330px);--scorri-gap:16px}
-.prossima{display:grid;gap:6px;align-content:start;padding:0 24px 20px;background:var(--surface);color:var(--ink);text-decoration:none;transition:background-color .2s var(--ease)}
+.prossima{position:relative;display:grid;gap:6px;align-content:start;padding:0 24px 20px;background:var(--surface);color:var(--ink);text-decoration:none;transition:background-color .2s var(--ease)}
 .prossima-tipo{margin:0 -24px 12px;padding:9px 24px;background:var(--accent);color:var(--accent-ink);font-size:14px;font-weight:600}
+/* icona del tipo di gita (gite_icone.py): nel programma accanto alla data, nelle caselle della home in alto a destra;
+   sul telefono sempre sotto la data */
+.gita-icona{width:48px;height:48px;overflow:visible;fill:none;stroke:var(--ink);stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+.gita-icona .r,symbol .r{stroke:var(--accent)}
+.gite-icone{position:absolute}
+.gita--annullata .gita-icona{opacity:.45}
+.prossima .gita-icona{position:absolute;top:54px;right:20px;width:52px;height:52px}
+.prossima .prossima-data{padding-right:64px}
 .prossima-gruppi{font-size:14px;color:var(--muted)}
 .prossima:hover{background:var(--surface-2)}
 .prossima:hover .prossima-titolo{color:var(--accent)}
@@ -771,6 +780,10 @@ body:has(.salti.is-fisso) .site-nav.scrolled{box-shadow:none}
   .gita-giorno{font-size:22px}
   .gite-filtri .filtro{display:none}
   .filtri-tendina{display:grid}
+  .gita-data{grid-column:1;grid-row:1}
+  .gita .gita-icona{grid-column:1;grid-row:2;width:44px;height:44px}
+  .gita-corpo{grid-column:2;grid-row:1/span 2}
+  .gita{grid-template-rows:auto 1fr}
   .gita-stato{grid-column:2;justify-items:start;text-align:left}
 }
 
@@ -938,11 +951,15 @@ body:has(.salti.is-fisso) .site-nav.scrolled{box-shadow:none}
   .scorri-traccia>:nth-child(n+4){display:none}
   .prossima{grid-template-columns:76px minmax(0,1fr);gap:4px 12px;padding:0 16px 14px}
   .prossima-tipo{grid-column:1/-1;margin:0 -16px 8px;padding:6px 16px}
-  .prossima>:not(.prossima-tipo,.prossima-data){grid-column:2}
-  .prossima-data{grid-column:1;grid-row:2/span 3;flex-direction:column;gap:4px;font-size:13px;line-height:1.3}
+  .prossima>:not(.prossima-tipo,.prossima-data,.gita-icona){grid-column:2}
+  .prossima .gita-icona{top:auto;right:auto;bottom:14px;left:16px;width:40px;height:40px}
+  .prossima .prossima-data{padding:0 0 48px;grid-column:1;grid-row:2/span 3;flex-direction:column;gap:4px;font-size:13px;line-height:1.3}
   .scorri--news .scorri-traccia{gap:20px}
   .scorri .news-card{grid-template-columns:88px minmax(0,1fr);gap:16px}
   .scorri .news-card figure{aspect-ratio:1;align-self:start}
+  .scorri .news-noimg{padding:10px}
+  .scorri .news-noimg strong{font-size:32px}
+  .scorri .news-noimg span{font-size:12px;line-height:1.25}
   .scorri .news-card-body{gap:4px}
   .scorri .news-card h3{font-size:18px}
   .scorri .news-card p:not(.news-meta){-webkit-line-clamp:2}
