@@ -107,7 +107,7 @@ export async function salvaDemo(env, { percorso, sha, testo }, Cambiato) {
 
 // ------------------------------------------------------------------ dati di partenza
 
-const TABELLE = ["sessioni", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "offerte_sostituti", "sostituti", "idee", "proposte", "programma", "storico_gite",
+const TABELLE = ["sessioni", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "no_sostituti", "offerte_sostituti", "sostituti", "idee", "proposte", "programma", "storico_gite",
   "tasse", "versamenti", "spese", "rimborsi", "corsi", "comande", "annunci", "letture", "documenti", "impostazioni", "posta", "demo_file", "monitori"];
 
 const riga = (env, tabella, o) => env.DB.prepare(`INSERT INTO ${tabella} (${Object.keys(o).join(", ")}) VALUES (${Object.keys(o).map(() => "?").join(", ")})`)

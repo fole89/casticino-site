@@ -30,7 +30,8 @@ export async function sostitutiDaFare(env, io) {
   const [{ results }, altri] = await env.DB.batch([env.DB.prepare(`SELECT ${CAMPI.replace(" FROM", ", (SELECT COUNT(*) FROM offerte_sostituti o WHERE o.richiesta = s.id) AS offerte FROM")}
     WHERE s.persona = ? AND s.stato IN ('aperta', 'trovata') AND s.dal >= ? AND coalesce(p.annullata, 0) = 0`).bind(io.id, oggi()),
   env.DB.prepare(`SELECT ${CAMPI} WHERE s.stato = 'aperta' AND s.dal >= ?1 AND s.persona <> ?2 AND coalesce(p.annullata, 0) = 0
-    AND NOT EXISTS (SELECT 1 FROM offerte_sostituti o WHERE o.richiesta = s.id AND o.persona = ?2) ORDER BY s.dal, s.id`).bind(oggi(), io.id)]);
+    AND NOT EXISTS (SELECT 1 FROM offerte_sostituti o WHERE o.richiesta = s.id AND o.persona = ?2)
+    AND NOT EXISTS (SELECT 1 FROM no_sostituti n WHERE n.richiesta = s.id AND n.persona = ?2) ORDER BY s.dal, s.id`).bind(oggi(), io.id)]);
   const altre = altri.results.map(leggi).filter((x) => !guidata(io, x.guide)), x = altre[0];
   const mie = results.map(leggi);
   return { scegliere: mie.filter((x) => x.stato === "aperta" && x.offerte).length, droptour: mie.filter((x) => x.stato === "trovata" && !sistemata(x)).length,
@@ -60,13 +61,14 @@ async function paginaCerca(c) {
 // per «Le mie gite»: le sezioni con le ricerche, solo se ce ne sono, e i numeri delle gite per cui la persona sta già cercando
 export async function sezioniSostituti({ env, io }) {
   const tutte = await visibili(env), off = tutte.length ? await offerte(env, tutte) : new Map();
+  const no = new Set(tutte.length ? (await env.DB.prepare("SELECT richiesta FROM no_sostituti WHERE persona = ?").bind(io.id).all()).results.map((x) => x.richiesta) : []);
   const mie = tutte.filter((x) => x.persona === io.id), altre = tutte.filter((x) => x.persona !== io.id && x.stato === "aperta" && !guidata(io, x.guide));
   const scelto = tutte.filter((x) => x.stato === "trovata" && x.scelta === io.id);
   return { cercate: mie.filter((x) => x.stato === "aperta").map((x) => x.gita), sezioni: html`
     ${mie.length ? html`<section><h2>Le tue ricerche</h2>${mie.map((x) => mia(x, off.get(x.id) || []))}</section>` : ""}
     ${scelto.length ? html`<section><h2>Contano su di te</h2>${scelto.map((x) => html`<article class="comanda">${testata(x)}
       <p>${x.tipo === "co" ? `Guidi con ${x.nome}.` : `Sostituisci ${x.nome}.`} Per accordarvi: <a href="mailto:${x.email}">${x.email}</a></p></article>`)}</section>` : ""}
-    ${altre.length ? html`<section><h2>Chi cerca un sostituto</h2>${altre.map((x) => altra(x, (off.get(x.id) || []).find((o) => o.persona === io.id)))}</section>` : ""}` };
+    ${altre.length ? html`<section><h2>Chi cerca un sostituto</h2>${altre.map((x) => altra(x, (off.get(x.id) || []).find((o) => o.persona === io.id), no.has(x.id)))}</section>` : ""}` };
 }
 
 const testata = (x, stato = "") => html`<h3>${x.titolo}</h3>
@@ -106,7 +108,8 @@ function mia(x, off) {
       </article>`;
 }
 
-const altra = (x, o) => html`<article class="comanda" id="n${x.id}">${testata(x)}
+// no: ha già risposto «Non posso»; può sempre ripensarci e offrirsi
+const altra = (x, o, no) => html`<article class="comanda" id="n${x.id}">${testata(x)}
         <p><strong>${x.nome}</strong> cerca ${TIPI[x.tipo][0]}.</p>${x.testo ? html`<p class="testo">${x.testo}</p>` : ""}
         ${o ? html`<p><span class="stato">Offerta mandata</span> ${x.nome} ti scrive appena sceglie.</p>
         <details class="elimina"><summary>Ritira l’offerta…</summary>
@@ -119,7 +122,9 @@ const altra = (x, o) => html`<article class="comanda" id="n${x.id}">${testata(x)
             <p class="muted">Il tuo nome, la tua e-mail e il telefono li vede solo ${x.nome}.</p>
             <button name="azione" value="offri" class="primario">Mi offro</button>
           </form>
-        </details>`}
+        </details>
+        ${no ? html`<p class="muted">Hai risposto che non puoi: non è più in «Da fare». Se cambi idea, puoi ancora offrirti.</p>`
+          : html`<form method="post" action="/gite/sostituto/${x.id}"><button name="azione" value="no">Non posso</button></form>`}`}
       </article>`;
 
 // ------------------------------------------------------------------ azioni
@@ -161,6 +166,11 @@ async function cambia(c, id) {
     if (r.meta.changes) scrivi(x.email, x.nome, `${io.nome} si offre: ${x.titolo}`,
       `${io.nome} si offre per ${gita}.\n${nota ? `\n${nota}\n` : ""}\nE-mail: ${io.email}${telefono ? `\nTelefono: ${telefono}` : ""}\n\nPer scegliere: ${url.origin}/gite`, io.email);
     return vai("/gite?ok=offerta_fatta");
+  }
+  if (azione === "no" && !mio) {
+    // lo sa solo l'area, per toglierla da «Da fare»: a chi cerca non si dice
+    await env.DB.prepare("INSERT INTO no_sostituti (richiesta, persona) VALUES (?, ?) ON CONFLICT DO NOTHING").bind(id, io.id).run();
+    return vai("/gite?ok=ricerca_no");
   }
   if (azione === "togli" && !mio) {
     // solo finché è aperta: chi è già stato scelto si accorda di persona

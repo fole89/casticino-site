@@ -372,3 +372,9 @@ CREATE TABLE IF NOT EXISTS offerte_sostituti (
   creata TEXT NOT NULL,
   UNIQUE (richiesta, persona)
 );
+-- chi ha risposto «Non posso»: la ricerca non sta più nel suo «Da fare»
+CREATE TABLE IF NOT EXISTS no_sostituti (
+  richiesta INTEGER NOT NULL REFERENCES sostituti (id) ON DELETE CASCADE,
+  persona INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,
+  PRIMARY KEY (richiesta, persona)
+);
