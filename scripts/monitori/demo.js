@@ -135,7 +135,7 @@ export async function azzera(env) {
     [900103, "Cascate di ghiaccio in Val Bedretto", -95, -95, "CASC", ["Attivi"], [10]], [900104, "Poncione di Braga", -60, -60, "ESC", ["Attivi", "Senior"], [1, 11]],
     [900105, "Corso valanghe base", -45, -44, "COR", ["Tutti"], [9, 12]], [900106, "Pizzo Tambò", -30, -30, "SA", ["Attivi"], [1]],
     [900107, "Ferrata del Monte San Salvatore", -20, -20, "FER", ["Giovani"], [12]], [900108, "Piz Medel", -8, -8, "SA", ["Attivi"], [1, 10]],
-    [900113, "Cima di Gana Bianca", 0, 0, "SA", ["Attivi"], [1]], [900114, "Racchette al Passo del Sole", 1, 1, "RA", ["Attivi"], [10]], [900109, "Pizzo Rotondo", 12, 13, "SA", ["Attivi"], [1]], [900110, "Racchette al Lucomagno", 20, 20, "RA", ["Senior"], [11]],
+    [900113, "Cima di Gana Bianca", 0, 0, "SA", ["Attivi"], [1]], [900114, "Racchette al Passo del Sole", 1, 1, "RA", ["Attivi"], [10]], [900109, "Pizzo Rotondo", 12, 13, "SA", ["Attivi"], [1, 9]], [900110, "Racchette al Lucomagno", 20, 20, "RA", ["Senior"], [11]],
     [900111, "Haute Route Ticino", 45, 48, "SA", ["Attivi"], [1, 9]], [900112, "Arrampicata a Ponte Brolla", 70, 70, "ARR", ["Giovani"], [12]],
   ];
   for (const [id, titolo, dal, al, sigla, gruppi, capi] of GITE) righe.push(riga(env, "programma", {
@@ -235,14 +235,56 @@ export async function azzera(env) {
     righe.push(riga(env, "impostazioni", { nome, valore, chi: P[7].nome, aggiornata: adesso }));
   }
 
-  // la preparazione cominciata di una gita di Laura
-  const cominciata = { percorso: "Da All’Acqua per la Val Rotondo, salita nel canalone est, discesa per lo stesso percorso.", partenza: "06:00",
-    tappe: [["All’Acqua", "1614", "", "", "", ""], ["Alpe di Rotondo", "2100", "3", "", "10", ""], ["Deposito sci", "2900", "3.5", "", "20", "canalone est, ramponi"], ["Pizzo Rotondo", "3192", "0.4", "90", "30", "PD, tratto esposto"], ["All’Acqua", "1614", "7", "120", "", "discesa con gli sci"]],
-    alternative: "Pizzo Gallina, se il canalone non è in condizioni.", materiale: ["ARTVA, pala e sonda per tutti", "Ramponi e piccozza", "Farmacia"] };
-  const nota = { id: 1, k: "neve", testo: "Bollettino: grado 2, attenzione agli accumuli sopra i 2400 m, versanti nord ed est.", quando: ts(-1), chi: P[1].nome };
-  righe.push(riga(env, "preparazioni", { gita: 900109, dal: g(12), versione: 2, dati: { ...cominciata, note: [nota], ultima_nota: 1 }, pronta: 0, chi: P[1].nome, creata: ts(-3), aggiornata: ts(-1) }),
-    riga(env, "preparazioni_storia", { gita: 900109, versione: 1, quando: ts(-3), chi: P[1].nome, campi: cominciata }),
-    riga(env, "preparazioni_storia", { gita: 900109, versione: 2, quando: ts(-1), chi: P[1].nome, campi: { nota_aggiunta: [nota] } }));
+  // le preparazioni: quella di Pizzo Rotondo è completa, fatta da Laura e Luca in più giorni (contenuto inventato); quella della Haute Route è appena cominciata
+  const preparazione = (gita, dal, pronta, passi) => {
+    const dati = { note: [], ultima_nota: 0 }, storia = passi.map(([giorni, persona, campi, note = []], i) => {
+      const quando = ts(giorni), chi = P[persona].nome, nuove = note.map(([k, testo]) => ({ id: ++dati.ultima_nota, k, testo, quando, chi }));
+      Object.assign(dati, campi); dati.note.push(...nuove);
+      return { gita, versione: i + 1, quando, chi, campi: { ...campi, ...(nuove.length && { nota_aggiunta: nuove }) } };
+    }), ultimo = storia.at(-1);
+    righe.push(riga(env, "preparazioni", { gita, dal: g(dal), versione: storia.length, dati, pronta, chi: ultimo.chi, creata: storia[0].quando, aggiornata: ultimo.quando }),
+      ...storia.map((x) => riga(env, "preparazioni_storia", x)));
+  };
+  preparazione(900109, 12, 1, [
+    [-9, 1, {
+      percorso: "Esempio inventato per l’area di prova: non usarlo per una gita vera.\nDa All’Acqua per il bosco fino all’Alpe di Rotondo, poi nella conca verso nord. Canalone est (35–38° negli ultimi 150 m) fino al deposito sci, cresta a piedi fino in cima. Discesa per lo stesso percorso.",
+      passaggi: "1. Uscita dal bosco a 1950 m: traversata sotto un pendio ripido, uno alla volta.\n2. Canalone est da 2750 m: distanze di 30 m, punto di raccolta sulla spalla a destra.\n3. Cresta finale: esposta, ramponi e piccozza, corda corta dove serve.",
+      misure: "Sci: BS+. Cresta: PD, II. Circa 1580 m di dislivello: gruppo allenato, abituato ai ramponi.",
+      carta: "Carta nazionale 1:25 000 e carta delle gite sciistiche 1:50 000, guida sci alpinismo del CAS. Ricognizione fatta da Luca fino all’Alpe di Rotondo una settimana fa.",
+      partenza: "05:30", fattore: "5",
+      tappe: [["All’Acqua, posteggio", "1614", "", "", "", "Controllo ARTVA prima di partire"], ["Alpe di Rotondo", "2100", "3", "", "10", "Prima decisione: visibilità, neve ventata"], ["Conca a 2500 m", "2500", "2", "", "15", "Seconda decisione: canalone sì o no"],
+        ["Deposito sci", "2900", "1.5", "", "15", "Canalone est, 35–38°"], ["Pizzo Rotondo", "3192", "0.4", "80", "30", "PD, cresta esposta"], ["Deposito sci", "2900", "0.4", "50", "10", "Discesa a piedi"], ["All’Acqua, posteggio", "1614", "6.5", "80", "", "Discesa con gli sci"]] }],
+    [-7, 9, {
+      zone: "Pendio sopra la traversata a 1950 m: est, 32°.\nCanalone est: 35–38°, da 2750 a 2900 m, carico di neve dopo vento da ovest.\nConca sopra l’alpe: pendii sovrastanti a nord-est oltre i 35°, restare sul lato sinistro.",
+      fauna: "Zona di tranquillità nel bosco sopra All’Acqua: si resta sulla traccia segnata fino a 1900 m, in salita e in discesa.",
+      alternative: "Piano B: fermarsi alla conca a 2500 m e tornare per la stessa via.\nPiano C: altra meta con pendii sotto i 30°, se il bollettino dà grado 3 sopra i 2200 m.",
+      rinuncia: "Grado 3 o più sulle esposizioni est sopra i 2400 m. Visibilità insufficiente alla conca. Deposito sci non raggiunto entro le 10:30. Vento forte in cresta: ci si ferma al deposito.",
+      fuga: "Fino alla conca si può sempre rientrare per la traccia di salita. Riparo all’Alpe di Rotondo, chiusa ma con tettoia. Dal deposito sci in su nessuna via di fuga." },
+    [["meteo", "Tendenza: alta pressione stabile, poi possibile passaggio di un fronte. Fonte: MeteoSvizzera."], ["neve", "Grado 3 marcato · NO–E sopra 2200 m · neve ventata\nAccumuli recenti dopo il vento da ovest degli ultimi giorni. Così il canalone non si fa."]]],
+    [-4, 1, {
+      gruppo: "Sei partecipanti e due capigita. Tutti con esperienza di sci alpinismo fino a BS; due sono alla prima cresta con i ramponi. Il ritmo lo dà il più lento.",
+      cordate: "Laura davanti, Luca chiude.\nIn cresta: Laura con Andrea e Sara, Luca con Marta e Nicola; Paolo e Irene restano al deposito sci se non se la sentono.",
+      materiale: ["ARTVA, pala e sonda per tutti", "Coltelli da neve", "Ramponi e piccozza", "Corda", "Farmacia", "Sacco bivacco o telo termico", "Carta topografica 1:25 000 su carta", "Bussola, altimetro o GPS", "Telefono carico e batteria di riserva", "Lampada frontale", "Kit di riparazione"],
+      altro_materiale: "Laura: corda da 40 m, farmacia, radio.\nLuca: corda da 30 m, telo termico, kit di riparazione con pelli di riserva.\nARTVA, ramponi e caschi dal noleggio della sezione: li ritira Laura.",
+      logistica: "Il primo giorno ritrovo alle 15:00 ad Airolo stazione, poi in auto (due auto) fino ad All’Acqua. Pernottamento e cena prenotati per otto, colazione alle 04:45.\nIl secondo giorno rientro ad Airolo verso le 15:00.",
+      soccorso: "Campo buono fino a 1900 m e di nuovo dalla conca in su; nel vallone no: usare la radio o provare con un SMS.\nPosto adatto all’elicottero: ripiano della conca a 2500 m, senza cavi. Cavi della teleferica vicino all’alpe.",
+      tre_casa_condizioni: "Bollettino e meteo ogni giorno dalla settimana prima. Partenza presto: il canalone prende il sole già alle 09:00.",
+      tre_casa_terreno: "Tre passaggi chiave (traversata, canalone, cresta). Due punti di decisione: alpe e conca.",
+      tre_casa_gruppo: "Otto persone, livello omogeneo sugli sci, meno in cresta. Conduzione divisa tra Laura e Luca, che conosce la zona." },
+    [["neve", "Grado 2 moderato · NO–E sopra 2400 m · neve ventata\nGli accumuli si stanno assestando. Il gerente della capanna conferma la traccia fino alla conca, fatta ieri."]]],
+    [-2, 9, {
+      tre_posto_condizioni: "Visibilità, vento in cresta, neve fresca o ventata lungo la salita, segnali d’allarme (rumori, fessure), temperatura all’alba.",
+      tre_posto_terreno: "La traccia segue il percorso previsto? Pendenza misurata alla conca. Accumuli all’entrata del canalone.",
+      tre_posto_gruppo: "Controllo ARTVA alla partenza. Tempi rispettati all’alpe? Stanchezza e freddo, altri gruppi nel canalone.",
+      tre_pendio_condizioni: "Canalone: accumuli freschi, sole, temperatura. Se la neve suona vuota si torna indietro.",
+      tre_pendio_terreno: "Non si può aggirare. Uno alla volta, raccolta sulla spalla a destra, mai sotto l’uscita. In cresta: conseguenze di una caduta gravi, corda corta.",
+      tre_pendio_gruppo: "Chi è stanco o insicuro si ferma al deposito con un’altra persona. Decide Laura, dopo aver sentito Luca.",
+      luce_casa: "verde", luce_posto: "giallo", luce_pendio: "giallo" },
+    [["meteo", "Soleggiato, zero termico a 1800 m, vento da nord-ovest debole, in cresta 25 km/h. Nuvole dal pomeriggio del secondo giorno, nessuna precipitazione prima di sera. Fonte: MeteoSvizzera."]]],
+    [-1, 1, { controllo: ["0", "1", "2", "3", "4", "5"], decisione: "Si parte come previsto", motivo: "Pericolo sceso a moderato, meteo stabile, gruppo preparato. Il canalone si decide sul posto, alla conca. Se il bollettino della sera prima cambia, vale il piano C.", pronta: "1" },
+    [["neve", "Grado 2 moderato · N–E sopra 2400 m · neve ventata\nNessuna nevicata negli ultimi cinque giorni, accumuli vecchi ben visibili. Traccia presente fino al deposito sci."]]],
+  ]);
+  preparazione(900111, 45, 0, [[-1, 1, { percorso: "Quattro giorni da capanna a capanna, da definire con Luca secondo l’innevamento.", alternative: "Due gite in giornata dalla stessa capanna, se la traversata non è in condizioni." }]]);
 
   // «Cerca sostituto»: Fabio e Martina cercano; per la gita di Laura si parte da zero, per la dimostrazione
   const ricerca = (id, gita, persona, tipo, testo, quando) => { const x = GITE.find((y) => y[0] === gita); return riga(env, "sostituti", { id, gita, titolo: x[1], dal: g(x[2]), al: x[2] === x[3] ? "" : g(x[3]),

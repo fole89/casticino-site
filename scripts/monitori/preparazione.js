@@ -266,7 +266,7 @@ async function salva(c, x) {
 
 // ------------------------------------------------------------------ anteprima e stampa
 
-const NOMI = { stagione: "stagione", partenza: "tabella di marcia", fattore: "tabella di marcia", tappe: "tabella di marcia", risk: "riskbox", controllo: "controllo", materiale: "materiale", decisione: "decisione", pronta: "stato", nota_aggiunta: "nota su meteo o condizioni", nota_tolta: "nota tolta" };
+const NOMI = { stagione: "stagione", partenza: "tabella di marcia", fattore: "tabella di marcia", tappe: "tabella di marcia", risk: "riskbox", controllo: "controllo e decisione", materiale: "materiale", decisione: "controllo e decisione", pronta: "stato", nota_aggiunta: "nota su meteo o condizioni", nota_tolta: "nota tolta" };
 const sezioneDi = (k) => NOMI[k] || (/^(tre|luce)_/.test(k) ? "3x3" : (SEZIONI.find(([, , , campi]) => campi.some(([n]) => n === k)) || ["", k])[1].toLowerCase());
 
 async function paginaAnteprima(c, x, p, altrui = false) {
@@ -284,9 +284,9 @@ async function paginaAnteprima(c, x, p, altrui = false) {
     riskbox: () => risk ? html`<p><strong>${risk.esito}.</strong></p><ul class="pr-storia">${RISK.map((t, i) => html`<li>${t}: ${d.risk[i] ? RISK_SCALA[d.risk[i] - 1] : "senza risposta sicura"}</li>`)}</ul>` : "",
     condizioni: () => note.length ? NOTE.map(([k, nome]) => { const n = note.filter((q) => q.k === k); return n.length ? html`<h3>${nome}</h3>${n.map((q) => html`<div class="pr-nota"><p class="muted">${ora(q.quando)} · ${q.chi}</p><p class="testo">${q.testo}</p></div>`)}` : ""; }) : "",
     "3x3": () => haTre ? html`<table class="pr-tabella"><thead><tr><td></td>${FATTORI.map(([, t]) => html`<th scope="col">${t}</th>`)}</tr></thead><tbody>${FILTRI.map(([f, nome]) => html`<tr><th scope="row">${nome}${d[`luce_${f}`] ? html`<br><span class="pr-${d[`luce_${f}`]}">${LUCI[d[`luce_${f}`]]}</span>` : ""}</th>${FATTORI.map(([k, t]) => html`<td class="testo" data-nome="${t}">${d[tre(f, k)] || "—"}</td>`)}</tr>`)}</tbody></table>` : "",
-    materiale: () => d.materiale && d.materiale.length ? html`<ul>${d.materiale.filter((m) => inv || m !== VALANGHE).map((m) => html`<li>${m}</li>`)}</ul>` : "",
+    materiale: () => d.materiale && d.materiale.length ? html`<ul class="pr-materiale">${d.materiale.filter((m) => inv || m !== VALANGHE).map((m) => html`<li>${m}</li>`)}</ul>` : "",
     emergenza: () => html`<p><strong>Rega 1414 · Ambulanza 144 · Polizia 117 · Europeo 112</strong></p>${tel.maggiore.length ? html`<p>Evento maggiore, in quest’ordine: ${persone(tel.maggiore)}</p>` : ""}${tel.lieve.length ? html`<p>Evento lieve, a fine gita: ${persone(tel.lieve)}</p>` : ""}`,
-    decisione: () => html`<ul class="pr-controllo">${CONTROLLO.map((t, i) => html`<li>${(d.controllo || []).includes(String(i)) ? "☑" : "☐"} ${t}</li>`)}</ul>${d.decisione ? html`<p><strong>${d.decisione}</strong></p>` : ""}`,
+    decisione: () => html`<ul class="pr-controllo">${CONTROLLO.map((t, i) => html`<li>${(d.controllo || []).includes(String(i)) ? "☑" : "☐"} ${t}</li>`)}</ul>${d.decisione ? html`<h3>Decisione</h3><p><strong>${d.decisione}</strong></p>` : ""}`,
   };
   const vuota = ([k, , , campi]) => !(campi.some(([n, , , , q]) => d[n] && qui(q)) || k === "marcia" && tappe.length || k === "riskbox" && risk || k === "decisione" && d.controllo || k === "condizioni" && note.length || k === "3x3" && haTre || k === "materiale" && d.materiale?.length || k === "decisione" && d.decisione);
   const parti = SEZIONI.filter((z) => qui(z[4])), mancano = parti.filter(vuota).map(([, nome]) => nome);
@@ -318,7 +318,8 @@ const STILE = () => `${STILE_CONTATTI}${STILE_FOGLIO}
 .pr-scala{display:flex;align-items:center}.pr-scala>span{display:flex;flex:1;justify-content:space-between;gap:4px;padding:4px 6px;border-radius:var(--r-s);background:linear-gradient(90deg,#7DBB8D,#F6E3C2 50%,#EE8A7F)}.pr-scala input{width:28px;min-height:28px;height:28px;margin:0;accent-color:var(--ink)}.pr-vuoto{display:flex;align-items:center;gap:4px;width:auto;margin-left:14px;font-size:14px;white-space:nowrap}.pr-scala .pr-vuoto input{width:18px;min-height:18px;height:18px}
 .pr-problemi .spunta{display:inline-flex;width:auto;margin:0 18px 8px 0}.pr-luce{margin-top:10px;max-width:340px}.pr-controllo{list-style:none;padding:0}
 .pr-verde,.pr-giallo,.pr-rosso{display:inline-block;margin-top:4px;padding-left:8px;border-left:5px solid #2F7A4A;font-weight:550}.pr-giallo{border-color:#E0A800}.pr-rosso{border-color:var(--accent)}
-.pr-marcia{table-layout:auto!important}
+.pr-marcia{table-layout:auto!important}.pr-marcia td:not(:nth-child(2),:nth-child(8)){white-space:nowrap}.pr-schermo{margin-bottom:40px}.pr-materiale{columns:2 220px;column-gap:32px}.pr-materiale li{break-inside:avoid}
+@media print{.pr-schermo{margin:0}.pr-tabella:not(.pr-marcia){break-inside:avoid}}
 #preparazione{max-width:none;gap:clamp(28px,4vw,52px)}
 #preparazione>section{width:100%;margin:0}
 .pr-campi{display:grid;gap:18px;min-width:0}.pr-campi>p,.pr-campi h3{margin:0}
