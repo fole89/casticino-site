@@ -24,7 +24,7 @@ import { WorkerEntrypoint } from "cloudflare:workers";
 import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./tasse.js";
 import { mandaSolleciti, CONSERVA_SOLLECITI } from "./solleciti.js";
 import { CONSERVA_PROGRAMMA, paginaMieGite, paginaGitaProgramma } from "./programma.js";
-import { preparazione, gestioneSicurezza, CONSERVA_PREPARAZIONI } from "./preparazione.js";
+import { preparazione, gestioneSicurezza, CONSERVA_PREPARAZIONI, CONSERVA_PARTECIPANTI } from "./preparazione.js";
 import { sostituti, sostitutiDaFare } from "./sostituti.js";
 import { instradaCapanna } from "./capanna.js";
 import { RUOLI, RUOLI_STATISTICHE, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, mailSospese, biscotto, leggiBiscotto, ricordaPagina, paginaChiesta, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
@@ -135,6 +135,8 @@ export default {
     await env.DB.prepare("DELETE FROM preparazioni WHERE dal < date('now', ?)").bind(`-${CONSERVA_PREPARAZIONI} months`).run();
     await env.DB.prepare("DELETE FROM preparazioni_storia WHERE gita NOT IN (SELECT gita FROM preparazioni)").run();
     const { results: figure } = await env.DB.prepare("DELETE FROM preparazioni_immagini WHERE gita NOT IN (SELECT gita FROM preparazioni) RETURNING chiave").all();
+    // fa stato la data del programma, se la gita è stata spostata dopo l'ultimo salvataggio
+    await env.DB.prepare("DELETE FROM preparazioni_partecipanti WHERE COALESCE((SELECT COALESCE(NULLIF(p.al, ''), p.dal) FROM programma p WHERE p.id = gita), fine) < date('now', ?)").bind(`-${CONSERVA_PARTECIPANTI} days`).run();
     if (figure.length) await env.ARCHIVIO.delete(figure.map((r) => r.chiave));
     const imp = await leggiImpostazioni(env);
     if (acceso(imp, "promemoria_formazione")) await mandaPromemoria({ env, url: new URL(env.AREA) });

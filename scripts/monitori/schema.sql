@@ -435,3 +435,11 @@ CREATE TABLE IF NOT EXISTS preparazioni_immagini (
   tolta TEXT                         -- quando è stata tolta
 );
 CREATE INDEX IF NOT EXISTS preparazioni_immagini_gita ON preparazioni_immagini (gita);
+-- partecipanti di una gita e contatti d'emergenza, dall'Excel di Droptour letto nel browser: solo nome, telefono e contatto. Si sovrascrive e si cancella 30 giorni dopo la gita
+CREATE TABLE IF NOT EXISTS preparazioni_partecipanti (
+  gita INTEGER PRIMARY KEY,
+  fine TEXT NOT NULL,                -- ultimo giorno della gita
+  lista TEXT NOT NULL,               -- JSON: [{nome, telefono, emergenza}]
+  quando TEXT NOT NULL,
+  chi TEXT NOT NULL
+);

@@ -6,6 +6,8 @@
 
 import { DEMO_PERSONE, Errore, html, pagina, modulo, vai, biscotto, ricordaPagina, paginaChiesta, casuale, impronta, oggi, piuGiorni, ora, haRuolo, aggiornaNoleggio } from "./comune.js";
 import { passaA } from "./notifiche.js";
+import { gitaProgramma } from "./programma.js";
+import { xlsx } from "./xlsx.js";
 import CARTA from "./demo/carta.jpg";
 import VIA from "./demo/via.jpg";
 
@@ -25,12 +27,28 @@ export async function instradaDemo(c) {
     if (via === "/" && !post) return ingresso(c);
     return vai("/", ricordaPagina(c));
   }
+  if (via === "/demo/iscrizioni.xlsx" && !post) return iscrizioni(c);
   if (via === "/demo/azzera" && post) {
     if (!haRuolo(c.io, "amministrazione")) throw new Errore("Può ripartire da capo solo chi ha il ruolo di amministratore.", 403);
     await azzera(env);
     return vai("/", [biscotto("sessione", "", 0)]);
   }
   return null;
+}
+
+// iscritti inventati, per provare la lista della preparazione
+const ISCRITTI = [["Marta", "Colombo", "079 000 01 01", "Pietro Colombo (marito), 079 000 02 01"], ["Nicola", "Ferrari", "079 000 01 02", "Lucia Ferrari 079 000 02 02"], ["Andrea", "Galli", "079 000 01 03", "Anna (sorella) +41 79 000 02 03"], ["Sara", "Rossi", "079 000 01 04", ""],
+  ["Paolo", "Conti", "079 000 01 05", "Rita Conti, 091 000 02 05"], ["Irene", "Poretti", "079 000 01 06", "Fabio Poretti 079 000 02 06"]];
+
+// un Excel fatto come quello degli iscritti di Droptour: i capigita senza iscrizione, le domande della gita in fondo senza intestazione
+async function iscrizioni({ env, url }) {
+  const x = await gitaProgramma(env, Number(url.searchParams.get("gita")) || 0);
+  if (!x) throw new Errore("Gita non trovata.", 404);
+  const titoli = ["Vocativo", "Cognome", "Nome", "Via e no.", "NAP", "Luogo", "Paese", "E-Mail", "Telefono P", "E-Mail publik", "Mobile", "Sigla", "Anno di nascita", "Numero AVS", "Comunicazione", "Data dell’iscrizione", "Attività", "Data di inizio", "Direzione", "Status", "Tipo di gita", "", "", ""];
+  const giorno = x.dal.split("-").reverse().map(Number).join(".");
+  const righe = [...x.capigita.map((n) => { const [nome, ...resto] = n.split(" "); return ["", resto.join(" "), nome, "Via Inventata 1", "6500", "Bellinzona", "ch", "prova@esempio.ch", "", "", "079 000 00 09"]; }),
+    ...ISCRITTI.map(([nome, cognome, tel, contatto]) => ["", cognome, nome, "Via Inventata 2", "6900", "Lugano", "ch", "prova@esempio.ch", "", "", tel, "", "1985", "", "", "1.12.2026", x.titolo, giorno, x.capigita.join(", "), "3", x.sigla, "Sì", "No", contatto])];
+  return new Response(xlsx("Iscrizioni", titoli.map((titolo) => ({ titolo, larghezza: 16 })), righe), { headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": 'attachment; filename="Iscrizioni-esempio.xlsx"' } });
 }
 
 async function ingresso(c) {
@@ -111,7 +129,7 @@ export async function salvaDemo(env, { percorso, sha, testo }, Cambiato) {
 
 // ------------------------------------------------------------------ dati di partenza
 
-const TABELLE = ["preparazioni_immagini", "preparazioni_storia", "preparazioni", "sessioni", "dispositivi", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "no_sostituti", "offerte_sostituti", "sostituti", "idee", "no_proposte", "proposte", "programma_schede", "programma", "storico_gite",
+const TABELLE = ["preparazioni_partecipanti", "preparazioni_immagini", "preparazioni_storia", "preparazioni", "sessioni", "dispositivi", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "no_sostituti", "offerte_sostituti", "sostituti", "idee", "no_proposte", "proposte", "programma_schede", "programma", "storico_gite",
   "tasse", "versamenti", "spese", "rimborsi", "corsi", "comande", "annunci", "letture", "documenti", "impostazioni", "posta", "demo_file", "monitori"];
 
 const riga = (env, tabella, o) => env.DB.prepare(`INSERT INTO ${tabella} (${Object.keys(o).join(", ")}) VALUES (${Object.keys(o).map(() => "?").join(", ")})`)
@@ -338,6 +356,9 @@ export async function azzera(env) {
     [-1, 1, { controllo: ["0", "1", "2", "3", "4", "5"], decisione: "Si parte come previsto", motivo: "Roccia asciutta, temporali solo dal tardo pomeriggio, gruppo preparato. All’attacco si ricontrolla: se alle 08:30 non siamo pronti a partire, vale il piano C.", pronta: "1" },
     [["meteo", "Soleggiato, zero termico a 4200 m, vento debole. Cumuli dal primo pomeriggio, rischio di temporali basso prima delle 17. Fonte: MeteoSvizzera."]]],
   ]);
+
+  for (const [gita, fine, quanti] of [[900109, 13, 6], [900115, estate, 4]]) righe.push(riga(env, "preparazioni_partecipanti", { gita, fine: g(fine), quando: ts(-1), chi: P[1].nome,
+    lista: [{ nome: P[1].nome, telefono: "079 000 00 11", emergenza: "Marco Bianchi (marito), 079 000 02 11" }, { nome: P[9].nome, telefono: "079 000 00 19", emergenza: "Giulia Moretti 079 000 02 19" }, ...ISCRITTI.slice(0, quanti).map(([nome, cognome, telefono, emergenza]) => ({ nome: `${nome} ${cognome}`, telefono, emergenza }))] }));
 
   // «Cerca sostituto»: Fabio e Martina cercano; per la gita di Laura si parte da zero, per la dimostrazione
   const ricerca = (id, gita, persona, tipo, testo, quando) => { const x = GITE.find((y) => y[0] === gita); return riga(env, "sostituti", { id, gita, titolo: x[1], dal: g(x[2]), al: x[2] === x[3] ? "" : g(x[3]),
