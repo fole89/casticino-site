@@ -9,7 +9,7 @@ const UN_ANNO = 365 * 24 * 3600;
 
 const manifesto = (env) => ({
   id: "/", start_url: "/", scope: "/", display: "standalone", lang: "it",
-  name: env.DEMO === "1" ? "CAS Ticino · Area di prova" : "CAS Ticino · Area riservata", short_name: env.DEMO === "1" ? "Prova CAS" : "Area CAS",
+  name: env.DEMO === "1" ? "CAS Ticino · Area di prova" : "CAS Ticino · Area riservata", short_name: env.DEMO === "1" ? "Prova CAS" : "CAS Ticino",
   background_color: "#ffffff", theme_color: "#ffffff",
   icons: [["icona-192", 192, "any"], ["icona-512", 512, "any"], ["icona-maskable-512", 512, "maskable"]]
     .map(([f, n, purpose]) => ({ src: `${env.SITO}assets/icone/${f}.png`, sizes: `${n}x${n}`, type: "image/png", purpose })),
