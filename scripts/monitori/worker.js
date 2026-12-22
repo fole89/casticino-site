@@ -26,7 +26,7 @@ import { mandaSolleciti, CONSERVA_SOLLECITI } from "./solleciti.js";
 import { CONSERVA_PROGRAMMA, paginaMieGite, paginaGitaProgramma } from "./programma.js";
 import { sostituti, sostitutiDaFare } from "./sostituti.js";
 import { instradaCapanna } from "./capanna.js";
-import { RUOLI, RUOLI_STATISTICHE, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, mailSospese, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
+import { RUOLI, RUOLI_STATISTICHE, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, mailSospese, biscotto, leggiBiscotto, ricordaPagina, paginaChiesta, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
 import { pagamenti } from "./pagamenti.js";
 import { calendarioIcs } from "./calendario.js";
@@ -173,7 +173,7 @@ async function instrada(c) {
   if (via === "/accedi" && metodo === "POST") return accedi(c);
   if (via === "/codice") return c.io ? vai("/") : metodo === "POST" ? verifica(c) : paginaCodice(c);
   if (via === "/richiesta") return c.io ? vai("/") : metodo === "POST" ? chiediAccesso(c) : paginaRichiesta(c);
-  if (!c.io) return metodo === "GET" && via === "/" ? paginaAccesso(c) : vai("/");
+  if (!c.io) return metodo === "GET" && via === "/" ? paginaAccesso(c) : vai("/", ricordaPagina(c));
 
   if (via === "/esci" && metodo === "POST") {
     await env.DB.prepare("DELETE FROM sessioni WHERE id = ?").bind(c.io.sessione).run();
@@ -384,7 +384,7 @@ async function verifica(c) {
   const sessione = casuale(), giorni = pubblicaSulSito(persona) ? SESSIONE_REDAZIONE : SESSIONE_GIORNI;
   await env.DB.prepare("INSERT INTO sessioni (id, monitore, scade) VALUES (?, ?, ?)")
     .bind(await impronta(sessione), persona.id, adesso + giorni * 24 * ORA).run();
-  return vai("/", [biscotto("sessione", sessione, giorni * 86400), biscotto("accesso", "", 0)]);
+  return vai(paginaChiesta(c, persona), [biscotto("sessione", sessione, giorni * 86400), biscotto("accesso", "", 0), biscotto("verso", "", 0)]);
 }
 
 const aiuto = ({ env }) => html`<p class="muted">Problemi di accesso? Scrivi a <a href="mailto:${env.MAIL_AIUTO}">${env.MAIL_AIUTO}</a>.</p>`;

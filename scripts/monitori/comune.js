@@ -311,6 +311,22 @@ export function leggiBiscotto(request, nome) {
   return m ? m[1] : null;
 }
 
+// chi apre un link senza essere collegato: la pagina chiesta resta mezz'ora in un biscotto, e dopo il codice si va lì. Solo pagine aperte da una
+// persona (non le richieste in sottofondo) e, al ritorno, solo indirizzi di quest'area; una capanna solo le sue pagine
+export function ricordaPagina({ request, url }) {
+  const via = url.pathname + url.search, dest = request.headers.get("Sec-Fetch-Dest");
+  if (request.method !== "GET" || (dest && dest !== "document") || via.length > 500 || /^\/(esci|demo)?(\/|$)|\.json$/.test(url.pathname)) return [];
+  return [biscotto("verso", encodeURIComponent(via), 1800)];
+}
+export function paginaChiesta({ request, url }, persona) {
+  const m = (request.headers.get("Cookie") || "").match(/(?:^|;\s*)__Host-verso=([^;\s]{1,2000})/);
+  try {
+    const u = new URL(decodeURIComponent(m[1]), url.origin), via = u.pathname + u.search;
+    if (u.origin !== url.origin || via.startsWith("//") || (persona.capanna && !/^\/redazione\/(avvisi|capanne)\//.test(via))) return "/";
+    return via;
+  } catch { return "/"; }   // nessun biscotto, o scritto male
+}
+
 const esadecimale = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 export const casuale = () => esadecimale(crypto.getRandomValues(new Uint8Array(32)));
 export const impronta = async (s) => esadecimale(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));

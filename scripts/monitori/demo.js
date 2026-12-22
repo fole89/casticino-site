@@ -4,7 +4,7 @@
 // «demo_file» invece che su GitHub (github.js). Ogni notte, e con «Riparti da capo», azzera() cancella tutto e rimette i dati di partenza.
 // Niente di vero qui dentro: solo i file pubblici del sito (avvisi, guardiani, persone, capigita) sono copiati dal sito.
 
-import { DEMO_PERSONE, Errore, html, pagina, modulo, vai, biscotto, casuale, impronta, oggi, piuGiorni, ora, haRuolo, aggiornaNoleggio } from "./comune.js";
+import { DEMO_PERSONE, Errore, html, pagina, modulo, vai, biscotto, ricordaPagina, paginaChiesta, casuale, impronta, oggi, piuGiorni, ora, haRuolo, aggiornaNoleggio } from "./comune.js";
 import { passaA } from "./notifiche.js";
 
 const ORA = 3600e3;
@@ -21,7 +21,7 @@ export async function instradaDemo(c) {
   if (["/accedi", "/codice", "/richiesta"].includes(via)) return vai("/");
   if (!c.io) {
     if (via === "/" && !post) return ingresso(c);
-    return vai("/");
+    return vai("/", ricordaPagina(c));
   }
   if (via === "/demo/azzera" && post) {
     if (!haRuolo(c.io, "amministrazione")) throw new Errore("Può ripartire da capo solo chi ha il ruolo di amministratore.", 403);
@@ -52,7 +52,7 @@ async function entra(c) {
   await passaA(c, id);
   const sessione = casuale();
   await env.DB.prepare("INSERT INTO sessioni (id, monitore, scade) VALUES (?, ?, ?)").bind(await impronta(sessione), id, Date.now() + SESSIONE_ORE * ORA).run();
-  return vai("/", [biscotto("sessione", sessione, SESSIONE_ORE * 3600)]);
+  return vai(paginaChiesta(c, DEMO_PERSONE.find((p) => p.id === id).breve === "capanna" ? { capanna: "1" } : {}), [biscotto("sessione", sessione, SESSIONE_ORE * 3600), biscotto("verso", "", 0)]);
 }
 
 // dopo le impostazioni e i numeri del menu (worker.js), come le altre pagine

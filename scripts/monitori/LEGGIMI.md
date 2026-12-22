@@ -7,7 +7,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 
 ## Come funziona
 
-- **Accesso**: il capogita scrive la sua e-mail e riceve un codice di 8 cifre, valido 10 minuti e per 5 tentativi. Resta
+- **Accesso**: chi apre un link senza essere collegato, dopo il codice arriva alla pagina che aveva chiesto (biscotto `verso`, mezz’ora). il capogita scrive la sua e-mail e riceve un codice di 8 cifre, valido 10 minuti e per 5 tentativi. Resta
   collegato 30 giorni su quel dispositivo, 7 se può pubblicare sul sito (*Redattore* o *Materiale*). Chi non è nell’elenco vede la stessa pagina, ma non riceve nulla.
   Ogni indirizzo può chiedere al massimo 5 codici all’ora.
 - **Richiesta di accesso** (`/richiesta`, dalla pagina di login): chi non è nell’elenco scrive nome, e-mail e di cosa si occupa. Arriva
