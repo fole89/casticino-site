@@ -34,7 +34,7 @@ async function giteVicine(env, io) {
 // il mattino dopo no: non si sa se il fine gita è già stato comunicato
 export async function emergenzaDaFare(env, io) {
   const g = (await giteVicine(env, io)).filter((x) => !finita(x)), x = g[0];
-  return { n: g.length, testo: !x ? "" : x.dal > oggi() ? `Domani conduci «${x.titolo}»: puoi già mandare la lista dei partecipanti` : `Oggi conduci «${x.titolo}»: manda la lista dei partecipanti e, alla fine, il fine gita` };
+  return { n: g.length, testo: !x ? "" : x.dal > oggi() ? `Domani conduci «${x.titolo}»: puoi già mandare la lista dei partecipanti` : `Oggi conduci «${x.titolo}»: manda la lista dei partecipanti prima di partire e, al rientro, comunica il fine gita` };
 }
 
 export async function emergenza(c) {
