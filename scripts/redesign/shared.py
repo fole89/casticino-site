@@ -40,12 +40,12 @@ MENU = [
     ("Capanne", "index.html#capanne", [
         ("Campo Tencia", "campotencia.html"), ("Cristallina", "cristallina.html"), ("Adula", "adula.html"),
         ("Motterascio", "motterascio.html"), ("Monte Bar", "montebar.html"), ("Baita del Luca", "baitadelluca.html")]),
-    ("Servizi", "index.html#servizi", [
-        ("Noleggio", "noleggio.html"), ("Mercatino", "mercatino.html"), ("Documenti", "documenti.html"),
-        ("Link utili", "link.html")]),
-    ("News e media", "news.html", [
+    ("News e media", "index.html#news", [
         ("News", "news.html"), ("Foto e resoconti", "foto.html"), ("Annuari", "annuari.html"),
         ("Informazione", "informazione.html")]),
+    ("Servizi", "noleggio.html", [
+        ("Noleggio", "noleggio.html"), ("Mercatino", "mercatino.html"), ("Documenti", "documenti.html"),
+        ("Link utili", "link.html")]),
     ("Accedi", MONITORI, None),
 ]
 
@@ -60,12 +60,12 @@ MENU_DE = [
     ("Hütten", "de/index.html#capanne", [
         ("Campo Tencia", "de/campotencia.html"), ("Cristallina", "de/cristallina.html"), ("Adula", "de/adula.html"),
         ("Motterascio", "de/motterascio.html"), ("Monte Bar", "de/montebar.html"), ("Baita del Luca", "de/baitadelluca.html")]),
-    ("Dienste", "de/index.html#servizi", [
-        ("Vermietung", "de/noleggio.html"), ("Marktplatz", "de/mercatino.html"), ("Dokumente", "de/documenti.html"),
-        ("Nützliche Links", "de/link.html")]),
-    ("News und Medien", "de/news.html", [
+    ("News und Medien", "de/index.html#news", [
         ("News", "de/news.html"), ("Fotos und Berichte", "de/foto.html"), ("Jahrbücher", "de/annuari.html"),
         ("Informazione", "de/informazione.html")]),
+    ("Dienste", "de/noleggio.html", [
+        ("Vermietung", "de/noleggio.html"), ("Marktplatz", "de/mercatino.html"), ("Dokumente", "de/documenti.html"),
+        ("Nützliche Links", "de/link.html")]),
     ("Login", MONITORI, None),
 ]
 
@@ -79,12 +79,12 @@ MENU_FR = [
     ("Cabanes", "fr/index.html#capanne", [
         ("Campo Tencia", "fr/campotencia.html"), ("Cristallina", "fr/cristallina.html"), ("Adula", "fr/adula.html"),
         ("Motterascio", "fr/motterascio.html"), ("Monte Bar", "fr/montebar.html"), ("Baita del Luca", "fr/baitadelluca.html")]),
-    ("Services", "fr/index.html#servizi", [
-        ("Location", "fr/noleggio.html"), ("Petites annonces", "fr/mercatino.html"), ("Documents", "fr/documenti.html"),
-        ("Liens utiles", "fr/link.html")]),
-    ("News et médias", "fr/news.html", [
+    ("News et médias", "fr/index.html#news", [
         ("News", "fr/news.html"), ("Photos et récits", "fr/foto.html"), ("Annuaires", "fr/annuari.html"),
         ("Informazione", "fr/informazione.html")]),
+    ("Services", "fr/noleggio.html", [
+        ("Location", "fr/noleggio.html"), ("Petites annonces", "fr/mercatino.html"), ("Documents", "fr/documenti.html"),
+        ("Liens utiles", "fr/link.html")]),
     ("Connexion", MONITORI, None),
 ]
 
@@ -98,12 +98,12 @@ MENU_EN = [
     ("Huts", "en/index.html#capanne", [
         ("Campo Tencia", "en/campotencia.html"), ("Cristallina", "en/cristallina.html"), ("Adula", "en/adula.html"),
         ("Motterascio", "en/motterascio.html"), ("Monte Bar", "en/montebar.html"), ("Baita del Luca", "en/baitadelluca.html")]),
-    ("Services", "en/index.html#servizi", [
-        ("Hire", "en/noleggio.html"), ("Gear market", "en/mercatino.html"), ("Documents", "en/documenti.html"),
-        ("Useful links", "en/link.html")]),
-    ("News and media", "en/news.html", [
+    ("News and media", "en/index.html#news", [
         ("News", "en/news.html"), ("Photos and reports", "en/foto.html"), ("Yearbooks", "en/annuari.html"),
         ("Informazione", "en/informazione.html")]),
+    ("Services", "en/noleggio.html", [
+        ("Hire", "en/noleggio.html"), ("Gear market", "en/mercatino.html"), ("Documents", "en/documenti.html"),
+        ("Useful links", "en/link.html")]),
     ("Log in", MONITORI, None),
 ]
 

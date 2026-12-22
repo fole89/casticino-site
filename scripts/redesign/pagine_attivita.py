@@ -166,11 +166,13 @@ def prossime_gite(n=10):
             quando += ", " + (fino_data(d2) if d2.month != d.month else tr(fino_al(d2.day), f"bis {d2.day}.", f"to {d2.day}", f"jusqu’au {d2.day}"))
         classe, stato = gita_stato(g, oggi)
         gruppi = [nome_gruppo(x) for x in g["gruppi"] if x != "Tutti"] or [nome_gruppo("Tutti")]
-        tipo = " · ".join(dict.fromkeys(filter(None, [esc(nome_tipo(g)), esc(", ".join(gruppi))])))
+        # fascia rossa col tipo di gita; senza tipo (o se coincide) restano i gruppi
+        tipo, gruppi = nome_tipo(g), ", ".join(gruppi)
         schede.append(f"""<a class="prossima" href="gita.html?id={g['id']}" data-fine="{g['al'] or g['dal']}">
+<p class="prossima-tipo">{esc(tipo or gruppi)}</p>
 <p class="prossima-data"><span class="prossima-giorno num">{d.day}</span><span>{quando}</span></p>
-<p class="gita-tipo">{tipo}</p>
 <h3 class="prossima-titolo"{in_it()}>{esc(g['titolo'])}</h3>
+{f'<p class="prossima-gruppi">{esc(gruppi)}</p>' if tipo and tipo != gruppi else ''}
 <span class="stato{' stato--' + classe if classe else ''}">{stato}</span>
 </a>""")
     return "\n".join(schede)

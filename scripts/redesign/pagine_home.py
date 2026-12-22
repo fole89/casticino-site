@@ -47,11 +47,33 @@ def foto_stagione():
     return STAGIONI[stagione] or STAGIONI["inverno"]
 
 
+# album che non sono uscite in montagna: restano in foto.html ma non vanno in home
+NON_GITE = ("castagnata", "riunione", "assemblea", "visita", "cena", "pranzo")
+
+
+def ultime_foto(n=5):
+    """Home: la prima foto degli ultimi album con un resoconto (data/foto.json), senza riunioni e simili (NON_GITE), una grande
+    e le altre piccole; portano all'album in foto.html. Le foto restano su Droptour."""
+    try:
+        album = json.load(open(os.path.join(ROOT, "data", "foto.json"), encoding="utf-8"))["albums"]
+    except (OSError, KeyError):
+        return ""
+    scelti = [a for a in album if a.get("text") and a.get("photos")
+              and not any(p in a["title"].lower() for p in NON_GITE)][:n]
+    if len(scelti) < n:
+        return ""
+    return "\n".join(f"""<a class="scatto" href="foto.html#album-{esc(a['id'])}" data-reveal>
+<img src="{esc(a['photos'][0]['large'])}" alt="" loading="lazy" decoding="async">
+<span class="scatto-testo"><span class="scatto-data">{data_l(a['date'])}</span><strong{in_it()}>{esc(a['title'])}</strong></span>
+</a>""" for a in scelti)
+
+
 def home():
     lang = LINGUA["lang"]
     tx = TRADOTTE.get(lang, {})
     nome = L("index.html")
     prossime = prossime_gite()
+    scatti = ultime_foto()
     if lang == "it":
         huts = schede_capanne(HUTS)
     else:
@@ -101,6 +123,17 @@ def home():
                     "Trips for every level, a group for every age and courses to learn to move safely in the mountains.",
                     "Des courses pour tous les niveaux, un groupe pour chaque âge et des cours pour apprendre à se déplacer en montagne en sécurité.")}</p>
 </div>
+{f"""<div class="prossime">
+<div class="section-row">
+<h3 class="h3">{tr("Prossime gite", "Nächste Touren", "Upcoming trips", "Prochaines courses")}</h3>
+<a class="link" href="{GITE}">{tr("Tutto il programma", "Ganzes Programm", "Full programme", "Tout le programme")}</a>
+</div>
+<div class="scorri scorri--gite">
+<div class="scorri-traccia">
+{prossime}
+</div>
+</div>
+</div>""" if prossime else ""}
 <div class="bento" id="gruppi">
 <article class="tile tile--wide-top" data-reveal>
 {img("attivita/gite-2x1", tr("Gruppo in vetta con vista sulle Alpi innevate", "Gruppe auf dem Gipfel mit Blick auf die verschneiten Alpen", "Group on a summit overlooking the snowy Alps", "Groupe au sommet avec vue sur les Alpes enneigées"), 1400, 700)}
@@ -146,17 +179,6 @@ def home():
 </div>
 </article>
 </div>
-{f"""<div class="prossime" data-reveal>
-<div class="section-row">
-<h3 class="h3">{tr("Prossime gite", "Nächste Touren", "Upcoming trips", "Prochaines courses")}</h3>
-<a class="link" href="{GITE}">{tr("Tutto il programma", "Ganzes Programm", "Full programme", "Tout le programme")}</a>
-</div>
-<div class="scorri scorri--gite">
-<div class="scorri-traccia">
-{prossime}
-</div>
-</div>
-</div>""" if prossime else ""}
 </div>
 </section>
 
@@ -179,32 +201,17 @@ def home():
 </div>
 </section>
 
-<section class="section fascia-home" id="servizi" aria-labelledby="servizi-h">
+{f"""<section class="section fascia-home" id="scatti" aria-labelledby="scatti-h">
 <div class="container">
-<div class="section-head">
-<h2 id="servizi-h" class="h2">{SERVIZI_MENU()}</h2>
-<p class="lead">{tr("Materiale a noleggio per le tue uscite e un mercatino dell’attrezzatura tra soci.",
-                    "Material zur Miete für Ihre Touren und ein Marktplatz für Ausrüstung unter Mitgliedern.",
-                    "Equipment for hire for your outings and a gear market between members.",
-                    "Du matériel en location pour vos sorties et des petites annonces de matériel entre membres.")}</p>
+<div class="section-row">
+<h2 id="scatti-h" class="h2">{tr("Ultime dalle gite", "Neues von den Touren", "Fresh from the trips", "Dernières images des courses")}</h2>
+<a class="link" href="foto.html">{tr("Tutte le foto", "Alle Fotos", "All photos", "Toutes les photos")}</a>
 </div>
-<div class="pillars pillars--servizi" data-reveal>
-<article class="pillar pillar--dark pillar--wide">
-<h3>{tr("Noleggio materiale", "Materialvermietung", "Equipment hire", "Location de matériel")}</h3>
-<p>{tr("Ramponi, piccozze, imbragature, set ARVA con sonda e pala e molto altro, a pochi franchi al giorno: per le gite della sezione e per le uscite private.",
-       "Steigeisen, Pickel, Klettergurte, LVS-Sets mit Sonde und Schaufel und vieles mehr, für wenige Franken pro Tag: für die Touren der Sektion und für private Unternehmungen.",
-       "Crampons, ice axes, harnesses, transceiver sets with probe and shovel and much more, for a few francs a day: for section trips and private outings.",
-       "Crampons, piolets, baudriers, sets DVA avec sonde et pelle et bien plus, pour quelques francs par jour : pour les courses de la section et les sorties privées.")}</p>
-<a class="link" href="noleggio.html">{tr("Richiedi il materiale", "Material anfragen", "Request equipment", "Demander du matériel")}</a>
-</article>
-<article class="pillar pillar--accent">
-<h3>{tr("Mercatino", "Marktplatz", "Gear market", "Petites annonces")}</h3>
-<p>{tr("Attrezzatura di montagna tra privati: vendo, cerco, regalo.", "Bergausrüstung unter Privaten: verkaufen, suchen, verschenken.", "Mountain gear between private people: for sale, wanted, free.", "Matériel de montagne entre particuliers : à vendre, recherché, à donner.")}{mercatino_conta}</p>
-<a class="link" href="mercatino.html">{tr("Vedi gli annunci", "Zu den Inseraten", "See the listings", "Voir les annonces")}</a>
-</article>
+<div class="scatti">
+{scatti}
 </div>
 </div>
-</section>
+</section>""" if scatti else ""}
 
 <section class="section--surface fascia-home" id="news" aria-labelledby="news-h">
 <div class="container">

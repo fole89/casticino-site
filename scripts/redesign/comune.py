@@ -22,13 +22,13 @@ def num(t):
 
 
 def schede_capanne(lista, accesso="Accesso da", prefisso=""):
-    """Home: le sei capanne in schede compatte (foto, nome, quota, valle, stagione di custodia, posti e accesso).
+    """Home: le sei capanne in schede, le due con `big` grandi e con la descrizione (foto, nome, quota, valle, stagione di custodia, posti e accesso).
     La stagione resta scritta così com'è (es. «Custodita giu–ott»): una pagina statica non può sapere se oggi il guardiano c'è."""
-    return "\n".join(f"""<a class="hut" href="{prefisso}{f}" data-reveal>
+    return "\n".join(f"""<a class="hut{' hut--grande' if big else ''}" href="{prefisso}{f}" data-reveal>
 <figure>{img(im, f'Capanna {n}', w, h)}</figure>
 <div class="hut-head"><h3 class="h3">{n}</h3><span class="hut-alt">{q} m</span></div>
 <div class="hut-meta"><span>{v}</span></div>
-<div class="hut-meta"><span class="status">{st}</span></div>
+{f'<p class="hut-testo">{t}</p>' if big else ''}<div class="hut-meta"><span class="status">{st}</span></div>
 <div class="hut-meta"><span>{num(posti)}</span><span>{accesso} {num(acc)}</span></div>
 </a>""" for f, n, q, v, st, t, posti, acc, im, (w, h), big in lista)
 
@@ -50,7 +50,7 @@ def att_crumb():
 
 
 def nm_crumb():
-    return (NM_MENU(), L("news.html"))
+    return (NM_MENU(), L("index.html") + "#news")
 
 
 def sez_crumb():
@@ -198,7 +198,7 @@ def SERVIZI_MENU():
 
 
 def servizi_crumb():
-    return (SERVIZI_MENU(), L("index.html") + "#servizi")
+    return (SERVIZI_MENU(), L("noleggio.html"))
 MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto",
         "settembre", "ottobre", "novembre", "dicembre"]
 

@@ -12,7 +12,7 @@ def introduzione():
     body = page_hero([("La Sezione", "introduzione.html"), ("Chi siamo", None)], "La sezione",
                      "Fondata a Bellinzona l’11 aprile 1886, la Sezione Ticino del Club Alpino Svizzero conta quasi 3000 soci e propone un’attività varia, pensata per tutte le età: dai più giovani ai seniori.") + f"""
 
-<section class="section--accent" aria-label="La sezione in cifre">
+<section class="section--cifre" aria-label="La sezione in cifre">
 <div class="container">
 <div class="stats" data-reveal>
 <div class="stat"><strong>1886</strong><span>fondata a Bellinzona l’11 aprile</span></div>
@@ -660,7 +660,7 @@ def introduzione_tradotta():
                       for n, x in zip(("1886", "3000", "6", "5"), tx["stat_intro"]))
     body = page_hero([(tx["sezione"], f"{lang}/introduzione.html"), (tx["intro_crumb"], None)], tx["intro_h"], tx["intro_lead"]) + f"""
 
-<section class="section--accent" aria-label="{tx['cifre']}">
+<section class="section--cifre" aria-label="{tx['cifre']}">
 <div class="container">
 <div class="stats" data-reveal>
 {stats}

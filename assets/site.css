@@ -92,7 +92,7 @@ dl,dd{margin:0}
 .section + .section{padding-top:0}
 .section--surface{background:var(--surface);padding-block:var(--section)}
 .section--surface + .section{padding-top:var(--section)}
-/* home: tra le fasce bianche e grigie (gite, capanne, servizi, news) e sotto la foto lo stacco di colore basta, quindi meno spazio */
+/* home: tra le fasce bianche e grigie (attività, capanne, foto, news) e sotto la foto lo stacco di colore basta, quindi meno spazio */
 .fascia-home{--fascia-home:clamp(40px,4.5vw,64px)}
 .fascia-home + .fascia-home,.hero + .fascia-home{padding-top:var(--fascia-home)}
 .fascia-home:has(+ .fascia-home){padding-bottom:var(--fascia-home)}
@@ -343,28 +343,33 @@ dl,dd{margin:0}
 
 
 /* ------------------------------------------------------------------ capanne */
-/* home: sei schede compatte, una riga sullo schermo largo */
-.huts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 16px}
+/* home: due schede grandi e quattro medie */
+.huts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(32px,3.5vw,48px) 16px}
+.hut--grande{grid-column:span 2}
 .hut{display:grid;gap:8px;align-content:start;text-decoration:none;color:var(--ink)}
 .hut figure{margin:0 0 4px;overflow:hidden;background:var(--surface-2)}
 .hut img,.news-card figure img,.pub figure img{outline:1px solid rgba(0,0,0,.1);outline-offset:-1px}
-.hut img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .45s var(--ease)}
+.hut img{width:100%;aspect-ratio:3/2;object-fit:cover;transition:transform .45s var(--ease)}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.hut:hover img{transform:scale(1.035)}}
 .hut:hover{color:var(--ink)}
 .hut:hover h3{color:var(--accent)}
 .hut h3{transition:color .2s var(--ease)}
 .hut-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px}
 .hut-head h3{font-size:20px}
+.hut--grande .hut-head h3{font-size:clamp(26px,2.4vw,34px)}
+.hut--grande .hut-alt{font-size:18px}
+.hut-testo{max-width:52ch;font-size:16px;line-height:1.5;color:var(--ink-2)}
 .hut-alt{font-family:var(--mono);font-size:14px;color:var(--ink-2);white-space:nowrap}
 .hut-meta{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13.5px;color:var(--muted)}
 .status{font-weight:600;color:var(--accent)}
-@media (max-width:1100px){.huts{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 16px}}
+@media (max-width:900px){.huts{grid-template-columns:repeat(2,minmax(0,1fr))}.hut--grande{grid-column:auto}}
 @media (max-width:600px){
-  /* telefono: righe compatte, foto quadrata a sinistra */
+  /* telefono: le due grandi a tutta larghezza, le altre in righe compatte con la foto quadrata a sinistra */
   .huts{grid-template-columns:minmax(0,1fr);gap:20px}
-  .hut{grid-template-columns:88px minmax(0,1fr);gap:4px 16px;align-items:start}
-  .hut figure{grid-row:1/span 4;margin:0}
-  .hut img{aspect-ratio:1}
+  .hut--grande{margin-bottom:12px}
+  .hut:not(.hut--grande){grid-template-columns:88px minmax(0,1fr);gap:4px 16px;align-items:start}
+  .hut:not(.hut--grande) figure{grid-row:1/span 4;margin:0}
+  .hut:not(.hut--grande) img{aspect-ratio:1}
 }
 .huts + .callout{margin-top:clamp(32px,4vw,48px)}
 .callout{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px;margin-top:clamp(48px,6vw,80px);padding:clamp(24px,3vw,36px);background:var(--surface)}
@@ -705,22 +710,38 @@ body:has(.salti.is-fisso) .site-nav.scrolled{box-shadow:none}
 .gita-link{min-height:36px}
 .gita--annullata .gita-titolo a{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--muted)}
 .display--gita{font-size:clamp(36px,4.4vw,64px);line-height:1;letter-spacing:-.04em}
-/* home: prossime gite */
-.prossime{margin-top:clamp(48px,6vw,80px)}
-.prossima{display:grid;gap:10px;align-content:start;padding:clamp(20px,2.4vw,28px);background:var(--surface);color:var(--ink);text-decoration:none;border-top:3px solid transparent;transition:border-color .2s var(--ease),background-color .2s var(--ease)}
-.prossima:hover{border-top-color:var(--accent);background:var(--surface-2)}
+/* home: prossime gite, caselle con la fascia rossa (tipo di gita) in una fila che scorre */
+.prossime{margin-bottom:clamp(32px,4vw,56px)}
+.prossime .section-row{margin-bottom:20px;align-items:center}
+.scorri--gite{--scorri-w:clamp(260px,26vw,330px);--scorri-gap:16px}
+.prossima{display:grid;gap:6px;align-content:start;padding:0 24px 20px;background:var(--surface);color:var(--ink);text-decoration:none;transition:background-color .2s var(--ease)}
+.prossima-tipo{margin:0 -24px 12px;padding:9px 24px;background:var(--accent);color:var(--accent-ink);font-size:14px;font-weight:600}
+.prossima-gruppi{font-size:14px;color:var(--muted)}
+.prossima:hover{background:var(--surface-2)}
 .prossima:hover .prossima-titolo{color:var(--accent)}
 .prossima-data{display:flex;align-items:baseline;gap:10px;color:var(--muted);font-size:15px}
 .prossima-giorno{font-size:clamp(30px,3vw,40px);font-weight:650;letter-spacing:-.04em;line-height:1;color:var(--ink)}
 .prossima-titolo{font-size:clamp(18px,1.5vw,21px);font-weight:620;letter-spacing:-.02em;line-height:1.25;transition:color .2s var(--ease)}
 .prossima .stato{margin-top:4px}
+/* home: ultime foto delle gite (Droptour), una grande e quattro piccole; velo come nei riquadri delle attività */
+.scatti{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.scatto{position:relative;display:flex;aspect-ratio:1;overflow:hidden;background:var(--ink-2);color:var(--on-photo);text-decoration:none}
+.scatto:first-child{grid-area:span 2/span 2}
+.scatto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .45s var(--ease)}
+.scatto::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(9,13,11,.86) 0%,rgba(9,13,11,.5) 30%,rgba(9,13,11,0) 58%)}
+.scatto-testo{position:relative;z-index:1;display:grid;gap:4px;margin-top:auto;padding:clamp(14px,1.5vw,22px)}
+.scatto-data{font-family:var(--mono);font-size:13px}
+.scatto strong{font-size:17px;font-weight:620;letter-spacing:-.02em;line-height:1.2}
+.scatto:first-child strong{font-size:clamp(24px,2.4vw,34px);letter-spacing:-.03em}
+.scatto:hover{color:var(--on-photo)}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.scatto:hover img{transform:scale(1.03)}}
+@media (max-width:700px){.scatti{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.scatto strong{font-size:15px}}
 /* home: news e prossime gite in una fila che scorre da destra a sinistra in loop. Senza JS o con movimento ridotto
    resta una fila da scorrere a mano; site.js duplica le schede (per un giro senza stacchi) e aggiunge .is-animato. */
 .scorri{overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 0 16px;margin-top:-8px;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
 .scorri-traccia{display:flex;width:max-content}
 .scorri-traccia>*{flex:0 0 var(--scorri-w);margin-right:var(--scorri-gap);scroll-snap-align:start}
 .scorri--news{--scorri-w:clamp(260px,28vw,360px);--scorri-gap:24px}
-.scorri--gite{--scorri-w:clamp(240px,24vw,310px);--scorri-gap:16px}
 .scorri.is-animato{overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent)}
 .scorri.is-animato .scorri-traccia{animation:scorri var(--scorri-durata,60s) linear infinite}
 .scorri.is-animato:hover .scorri-traccia,.scorri.is-animato:focus-within .scorri-traccia{animation-play-state:paused}
@@ -857,18 +878,15 @@ body:has(.salti.is-fisso) .site-nav.scrolled{box-shadow:none}
 @media (max-width:900px){.album{grid-template-columns:1fr}.album-thumbs{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media (max-width:480px){.album-thumbs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
-/* fascia rossa con le cifre */
-.section--accent{color:var(--accent-ink)}
-.section--accent .stats{background:var(--accent);padding:clamp(28px,3.5vw,48px) clamp(24px,3.5vw,48px)}  /* il riquadro rosso resta largo come il contenuto */
-.section--accent + .section{padding-top:var(--section)}
-.section--accent .stat strong{color:var(--accent-ink);font-size:clamp(34px,3.6vw,52px)}
-.section--accent .stat span{color:var(--accent-ink);opacity:.86}
+/* Chi siamo: riquadro grigio chiaro con le cifre */
+.section--cifre .stats{background:var(--surface);padding:clamp(28px,3.5vw,48px) clamp(24px,3.5vw,48px)}  /* il riquadro resta largo come il contenuto */
+.section--cifre + .section{padding-top:var(--section)}
+.section--cifre .stat strong{font-size:clamp(34px,3.6vw,52px)}
 
 /* riquadri misti: foto, rosso, scuro, chiaro */
 .pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(300px,auto);grid-auto-flow:dense;gap:16px}
 .pillar{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:12px;padding:clamp(24px,2.6vw,36px);background:var(--surface);color:var(--ink)}
 .pillar--wide{grid-column:span 2}
-.pillars--servizi{grid-auto-rows:minmax(220px,auto)}
 .pillar h3{font-size:clamp(26px,2.4vw,36px);letter-spacing:-.04em;line-height:1}
 .pillar p{color:var(--ink-2);max-width:52ch}
 .pillar--accent{background:var(--accent);color:var(--accent-ink)}
@@ -887,7 +905,6 @@ body:has(.salti.is-fisso) .site-nav.scrolled{box-shadow:none}
 .btn--ghost-dark{border-color:color-mix(in srgb,var(--bg) 45%,transparent);color:var(--bg)}
 .btn--ghost-dark:hover{border-color:var(--bg);color:var(--bg)}
 @media (max-width:900px){.pillars{grid-template-columns:repeat(2,minmax(0,1fr))}.pillar--wide-md{grid-column:span 2}}
-@media (max-width:900px){.pillars--servizi .pillar--wide{grid-column:auto}}
 @media (max-width:600px){.pillars{grid-template-columns:1fr;grid-auto-rows:auto}.pillar--wide,.pillar--wide-md{grid-column:auto}.pillar{min-height:260px}}
 
 /* notizie: schede, archivio, articolo */

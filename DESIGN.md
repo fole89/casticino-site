@@ -198,7 +198,9 @@ Square corners everywhere (0px radius): buttons, cards, images, inputs, tiles, m
 
 ### Cards / Containers
 - **Hut, course and news cards:** whole card is the link; photo in a granite frame above, title turns red on hover, metadata in lichene, numbers (altitude, beds, times) in mono. On hover the photo lifts 4px with the rilievo shadow and settles back when pressed. On phones the four small huts of the home become compact rows (square photo left, no description).
-- **Photo tiles (bento):** image fills the tile under a bottom-up dark gradient; text in bianco-su-foto.
+- **Trip boxes (home, next trips):** granite block with a red strip on top (trip type), big day number, title, group and registration status.
+- **Section figures (Chi siamo):** granite block, ink numbers; not red, on purpose.
+- **Photo tiles (bento, latest trip photos):** image fills the tile under a bottom-up dark gradient; text in bianco-su-foto.
 - **Callout / contact:** granite-chiaro block, generous fluid padding, no border. `.callout--accent` is the red variant (white text, light button, white focus ring) for a call to action such as the home's volunteer appeal.
 
 ### Navigation
