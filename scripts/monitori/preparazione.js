@@ -5,7 +5,7 @@
 
 import { Errore, haRuolo, html, crudo, pagina, modulo, vai, testo, oggi, dataCh, piuGiorni } from "./comune.js";
 import { SCRIPT, marcia, riassunto, totale, durata } from "./preparazione-browser.js";
-import { FOGLIO, STILE_FOGLIO } from "./foglio-emergenza.js";
+import { FOGLIO, STILE_FOGLIO, logo, icona } from "./foglio-emergenza.js";
 import { gitaProgramma, gitaStorico, guidata, giteTra, quandoGita, DROPTOUR_CAPIGITA } from "./programma.js";
 import { contatti, STILE as STILE_CONTATTI } from "./emergenza.js";
 
@@ -285,7 +285,7 @@ async function paginaAnteprima(c, x, p, altrui = false) {
     condizioni: () => note.length ? NOTE.map(([k, nome]) => { const n = note.filter((q) => q.k === k); return n.length ? html`<h3>${nome}</h3>${n.map((q) => html`<div class="pr-nota"><p class="muted">${ora(q.quando)} · ${q.chi}</p><p class="testo">${q.testo}</p></div>`)}` : ""; }) : "",
     "3x3": () => haTre ? html`<table class="pr-tabella"><thead><tr><td></td>${FATTORI.map(([, t]) => html`<th scope="col">${t}</th>`)}</tr></thead><tbody>${FILTRI.map(([f, nome]) => html`<tr><th scope="row">${nome}${d[`luce_${f}`] ? html`<br><span class="pr-${d[`luce_${f}`]}">${LUCI[d[`luce_${f}`]]}</span>` : ""}</th>${FATTORI.map(([k, t]) => html`<td class="testo" data-nome="${t}">${d[tre(f, k)] || "—"}</td>`)}</tr>`)}</tbody></table>` : "",
     materiale: () => d.materiale && d.materiale.length ? html`<ul class="pr-materiale">${d.materiale.filter((m) => inv || m !== VALANGHE).map((m) => html`<li>${m}</li>`)}</ul>` : "",
-    emergenza: () => html`<p><strong>Rega 1414 · Ambulanza 144 · Polizia 117 · Europeo 112</strong></p>${tel.maggiore.length ? html`<p>Evento maggiore, in quest’ordine: ${persone(tel.maggiore)}</p>` : ""}${tel.lieve.length ? html`<p>Evento lieve, a fine gita: ${persone(tel.lieve)}</p>` : ""}`,
+    emergenza: () => html`<p class="fe-numeri"><strong>Rega 1414 · Ambulanza 144 · Polizia 117 · Europeo 112</strong></p>${tel.maggiore.length ? html`<p>Evento maggiore, in quest’ordine: ${persone(tel.maggiore)}</p>` : ""}${tel.lieve.length ? html`<p>Evento lieve, a fine gita: ${persone(tel.lieve)}</p>` : ""}`,
     decisione: () => html`<ul class="pr-controllo">${CONTROLLO.map((t, i) => html`<li>${(d.controllo || []).includes(String(i)) ? "☑" : "☐"} ${t}</li>`)}</ul>${d.decisione ? html`<h3>Decisione</h3><p><strong>${d.decisione}</strong></p>` : ""}`,
   };
   const vuota = ([k, , , campi]) => !(campi.some(([n, , , , q]) => d[n] && qui(q)) || k === "marcia" && tappe.length || k === "riskbox" && risk || k === "decisione" && d.controllo || k === "condizioni" && note.length || k === "3x3" && haTre || k === "materiale" && d.materiale?.length || k === "decisione" && d.decisione);
@@ -297,14 +297,15 @@ async function paginaAnteprima(c, x, p, altrui = false) {
       ${chiusa ? html`<p class="muted">La gita è finita: la preparazione si può solo leggere e stampare.</p>` : mancano.length ? html`<p class="nota">Ancora vuote: ${mancano.join(", ")}.</p>` : ""}
     </div>
     <article class="pr-foglio">
+      <div class="pr-testata">${logo(env)}<span class="pr-tipo">Gita ${sua}</span></div>
       <h1>${x.titolo}</h1>
-      <p class="lead">Preparazione della gita ${sua} · ${quandoGita(x)}</p>
-      <p>${x.capigita.length > 1 ? "Capigita" : "Capogita"}: ${x.capigita.join(", ")}<br>${d.pronta ? "Preparazione pronta" : "Preparazione in corso"}, ultimo salvataggio ${ora(p.aggiornata)} (${p.chi})</p>
-      ${parti.filter((s) => !vuota(s) || s[0] === "emergenza").map(([k, nome, , campi]) => html`<section><h2>${nome}</h2><div>${extra[k] ? extra[k]() : ""}${campi.filter((z) => qui(z[4])).map(([n, t]) => testoCampo(n, t))}</div></section>`)}
-      <section><h2>Salvataggi</h2><ul class="pr-storia">${storia.map((s) => html`<li>${ora(s.quando)}, ${s.chi}: ${[...new Set(Object.keys(JSON.parse(s.campi)).map(sezioneDi))].join(", ")}</li>`)}</ul></section>
+      <p class="lead">Preparazione della gita · ${quandoGita(x)}</p>
+      <p class="pr-dati">${x.capigita.length > 1 ? "Capigita" : "Capogita"}: ${x.capigita.join(", ")}<br>${d.pronta ? "Preparazione pronta" : "Preparazione in corso"}, ultimo salvataggio ${ora(p.aggiornata)} (${p.chi})</p>
+      ${parti.filter((s) => !vuota(s) || s[0] === "emergenza").map(([k, nome, , campi]) => html`<section class="ic-${k}"><h2>${icona(k)}${nome}</h2><div>${extra[k] ? extra[k]() : ""}${campi.filter((z) => qui(z[4])).map(([n, t]) => testoCampo(n, t))}</div></section>`)}
+      <section class="ic-storia"><h2>${icona("storia")}Salvataggi</h2><ul class="pr-storia">${storia.map((s) => html`<li>${ora(s.quando)}, ${s.chi}: ${[...new Set(Object.keys(JSON.parse(s.campi)).map(sezioneDi))].join(", ")}</li>`)}</ul></section>
       <p class="muted">Stampato dall’area riservata del CAS Ticino il ${dataCh(oggi())}.</p>
     </article>
-    ${FOGLIO(inv)}`, 200, { script: `document.getElementById("stampa").onclick = () => print(); document.getElementById("con-foglio").onchange = (e) => { document.getElementById("foglio").hidden = !e.target.checked; };`, stile: STILE() });
+    ${FOGLIO(inv, logo(env))}`, 200, { script: `document.getElementById("stampa").onclick = () => print(); document.getElementById("con-foglio").onchange = (e) => { document.getElementById("foglio").hidden = !e.target.checked; };`, stile: STILE() });
 }
 
 // una funzione: i file si importano a vicenda e lo stile dei contatti può non essere ancora pronto
@@ -332,15 +333,19 @@ const STILE = () => `${STILE_CONTATTI}${STILE_FOGLIO}
 .pr-salva{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;width:100%;padding:14px 0;background:var(--bg);border-top:1px solid var(--line-strong)}
 .pr-salva .spunta{width:auto;margin-right:auto}
 .pr-tasti{display:flex;flex-wrap:wrap;gap:10px}
+.pr-testata{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;padding-bottom:14px;border-bottom:3px solid var(--accent)}
+.pr-tipo{padding:5px 12px;border-radius:var(--r-s);background:var(--accent);color:#fff;font-size:14px;font-weight:650}
+.pr-foglio{print-color-adjust:exact;-webkit-print-color-adjust:exact}.pr-foglio h2{display:flex;align-items:center;gap:12px}.pr-foglio section h3{color:var(--c)}
+.pr-foglio thead :is(th,td){background:var(--t);color:var(--c)}.pr-foglio tr>:first-child{padding-left:10px}.pr-foglio .pr-nota{background:var(--t)}.pr-foglio .pr-nota+h3{margin-top:14px}
 .pr-foglio h1{font-size:clamp(28px,3.4vw,44px);margin-bottom:12px}.pr-foglio h3{margin:0 0 4px;font-size:16px}
 .pr-tabella{table-layout:fixed;width:100%}.pr-tabella td,.pr-tabella th{vertical-align:top;text-align:left}
 @media (max-width:600px){.pr-tappa{grid-template-columns:1fr 1fr}.pr-risk fieldset{grid-template-columns:minmax(0,1fr)}.pr-salva{gap:8px}.pr-salva button{flex:1;padding:0 12px;min-height:44px}.pr-salva .spunta{width:100%}
-.pr-tabella thead{display:none}.pr-tabella :is(tr,th,td){display:block;width:auto;border:0;padding:4px 0}.pr-tabella tr{padding:8px 0;border-bottom:1px solid var(--line)}.pr-tabella td:empty{display:none}.pr-tabella td::before{content:attr(data-nome);display:block;font-weight:600}}
-@media print{@page{margin:16mm}
+.pr-tabella thead{display:none}.pr-foglio tr>:first-child{padding-left:0}.pr-tabella :is(tr,th,td){display:block;width:auto;border:0;padding:4px 0}.pr-tabella tr{padding:8px 0;border-bottom:1px solid var(--line)}.pr-tabella td:empty{display:none}.pr-tabella td::before{content:attr(data-nome);display:block;font-weight:600}}
+@media print{@page{margin:14mm 15mm}
 .cima,.gestione,.avviso,.crumbs,.fatto,.pr-schermo{display:none!important}
 body{font-size:10.5pt;line-height:1.4}.largo{max-width:none;padding:0;margin:0}
-.pr-foglio section{display:block;margin:0 0 14pt;padding:0;border:0}.pr-foglio h1{font-size:20pt}.pr-foglio h2{font-size:13pt;margin:0 0 5pt;break-after:avoid}.pr-foglio h3{font-size:10.5pt;break-after:avoid}
-.pr-foglio p{margin:0 0 6pt}.pr-nota{padding:0 0 0 8pt;background:none;border-left:2pt solid #999;border-radius:0;break-inside:avoid}.pr-tabella tr{break-inside:avoid}.pr-tabella :is(td,th){font-size:9.5pt;line-height:1.35;padding:4pt 6pt 4pt 0}.pr-storia,.muted{font-size:9pt}}
+.pr-foglio section{display:block;position:relative;margin:0 0 11pt;padding:0 0 0 32pt;border:0}.pr-foglio h2{min-height:21pt;break-inside:avoid}.pr-foglio h2 .ic{position:absolute;left:0;top:0;width:21pt;height:21pt}.pr-marcia+p{break-before:avoid}.pr-foglio .pr-marcia{margin-bottom:6pt}.pr-foglio .pr-marcia :is(td,th){padding-top:2.6pt;padding-bottom:2.6pt}.pr-testata{margin-bottom:14pt;padding-bottom:8pt}.pr-dati{padding-bottom:6pt}.pr-foglio h1{font-size:22pt}.pr-foglio h2{font-size:13pt;margin:0 0 3pt;break-after:avoid}.pr-foglio h3{font-size:10.5pt;break-after:avoid}
+.pr-foglio p{margin:0 0 6pt}.pr-foglio .pr-nota p{margin:0}.pr-nota{padding:5pt 8pt;border-left:2pt solid var(--c);border-radius:0;break-inside:avoid}.pr-tabella tr{break-inside:avoid}.pr-tabella :is(td,th){font-size:9.5pt;line-height:1.35;padding:4pt 6pt 4pt 0}.pr-foglio tr>:first-child{padding-left:6pt}.pr-storia,.muted{font-size:9pt}}
 `;
 
 // ------------------------------------------------------------------ gestione (ruolo «sicurezza»)

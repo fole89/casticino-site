@@ -252,8 +252,8 @@ export async function azzera(env) {
       misure: "Sci: BS+. Cresta: PD, II. Circa 1580 m di dislivello: gruppo allenato, abituato ai ramponi.",
       carta: "Carta nazionale 1:25 000 e carta delle gite sciistiche 1:50 000, guida sci alpinismo del CAS. Ricognizione fatta da Luca fino all’Alpe di Rotondo una settimana fa.",
       partenza: "05:30", fattore: "5",
-      tappe: [["All’Acqua, posteggio", "1614", "", "", "", "Controllo ARTVA prima di partire"], ["Alpe di Rotondo", "2100", "3", "", "10", "Prima decisione: visibilità, neve ventata"], ["Conca a 2500 m", "2500", "2", "", "15", "Seconda decisione: canalone sì o no"],
-        ["Deposito sci", "2900", "1.5", "", "15", "Canalone est, 35–38°"], ["Pizzo Rotondo", "3192", "0.4", "80", "30", "PD, cresta esposta"], ["Deposito sci", "2900", "0.4", "50", "10", "Discesa a piedi"], ["All’Acqua, posteggio", "1614", "6.5", "80", "", "Discesa con gli sci"]] }],
+      tappe: [["All’Acqua", "1614", "", "", "", "Controllo ARTVA prima di partire"], ["Alpe di Rotondo", "2100", "3", "", "10", "Prima decisione: visibilità, neve ventata"], ["Conca a 2500 m", "2500", "2", "", "15", "Seconda decisione: canalone sì o no"],
+        ["Deposito sci", "2900", "1.5", "", "15", "Canalone est, 35–38°"], ["Pizzo Rotondo", "3192", "0.4", "80", "30", "PD, cresta esposta"], ["Deposito sci", "2900", "0.4", "50", "10", "Discesa a piedi"], ["All’Acqua", "1614", "6.5", "80", "", "Discesa con gli sci"]] }],
     [-7, 9, {
       zone: "Pendio sopra la traversata a 1950 m: est, 32°.\nCanalone est: 35–38°, da 2750 a 2900 m, carico di neve dopo vento da ovest.\nConca sopra l’alpe: pendii sovrastanti a nord-est oltre i 35°, restare sul lato sinistro.",
       fauna: "Zona di tranquillità nel bosco sopra All’Acqua: si resta sulla traccia segnata fino a 1900 m, in salita e in discesa.",
