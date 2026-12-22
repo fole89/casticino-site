@@ -129,7 +129,8 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   Droptour va cambiato a mano: «Da fare» lo ricorda finché il programma copiato di notte non è aggiornato. Ricerche, offerte e telefoni si cancellano la notte dopo l’inizio della gita.
 - **App e notifiche** (`/impostazioni`, `notifiche.js`, `push.js`; **per ora solo nell’area di prova**): l’area si installa sul telefono come un’app e le novità arrivano come notifiche al posto delle
   e-mail; se nessun dispositivo le riceve parte l’e-mail. Restano per e-mail il codice e le ricevute di quello che uno manda da sé. Il noleggio passa da qui con il collegamento `AREA` (`Avvisi` in `worker.js`). Testi generici, senza nomi né importi. Le
-  ricerche di «Cerca sostituto» avvisano chi ha le notifiche. Su iPhone funzionano solo con l’app installata (Safari › Condividi › Aggiungi alla schermata Home).
+  ricerche di «Cerca sostituto» avvisano chi ha le notifiche. Su iPhone funzionano solo con l’app installata (Safari › Condividi › Aggiungi alla schermata Home);
+  su Android conviene installarla con Chrome: con Edge le notifiche hanno l’icona del browser (provato il 22.12.2026).
   Per accenderle nell’area vera, **solo con l’indirizzo definitivo** (se cambia, tutti devono reinstallare e riattivare):
   1. `npx wrangler queues create casticino-notifiche`; in `wrangler.toml` copiare i blocchi `queues` di `[env.demo]` senza `env.demo.` e con questo nome;
   2. creare una chiave P-256 in formato JWK (`kty`, `crv`, `x`, `y`, `d`) e salvarla con `npx wrangler secret put VAPID_PRIVATA`, senza scriverla altrove: se cambia, tutti devono riattivare le notifiche;

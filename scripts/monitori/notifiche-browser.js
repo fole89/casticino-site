@@ -19,6 +19,7 @@ function browser() {
   // installare: Android e computer con un pulsante, iPhone solo da Condividi
   let richiesta = null;
   if (ios && !app) mostra("ios");
+  if (/Android/.test(navigator.userAgent) && !app) mostra("android");
   addEventListener("beforeinstallprompt", (e) => { if (ios) return; e.preventDefault(); richiesta = e; mostra("installa"); });
   addEventListener("appinstalled", () => mostra("installa", false));
   pulsante("installa", async () => { if (richiesta) { richiesta.prompt(); await richiesta.userChoice; richiesta = null; mostra("installa", false); } });
