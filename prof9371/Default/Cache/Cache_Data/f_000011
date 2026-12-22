@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAS Ticino | Club Alpin Suisse, Section Ticino</title>
+<meta name="description" content="Six cabanes du Passo Cristallina aux Denti della Vecchia, des cours donnés par des professionnels et un programme de courses pour tous les âges. Depuis plus d’un siècle, la maison de l’alpinisme tessinois.">
+<meta property="og:title" content="CAS Ticino | Club Alpin Suisse, Section Ticino">
+<meta property="og:description" content="Six cabanes du Passo Cristallina aux Denti della Vecchia, des cours donnés par des professionnels et un programme de courses pour tous les âges. Depuis plus d’un siècle, la maison de l’alpinisme tessinois.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_CH">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="../assets/logo-cas.webp">
+<link rel="manifest" href="../manifest-fr.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icone/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="CAS Ticino">
+<link rel="preload" href="../assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css?v=a1c4697a">
+<script>document.documentElement.classList.add('js')</script>
+<meta property="og:image" content="https://fole89.github.io/casticino-site/assets/img/paesaggi/sciatori-villaggio-2000.webp">
+<link rel="preload" as="image" href="../assets/img/paesaggi/sciatori-villaggio-2000.webp" imagesrcset="../assets/img/paesaggi/sciatori-villaggio-1000.webp 1000w, ../assets/img/paesaggi/sciatori-villaggio-2000.webp 2000w" imagesizes="100vw" media="(min-width: 701px)">
+<link rel="canonical" href="https://fole89.github.io/casticino-site/fr/">
+<meta property="og:url" content="https://fole89.github.io/casticino-site/fr/">
+<link rel="alternate" hreflang="it" href="https://fole89.github.io/casticino-site/">
+<link rel="alternate" hreflang="de" href="https://fole89.github.io/casticino-site/de/">
+<link rel="alternate" hreflang="fr" href="https://fole89.github.io/casticino-site/fr/">
+<link rel="alternate" hreflang="en" href="https://fole89.github.io/casticino-site/en/">
+<link rel="alternate" hreflang="x-default" href="https://fole89.github.io/casticino-site/">
+</head>
+<body>
+<a class="skip-link" href="#contenuto">Aller au contenu</a>
+<header class="site-nav">
+<nav aria-label="Navigation principale" class="container nav-inner">
+<a class="brand" href="../fr/index.html">
+<img class="brand-logo" src="../assets/logo-cas-stemma.webp" alt="" width="37" height="44">
+<span class="brand-text"><strong>CAS Ticino</strong><span>Club Alpin Suisse</span></span>
+</a>
+<div class="nav-links hide-sm">
+<div class="dd">
+<a class="navlink dd-trigger" href="../fr/introduzione.html">La Section <span class="caret" aria-hidden="true"></span></a>
+<div class="dd-menu">
+<a href="../fr/introduzione.html">Qui sommes-nous</a>
+<a href="../fr/storia.html">Histoire</a>
+<a href="../fr/comitato.html">Comité</a>
+<a href="../fr/organizzazione.html">Organisation</a>
+<a href="../fr/capigita.html">Chefs de course</a>
+<a href="../fr/soccorso.html">Secours en montagne</a>
+<a href="../fr/volontariato.html">S’engager</a>
+<a href="../fr/sede.html">Siège et contacts</a>
+<a href="../fr/adesione.html">Adhésion</a>
+</div>
+</div>
+<div class="dd">
+<a class="navlink dd-trigger" href="../fr/index.html#attivita">Activités <span class="caret" aria-hidden="true"></span></a>
+<div class="dd-menu">
+<a href="../fr/partecipare.html">Participer</a>
+<a href="../fr/corsi.html">Cours</a>
+<a href="../fr/giovani.html">Jeunesse</a>
+<a href="../fr/senior.html">Seniors</a>
+</div>
+</div>
+<div class="dd">
+<a class="navlink dd-trigger" href="../fr/index.html#capanne">Cabanes <span class="caret" aria-hidden="true"></span></a>
+<div class="dd-menu">
+<a href="../fr/campotencia.html">Campo Tencia</a>
+<a href="../fr/cristallina.html">Cristallina</a>
+<a href="../fr/adula.html">Adula</a>
+<a href="../fr/motterascio.html">Motterascio</a>
+<a href="../fr/montebar.html">Monte Bar</a>
+<a href="../fr/baitadelluca.html">Baita del Luca</a>
+</div>
+</div>
+<div class="dd">
+<a class="navlink dd-trigger" href="../fr/index.html#news">News et médias <span class="caret" aria-hidden="true"></span></a>
+<div class="dd-menu">
+<a href="../fr/news.html">News</a>
+<a href="../fr/foto.html">Photos et récits</a>
+<a href="../fr/annuari.html">Annuaires</a>
+<a href="../fr/informazione.html">Informazione</a>
+</div>
+</div>
+<div class="dd">
+<a class="navlink dd-trigger" href="../fr/noleggio.html">Services <span class="caret" aria-hidden="true"></span></a>
+<div class="dd-menu">
+<a href="../fr/noleggio.html">Location</a>
+<a href="../fr/mercatino.html">Petites annonces</a>
+<a href="../fr/documenti.html">Documents</a>
+<a href="../fr/link.html">Liens utiles</a>
+</div>
+</div>
+<a class="navlink" href="https://casticino.fole89.workers.dev/">Connexion</a>
+</div>
+<div class="nav-end">
+<details class="nav-langs">
+<summary class="nav-langs-btn" aria-label="Langue: Français" title="Langue">FR <span class="caret" aria-hidden="true"></span></summary>
+<div class="nav-langs-menu">
+<a class="nav-lang" href="../index.html" hreflang="it" lang="it" title="Italiano"><span class="nav-lang-code" aria-hidden="true">IT</span>Italiano</a>
+<a class="nav-lang" href="../de/index.html" hreflang="de" lang="de" title="Deutsch"><span class="nav-lang-code" aria-hidden="true">DE</span>Deutsch</a>
+<a class="nav-lang" href="../en/index.html" hreflang="en" lang="en" title="English"><span class="nav-lang-code" aria-hidden="true">EN</span>English</a>
+</div>
+</details>
+<a class="nav-search" href="../cerca.html" aria-label="Recherche (en italien)" title="Recherche (en italien)"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m13 13 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></a>
+<a class="btn btn--primary" href="../fr/gite.html">Programme des courses</a>
+<button class="menu-toggle" type="button" aria-label="Ouvrir le menu" data-chiudi="Fermer le menu" data-titolo="Menu"><span class="burger" aria-hidden="true"></span></button>
+</div>
+</nav>
+</header>
+<main id="contenuto">
+
+<section class="hero" aria-labelledby="hero-h">
+<div class="container">
+<h1 id="hero-h" class="display">En montagne<br>avec <span class="accent">nous</span>.</h1>
+<div class="hero-foot">
+<div class="hero-testo">
+<p class="lead">Six cabanes du Passo Cristallina aux Denti della Vecchia, des cours donnés par des professionnels et un programme de courses pour tous les âges.</p>
+<div class="social">
+<span class="social-label">Suivez-nous</span>
+<a href="https://instagram.com/casticino" rel="noopener" aria-label="CAS Ticino sur Instagram"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg><span>Instagram</span></a>
+<a href="https://facebook.com/eventicasticino" rel="noopener" aria-label="CAS Ticino sur Facebook"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg><span>Facebook</span></a>
+</div>
+</div>
+<div class="actions">
+<a class="btn btn--primary" href="../fr/adesione.html">Devenir membre <span class="arrow" aria-hidden="true">→</span></a>
+<a class="btn btn--secondary" href="../fr/news.html">News</a>
+</div>
+</div>
+</div>
+<figure class="band band--giro" data-giro>
+<picture>
+<source media="(max-width: 700px)" srcset="../assets/img/paesaggi/sciatori-villaggio-4x3.webp">
+<img src="../assets/img/paesaggi/sciatori-villaggio-2000.webp" srcset="../assets/img/paesaggi/sciatori-villaggio-1000.webp 1000w, ../assets/img/paesaggi/sciatori-villaggio-2000.webp 2000w" sizes="100vw" alt="Randonneurs à skis montant vers un village enneigé" width="2000" height="901" fetchpriority="high" class="pos-low">
+</picture>
+<picture>
+<source media="(max-width: 700px)" srcset="../assets/img/paesaggi/traccia-abeti-4x3.webp">
+<img src="../assets/img/paesaggi/traccia-abeti-2000.webp" srcset="../assets/img/paesaggi/traccia-abeti-1000.webp 1000w, ../assets/img/paesaggi/traccia-abeti-2000.webp 2000w" sizes="100vw" alt="Un groupe monte dans la neige fraîche entre les sapins" width="2000" height="901" loading="lazy" decoding="async">
+</picture>
+<button class="giro-pausa" type="button" hidden data-pausa="Arrêter les photos" data-avvia="Relancer les photos"></button>
+<figcaption class="credito">Photo © Michele Foletti</figcaption>
+</figure>
+</section>
+
+<section class="section fascia-home" id="attivita" aria-labelledby="attivita-h">
+<div class="container">
+<div class="section-head">
+<h2 id="attivita-h" class="h2">En route avec la section</h2>
+<p class="lead">Des courses pour tous les niveaux, un groupe pour chaque âge et des cours pour apprendre à se déplacer en montagne en sécurité.</p>
+</div>
+<div class="prossime">
+<div class="section-row">
+<h3 class="h3">Prochaines courses</h3>
+<a class="link" href="../fr/gite.html">Tout le programme</a>
+</div>
+<div class="scorri scorri--gite">
+<div class="scorri-traccia">
+<a class="prossima" href="../fr/gita.html?id=2375" data-fine="2027-01-06">
+<p class="prossima-tipo">Ski de randonnée</p>
+<p class="prossima-data"><span class="prossima-giorno num">6</span><span>mer janvier</span></p>
+<svg class="gita-icona" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d="M60 6h0a6 6 0 0 1 6 6v96a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-96a6 6 0 0 1 6 -6z" transform="rotate(-30 60 60)"/><path d="M60 6h0a6 6 0 0 1 6 6v96a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-96a6 6 0 0 1 6 -6z" transform="rotate(30 60 60)"/><path d="M50 88H70" class="r" transform="rotate(-30 60 60)"/><path d="M50 88H70" class="r" transform="rotate(30 60 60)"/></svg>
+<h3 class="prossima-titolo" lang="it">Befani al Valserhorn (Ostgipfel) 2799 m - GR</h3>
+<p class="prossima-gruppi">Membres actifs, Jeunesse</p>
+<span class="stato stato--aperte">Inscriptions ouvertes</span>
+</a>
+<a class="prossima" href="../fr/gita.html?id=2316" data-fine="2027-01-07">
+<p class="prossima-tipo">Raquettes</p>
+<p class="prossima-data"><span class="prossima-giorno num">7</span><span>jeu janvier</span></p>
+<svg class="gita-icona" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d="M60 8C82 8 88 30 84 56L72 100C69 112 51 112 48 100L36 56C32 30 38 8 60 8z" transform="rotate(18 60 60)"/><path d="M36 34H84M40 72H80M60 8V34M60 72V108" transform="rotate(18 60 60)"/><path d="M50 42h20v22h-20z" class="r" transform="rotate(18 60 60)"/></svg>
+<h3 class="prossima-titolo" lang="it">Carì 2000 m - Valle Leventina</h3>
+<p class="prossima-gruppi">Seniors</p>
+<span class="stato stato--aperte">Inscriptions ouvertes</span>
+</a>
+<a class="prossima" href="../fr/gita.html?id=2281" data-fine="2027-01-09">
+<p class="prossima-tipo">Cours de formation</p>
+<p class="prossima-data"><span class="prossima-giorno num">9</span><span>sam janvier</span></p>
+<svg class="gita-icona" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d="M60 34C48 24 28 21 12 25V93C28 89 48 91 60 101C72 91 92 89 108 93V25C92 21 72 24 60 34zM60 34V101"/><path d="M73 50C80 46 88 44 96 44M73 68C80 64 88 62 96 62" class="r"/></svg>
+<h3 class="prossima-titolo" lang="it">Corso di sci alpinismo, giornata di prova</h3>
+<p class="prossima-gruppi">Membres actifs, Jeunesse</p>
+<span class="stato">Sans inscription en ligne</span>
+</a>
+<a class="prossima" href="../fr/gita.html?id=2242" data-fine="2027-01-09">
+<p class="prossima-tipo">Cours de formation</p>
+<p class="prossima-data"><span class="prossima-giorno num">9</span><span>sam janvier</span></p>
+<svg class="gita-icona" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d="M60 34C48 24 28 21 12 25V93C28 89 48 91 60 101C72 91 92 89 108 93V25C92 21 72 24 60 34zM60 34V101"/><path d="M73 50C80 46 88 44 96 44M73 68C80 64 88 62 96 62" class="r"/></svg>
+<h3 class="prossima-titolo" lang="it">Giovani: OG,Junior - Corso Sci alpinismo,1a uscita</h3>
+<p class="prossima-gruppi">Jeunesse</p>
+<span class="stato">Inscriptions fermées</span>
+</a>
+<a class="prossima" href="../fr/gita.html?id=2390" data-fine="2027-01-12">
+<p class="prossima-tipo">Cours de formation</p>
+<p class="prossima-data"><span class="prossima-giorno num">12</span><span>mar janvier</span></p>
+<svg class="gita-icona" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d="M60 34C48 24 28 21 12 25V93C28 89 48 91 60 101C72 91 92 89 108 93V25C92 21 72 24 60 34zM60 34V101"/><path d="M73 50C80 46 88 44 96 44M73 68C80 64 88 62 96 62" class="r"/></svg>
+<h3 class="prossima-titolo" lang="it">Serata di teoria valanghe sci alpinismoracchette</h3>
+<p class="prossima-gruppi">Tous</p>
+<span class="stato stato--aperte">Inscriptions ouvertes</span>
+</a>
+<a class="prossima" href="../fr/gita.html?id=2357" data-fine="2027-01-13">
+<p class="prossima-tipo">Cours de formation</p>
+<p class="prossima-data"><span class="prossima-giorno num">13</span><span>mer janvier</span></p>
+<svg class="gita-icona" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d="M60 34C48 24 28 21 12 25V93C28 89 48 91 60 101C72 91 92 89 108 93V25C92 21 72 24 60 34zM60 34V101"/><path d="M73 50C80 46 88 44 96 44M73 68C80 64 88 62 96 62" class="r"/></svg>
+<h3 class="prossima-titolo" lang="it">Formazione per i capigita (nuovi e rodati)</h3>
+<p class="prossima-gruppi">Capigita</p>
+<span class="stato stato--aperte">Inscriptions ouvertes</span>
+</a>
+<a class="prossima" href="../fr/gita.html?id=2258" data-fine="2027-01-14">
+<p class="prossima-tipo">Ski de randonnée</p>
+<p class="prossima-data"><span class="prossima-giorno num">14</span><span>jeu janvier</span></p>
+<svg class="gita-icona" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d="M60 6h0a6 6 0 0 1 6 6v96a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-96a6 6 0 0 1 6 -6z" transform="rotate(-30 60 60)"/><path d="M60 6h0a6 6 0 0 1 6 6v96a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-96a6 6 0 0 1 6 -6z" transform="rotate(30 60 60)"/><path d="M50 88H70" class="r" transform="rotate(-30 60 60)"/><path d="M50 88H70" class="r" transform="rotate(30 60 60)"/></svg>
+<h3 class="prossima-titolo" lang="it">Verso il Valserhorn 2885 m - GR</h3>
+<p class="prossima-gruppi">Seniors</p>
+<span class="stato stato--aperte">Inscriptions ouvertes</span>
+</a>
+<a class="prossima" href="../fr/gita.html?id=2249" data-fine="2027-01-15">
+<p class="prossima-tipo">Événement</p>
+<p class="prossima-data"><span class="prossima-giorno num">15</span><span>ven janvier</span></p>
+<svg class="gita-icona" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d="M16 26h88v80h-88z"/><path d="M16 50H104M40 14V36M80 14V36"/><path d="M42 78L55 90L79 64" class="r"/></svg>
+<h3 class="prossima-titolo" lang="it">Cena capigita invernali (Monte Bar) - Luganese</h3>
+<p class="prossima-gruppi">Membres actifs</p>
+<span class="stato stato--aperte">Inscriptions ouvertes</span>
+</a>
+<a class="prossima" href="../fr/gita.html?id=2369" data-fine="2027-01-16">
+<p class="prossima-tipo">Cascade de glace</p>
+<p class="prossima-data"><span class="prossima-giorno num">16</span><span>sam janvier</span></p>
+<svg class="gita-icona" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d="M8 18H112"/><path d="M16 18L28 70L40 18M40 18L56 104L72 18M72 18L88 78L104 18"/><path d="M28 84C33 91 33 98 28 100C23 98 23 91 28 84z" class="r"/></svg>
+<h3 class="prossima-titolo" lang="it">Cascate di ghiaccio (Val d'Avers) - GR</h3>
+<p class="prossima-gruppi">Membres actifs</p>
+<span class="stato stato--completa">Complète</span>
+</a>
+<a class="prossima" href="../fr/gita.html?id=2197" data-fine="2027-01-16">
+<p class="prossima-tipo">Cours de formation</p>
+<p class="prossima-data"><span class="prossima-giorno num">16</span><span>sam janvier</span></p>
+<svg class="gita-icona" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d="M60 34C48 24 28 21 12 25V93C28 89 48 91 60 101C72 91 92 89 108 93V25C92 21 72 24 60 34zM60 34V101"/><path d="M73 50C80 46 88 44 96 44M73 68C80 64 88 62 96 62" class="r"/></svg>
+<h3 class="prossima-titolo" lang="it">Corso base racchette, giornata sicurezza</h3>
+<p class="prossima-gruppi">Membres actifs, Jeunesse</p>
+<span class="stato stato--aperte">Inscriptions ouvertes</span>
+</a>
+</div>
+</div>
+</div>
+<div class="bento" id="gruppi">
+<article class="tile tile--wide-top" data-reveal>
+<img src="../assets/img/attivita/gite-2x1.webp" alt="Groupe au sommet avec vue sur les Alpes enneigées" width="1400" height="700" loading="lazy" decoding="async">
+<div class="tile-body">
+<h3 class="h2">Courses, randonnées et sorties de la section</h3>
+<p>Randonnée, alpinisme, ski de randonnée, raquettes et escalade : le programme complet avec inscription en ligne.</p>
+<div class="actions"><a class="btn btn--primary" href="../fr/gite.html">Programme des courses</a><a class="btn btn--ghost-light" href="../fr/foto.html">Photos et récits</a></div>
+</div>
+</article>
+<article class="tile tile--tall" data-reveal>
+<img src="../assets/img/attivita/giovani-3x4.webp" alt="Jeune grimpeur sur une paroi des Denti della Vecchia" width="800" height="1066" loading="lazy" decoding="async">
+<div class="tile-body">
+<span class="label">Groupe jeunesse, depuis les années 1960</span>
+<h3 class="h2">Jeunesse</h3>
+<p>Escalade, randonnées et semaines en montagne avec les moniteurs de la section.</p>
+<div class="links"><a class="link" href="../fr/giovani.html">Groupe jeunesse</a><a class="link" href="../fr/organizzazione.html#giovani">Organisation<span class="visually-hidden"> du groupe jeunesse</span></a></div>
+</div>
+</article>
+<article class="tile tile--bottom-1" data-reveal>
+<img src="../assets/img/attivita/senior-2x1.webp" alt="Randonneurs sur un sentier de crête" width="1000" height="500" loading="lazy" decoding="async">
+<div class="tile-body">
+<span class="label">Groupe seniors, depuis 1940</span>
+<h3 class="h2">Seniors</h3>
+<p>Des sorties hebdomadaires avec des chefs de course expérimentés, au bon rythme et en bonne compagnie, de la Capriasca aux Alpes.</p>
+<div class="links"><a class="link" href="../fr/senior.html">Groupe seniors</a><a class="link" href="../fr/organizzazione.html#senior">Organisation<span class="visually-hidden"> du groupe seniors</span></a></div>
+</div>
+</article>
+<article class="tile tile--bottom-2" id="corsi" data-reveal>
+<img src="../assets/img/corsi/alpinismo-4x5.webp" alt="Cordée sur une arête de neige" width="594" height="742" loading="lazy" decoding="async">
+<div class="tile-body">
+<h3 class="h2">Cours</h3>
+<p>Alpinisme, ski de randonnée, escalade, freeride et raquettes : pour apprendre à se déplacer en montagne en sécurité.</p>
+<div class="links"><a class="link" href="../fr/corsi.html">Tous les cours</a><a class="link" href="../fr/partecipare.html">Participer aux courses</a></div>
+</div>
+</article>
+</div>
+</div>
+</section>
+
+<section class="section--surface fascia-home" id="capanne" aria-labelledby="capanne-h">
+<div class="container">
+<div class="section-head">
+<h2 id="capanne-h" class="h2">Six cabanes, un seul Tessin</h2>
+<p class="lead">Toujours ouvertes, gardiennées quand les gardiens sont présents. Avant de partir, contactez le gardien pour vérifier sa présence et les conditions en montagne.</p>
+</div>
+<div class="huts">
+<a class="hut hut--grande" href="../fr/campotencia.html" data-reveal>
+<figure><img src="../assets/img/capanne/campotencia-3x2.webp" alt="Capanna Campo Tencia" width="987" height="658" loading="lazy" decoding="async"></figure>
+<div class="hut-head"><h3 class="h3">Campo Tencia</h3><span class="hut-alt">2140 m</span></div>
+<div class="hut-meta"><span>Val Piumogna</span></div>
+<p class="hut-testo">Sur une terrasse au-dessus du Val Piumogna, la base pour le Pizzo Campo Tencia, le plus haut sommet entièrement tessinois.</p><div class="hut-meta"><span class="status">Gardiennée juin–oct.</span></div>
+<div class="hut-meta"><span><span class="num">80</span> places</span><span>Accès depuis Dalpe <span class="num">3</span> h</span></div>
+</a>
+<a class="hut hut--grande" href="../fr/cristallina.html" data-reveal>
+<figure><img src="../assets/img/capanne/cristallina-3x2.webp" alt="Capanna Cristallina" width="837" height="558" loading="lazy" decoding="async"></figure>
+<div class="hut-head"><h3 class="h3">Cristallina</h3><span class="hut-alt">2575 m</span></div>
+<div class="hut-meta"><span>Val Bedretto</span></div>
+<p class="hut-testo">Sur le col du même nom entre la Léventine et le Val Maggia. Inaugurée en 2003, la première cabane moderne du CAS.</p><div class="hut-meta"><span class="status">Gardiennée été et hiver</span></div>
+<div class="hut-meta"><span><span class="num">100</span> places</span><span>Accès depuis Ossasco <span class="num">3</span> h <span class="num">30</span></span></div>
+</a>
+<a class="hut" href="../fr/adula.html" data-reveal>
+<figure><img src="../assets/img/capanne/adula-3x2.webp" alt="Capanna Adula" width="1000" height="667" loading="lazy" decoding="async"></figure>
+<div class="hut-head"><h3 class="h3">Adula</h3><span class="hut-alt">2012 m</span></div>
+<div class="hut-meta"><span>Val Carassino</span></div>
+<div class="hut-meta"><span class="status">Gardiennée mai–oct.</span></div>
+<div class="hut-meta"><span><span class="num">24</span> places</span><span>Accès depuis Compietto <span class="num">2</span> h <span class="num">40</span></span></div>
+</a>
+<a class="hut" href="../fr/motterascio.html" data-reveal>
+<figure><img src="../assets/img/capanne/motterascio-3x2.webp" alt="Capanna Motterascio" width="974" height="649" loading="lazy" decoding="async"></figure>
+<div class="hut-head"><h3 class="h3">Motterascio</h3><span class="hut-alt">2172 m</span></div>
+<div class="hut-meta"><span>Greina</span></div>
+<div class="hut-meta"><span class="status">Gardiennée juin–oct.</span></div>
+<div class="hut-meta"><span><span class="num">70</span> places</span><span>Accès depuis Garzott <span class="num">2</span> h</span></div>
+</a>
+<a class="hut" href="../fr/montebar.html" data-reveal>
+<figure><img src="../assets/img/capanne/montebar-3x2.webp" alt="Capanna Monte Bar" width="663" height="442" loading="lazy" decoding="async"></figure>
+<div class="hut-head"><h3 class="h3">Monte Bar</h3><span class="hut-alt">1602 m</span></div>
+<div class="hut-meta"><span>Alta Capriasca</span></div>
+<div class="hut-meta"><span class="status">Toute l’année</span></div>
+<div class="hut-meta"><span><span class="num">42</span> places</span><span>Accès depuis Corticiasca <span class="num">1</span> h <span class="num">30</span></span></div>
+</a>
+<a class="hut" href="../fr/baitadelluca.html" data-reveal>
+<figure><img src="../assets/img/capanne/baitadelluca-3x2.webp" alt="Capanna Baita del Luca" width="1000" height="667" loading="lazy" decoding="async"></figure>
+<div class="hut-head"><h3 class="h3">Baita del Luca</h3><span class="hut-alt">1070 m</span></div>
+<div class="hut-meta"><span>Denti della Vecchia</span></div>
+<div class="hut-meta"><span class="status">Sur réservation</span></div>
+<div class="hut-meta"><span><span class="num">16</span> places, cuisine autonome</span><span>Accès depuis Rosone <span class="num">45</span> min</span></div>
+</a>
+</div>
+<div class="callout callout--accent">
+<p><strong>Nous cherchons des « abeilles ouvrières ».</strong> Les bénévoles aident les gardiens à ouvrir, fermer et entretenir les cabanes, et passent de belles soirées en altitude.</p>
+<a class="btn btn--light" href="../fr/volontariato.html">Je veux aider <span class="arrow" aria-hidden="true">→</span></a>
+</div>
+</div>
+</section>
+
+<section class="section fascia-home" id="scatti" aria-labelledby="scatti-h">
+<div class="container">
+<div class="section-row">
+<h2 id="scatti-h" class="h2">Dernières images des courses</h2>
+<a class="link" href="../fr/foto.html">Toutes les photos</a>
+</div>
+<div class="scatti">
+<a class="scatto" href="../fr/foto.html#album-2026-10-22-giro-ad-anello-in-valsolda-580-m---italia" data-reveal>
+<img src="https://ssl.dropnet.ch/casticino/dropbox/photo/gite/2026/2026-10-22-giro-ad-anello-in-valsolda-580-m---italia/mysize/2026-10-22-09-08-06-img_6200-9816.jpeg" alt="" loading="lazy" decoding="async">
+<span class="scatto-testo"><span class="scatto-data">22 octobre 2026</span><strong lang="it">Giro ad anello in Valsolda 580 m</strong></span>
+</a>
+<a class="scatto" href="../fr/foto.html#album-2026-10-15-lago-di-car-2255-m---valle-leventina" data-reveal>
+<img src="https://ssl.dropnet.ch/casticino/dropbox/photo/gite/2026/2026-10-15-lago-di-car-2255-m---valle-leventina/mysize/2026-10-15-10-08-56-img_6151-4093.jpeg" alt="" loading="lazy" decoding="async">
+<span class="scatto-testo"><span class="scatto-data">15 octobre 2026</span><strong lang="it">Lago di Carì 2255 m</strong></span>
+</a>
+<a class="scatto" href="../fr/foto.html#album-2026-10-03-cassinello-3102-m-e-cassimoi-3128-m---valle-di-ble" data-reveal>
+<img src="https://ssl.dropnet.ch/casticino/dropbox/photo/gite/2026/2026-10-03-cassinello-3102-m-e-cassimoi-3128-m---valle-di-ble/mysize/2026-10-03-14-24-57-img_2252-r-8057.jpg" alt="" loading="lazy" decoding="async">
+<span class="scatto-testo"><span class="scatto-data">3 octobre 2026</span><strong lang="it">Cassinello 3102 m e Cassimoi 3128 m</strong></span>
+</a>
+<a class="scatto" href="../fr/foto.html#album-2026-10-03-arrampicate-a-finale-ligure---italia" data-reveal>
+<img src="https://ssl.dropnet.ch/casticino/dropbox/photo/gite/2026/2026-10-03-arrampicate-a-finale-ligure---italia/mysize/finaleligure102026-1-9374.jpeg" alt="" loading="lazy" decoding="async">
+<span class="scatto-testo"><span class="scatto-data">3 octobre 2026</span><strong lang="it">Arrampicate a Finale Ligure</strong></span>
+</a>
+<a class="scatto" href="../fr/foto.html#album-2026-10-01-lago-mognola-2004-m---valle-maggia" data-reveal>
+<img src="https://ssl.dropnet.ch/casticino/dropbox/photo/gite/2026/2026-10-01-lago-mognola-2004-m---valle-maggia/mysize/0b7b8776-db36-4742-8adf-77b1d0472e03-1043.jpg" alt="" loading="lazy" decoding="async">
+<span class="scatto-testo"><span class="scatto-data">1er octobre 2026</span><strong lang="it">Lago Mognola 2004 m</strong></span>
+</a>
+</div>
+</div>
+</section>
+
+<section class="section--surface fascia-home" id="news" aria-labelledby="news-h">
+<div class="container">
+<div class="section-row">
+<h2 id="news-h" class="h2">News</h2>
+<a class="link" href="../fr/news.html">Toutes les news</a>
+</div>
+<div class="scorri scorri--news" data-reveal>
+<div class="scorri-traccia">
+<a class="news-card" href="../fr/news/2026/2026-12-22-nuovo-statuto-sezionale-versione-2025.html">
+<figure class="news-noimg" aria-hidden="true"><strong>22</strong><span>décembre 2026</span></figure>
+<div class="news-card-body">
+<p class="news-meta"><time datetime="2026-12-22">22 décembre 2026</time><span class="news-cat">Section</span></p>
+<h3 lang="it">Nuovo statuto sezionale – versione 2025</h3>
+<p lang="it">È disponibile il nuovo statuto della Sezione Ticino (versione 2025). Approvato dall’Assemblea Generale ordinaria del 23 maggio 2025, sostituisce lo statuto precedente. Statuto della Sezione Ticino, versione 2025</p>
+</div>
+</a>
+<a class="news-card" href="../fr/news/2026/2026-12-08-festa-conviviale-sezione-2026.html">
+<figure><img src="../assets/img/news/2026/2026-12-08-festa-conviviale-sezione-2026.webp" alt="" width="1400" height="1150" loading="lazy" decoding="async"></figure>
+<div class="news-card-body">
+<p class="news-meta"><time datetime="2026-12-08">8 décembre 2026</time><span class="news-cat">Événements</span></p>
+<h3 lang="it">Festa conviviale della Sezione 2026</h3>
+<p lang="it">Mercoledì 9.12.2026 – Festa conviviale della Sezione Vi aspettiamo numerosi, mercoledì 9.12.2026, dalle 18:30 da Bächli Sport a Sant’Antonino ( ATTENZIONE: NUOVA SEDE ). Ospite – Paolo Menghetti, soccorritore…</p>
+</div>
+</a>
+<a class="news-card" href="../fr/news/2026/2026-11-02-concorso-guardiana-capanna-campo-tencia.html">
+<figure><img src="../assets/img/news/2026/2026-11-02-concorso-guardiana-capanna-campo-tencia.webp" alt="" width="1400" height="1980" loading="lazy" decoding="async"></figure>
+<div class="news-card-body">
+<p class="news-meta"><time datetime="2026-11-02">2 novembre 2026</time><span class="news-cat">Cabanes</span></p>
+<h3 lang="it">Concorso guardiana/o Capanna Campo Tencia</h3>
+<p lang="it">A partire dalla stagione estiva 2027 siamo alla ricerca di un/a nuovo/a guardiano/a per la capanna Campo Tencia. La capanna è situata ai piedi dell’omonima vetta, è ben conosciuta e ha 70 posti letto. Sei interessato?…</p>
+</div>
+</a>
+<a class="news-card" href="../fr/news/2026/2026-10-16-corso-base-racchette-apertura-iscrizioni.html">
+<figure><img src="../assets/img/news/2026/2026-10-16-corso-base-racchette-apertura-iscrizioni.webp" alt="" width="641" height="582" loading="lazy" decoding="async"></figure>
+<div class="news-card-body">
+<p class="news-meta"><time datetime="2026-10-16">16 octobre 2026</time><span class="news-cat">Cours</span></p>
+<h3 lang="it">Corso base di racchette – APERTURA ISCRIZIONI</h3>
+<p lang="it">Conosci nei dettagli la nivologia e come muoversi in sicurezza sulla neve? Non perdere questa magnifica occasione, iscriviti al corso! Martedì 15 dicembre 2026 – ore 19.00 Serata di presentazione del corso. Martedì 12…</p>
+</div>
+</a>
+<a class="news-card" href="../fr/news/2026/2026-10-16-corso-sci-alpinismo-13-22-anni-apertura.html">
+<figure><img src="../assets/img/news/2026/2026-10-16-corso-sci-alpinismo-13-22-anni-apertura.webp" alt="" width="907" height="751" loading="lazy" decoding="async"></figure>
+<div class="news-card-body">
+<p class="news-meta"><time datetime="2026-10-16">16 octobre 2026</time><span class="news-cat">Jeunesse</span></p>
+<h3 lang="it">Corso sci alpinismo (dai 13 ai 22 anni) – APERTURA ISCRIZIONI</h3>
+<p lang="it">Corso volto ad imparare le basi dello sci alpinismo, sia per quanto riguarda la tecnica di progressione che le conoscenze nivologiche e di utilizzo della strumentazione di ricerca. Quando? Sabato 09.01.2027 Sabato…</p>
+</div>
+</a>
+<a class="news-card" href="../fr/news/2026/2026-09-30-film-trail-locarno-cinema-avventura.html">
+<figure><img src="../assets/img/news/2026/2026-09-30-film-trail-locarno-cinema-avventura.webp" alt="" width="600" height="800" loading="lazy" decoding="async"></figure>
+<div class="news-card-body">
+<p class="news-meta"><time datetime="2026-09-30">30 septembre 2026</time><span class="news-cat">Conférences</span></p>
+<h3 lang="it">Film Trail Locarno – Cinema, avventura, conversazioni</h3>
+<p lang="it">Dal 16 al 18 ottobre 2026 PalaCinema Locarno presenta Film Trail Locarno – Cinema, avventura, conversazioni, una nuova rassegna di cinema e incontri dedicata all’avventura, allo sport e alla natura, curata dal regista…</p>
+</div>
+</a>
+<a class="news-card" href="../fr/news/2026/2026-09-04-slegati-lincredibile-storia-alpinisti.html">
+<figure><img src="../assets/img/news/2026/2026-09-04-slegati-lincredibile-storia-alpinisti.webp" alt="" width="807" height="1200" loading="lazy" decoding="async"></figure>
+<div class="news-card-body">
+<p class="news-meta"><time datetime="2026-09-04">4 septembre 2026</time><span class="news-cat">Conférences</span></p>
+<h3 lang="it">Gio 15.10.2026 – (S)legati, l’incredibile storia degli alpinisti Joe Simpson e Simon Yates / Serata gratuita</h3>
+<p lang="it">Il 15 ottobre in collaborazione con il CAS Bellinzona, il CAS Locarno e la FAT organizziamo uno spettacolo teatrale presso il Centro parrocchiale di Lamone con: (S)LEGATI Uniti dalla stessa corda, legati alla montagna…</p>
+</div>
+</a>
+<a class="news-card" href="../fr/news/2026/2026-08-26-richiamo-prodotto-quickdraws-simond.html">
+<figure><img src="../assets/img/news/2026/2026-08-26-richiamo-prodotto-quickdraws-simond.webp" alt="" width="795" height="706" loading="lazy" decoding="async"></figure>
+<div class="news-card-body">
+<p class="news-meta"><time datetime="2026-08-26">26 août 2026</time><span class="news-cat">Sécurité</span></p>
+<h3 lang="it">Richiamo del prodotto: rinvii (quickdraws) Simond Alpinism / Vertika</h3>
+<p lang="it">Richiamo prodotto. Informazioni importanti sulla vostra sicurezza e sull’attrezzatura. Avete acquistato un rinvio da arrampicata ALPINISM e/o VERTIKA tra il 1° gennaio 2022 e il 23 luglio 2026. Rinvio Alpinism 11 cm…</p>
+</div>
+</a>
+</div>
+</div>
+</div>
+</section>
+
+<section class="cta-band" id="adesione" aria-labelledby="adesione-h">
+<picture>
+<source media="(max-width: 700px)" srcset="../assets/img/paesaggi/tramonto-larici-4x3.webp">
+<img src="../assets/img/paesaggi/tramonto-larici-2000.webp" srcset="../assets/img/paesaggi/tramonto-larici-1000.webp 1000w, ../assets/img/paesaggi/tramonto-larici-2000.webp 2000w" sizes="100vw" alt="" width="2000" height="1126" loading="lazy" decoding="async">
+</picture>
+<div class="container">
+<div class="cta-text">
+<h2 id="adesione-h" class="h2">Montez avec nous.</h2>
+<p>Des tarifs réduits dans les cabanes du CAS de toute la Suisse, des cours, des courses et une communauté qui aime la montagne autant que vous.</p>
+</div>
+<a class="btn btn--light" href="../fr/adesione.html">Devenir membre <span class="arrow" aria-hidden="true">→</span></a>
+</div>
+</section>
+
+</main>
+<footer class="site-footer">
+<div class="container">
+<div class="footer-grid">
+<div class="footer-brand">
+<a class="brand" href="../fr/index.html">
+<img class="brand-logo" src="../assets/logo-cas-stemma.webp" alt="" width="44" height="52" loading="lazy">
+<span class="brand-text"><strong>CAS Ticino</strong><span>Club Alpin Suisse</span></span>
+</a>
+<address><a href="mailto:info@casticino.ch">info@casticino.ch</a></address>
+</div>
+<div class="app-install" hidden>
+<h2 class="social-label">L’app sur votre téléphone</h2>
+<button class="btn btn--secondary app-installa" type="button" hidden>Installer l’app</button>
+<p class="small app-ios" hidden>Sur iPhone : touchez Partager, puis « Sur l’écran d’accueil ».</p>
+</div>
+</div>
+<div class="sponsors">
+<h2>Avec le soutien de</h2>
+<a class="sponsor" href="https://www.bancastato.ch" target="_blank" rel="noopener"><img src="../assets/sponsor/bancastato.webp" alt="BancaStato" width="172" height="24" loading="lazy"></a>
+<a class="sponsor" href="https://www.ail.ch/privati.html" target="_blank" rel="noopener"><img src="../assets/sponsor/ail.webp" alt="AIL" width="55" height="48" loading="lazy"></a>
+<a class="sponsor" href="https://www.baechli-bergsport.ch/it" target="_blank" rel="noopener"><img src="../assets/sponsor/baechli.webp" alt="Bächli Bergsport" width="52" height="48" loading="lazy"></a>
+<a class="sponsor" href="https://www.dos-group.com/it/" target="_blank" rel="noopener"><img src="../assets/sponsor/dos-group.webp" alt="DOS Group" width="64" height="48" loading="lazy"></a>
+<a class="sponsor sponsor--white" href="https://www.facebook.com/studiodigraficagrizzi/" target="_blank" rel="noopener"><img src="../assets/sponsor/studio-grafica-grizzi.webp" alt="Studio grafica Grizzi" width="80" height="48" loading="lazy"></a>
+</div>
+<div class="footer-bottom"><span>© 2026 CAS Ticino</span><span>Club Alpin Suisse CAS, Section Ticino</span><a href="../fr/privacy.html">Protection des données</a></div>
+</div>
+</footer>
+<script src="../assets/site.js?v=271d7a10" defer></script>
+</body>
+</html>

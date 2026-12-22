@@ -103,7 +103,7 @@ def home():
 </div>
 <div class="actions">
 <a class="btn btn--primary" href="adesione.html">{tx.get("diventa", "Diventa socio")} <span class="arrow" aria-hidden="true">→</span></a>
-<a class="btn btn--secondary" href="news.html">{tr("Ultime notizie", "Neuigkeiten", "Latest news", "Dernières nouvelles")}</a>
+<a class="btn btn--secondary" href="news.html">News</a>
 </div>
 </div>
 </div>
