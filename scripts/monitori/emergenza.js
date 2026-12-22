@@ -65,7 +65,7 @@ export async function sezioneLista({ env, io, imp }) {
     <section id="gita"><h2>Prima e dopo ogni gita</h2>
       <p><strong>La sera prima o al mattino</strong> manda la lista dei partecipanti e l’eventuale cambio di meta, per telefono o WhatsApp. Se alla partenza cambia qualcosa, mandala di nuovo. <strong>A fine gita</strong> comunica che è finita.</p>
       ${mie.length ? mie.map((x) => html`<div class="em-gita"><p>${x.dal > oggi() ? "Domani" : finita(x) ? "Ieri" : "Oggi"}: <a href="/gite/${x.id}">${x.titolo}</a></p>${contenuto(x)}${lista(x)}</div>`) : lista(null)}
-      <p class="muted">${mie.length ? "I pulsanti aprono WhatsApp con il messaggio già scritto, con i partecipanti e i contatti d’emergenza se hai caricato la lista: controllalo e invialo tu." : "Dal giorno prima di una tua gita qui trovi i pulsanti per mandare i messaggi con WhatsApp."}</p>
+      <p class="muted">${mie.length ? "I pulsanti aprono WhatsApp con il messaggio già scritto, con i partecipanti e i contatti d’emergenza se hai caricato la lista nel modulo di preparazione della gita: controllalo e invialo tu." : "Dal giorno prima di una tua gita qui trovi i pulsanti per mandare i messaggi con WhatsApp."}</p>
     </section>` };
 }
 
