@@ -25,7 +25,7 @@ Il testo delle news del vecchio sito non si corregge da qui: se ne scrivi uno nu
 ## Mercatino
 
 Ha una voce sua nel menu di gestione, con il numero degli annunci **da approvare**: li manda chiunque con il modulo della
-pagina Mercatino, e a ogni nuovo annuncio la persona principale del ruolo *Materiale* riceve un’e-mail. Si apre, si corregge se serve, poi **Approva e
+pagina Mercatino, e a ogni nuovo annuncio il referente del ruolo *Materiale* riceve un’e-mail. Si apre, si corregge se serve, poi **Approva e
 pubblica** oppure **Rifiuta…**, con un motivo facoltativo. Chi l’ha mandato riceve un’e-mail in tutti e due i casi; in quella di pubblicazione
 c’è un link personale per togliere l’annuncio da solo. Se è socio lo dice chi scrive: il sito non può verificarlo.
 

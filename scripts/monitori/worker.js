@@ -250,7 +250,7 @@ async function instrada(c) {
     if (via === "/gestione/avviso") return avvisoInterno(c);
     if (via === "/gestione/persone-sito" || via.startsWith("/gestione/persone-sito/")) return personeSito(c);
     if (via === "/gestione/persone") return metodo === "POST" ? aggiungiPersona(c) : paginaPersone(c);
-    if (via === "/gestione/persone/principali" && metodo === "POST") return cambiaPrincipali(c);
+    if (via === "/gestione/persone/referenti" && metodo === "POST") return cambiaReferenti(c);
     m = via.match(/^\/gestione\/persone\/richieste\/(\d+)$/);
     if (m && metodo === "POST") return decidiAccesso(c, Number(m[1]));
     m = via.match(/^\/gestione\/persone\/(\d+)$/);
@@ -614,19 +614,19 @@ async function cambiaDocumento(c, id) {
 const IN_DUE = ["rimborsi"];
 const pocheDue = (persone) => IN_DUE.filter((k) => persone.filter((p) => p.attivo && haRuolo(p, k)).length < 2).map((k) => RUOLI[k]);
 
-// ruolo → la persona principale (responsabili() in comune.js), o undefined
-const personePrincipali = async (env) =>
+// ruolo → il referente (responsabili() in comune.js), o undefined
+const leggiReferenti = async (env) =>
   Object.fromEntries(await Promise.all(Object.keys(RUOLI).map(async (k) => [k, (await responsabili(env, k))[0]])));
 
-async function cambiaPrincipali(c) {
-  const { env, ctx } = c, f = await modulo(c), ora = await personePrincipali(env);
+async function cambiaReferenti(c) {
+  const { env, ctx } = c, f = await modulo(c), ora = await leggiReferenti(env);
   // solo quelle cambiate; chi nel frattempo ha perso il ruolo non si può più scegliere
   const nuove = Object.keys(RUOLI).map((k) => [k, Number(f.get(k))]).filter(([k, id]) => id && ora[k] && id !== ora[k].id);
   const { results } = await env.DB.prepare("SELECT id, ruoli FROM monitori WHERE attivo = 1").all();
   if (nuove.some(([k, id]) => !results.some((p) => p.id === id && haRuolo(p, k)))) throw new Errore("Una delle persone scelte non ha più il suo ruolo: ricarica la pagina.", 409);
-  for (const [k, id] of nuove) await salvaImpostazione(c, `principale_${k}`, String(id));
+  for (const [k, id] of nuove) await salvaImpostazione(c, `referente_${k}`, String(id));
   ctx.waitUntil(aggiornaNoleggio(env));
-  return vai("/gestione/persone?ok=principali");
+  return vai("/gestione/persone?ok=referenti");
 }
 
 async function paginaPersone(c) {
@@ -642,7 +642,7 @@ async function paginaPersone(c) {
   // il super-amministratore vede bloccata la propria scheda, che comunque non si può cambiare (cambiaPersona())
   const ferma = (p) => p.id === c.io.id && eSuper(p), blocco = (p) => (ferma(p) ? crudo(" disabled") : "");
   const richieste = (await c.env.DB.prepare("SELECT * FROM accessi ORDER BY id").all()).results;
-  const principali = await personePrincipali(c.env), conRuolo = (k) => results.filter((p) => p.attivo && haRuolo(p, k));
+  const referenti = await leggiReferenti(c.env), conRuolo = (k) => results.filter((p) => p.attivo && haRuolo(p, k));
   const daScegliere = Object.keys(RUOLI).some((k) => conRuolo(k).length > 1);
   return pagina(c, "Accesso e ruoli", html`
     <h1>Accesso e ruoli</h1>
@@ -672,17 +672,17 @@ async function paginaPersone(c) {
     <section>
       <h2>Chi ha un ruolo</h2>
       ${pocheDue(results).map((nome) => html`<p class="errore">«${nome}»: serve almeno una seconda persona. Nessuno approva le proprie spese o i propri rimborsi, quindi quelli di chi ha questo ruolo resterebbero bloccati.</p>`)}
-      <p>Tutti quelli che hanno un ruolo possono fare le stesse cose. Le e-mail di servizio arrivano solo alla persona principale; gli altri trovano le pratiche in «Da fare».</p>
-      <form method="post" action="/gestione/persone/principali"><ul class="elenco principali">${Object.entries(RUOLI).map(([k, nome]) => {
+      <p>Tutti quelli che hanno un ruolo possono fare le stesse cose. Le e-mail di servizio arrivano solo al referente; gli altri trovano le pratiche in «Da fare».</p>
+      <form method="post" action="/gestione/persone/referenti"><ul class="elenco referenti">${Object.entries(RUOLI).map(([k, nome]) => {
         const chi = conRuolo(k);
-        const p = principali[k];
+        const p = referenti[k];
         return html`<li><span class="lungo"><strong>${nome}</strong><br><span class="muted">${COSA_FANNO[k]}</span>${
           p && !p.avvisi ? html`<br><span class="errore">${p.nome} ha spento le e-mail «Pratiche da gestire»: gli avvisi di questo ruolo non arrivano a nessuno.</span>` : ""}</span>
-          ${chi.length > 1 ? html`<label>Principale <select name="${k}">${chi.map((x) => html`<option value="${x.id}"${x.id === p.id ? crudo(" selected") : ""}>${x.nome}</option>`)}</select></label>
+          ${chi.length > 1 ? html`<label>Referente <select name="${k}">${chi.map((x) => html`<option value="${x.id}"${x.id === p.id ? crudo(" selected") : ""}>${x.nome}</option>`)}</select></label>
           <span class="muted tutta">Con questo ruolo: ${chi.map((x) => x.nome).join(", ")}</span>`
           : html`<span${chi.length ? "" : crudo(' class="muted"')}>${chi.length ? chi[0].nome : "Nessuno"}</span>`}</li>`;
       })}</ul>
-      ${daScegliere ? html`<button class="primario">Salva le persone principali</button>` : ""}</form>
+      ${daScegliere ? html`<button class="primario">Salva i referenti</button>` : ""}</form>
     </section>
     <section>
       <h2>Con accesso: ${attivi}${results.length > attivi ? ` · senza: ${results.length - attivi}` : ""}</h2>
@@ -762,10 +762,10 @@ async function cambiaPersona(c, id) {
   if (!nome || !email) throw new Errore("Servono nome e un indirizzo e-mail valido.");
   const doppia = await env.DB.prepare("SELECT 1 FROM monitori WHERE email = ? AND id <> ?").bind(email, id).first();
   if (doppia) throw new Errore("Questo indirizzo e-mail è già di un’altra persona.", 409);
-  // un ruolo nuovo non toglie il posto alla persona principale di adesso, anche se non era stata scelta (il super-amministratore sì, lo lascia)
+  // un ruolo nuovo non toglie il posto al referente di adesso, anche se non era stato scelto (il super-amministratore sì, lo lascia)
   for (const k of ruoli.split(",").filter((r) => r && !haRuolo(p, r))) {
     const [ora] = await responsabili(env, k);
-    if (ora && !ora.super && ora.id !== id) await salvaImpostazione(c, `principale_${k}`, String(ora.id));
+    if (ora && !ora.super && ora.id !== id) await salvaImpostazione(c, `referente_${k}`, String(ora.id));
   }
   const salva = env.DB.prepare("UPDATE monitori SET nome = ?, email = ?, ruoli = ?, attivo = ? WHERE id = ?").bind(nome, email, ruoli, attivo ? 1 : 0, id);
   // accesso tolto o indirizzo cambiato: fuori da tutti i dispositivi. Da ora può pubblicare sul sito: si accorciano le sessioni aperte

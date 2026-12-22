@@ -17,7 +17,7 @@ export const COSA_FANNO = {
 const FATTO = {
   inserita: "Richiesta inserita e confermata.", quantita: "Salvato: vale da subito.", magazzino: "Magazzino aggiornato: vale da subito.", cambio_gs: "Cambio registrato: le nuove quantità valgono da subito.",
   materiale_chiesto: "Richiesta inviata: ti scriviamo appena è confermata.", materiale_ritirato: "Richiesta ritirata.",
-  aggiunta: "Persona aggiunta.", approvata: "Accesso dato: abbiamo avvisato la persona per e-mail.", scartata: "Richiesta eliminata.", salvata: "Modifiche salvate.", eliminata: "Persona eliminata.", principali: "Salvato: da ora le e-mail di servizio vanno alle persone principali scelte.",
+  aggiunta: "Persona aggiunta.", approvata: "Accesso dato: abbiamo avvisato la persona per e-mail.", scartata: "Richiesta eliminata.", salvata: "Modifiche salvate.", eliminata: "Persona eliminata.", referenti: "Salvato: da ora le e-mail di servizio vanno ai referenti scelti.",
   caricato: "Documento caricato.", modificato: "Documento aggiornato.", tolto: "Documento eliminato.", letto: "Grazie: la tua conferma di lettura è registrata.",
   ordinata: "Comanda inviata: ti abbiamo mandato un riassunto per e-mail.", ritirata: "Comanda ritirata.",
   rimborso_approva: "Domanda approvata: ora è in «Approvate».", rimborso_lista: "Domanda messa in lista d’attesa: resta in «Da approvare».", rimborso_rifiuta: "Domanda non accolta.",
@@ -137,7 +137,7 @@ export const TIPI_MAIL = [
   ["rimborsi", "Rimborsi formazione", "Ricevuta, decisioni e versamenti delle tue domande, promemoria per l’attestato.", "/rimborsi"],
   ["quota", "Tassa d’iscrizione", "Versamenti ricevuti o annullati, promemoria quando il termine si avvicina.", "/tassa"],
   ["spese", "Spese delle gite", "Ricevuta, decisioni e versamenti delle tue richieste.", "/spese"],
-  ["gestione", "Pratiche da gestire", "Le nuove richieste per i ruoli di cui sei la persona principale e, il lunedì, quelle ferme da tempo. Le trovi comunque in «Da fare».", null],
+  ["gestione", "Pratiche da gestire", "Le nuove richieste per i ruoli di cui sei referente e, il lunedì, quelle ferme da tempo. Le trovi comunque in «Da fare».", null],
 ];
 export const tipiMail = (io, imp) => {
   const vie = personali(io, imp).map(([via]) => via), gestisce = temiGestione(io).length > 0;
@@ -153,19 +153,19 @@ export async function mailA(c, tipo, a, nome, oggetto, corpo, rispondiA) {
   return spenta ? true : mail(c, a, nome, oggetto, corpo, rispondiA);
 }
 
-// la persona principale di un ruolo, l'unica che riceve le e-mail di servizio e le risposte: un elenco con lei sola, vuoto se nessuno ha il ruolo.
-// Si sceglie in Accesso e ruoli (tabella impostazioni, «principale_<ruolo>» = id); senza scelta, o se non ha più il ruolo, vale il primo
+// il referente di un ruolo, l'unico che riceve le e-mail di servizio e le risposte: un elenco con lui solo, vuoto se nessuno ha il ruolo.
+// Si sceglie in Accesso e ruoli (tabella impostazioni, «referente_<ruolo>» = id); senza scelta, o se non ha più il ruolo, vale il primo
 // dell'elenco, il super-amministratore per ultimo. avvisi: 0 = ha spento quelle e-mail. di: l'e-mail di chi ha fatto la domanda, quando
-// nessuno può gestire le proprie (rimborsi, spese): se è la persona principale si avvisa la seconda
+// nessuno può gestire le proprie (rimborsi, spese): se è il referente si avvisa il secondo
 export async function responsabili(env, ruolo, di = "") {
   return (await env.DB.prepare(`SELECT id, nome, email, ',' || ruoli || ',' LIKE '%,super,%' AS super,
       NOT EXISTS (SELECT 1 FROM mail_spente s WHERE s.persona = m.id AND s.tipo = 'gestione') AS avvisi
     FROM monitori m WHERE attivo = 1 AND (',' || ruoli || ',' LIKE ? OR super)
     ORDER BY email = ?, id = (SELECT CAST(valore AS INTEGER) FROM impostazioni WHERE nome = ?) DESC, super, id LIMIT 1`)
-    .bind(`%,${ruolo},%`, di, `principale_${ruolo}`).all()).results;
+    .bind(`%,${ruolo},%`, di, `referente_${ruolo}`).all()).results;
 }
 
-// il noleggio tiene una copia della persona principale del ruolo «Materiale»: riceve le richieste e le risposte dei soci. Se non risponde ci riprova la notte
+// il noleggio tiene una copia del referente del ruolo «Materiale»: riceve le richieste e le risposte dei soci. Se non risponde ci riprova la notte
 export const aggiornaNoleggio = async (env) =>
   env.NOLEGGIO.responsabili(await responsabili(env, "materiale")).catch((e) => console.log("noleggio", e.message));
 
@@ -757,8 +757,8 @@ form+.muted{margin-top:20px}.elenco+.muted{margin-top:14px}
 .elenco a{font-weight:600}
 .elenco .stato{align-self:flex-start}
 .lungo{flex:1 1 320px;min-width:0}
-.principali label{width:auto;flex:0 1 260px}
-.principali .tutta{flex-basis:100%}
+.referenti label{width:auto;flex:0 1 260px}
+.referenti .tutta{flex-basis:100%}
 ol{margin:0 0 20px;padding-left:22px}
 li+li{margin-top:6px}
 .elenco li+li{margin-top:0}

@@ -2,7 +2,7 @@
 // Partono di notte con le altre pulizie (worker.js). Ogni promemoria parte una volta sola: la chiave resta nella tabella «solleciti».
 //   - al capogita: l'attestato di un corso con il rimborso approvato, ATTESTATO giorni dopo la fine del corso;
 //   - al capogita: le gite con la tassa d'iscrizione da dichiarare o da versare, QUOTA giorni prima del termine della stagione;
-//   - alla persona principale di ogni ruolo, il lunedì: le pratiche che aspettano un suo passo da più di FERME giorni.
+//   - al referente di ogni ruolo, il lunedì: le pratiche che aspettano un suo passo da più di FERME giorni.
 
 import { responsabili, mailA, oggi, piuGiorni, dataCh, franchi } from "./comune.js";
 import { gite, fatta, termine, mia, vede as vedeQuota } from "./tasse.js";
@@ -16,7 +16,7 @@ export const CONSERVA_SOLLECITI = 24;   // mesi
 
 export const REGOLA_SOLLECITI = `Ai capigita: l’attestato del corso da caricare per il rimborso, ${ATTESTATO.map((n) => `${n} giorni`).join(" e ")} dopo la fine del corso; ` +
   `le gite con la tassa d’iscrizione da dichiarare o da versare, ${QUOTA} giorni prima del termine della stagione (31.5 e 30.11). ` +
-  `Alla persona principale di ogni ruolo, il lunedì: le pratiche che aspettano un suo passo da più di ${FERME} giorni. Ogni promemoria parte una volta sola.`;
+  `Al referente di ogni ruolo, il lunedì: le pratiche che aspettano un suo passo da più di ${FERME} giorni. Ogni promemoria parte una volta sola.`;
 
 const molti = (n, uno, piu) => n === 1 ? `1 ${uno}` : `${n} ${piu}`;
 
@@ -71,9 +71,9 @@ export async function mandaSolleciti(env) {
     const controlli = await env.NOLEGGIO.daControllare(FERME).catch((e) => { console.log("magazzino", e.message); return 0; });   // i dati stanno nel servizio del noleggio
     const ferme = [...FERME_PER_RUOLO.map(([ruolo, , testo, via], i) => ({ ruolo, testo, via, n: conti[i].results[0].n })),
       { ruolo: "materiale", testo: (n) => molti(n, "materiale da controllare o sostituire", "materiali da controllare o sostituire"), via: "/gestione/magazzino", n: controlli }].filter((x) => x.n);
-    const principali = Object.fromEntries(await Promise.all([...new Set(ferme.map((x) => x.ruolo))].map(async (r) => [r, (await responsabili(env, r))[0]?.id])));
+    const referenti = Object.fromEntries(await Promise.all([...new Set(ferme.map((x) => x.ruolo))].map(async (r) => [r, (await responsabili(env, r))[0]?.id])));
     for (const p of persone) {
-      const sue = ferme.filter((x) => principali[x.ruolo] === p.id);
+      const sue = ferme.filter((x) => referenti[x.ruolo] === p.id);
       if (sue.length) await manda("gestione", `ferme/${p.id}/${adesso}`, p, "Area riservata: pratiche in attesa",
         `da più di ${FERME} giorni aspettano un tuo passo:\n\n${sue.map((x) => `- ${x.testo(x.n)}: ${area}${x.via}`).join("\n")}`);
     }
