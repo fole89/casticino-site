@@ -8,7 +8,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 ## Come funziona
 
 - **Accesso**: chi apre un link senza essere collegato, dopo il codice arriva alla pagina che aveva chiesto (biscotto `verso`, mezz’ora). il capogita scrive la sua e-mail e riceve un codice di 8 cifre, valido 10 minuti e per 5 tentativi. Resta
-  collegato 30 giorni su quel dispositivo, 7 se può pubblicare sul sito (*Redattore* o *Materiale*). Chi non è nell’elenco vede la stessa pagina, ma non riceve nulla.
+  collegato su quel dispositivo finché non passa 30 giorni senza aprire l’area, 7 se può pubblicare sul sito (*Redattore*, *Materiale*, *Amministratore* e capanne); ogni visita li fa ripartire, ma un codice nuovo serve comunque dopo un anno. Chi non è nell’elenco vede la stessa pagina, ma non riceve nulla.
   Ogni indirizzo può chiedere al massimo 5 codici all’ora.
 - **Richiesta di accesso** (`/richiesta`, dalla pagina di login): chi non è nell’elenco scrive nome, e-mail e di cosa si occupa. Arriva
   un’e-mail al referente del ruolo «Amministratore» e la richiesta compare in *Accesso e ruoli*: «Approva e avvisa» aggiunge la persona, senza ruoli, e le scrive;
@@ -26,7 +26,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Accesso delle capanne** (`capanna.js`): ogni capanna entra con il suo indirizzo e-mail (colonna `capanna` di `monitori`, nessun ruolo; in *Accesso e ruoli* › «Capanne»).
   Sono già tutte inserite e da lì non si eliminano (si toglie la spunta «Può entrare»); per aggiungerne una si usa il database: `INSERT INTO monitori (nome, email, capanna, creato) VALUES ('Capanna …', '…', '<chiave di CAPANNE in comune.js>', '<data ISO>')`. Chi entra con quell’indirizzo vede solo l’avviso, «Chi vi accoglie» e «La cucina» della sua capanna, con i moduli della
   redazione, e pubblica subito; tutto il resto dell’area risponde «non fa parte dell’accesso della capanna». I redattori continuano a vedere e
-  cambiare tutto. La Baita del Luca ha solo l’avviso. Rientra con un codice ogni 7 giorni.
+  cambiare tutto. La Baita del Luca ha solo l’avviso. Serve un nuovo codice dopo 7 giorni senza visite, e comunque ogni anno.
   Quando cambia il guardiano: nuova password della casella e-mail, poi «Scollega tutti i dispositivi».
 - **E-mail sospese** (*Impostazioni › Per tutta l’area* › «Sospendi le e-mail», riga `email_sospese` di `impostazioni`): finché la spunta c’è tutte
   le e-mail, codice compreso, partono solo verso gli amministratori (`mail()` in `comune.js`), anche quelle di noleggio e mercatino. Il noleggio ne

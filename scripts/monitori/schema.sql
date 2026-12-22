@@ -39,7 +39,8 @@ CREATE INDEX IF NOT EXISTS codici_email ON codici (email, creato);
 CREATE TABLE IF NOT EXISTS sessioni (
   id TEXT PRIMARY KEY,               -- impronta del gettone nel cookie
   monitore INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,
-  scade INTEGER NOT NULL
+  scade INTEGER NOT NULL,            -- si sposta in avanti a ogni visita (chiSono() in worker.js)
+  creata INTEGER NOT NULL DEFAULT 0  -- quando è stato scritto il codice: dopo un anno ne serve comunque uno nuovo
 );
 
 -- i PDF stanno nell'archivio R2, qui solo la scheda

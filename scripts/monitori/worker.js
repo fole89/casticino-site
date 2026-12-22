@@ -52,8 +52,9 @@ const ORA = 3600e3;
 const CODICE_MINUTI = 10;        // validità del codice
 const CODICE_TENTATIVI = 5;      // codici sbagliati prima di doverne chiedere uno nuovo
 const CODICI_ORA = 5;            // codici all'ora per lo stesso indirizzo e-mail
-const SESSIONE_GIORNI = 30;      // poi si rientra con un nuovo codice
+const SESSIONE_GIORNI = 30;      // giorni senza visite dopo cui serve un nuovo codice: ogni visita li fa ripartire
 const SESSIONE_REDAZIONE = 7;    // idem per chi può pubblicare sul sito: redattori e materiale (mercatino)
+const SESSIONE_MASSIMA = 365;    // giorni dal codice, per tutti: poi ne serve uno nuovo anche a chi entra ogni giorno
 const CONSERVA_COMANDE = 12;     // mesi: poi le comande concluse si cancellano
 const CONSERVA_RIMBORSI = 24;    // mesi: idem per i rimborsi, con attestati e ricevute
 const CONSERVA_CORSI = 12;       // mesi: richieste di corso non accolte o annullate; i corsi fatti restano finché la persona è nell'elenco
@@ -293,12 +294,13 @@ async function instrada(c) {
 // ------------------------------------------------------------------ accesso
 
 // la persona collegata, o null. Si rilegge a ogni richiesta: chi viene tolto dall'elenco esce subito
+const durata = (persona) => (pubblicaSulSito(persona) ? SESSIONE_REDAZIONE : SESSIONE_GIORNI) * 24 * ORA;
 async function chiSono({ request, env }) {
   const gettone = leggiBiscotto(request, "sessione");
   if (!gettone) return null;
   const id = await impronta(gettone);
   const r = await env.DB.prepare(
-    `SELECT m.id, m.nome, m.email, m.ruoli, m.capanna, m.ultimo_accesso FROM sessioni s JOIN monitori m ON m.id = s.monitore
+    `SELECT m.id, m.nome, m.email, m.ruoli, m.capanna, m.ultimo_accesso, s.scade, s.creata FROM sessioni s JOIN monitori m ON m.id = s.monitore
      WHERE s.id = ? AND s.scade > ? AND m.attivo = 1`
   ).bind(id, Date.now()).first();
   if (!r) return null;
@@ -307,7 +309,10 @@ async function chiSono({ request, env }) {
   if (!r.ultimo_accesso || Date.parse(r.ultimo_accesso) < Date.now() - ORA) {
     await env.DB.prepare("UPDATE monitori SET ultimo_accesso = ? WHERE id = ?").bind(adesso, r.id).run();
   }
-  return { ...r, sessione: id };
+  // la visita rinnova l'accesso, fino a SESSIONE_MASSIMA giorni dal codice; si scrive al massimo due volte al giorno. Nell'area di prova no: dura poche ore
+  const { scade, creata, ...persona } = r, nuova = Math.min(Date.now() + durata(r), creata + SESSIONE_MASSIMA * 24 * ORA);
+  if (env.DEMO !== "1" && nuova - scade > 12 * ORA) await env.DB.prepare("UPDATE sessioni SET scade = ? WHERE id = ?").bind(nuova, id).run();
+  return { ...persona, sessione: id };
 }
 
 // numeri nel menu di gestione: solo quello che aspetta un'azione di chi gestisce
@@ -381,10 +386,10 @@ async function verifica(c) {
   if (!usato.meta.changes) return paginaCodice(c, "Il codice è già stato usato: chiedine uno nuovo.", 400);
 
   await dimentica(c, persona.id);
-  const sessione = casuale(), giorni = pubblicaSulSito(persona) ? SESSIONE_REDAZIONE : SESSIONE_GIORNI;
-  await env.DB.prepare("INSERT INTO sessioni (id, monitore, scade) VALUES (?, ?, ?)")
-    .bind(await impronta(sessione), persona.id, adesso + giorni * 24 * ORA).run();
-  return vai(paginaChiesta(c, persona), [biscotto("sessione", sessione, giorni * 86400), biscotto("accesso", "", 0), biscotto("verso", "", 0)]);
+  const sessione = casuale();
+  await env.DB.prepare("INSERT INTO sessioni (id, monitore, scade, creata) VALUES (?, ?, ?, ?)")
+    .bind(await impronta(sessione), persona.id, adesso + durata(persona), adesso).run();
+  return vai(paginaChiesta(c, persona), [biscotto("sessione", sessione, SESSIONE_MASSIMA * 86400), biscotto("accesso", "", 0), biscotto("verso", "", 0)]);
 }
 
 const aiuto = ({ env }) => html`<p class="muted">Problemi di accesso? Scrivi a <a href="mailto:${env.MAIL_AIUTO}">${env.MAIL_AIUTO}</a>.</p>`;
