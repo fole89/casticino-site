@@ -5,6 +5,8 @@ import { testaApp } from "./notifiche.js";
 
 // ruoli oltre a quello di capogita semplice
 export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale", formazione: "Formazione", rimborsi: "Rimborsi e spese", cassiere: "Cassiere", redazione: "Redattore", programma: "Programma gite" };
+// chi vede le statistiche: chi fa il programma e chi segue capigita, formazione e rimborsi (giorni di gita per le regole dei rimborsi)
+export const RUOLI_STATISTICHE = ["programma", "amministrazione", "formazione", "rimborsi"];
 // cosa può fare ognuno, per Accesso e ruoli
 export const COSA_FANNO = {
   amministrazione: "Dà gli accessi e i ruoli, scrive l’avviso interno, cambia le impostazioni dell’area e le persone sul sito (comitato, dicasteri, capigita).",

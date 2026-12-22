@@ -5,7 +5,7 @@
 // possa mostrare di nuovo l'indirizzo: apre solo date di gite e di corsi.
 
 import { Errore, html, vai, oggi, piuGiorni, casuale, dataCh } from "./comune.js";
-import { gitePersona, chiave, DROPTOUR } from "./programma.js";
+import { gitePersona, chiave } from "./programma.js";
 import { gite, fatta, termine, mia, vede as vedeQuota } from "./tasse.js";
 import { mieScadenze } from "./formazione.js";
 
@@ -61,7 +61,7 @@ export async function calendarioIcs({ env }, gettone) {
   for (const g of await gitePersona(env, p, piuGiorni(adesso, -PASSATO))) {
     const altri = g.capigita.filter((n) => chiave(n) !== chiave(p.nome));
     eventi.push({ uid: `gita-${g.id}`, dal: g.dal, al: g.al || g.dal, titolo: g.titolo, annullato: !!g.annullata,
-      testo: altri.length ? `Con ${altri.join(", ")}` : "", url: `${DROPTOUR}${g.id}` });
+      testo: altri.length ? `Con ${altri.join(", ")}` : "", url: new URL(`/gite/${g.id}`, env.AREA).href });
   }
   if (vedeQuota(p)) {
     const aperte = (await gite(env, "stato = 'attesa' OR (stato = 'dichiarata' AND versamento IS NULL AND importo > 0)"))

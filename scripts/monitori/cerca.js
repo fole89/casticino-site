@@ -2,14 +2,12 @@
 // ognuno trova solo quello che già vede con i suoi ruoli (FONTI: chi = ruoli, vuoto = tutti). Si cerca per numero o per testo
 // (nome, e-mail, titolo…), senza distinguere maiuscole; ogni fonte dà al massimo MAX risultati, i più recenti, con un link alla sua pagina.
 
-import { Errore, html, crudo, pagina, testo, haRuolo, dataCh, giorno, franchi as chf } from "./comune.js";
+import { Errore, html, crudo, pagina, testo, haRuolo, RUOLI_STATISTICHE, dataCh, giorno, franchi as chf } from "./comune.js";
 import { STATI as STATI_COMANDE } from "./materiale.js";
 import { STATI as STATI_RIMBORSI } from "./rimborsi.js";
 import { STATI as STATI_SPESE } from "./spese.js";
 import { STATI as STATI_QUOTA } from "./tasse.js";
 import { STATI as STATI_CORSI, vedeFormazione } from "./formazione.js";
-import { RUOLI_STATISTICHE } from "./statistiche.js";
-import { DROPTOUR } from "./programma.js";
 
 const MAX = 20;
 const periodo = (dal, al) => al && al !== dal ? `${dataCh(dal)} – ${dataCh(al)}` : dataCh(dal);
@@ -25,7 +23,7 @@ const FONTI = [
     "id", (io) => haRuolo(io, "rimborsi") ? "" : "stato IN ('da_versare', 'versata')"],   // il cassiere vede solo quelle da versare e versate
   ["Spese delle gite", ["rimborsi", "cassiere"], ["nome", "gita"], "id, nome, gita, dal, stato, totale FROM spese", (x) => [`n. ${x.id} · ${x.nome}`, `${x.gita} · ${dataCh(x.dal)} · ${STATI_SPESE[x.stato]} · ${franchi(x.totale)}`, `/gestione/spese#n${x.id}`]],
   ["Versamenti della tassa", ["cassiere"], ["nome", "email"], "id, nome, importo, stato, creata FROM versamenti", (x) => [`n. ${x.id} · ${x.nome}`, `${STATI_QUOTA[x.stato]} · ${franchi(x.importo)} · ${giorno(x.creata)}`, `/gestione/tassa#n${x.id}`]],
-  ["Gite del programma", RUOLI_STATISTICHE, ["titolo", "capigita"], "id, titolo, dal, al, tipo, capigita, stato FROM storico_gite", (x) => [x.titolo, `${periodo(x.dal, x.al)} · ${x.tipo}${x.stato === "annullata" ? " · annullata" : ""} · ${JSON.parse(x.capigita).join(", ")}`, `${DROPTOUR}${x.id}`], "dal"],
+  ["Gite del programma", RUOLI_STATISTICHE, ["titolo", "capigita"], "id, titolo, dal, al, tipo, capigita, stato FROM storico_gite", (x) => [x.titolo, `${periodo(x.dal, x.al)} · ${x.tipo}${x.stato === "annullata" ? " · annullata" : ""} · ${JSON.parse(x.capigita).join(", ")}`, `/gite/${x.id}`], "dal"],
   ["Proposte programma", ["programma"], ["titolo"], "id, titolo, data_inizio FROM proposte", (x) => [x.titolo, dataCh(x.data_inizio), `/proposte/${x.id}`]],
 ];
 

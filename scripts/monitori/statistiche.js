@@ -5,13 +5,11 @@
 // Tutto è calcolato qui a ogni richiesta (poche migliaia di gite) e mostrato senza JavaScript: grafici a barre in HTML.
 
 import { Errore, html, crudo, pagina, oggi, dataCh, testo } from "./comune.js";
-import { chiave, giorniGita, DROPTOUR } from "./programma.js";
+import { chiave, giorniGita } from "./programma.js";
 import { capigitaSito } from "./proposte.js";
 import { xlsx } from "./xlsx.js";
 
 const VIA = "/gestione/statistiche";
-// chi le vede: chi fa il programma e chi segue capigita, formazione e rimborsi (giorni di gita per le regole dei rimborsi)
-export const RUOLI_STATISTICHE = ["programma", "amministrazione", "formazione", "rimborsi"];
 const ANNI_CAPIGITA = 6;             // colonne della vista Capigita: l'anno scelto e i 5 prima
 const INATTIVO = 3;                  // anni senza gite (l'anno scelto compreso) per contare come inattivo
 const SOLO_SOCCORSO = 0.9;           // parte di attività di soccorso da cui chi non è sul sito è «Soccorso» e non aiuto capogita
@@ -155,7 +153,7 @@ function lista(c, righe, f) {
     <p>${elenco.length === 1 ? "1 gita" : `${elenco.length} gite`}. <a href="${VIA}/gite.xlsx?${parametri(f, "gite")}">Scarica in Excel</a></p>
     ${elenco.length ? html`<div class="scorre larga" tabindex="0" role="region" aria-label="Gite"><table class="gite">
       <thead><tr><th scope="col">Data</th><th scope="col">Gita</th><th scope="col">Tipo</th><th scope="col">Gruppi</th><th scope="col">Capigita</th><th scope="col">Difficoltà</th><th scope="col">Iscritti / posti</th><th scope="col">Stato</th></tr></thead>
-      <tbody>${elenco.map((x) => html`<tr${annullata(x) ? crudo(' class="annullata"') : ""}><td>${quando(x)}</td><td><a href="${DROPTOUR}${x.id}" rel="noopener">${x.titolo}</a></td>
+      <tbody>${elenco.map((x) => html`<tr${annullata(x) ? crudo(' class="annullata"') : ""}><td>${quando(x)}</td><td><a href="/gite/${x.id}">${x.titolo}</a></td>
         <td>${x.tipo || x.sigla}</td><td>${x.gruppi.join(", ")}</td><td>${x.capigita.join(", ")}</td><td>${difficolta(x)}</td><td>${posti(x)}</td><td>${STATI[x.stato] || ""}</td></tr>`)}</tbody>
     </table></div>` : html`<p class="muted">Nessuna gita.</p>`}`;
 }
@@ -261,7 +259,7 @@ async function daSeguire(c, righe, f) {
       </table></div>` : html`<p class="muted">Nessuno.</p>`}
     </div></section>
     ${senzaCapo.length ? html`<section><h2>Senza capogita (${senzaCapo.length})</h2><div><ul class="elenco">${senzaCapo.map((x) => html`
-      <li><a href="${DROPTOUR}${x.id}" rel="noopener">${x.titolo}</a> <span class="muted">${quando(x)} · ${x.tipo || x.sigla}</span></li>`)}</ul></div></section>` : ""}`;
+      <li><a href="/gite/${x.id}">${x.titolo}</a> <span class="muted">${quando(x)} · ${x.tipo || x.sigla}</span></li>`)}</ul></div></section>` : ""}`;
 }
 
 const VISTE = { "": ["Panoramica", panoramica], anni: ["Andamento", andamento], gite: ["Lista gite", lista], capigita: ["Capigita", vistaCapigita], problemi: ["Da seguire", daSeguire] };

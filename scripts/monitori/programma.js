@@ -2,7 +2,7 @@
 // quindi ogni notte copiaProgramma() le conserva qui, con i nomi dei capigita. Serve per proporre al capogita le sue gite: attività dei
 // rimborsi (rimborsi.js), spese (spese.js); la tassa d'iscrizione (tasse.js) ne usa una parte. Si cancellano dopo CONSERVA_PROGRAMMA mesi.
 
-import { Errore, html, pagina, oggi, piuGiorni, dataCh } from "./comune.js";
+import { Errore, haRuolo, RUOLI_STATISTICHE, html, pagina, oggi, piuGiorni, dataCh } from "./comune.js";
 import { sezioniSostituti } from "./sostituti.js";
 
 export const CONSERVA_PROGRAMMA = 30;   // mesi: più dei 24 dei rimborsi e delle spese che le citano
@@ -135,19 +135,27 @@ const valoreScheda = (t) => String(t).split(/(<a href="[^"]*" rel="noopener">[^<
   return !m ? semplice(p) : /^(https?:\/\/|mailto:)/i.test(via) ? html`<a href="${via}" rel="noopener">${semplice(m[2])}</a>` : semplice(m[2]);
 });
 
+// le gite più vecchie dell'archivio, dallo storico delle statistiche: solo per chi le vede già là o le ha guidate
+async function gitaStorico(env, io, id) {
+  const r = await env.DB.prepare("SELECT * FROM storico_gite WHERE id = ?").bind(id).first(), x = r && leggi(r);
+  return x && (RUOLI_STATISTICHE.some((k) => haRuolo(io, k)) || guidata(io, x.capigita)) ? { ...x, annullata: x.stato === "annullata", vecchia: true } : null;
+}
+
 // i dettagli di una gita del programma, senza passare da Droptour; le modifiche si fanno solo là
 export async function paginaGitaProgramma(c, id) {
-  const { env, io } = c, [x, s] = await Promise.all([gitaProgramma(env, id), env.DB.prepare("SELECT dettagli FROM programma_schede WHERE id = ?").bind(id).first()]);
+  const { env, io } = c, [recente, s] = await Promise.all([gitaProgramma(env, id), env.DB.prepare("SELECT dettagli FROM programma_schede WHERE id = ?").bind(id).first()]);
+  const x = recente || await gitaStorico(env, io, id);
   if (!x) throw new Errore("Gita non trovata.", 404);
-  const d = s ? JSON.parse(s.dettagli) : {}, mia = guidata(io, x.capigita), futura = x.dal >= oggi() && !x.annullata;
+  const d = s ? JSON.parse(s.dettagli) : { tipo: x.tipo || x.sigla }, mia = guidata(io, x.capigita), futura = x.dal >= oggi() && !x.annullata;
   const cercata = mia && futura && await env.DB.prepare("SELECT 1 FROM sostituti WHERE gita = ? AND stato IN ('aperta', 'trovata')").bind(id).first();
   const iscrizioni = !d.iscrizione ? "" : [d.iscrizione_dal && `dal ${dataCh(d.iscrizione_dal)}`, d.iscrizione_al && `al ${dataCh(d.iscrizione_al)}`].filter(Boolean).join(" ");
-  const righe = [["Data", `${quandoGita(x)} · ${giorniTesto(x.giorni)}`], ["Tipo", d.tipo], ["Gruppo", x.gruppi.join(", ")], [x.capigita.length > 1 ? "Capigita" : "Capogita", x.capigita.join(", ")],
-    ["Iscritti", iscrittiTesto(x)], ["Iscrizioni", iscrizioni], ...(d.scheda || []).map(([k, v]) => [k, valoreScheda(v)])].filter(([, v]) => v && v.length);
+  const righe = [["Data", `${quandoGita(x)} · ${x.durata === "Sera" ? "sera" : giorniTesto(x.giorni)}`], ["Tipo", d.tipo], ["Gruppo", x.gruppi.join(", ")], [x.capigita.length > 1 ? "Capigita" : "Capogita", x.capigita.join(", ")],
+    ["Iscritti", iscrittiTesto(x)], ["Iscrizioni", iscrizioni], ["Difficoltà", s ? "" : [x.cond, x.tecn].filter(Boolean).join(" · ")], ...(d.scheda || []).map(([k, v]) => [k, valoreScheda(v)])].filter(([, v]) => v && v.length);
   return pagina(c, x.titolo, html`
     <h1>${x.titolo}</h1>
     ${x.annullata ? html`<p class="errore">Questa gita è annullata.</p>` : d.stato === "completa" && futura ? html`<p class="nota">La gita è completa.</p>` : ""}
     <table><tbody>${righe.map(([k, v]) => html`<tr><th scope="row">${k}</th><td class="testo">${v}</td></tr>`)}</tbody></table>
-    <p class="muted">Dati di Droptour del ${dataCh(x.aggiornata.slice(0, 10))}: si aggiornano una volta al giorno.${mia ? html` Per cambiare la gita o vedere chi è iscritto: <a href="${DROPTOUR_CAPIGITA}" rel="noopener">Droptour</a>.` : ""}</p>
-    <p><a href="/gite">Torna a «Le mie gite»</a>${mia && futura && !cercata ? html` · <a href="/gite/sostituto?gita=${x.id}">Cerca sostituto</a>` : ""}</p>`);
+    ${s ? "" : html`<p class="muted">Di questa gita l’area conserva solo i dati essenziali. <a href="${DROPTOUR}${x.id}" rel="noopener">Scheda su Droptour</a></p>`}
+    ${x.vecchia ? "" : html`<p class="muted">Dati di Droptour del ${dataCh(x.aggiornata.slice(0, 10))}: si aggiornano una volta al giorno.${mia ? html` Per cambiare la gita o vedere chi è iscritto: <a href="${DROPTOUR_CAPIGITA}" rel="noopener">Droptour</a>.` : ""}</p>`}
+    ${mia ? html`<p><a href="/gite">Torna a «Le mie gite»</a>${futura && !cercata ? html` · <a href="/gite/sostituto?gita=${x.id}">Cerca sostituto</a>` : ""}</p>` : ""}`);
 }
