@@ -14,6 +14,7 @@ const VIA = "/gestione/statistiche";
 export const RUOLI_STATISTICHE = ["programma", "amministrazione", "formazione", "rimborsi"];
 const ANNI_CAPIGITA = 6;             // colonne della vista Capigita: l'anno scelto e i 5 prima
 const INATTIVO = 3;                  // anni senza gite (l'anno scelto compreso) per contare come inattivo
+const SOLO_SOCCORSO = 0.9;           // parte di attività di soccorso da cui chi non è sul sito è «Soccorso» e non aiuto capogita
 const NON_GUIDANO = ["aiuto", "soccorso"];   // ruoli di capigita.json che da soli non chiedono di guidare gite
 const RUOLI = { estivo: "Estivo", invernale: "Invernale", arrampicata: "Arrampicata", escursionismo: "Escursionismo", seniori: "Seniori",
   aiuto: "Aiuto capogita", soccorso: "Soccorso alpino" };   // come RUOLI_CAPIGITA in redazione.js
@@ -188,8 +189,18 @@ async function capigitaPerAnno(env, sel) {
 const inElenco = (p) => p.ruoli !== null;
 const guida = (p) => inElenco(p) && p.ruoli.some((r) => !NON_GUIDANO.includes(r));
 const ultimo = (p) => Object.keys(p.anni).sort().at(-1) || "";
-// chi guida gite senza essere nella pagina Capigita del sito è un aiuto capogita
-const ruoli = (p) => inElenco(p) ? p.ruoli.map((r) => RUOLI[r] || r).join(", ") : RUOLI.aiuto;
+// chi guida gite senza essere nella pagina Capigita del sito è un aiuto capogita, o «Soccorso» se ha solo (o quasi) attività di soccorso
+const ruoli = (p) => inElenco(p) ? p.ruoli.map((r) => RUOLI[r] || r).join(", ") : p.soccorso ? "Soccorso" : RUOLI.aiuto;
+// le chiavi di chi è «Soccorso»: su tutte le attività, anche quando il filtro lascia fuori quelle di soccorso
+export function soloSoccorso(righe) {
+  const conta = new Map(), chiavi = new Map();
+  for (const x of righe.filter((y) => !annullata(y))) for (const n of x.capigita) {
+    if (!chiavi.has(n)) chiavi.set(n, chiave(n));
+    const k = chiavi.get(n), c = conta.get(k) || [0, 0];
+    conta.set(k, [c[0] + soccorso(x), c[1] + 1]);
+  }
+  return new Set([...conta].filter(([, [soc, tutte]]) => soc >= tutte * SOLO_SOCCORSO).map(([k]) => k));
+}
 
 // anno: quello in corso. Nuovo: prime attività quest'anno; attivo: qualche attività negli ultimi anni (o già in programma);
 // inattivo: nessuna, anche chi non ne ha mai guidate
@@ -206,8 +217,9 @@ async function vistaCapigita(c, righe, f) {
   const ultimo_ = f.anni[0], anni = Array.from({ length: ANNI_CAPIGITA }, (_, i) => String(+ultimo_ - ANNI_CAPIGITA + 1 + i));
   const quest = oggi().slice(0, 4), ruolo = testo(c.url.searchParams.get("ruolo"), 20), stato = testo(c.url.searchParams.get("stato"), 30), perNome = c.url.searchParams.get("ordine") === "nome";
   const tutte = scelte(righe, { ...f, anno: "", tipo: "", gruppo: "" }, false);
-  const persone = (await capigitaPerAnno(c.env, tutte)).filter((p) => (inElenco(p) || anni.some((a) => p.anni[a]))
-    && (!ruolo || (inElenco(p) ? p.ruoli : ["aiuto"]).includes(ruolo)) && (!stato || statoCapogita(p, quest) === stato));
+  const delSoccorso = soloSoccorso(righe);
+  const persone = (await capigitaPerAnno(c.env, tutte)).map((p) => ({ ...p, soccorso: delSoccorso.has(chiave(p.nome)) })).filter((p) => (inElenco(p) || anni.some((a) => p.anni[a]))
+    && (!ruolo || (inElenco(p) ? p.ruoli : [p.soccorso ? "soccorso" : "aiuto"]).includes(ruolo)) && (!stato || statoCapogita(p, quest) === stato));
   const totale = (p) => anni.reduce((s, a) => s + (p.anni[a] || 0), 0);
   persone.sort((p, q) => (perNome ? 0 : totale(q) - totale(p)) || p.nome.localeCompare(q.nome, "it"));
   return html`
@@ -222,7 +234,7 @@ async function vistaCapigita(c, righe, f) {
       <tbody>${persone.map((p) => html`<tr><th scope="row">${p.nome}</th><td class="testo">${ruoli(p)}</td><td class="testo">${statoCapogita(p, quest)}</td>
         ${anni.map((a) => html`<td>${p.anni[a] || ""}</td>`)}<td>${totale(p) || ""}</td><td>${ultimo(p)}</td></tr>`)}</tbody>
     </table></div>
-    <p class="muted">Aiuto capogita: ha guidato attività ma non è nella pagina Capigita del sito. Nuovo: prime attività nel ${quest}. Inattivo: nessuna attività dal ${+quest - INATTIVO + 1}, o mai.</p>`;
+    <p class="muted">Aiuto capogita: ha guidato attività ma non è nella pagina Capigita del sito. Soccorso: come sopra, ma con solo o quasi solo attività di soccorso. Nuovo: prime attività nel ${quest}. Inattivo: nessuna attività dal ${+quest - INATTIVO + 1}, o mai.</p>`;
 }
 
 async function daSeguire(c, righe, f) {
