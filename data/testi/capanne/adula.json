@@ -36,6 +36,10 @@
       }
     }
   ],
+  "cucina": "La terrazza panoramica invita a mangiare all’aperto. Ogni giorno cuciniamo con prodotti locali: piatti ticinesi, formaggi e formaggini, pasta al sugo, zuppa, minestrone e i nostri rösti conditi in vari modi, oltre a diverse torte sempre pronte.\n\nA chi pernotta la cena propone piatti e specialità secondo i prodotti di stagione, e una ricca colazione dà la forza per nuove avventure.\n\n**Importante:** avvisateci in tempo se siete vegetariani o vegani, o se avete allergie o intolleranze.\n\nI cani sono benvenuti, ma non nelle camere: per loro c’è una sistemazione all’esterno. Avvisateci prima se portate il vostro cane.",
+  "cucina_de": "Die Panoramaterrasse lädt zum Essen im Freien ein. Jeden Tag kochen wir mit Produkten aus der Region: Tessiner Gerichte, Käse und Formaggini, Pasta mit Sauce, Suppe, Minestrone und unsere Rösti in verschiedenen Varianten, dazu immer mehrere Kuchen.\n\nFür Übernachtungsgäste gibt es abends Gerichte und Spezialitäten mit saisonalen Produkten, und ein reichhaltiges Frühstück gibt Kraft für neue Abenteuer.\n\n**Wichtig:** Teilen Sie uns rechtzeitig mit, wenn Sie vegetarisch oder vegan essen oder Allergien und Unverträglichkeiten haben.\n\nHunde sind willkommen, aber nicht in den Zimmern: Für sie gibt es einen Platz draussen. Bitte melden Sie Ihren Hund vorher an.",
+  "cucina_fr": "La terrasse panoramique invite à manger dehors. Chaque jour, nous cuisinons des produits de la région : plats tessinois, fromages et formaggini, pâtes en sauce, soupe, minestrone et notre rösti en plusieurs versions, et toujours plusieurs gâteaux.\n\nPour les hôtes qui passent la nuit, il y a le soir des plats et des spécialités avec des produits de saison, et un petit-déjeuner copieux donne des forces pour de nouvelles aventures.\n\n**Important :** prévenez-nous à temps si vous êtes végétarien ou végan ou si vous avez des allergies ou des intolérances.\n\nLes chiens sont les bienvenus, mais pas dans les chambres : une place les attend dehors. Merci de nous signaler votre chien à l’avance.",
+  "cucina_en": "The panoramic terrace invites you to eat outdoors. Every day we cook with produce from the region: Ticino dishes, cheeses and formaggini, pasta with sauce, soup, minestrone and our rösti in various versions, and always several cakes.\n\nFor overnight guests there are dishes and specialities with seasonal produce in the evening, and a generous breakfast gives you strength for new adventures.\n\n**Important:** let us know in good time if you are vegetarian or vegan or have allergies or intolerances.\n\nDogs are welcome, but not in the bedrooms: there is a place for them outside. Please let us know about your dog in advance.",
   "tariffe": [
     {
       "titolo": "Soci CAS/FAT e club con diritto di reciprocità",
@@ -201,6 +205,9 @@
     "guardiani_fr": "cc2995d7f2ec:2619bd3757a3",
     "foto_alt_de": "88a67736f5e8:4c253ea63864",
     "foto_alt_fr": "88a67736f5e8:7cc46d05d06b",
-    "foto_alt_en": "88a67736f5e8:5f2fe53db23b"
+    "foto_alt_en": "88a67736f5e8:5f2fe53db23b",
+    "cucina_de": "da7e35236233:d70e0e2a41a9",
+    "cucina_fr": "da7e35236233:26507bbe01a0",
+    "cucina_en": "da7e35236233:1e3aa33d36b9"
   }
 }

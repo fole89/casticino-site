@@ -1,8 +1,9 @@
 // Area riservata: redazione del sito. Chi ha il ruolo «redazione» (per gli annunci del mercatino «materiale», per le persone di comitato,
-// dicasteri e capigita «amministrazione») scrive news, annunci, avvisi, testi dei guardiani e persone; ogni «Pubblica» è un commit nel repository (github.js), poi .github/workflows/news.yml prepara foto e PDF,
+// dicasteri e capigita «amministrazione») scrive news, annunci, avvisi, testi delle capanne e persone; ogni «Pubblica» è un commit nel repository (github.js), poi .github/workflows/news.yml prepara foto e PDF,
 // traduce avvisi e guardiani, rigenera le pagine e le mette online. Guida per chi scrive: REDAZIONE.md.
 //   /redazione/news, /gestione/mercatino             elenco; …/nuova e …/<nome del file> modulo
-//   /redazione/avvisi, /redazione/capanne            elenco; …/<chiave> modulo
+//   /redazione/avvisi                                elenco; …/<chiave> modulo
+//   /redazione/capanne                               elenco; …/<capanna>/<parte> modulo di una parte sola (guardiani, cucina: PARTI in comune.js)
 //   /gestione/mercatino/ricevuti/<n.>                annuncio mandato dal sito: si corregge, si approva o si rifiuta (annunci.js)
 //   /gestione/persone-sito                           comitato, dicasteri e capigita (ruolo «amministrazione»): elenco
 //   /gestione/persone-sito/<gruppo>                  comitato o un dicastero, tutte le persone in un modulo
@@ -10,10 +11,10 @@
 //   /gestione/persone-sito/guardiani[/<capanna>]     contatti delle capanne: «Senti il guardiano prima di partire» (nomi, telefoni, e-mail)
 //   /redazione/modifiche                             chi ha pubblicato cosa
 //   /redazione/anteprima                             la news o il testo come apparirà, senza pubblicare niente
-// Le capanne con un accesso loro (capanna.js) aprono solo il modulo del proprio avviso e dei propri guardiani, e poi tornano alla pagina iniziale.
+// Le capanne con un accesso loro (capanna.js) aprono solo i moduli del proprio avviso e dei propri testi, e poi tornano alla pagina iniziale.
 // Le pagine funzionano anche senza JavaScript: redazione-browser.js aggiunge i pulsanti del testo e rimpicciolisce le foto.
 
-import { CAPANNE, SENZA_GUARDIANI, Errore, html, crudo, pagina, vai, modulo, testo, oggi, dataValida, dataCh, piuGiorni, elimina, ora, invia, annota } from "./comune.js";
+import { CAPANNE, partiCapanna, Errore, html, crudo, pagina, vai, modulo, testo, oggi, dataValida, dataCh, piuGiorni, elimina, ora, invia, annota } from "./comune.js";
 import { TIPI, MAX_FOTO, daApprovare, prenota, approvato, rifiutato } from "./annunci.js";
 import { cartella, leggiFile, salva, base64, Cambiato } from "./github.js";
 import { markdown } from "./markdown.js";
@@ -25,7 +26,7 @@ const GIORNI_ANNUNCIO = 90;              // senza scadenza: come GIORNI_DEFAULT 
 // le stesse, e nello stesso ordine, di CATEGORIE in scripts/redesign/pagine_media.py
 const CATEGORIE = ["Capanne", "Gite", "Corsi", "Giovani", "Senior", "Sezione", "Eventi", "Incontri", "Itinerario", "Sicurezza"];
 const LINGUE = { de: "tedesco", fr: "francese", en: "inglese" };
-const SEZIONI = ["news", "avvisi", "capanne"];
+const SEZIONI = ["news", "avvisi"];
 
 // ------------------------------------------------------------------ raccolte
 
@@ -36,6 +37,11 @@ const SEZIONI = ["news", "avvisi", "capanne"];
 // controlla(d)      si ferma se c'è qualcosa da correggere prima di pubblicare
 // carica(f, d)      [dati con i percorsi dei file scelti, file da pubblicare insieme]
 const perNome = (dove) => (voce) => /^[a-z0-9-]+$/.test(voce) && voce !== "nuova" ? `${dove}/${voce}.json` : null;
+
+// il file con i testi di una capanna, se la capanna ha quella parte
+function fileCapanna(parte) {
+  return (voce) => Object.hasOwn(CAPANNE, voce) && Object.hasOwn(partiCapanna(voce), parte) ? `data/testi/capanne/${voce}.json` : null;
+}
 
 const RACCOLTE = {
   news: {
@@ -59,10 +65,14 @@ const RACCOLTE = {
     fatto: (d, nuovo, voce, prima) => `${chiaveAvviso(voce)}${(prima.testo || "").trim() && !((prima.scadenza || "").slice(0, 10) && prima.scadenza.slice(0, 10) < oggi()) ? "_modificato" : ""}`,
     tolto: (voce) => `${chiaveAvviso(voce)}_tolto`,
   },
-  capanne: {
-    percorso: (voce) => Object.hasOwn(CAPANNE, voce) && !SENZA_GUARDIANI.includes(voce) ? `data/testi/capanne/${voce}.json` : null,
-    modifica: (d, voce) => CAPANNE[voce], rientro: 2, cosa: ["", "Modificati guardiani"], nome: (d, voce) => CAPANNE[voce],
-    elenco: elencoCapanne, campi: campiGuardiani, bozza: bozzaGuardiani, controlla: controllaGuardiani, carica: caricaGuardiani, anteprima: true,
+  // «Testi capanne»: le parti di una capanna stanno nello stesso file ma ognuna ha il suo modulo, che lascia stare le altre
+  cucina: {
+    percorso: fileCapanna("cucina"), modifica: "La cucina", rientro: 2, cosa: ["", "Modificata cucina"], nome: (d, voce) => CAPANNE[voce],
+    campi: campiCucina, bozza: bozzaCucina, controlla: controllaCucina, anteprima: true,
+  },
+  guardiani: {
+    percorso: fileCapanna("guardiani"), modifica: "Chi vi accoglie", rientro: 2, cosa: ["", "Modificati guardiani"], nome: (d, voce) => CAPANNE[voce],
+    campi: campiGuardiani, bozza: bozzaGuardiani, controlla: controllaGuardiani, carica: caricaGuardiani, anteprima: true,
   },
   persone: {
     percorso: (voce) => Object.hasOwn(GRUPPI, voce) ? `data/persone/${voce}.json` : null,
@@ -85,8 +95,12 @@ const RACCOLTE = {
 };
 
 export async function redazione(c) {
-  const metodo = c.request.method, [sezione, voce, altro] = c.url.pathname.split("/").slice(2);
+  const metodo = c.request.method, [sezione, voce, altro, troppo] = c.url.pathname.split("/").slice(2);
   if (!sezione && metodo === "GET") return vai("/redazione/news");
+  if (sezione === "capanne" && troppo === undefined) {
+    if (altro !== undefined) { if (voce && ["guardiani", "cucina"].includes(altro)) return raccolta(c, altro, voce); }
+    else if (metodo === "GET") return voce ? vai("/redazione/capanne") : elencoCapanne(c);   // con la sola capanna: l'indirizzo di prima
+  }
   if (altro === undefined) {
     if (sezione === "anteprima" && !voce && metodo === "POST") return anteprima(c);
     if (sezione === "modifiche" && !voce && metodo === "GET") return paginaModifiche(c);
@@ -113,7 +127,8 @@ export async function personeSito(c) {
   return raccolta(c, "persone", voce);
 }
 
-const DOVE = { mercatino: "/gestione/mercatino", persone: "/gestione/persone-sito", capigita: "/gestione/persone-sito/capigita", contatti: "/gestione/persone-sito/guardiani" };
+const DOVE = { mercatino: "/gestione/mercatino", persone: "/gestione/persone-sito", capigita: "/gestione/persone-sito/capigita", contatti: "/gestione/persone-sito/guardiani",
+  guardiani: "/redazione/capanne", cucina: "/redazione/capanne" };
 const dove = (sezione) => DOVE[sezione] || `/redazione/${sezione}`;
 const torna = (c, sezione) => c.io.capanna ? "/" : dove(sezione);   // l'elenco, o la pagina iniziale di una capanna
 
@@ -175,7 +190,7 @@ async function pubblica({ env, io }, file, cosa, nome) {
 
 function mostra(c, sezione, r, voce, d, sha, errore = "", stato = 200) {
   // modifica: un titolo fisso o, per comitato, capigita e contatti, il nome del gruppo, della persona o della capanna
-  const vecchio = sha && voce !== "nuova", titolo = c.io.capanna && sezione === "capanne" ? "Chi vi accoglie" : vecchio ? (typeof r.modifica === "function" ? r.modifica(d, voce) : r.modifica) : r.nuova, domanda = vecchio && r.elimina && r.elimina(d, voce);
+  const vecchio = sha && voce !== "nuova", titolo = vecchio ? (typeof r.modifica === "function" ? r.modifica(d, voce) : r.modifica) : r.nuova, domanda = vecchio && r.elimina && r.elimina(d, voce);
   return pagina(c, titolo, html`
     <h1>${titolo}</h1>
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
@@ -552,22 +567,42 @@ function svuotaAvviso(d) {
   return { ...d, ...("notifica" in d ? { notifica: false } : {}), importante: false, testo: "", testo_de: "", testo_en: "", testo_fr: "", link: "", scadenza: "" };
 }
 
-// ------------------------------------------------------------------ guardiani: «Chi vi accoglie»
+// ------------------------------------------------------------------ testi capanne: guardiani («Chi vi accoglie») e cucina
 
 const DOVE_GUARDIANI = "assets/img/guardiani", MAX_PERSONE = 6;
 
 function elencoCapanne(c) {
-  return pagina(c, "Testi guardiani", html`
-    <h1>Testi guardiani</h1>
-    <p class="lead">«Chi vi accoglie», sulla pagina di ogni capanna: una foto con il testo e, se serve, le persone con la loro piccola foto.</p>
-    <ul class="elenco">${Object.entries(CAPANNE).filter(([k]) => !SENZA_GUARDIANI.includes(k)).map(([k, nome]) => html`
-      <li><a href="/redazione/capanne/${k}">${nome}</a></li>`)}</ul>`);
+  return pagina(c, "Testi capanne", html`
+    <h1>Testi capanne</h1>
+    <p class="lead">I testi sulla pagina di ogni capanna, una parte alla volta. Si scrive in italiano: il resto si traduce da solo.</p>
+    ${Object.entries(CAPANNE).filter(([k]) => Object.keys(partiCapanna(k)).length).map(([k, nome]) => html`
+    <section><h2>${nome}</h2>
+      <ul class="elenco">${Object.entries(partiCapanna(k)).map(([p, [parte, spiega]]) => html`
+        <li><span class="lungo"><a href="/redazione/capanne/${k}/${p}">${parte}</a><br><span class="muted">${spiega}</span></span></li>`)}</ul>
+    </section>`)}`);
+}
+
+const TESTO_CAPANNA = { righe: 10, max: 10000, barra: "grassetto corsivo elenco numeri link" };
+
+function campiCucina(c, d, voce) {
+  return html`
+    <p class="dove">${CAPANNE[voce]}</p>
+    ${area("Testo", "cucina", d.cucina, { ...TESTO_CAPANNA, richiesto: true, aiuto: "Una riga vuota separa i paragrafi. Le tariffe non vanno qui: hanno il loro posto più sotto nella pagina." })}
+    ${traduzioni(d, "cucina", TESTO_CAPANNA)}`;
+}
+
+function bozzaCucina(f, d) {
+  return { ...d, cucina: scritto(f, "cucina", 10000), ...bozzaTraduzioni(f, "cucina", 10000) };
+}
+
+function controllaCucina(d) {
+  if (!d.cucina) throw new Errore("Manca il testo.");
 }
 
 function campiGuardiani(c, d, voce) {
-  const opzioni = { righe: 10, max: 10000, barra: "grassetto corsivo elenco numeri link" };
-  const inPreparazione = JSON.stringify(d).includes("/caricato-");
+  const opzioni = TESTO_CAPANNA, inPreparazione = JSON.stringify(d).includes("/caricato-");
   return html`
+    <p class="dove">${CAPANNE[voce]}</p>
     ${inPreparazione ? html`<p class="nota">Appena pubblicata: le foto sono ancora in preparazione. Aspetta un paio di minuti e ricarica la pagina prima di modificarla.</p>` : ""}
     ${d.foto ? html`<input type="hidden" name="foto_attuale" value="${d.foto}">${fotoPresente(c, d.foto, "foto_togli")}` : ""}
     ${fotoInput(d.foto ? "Sostituisci la foto" : "Foto", "foto", "Orizzontale: sul sito si vede in formato 3:2. Anche grande, si rimpicciolisce da sola.")}
@@ -632,7 +667,17 @@ async function caricaGuardiani(f, d) {
   return [d, caricati];
 }
 
-// la sezione come la farà hut_extra() in scripts/redesign/pagine_capanne.py
+// le sezioni come le farà hut_extra() in scripts/redesign/pagine_capanne.py
+function anteprimaCucina(f) {
+  const t = scritto(f, "cucina", 10000);
+  return html`
+<section class="section"><div class="container hut-life"><div class="hut-cuisine stack">
+<p class="small">Anteprima: non è ancora pubblicato.</p>
+<h2 class="h2">La cucina</h2>
+<div class="prose">${t ? crudo(markdown(t)) : html`<p>Manca il testo.</p>`}</div>
+</div></div></section>`;
+}
+
 async function anteprimaGuardiani(f, mostrabile) {
   const sulSito = (src) => /^assets\/img\/guardiani\/[\w.-]+$/.test(src || "") ? src : "";
   const [principale] = scelti(f, "foto"), t = scritto(f, "guardiani", 10000);
@@ -933,7 +978,7 @@ async function anteprima(c) {
 ${foto ? html`<figure class="article-figure"><img src="${foto}" alt="${f.get("alt")}"></figure>` : ""}
 <div class="prose">${scritta ? crudo(markdown(scritta, (src) => nuove[src])) : html`<p>${f.get("sha") ? "Il testo resta quello che è ora sul sito." : "Manca il testo."}</p>`}${
   allegati.filter(Boolean).map((t) => html`<p><a class="file-link">${t}</a></p>`)}</div>
-</div></section>` : await anteprimaGuardiani(f, mostrabile)}
+</div></section>` : f.get("sezione") === "cucina" ? anteprimaCucina(f) : await anteprimaGuardiani(f, mostrabile)}
 </main></body></html>`;
   return new Response(tutta.s, { headers: {
     "Content-Type": "text/html; charset=utf-8",

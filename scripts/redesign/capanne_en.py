@@ -101,9 +101,6 @@ CONTENUTI_EN = {
         capanna="""<p>The first hut in the mountains of Ticino was built in 1912 at the foot of the peak of the same name, on the Leventina side, in the upper Val Piumogna. It is a base camp for families, hikers and climbers: nature walks, Lago Morghirolo close by, the climbing crags and the great routes of the Campo Tencia group, with the classic traverse of the Cresta dei Corni.</p>
 <p>The present building, designed by the section’s architect Oscar Hofmann and inaugurated in 1977, has three floors: on the ground floor the entrance, boot room, toilets and cellar; on the first floor a bright common room with 70 places and the kitchen; on the second about 70 beds in 7 dormitories, some with 4 to 8 places, ideal for families.</p>
 <p>The beds have duvets; <strong>a sleeping-bag liner is compulsory</strong>. The hut has kept its 1980s character: no single rooms with bathroom and no hairdryers!</p>""",
-        cucina="""<p>A simple, honest menu with a local flavour, though not only from Ticino: cold platters of cured meats and cheeses from the region, soups, fresh gnocchi and polenta with various accompaniments, depending on the season and what is available.</p>
-<p>For overnight guests we cook specialities from the area, with a menu that changes with the occasion, inspired by the mountains and beyond.</p>
-<p>Vegetarians, vegans and guests with special diets are welcome: please let us know in good time, so that we can look after everyone.</p>""",
         team=True,
         accessi=f"""<p>In summer the hut is easy to reach on foot, on family-friendly paths; in winter on skis from Dalpe up Val Piumogna.</p>
 <p><strong>To Dalpe:</strong> from the north or south on the A2, exit Rodi-Quinto; by public transport to Rodi and from there by <a href="https://www.postauto.ch/en" rel="noopener">PostBus</a>.</p>
@@ -257,10 +254,6 @@ CONTENUTI_EN = {
         cartella="cristallina",
         capanna="""<p>The first modern hut of the Swiss Alpine Club stands at 2575 m on the Cristallina Pass, in an area that invites you to explore in summer and winter alike. In summer it is a base for the surrounding peaks and for traverses into Valle Maggia, Val Formazza and the Gotthard area; in winter the snowy surroundings offer superb descents and combinations of summits.</p>
 <p>It has 100 beds in bunks with duvets, in 6 rooms of 4, 9 of 8 and 2 dormitories of 12, a panoramic dining room with terrace, indoor toilets with hot water, a shower, a drying room and a boot room with hut slippers. A sleeping-bag liner is compulsory. Good Swisscom reception at the hut.</p>""",
-        cucina="""<p>During the day, simple dishes for everyone: gnocchi, ravioli, savoury tarts, cured meats, desserts and much more, all made at the hut with local Swiss produce. For half board the menus change with the day of the week, with vegetarians in mind too. Plus a good choice of wines and spirits.</p>
-<p><strong>Important:</strong> let us know in good time if you are vegetarian or vegan or have allergies or intolerances: we will gladly prepare a suitable menu.</p>
-<p>Rooms are allocated according to when bookings arrive and the size of the group; rooms cannot be booked exclusively. When the hut is staffed, half board is compulsory.</p>
-<p>Dogs are welcome, but not in the bedrooms or common rooms: please let us know before you arrive.</p>""",
         team=True,
         accessi="""<p>In summer the hut is a few hours’ walk away, mostly on family-friendly paths; in winter on skis from Valle Bedretto, from Robiei or from Val Formazza.</p>
 <ul>
@@ -348,10 +341,6 @@ CONTENUTI_EN = {
         capanna="""<p>The “Bassa”, as it has always been known, was inaugurated in 1924 and has kept all the features of the original building in stone and wood: a common room full of history, dormitories where thousands of climbers have slept, a warm welcome and local cooking that fills both stomach and soul.</p>
 <p>It has 24 beds in four small dormitories of 4, 5 and 7 places, also suitable for families, and two double rooms at extra cost; two cosy dining rooms with 20 places, indoor toilets, a shower, solar power for the lighting and a kitchen running on wood and gas. The beds have duvets; a sleeping-bag liner is compulsory. Moderate mobile reception at the hut.</p>
 <p>The winter room is always open, with drinks and firewood.</p>""",
-        cucina="""<p>The panoramic terrace invites you to eat outdoors. Every day we cook with produce from the region: Ticino dishes, cheeses and formaggini, pasta with sauce, soup, minestrone and our rösti in various versions, and always several cakes.</p>
-<p>For overnight guests there are dishes and specialities with seasonal produce in the evening, and a generous breakfast gives you strength for new adventures.</p>
-<p><strong>Important:</strong> let us know in good time if you are vegetarian or vegan or have allergies or intolerances.</p>
-<p>Dogs are welcome, but not in the bedrooms: there is a place for them outside. Please let us know about your dog in advance.</p>""",
         team=True,
         accessi="""<p><strong>In summer</strong> the hut is easy to reach on the flat mule track through Val Carassino from Compietto. The valley is about 6 km long and passes two alpine pastures, Alpe Bolla and Alpe Bresciana, where an excellent cheese is made, which you can also enjoy at the hut. The stream close by makes the path ideal for families on hot days; by mountain bike about an hour is enough.</p>
 <p><strong>In winter</strong> you climb on skis from Dangio through Val Soi, or from Ghirone via the Luzzone and Val Carassino, with safe snow and preferably in spring.</p>
@@ -455,10 +444,6 @@ CONTENUTI_EN = {
         capanna="""<p>In the middle of a network of paths between some of the most beautiful places in southern Switzerland, Capanna Michela Motterascio stands at 2172 m on Alpe Motterascio, on the southern edge of the Greina plateau, in harmony with wood, copper and stone. Below the peaks of Piz Terri, Pizzo Coroi, Piz Vial, Gaglianera and Piz Valdraus you spend days full of walks, silence and rest. You don’t need to be an experienced climber: curiosity, enthusiasm and a little energy are enough.</p>
 <p>The hut is spacious: 70 beds with duvets, a panoramic dining room with 55 places and a wall of windows onto the Alps, a “romantic” common room with 20 places, separate indoor toilets for women and men, a shower when the spring water is sufficient, a drying room and hut slippers at the entrance, for the little ones too. The water is drinkable spring water; electricity comes from photovoltaics, with a generator as back-up. A sleeping-bag liner is compulsory and can also be hired. No mobile reception.</p>
 <p><strong>Winter room:</strong> 10 beds with duvets, drinks, firewood and the basics (salt, sugar, instant coffee). Please bring your own food; water is not guaranteed (fountain on the terrace, if not frozen), and there is no winter toilet. Booking is compulsory, online; the confirmation contains all the information.</p>""",
-        cucina="""<p>At lunchtime the sunny terrace and the lovely common room invite you to simple regional dishes, hot and cold, with a breathtaking view, plus the buffet of homemade cakes. Dinner is at 7 pm, depending on what is available and the cook’s inspiration; then a generous breakfast for the next day. Cooking is done mainly on the wood stove and with gas.</p>
-<p><strong>Important:</strong> let us know in good time if you are vegetarian or vegan or have allergies or intolerances.</p>
-<p>For children there are games, books, paper and coloured pencils; along the path, with a bit of luck, you will see marmots. Dogs are welcome but may not enter the hut: for the night the sheltered, dry woodshed is ready with a blanket and bowls. Please let us know in advance.</p>
-<p>In summer the goods cableway helps with supplies, but the helicopter remains essential: please take your rubbish back down to the valley.</p>""",
         team=True,
         accessi="""<p>In summer the hut is easy to reach on foot, mostly on family-friendly paths. In winter you climb on skis through Val Camadra and over the Greina Pass (5-6 h), only with settled snow and once the side slopes have discharged.</p>
 <ul>
@@ -549,13 +534,6 @@ CONTENUTI_EN = {
         capanna="""<p>The new hut owned by CAS Ticino was inaugurated in 2016, exactly 80 years after the first building. The “Barlume” project by the architects Oliviero Piffaretti and Carlo Romano (Atelier PeR, Mendrisio), chosen from thirty entries, is a simple, cubic building in larch wood around the fireplace: a lantern in the landscape, in dialogue with the huts on the surrounding summits.</p>
 <p>The dining room, the heart of the hut, has windows on all sides and up to 60 places; the terrace can be reached from the dining room and from the kitchen. On the upper floors are rooms with 2, 4 and 6 beds in bunks, with toilets on each floor; there is a workshop room for meetings, courses and schools. In the basement are the washrooms, the room open to hikers when the hut is closed and the bike room with battery charging points and a small workshop, to Bike Hotel standard.</p>
 <p>Easy to reach on a dense network of hiking and mountain bike trails, with surprising nature, history and scenery, it is the ideal destination for families and schools, or for a night at the hut after a convivial dinner.</p>""",
-        cucina="""<p>We cook fresh, seasonal produce from the region with passion, with Ticino cooking as our benchmark. Lunch is served from 11.30 am to 3 pm; in the afternoon there is always a soup, cold platters and cakes. Dinner is at 7 pm: in the evening please book. On request we also prepare menus for special occasions.</p>
-<ul>
-<li>Homemade cakes, minestrone with vegetables and pulses, Ticino polenta.</li>
-<li>Cheeses from the nearby alpine pastures and Ticino cured meats.</li>
-<li>Barbecue on the terrace in summer, game in autumn, cheese fondue in winter.</li>
-</ul>
-<p>Breakfast from 7.45 am (from 8 am in winter). Dogs are not allowed in the hut; minors are welcome when accompanied by an adult. From 10 pm please be considerate of those sleeping.</p>""",
         team=True,
         accessi="""<p>On foot or by mountain bike the hut is easy to reach, mostly on family-friendly paths. In winter too you can get up on skis or snowshoes, but remember that conditions in the mountains can be different from those in the valley. Parking in the valley is limited: public transport is better.</p>
 <ul>

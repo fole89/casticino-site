@@ -40,13 +40,17 @@ resta nell’elenco; **Elimina…** lo cancella con le sue foto.
 Uno per tutto il sito, in cima alle pagine, e uno per capanna, sotto la sua foto. Nell’elenco sono in rosso quelli ora
 visibili. Si scrive solo in italiano: le altre lingue si traducono da sole. Per toglierlo: **Elimina…**.
 
-## Guardiani
+## Testi capanne
 
-La parte «Chi vi accoglie» della pagina di ogni capanna, sempre nello stesso formato: una **foto** (orizzontale) con la sua
+Per ogni capanna una pagina per parte: **Chi vi accoglie** e **La cucina** (la Baita del Luca non le ha). Si scrive solo in italiano: il resto si
+traduce da solo. Con **Anteprima** si vede com’è prima di pubblicare. **La cucina** è solo testo: cosa si mangia, orari, specialità; niente tariffe.
+
+**Chi vi accoglie** è uguale per tutte le capanne: una **foto** (orizzontale) con la sua
 descrizione e il **testo**. Sotto si possono aggiungere delle **persone**, fino a 6: nome, descrizione di poche parole e
-piccola foto, obbligatoria. Si scrive solo in italiano: il resto si traduce da solo. Con **Anteprima** si vede com’è prima di
-pubblicare. Le capanne con un accesso proprio possono cambiare da sole il loro avviso e questa parte: chi ha pubblicato cosa si legge in
-`/redazione/modifiche`. Il titolo è uguale per tutte; tariffe e note per prenotare si cambiano nel repository (`data/testi/capanne/`).
+piccola foto, obbligatoria.
+
+Le capanne con un accesso proprio possono cambiare da sole il loro avviso e queste parti: chi ha pubblicato cosa si legge in
+`/redazione/modifiche`. I titoli sono uguali per tutte; tariffe e note per prenotare si cambiano nel repository (`data/testi/capanne/`).
 
 ## Persone sul sito
 
@@ -55,7 +59,7 @@ Comitato, Organizzazione (i cinque dicasteri, con il loro testo) e Capigita, e i
 - **Guardiani**: per ogni capanna il riquadro «Senti il guardiano prima di partire»: chi sono (guardiano, guardiana,
   guardiani o responsabile), i nomi (uno per riga) e telefoni ed e-mail, con una nota facoltativa che si traduce da sola.
   La prima e-mail @casticino.ch vale anche per la rubrica della pagina Sede (e per «Prenota» della Baita del Luca).
-  Foto e testo «Chi vi accoglie» restano alla redazione (Guardiani, qui sopra).
+  Foto e testo «Chi vi accoglie» restano alla redazione (Testi capanne, qui sopra).
 - **Comitato e dicasteri**: un modulo per gruppo con tutte le persone. Il numero «Posizione» decide l’ordine; nei dicasteri
   un nome vuoto compare come «Da definire». Ruoli e testo si scrivono in italiano: il resto si traduce da solo.
 - **Capigita**: uno per uno, con l’anno «Capogita dal», i ruoli (sono i filtri della pagina), la presentazione facoltativa

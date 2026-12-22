@@ -157,7 +157,7 @@ async function instrada(c) {
     await env.DB.prepare("DELETE FROM sessioni WHERE id = ?").bind(c.io.sessione).run();
     return vai("/", [biscotto("sessione", "", 0)]);
   }
-  // l'accesso di una capanna si ferma qui: vede solo le sue due pagine (capanna.js), mai quelle dei capigita
+  // l'accesso di una capanna si ferma qui: vede solo le sue pagine (capanna.js), mai quelle dei capigita
   if (c.io.capanna) return env.DEMO === "1" && via === "/demo/posta" && metodo === "GET" ? paginaPosta(c) : instradaCapanna(c);
 
   // da qui in poi c'è una persona collegata e con l'accesso attivo
@@ -666,7 +666,7 @@ async function paginaPersone(c) {
     </details>
     <details class="apri"><summary>Aggiungi una capanna</summary>
       <form method="post" action="/gestione/persone">
-        <p>Con questo accesso si cambiano solo l’avviso e «Chi vi accoglie» della capanna scelta. Il resto dell’area non si vede.</p>
+        <p>Con questo accesso si cambiano solo l’avviso e i testi («Chi vi accoglie» e «La cucina») della capanna scelta. Il resto dell’area non si vede.</p>
         <label>Capanna <select name="capanna" required><option value="">Scegli…</option>${Object.entries(CAPANNE).map(([k, nome]) => html`<option value="${k}">${nome}</option>`)}</select></label>
         <label>Indirizzo e-mail della capanna <input type="email" name="email" required maxlength="200" autocomplete="off"></label>
         <button class="primario">Aggiungi</button>

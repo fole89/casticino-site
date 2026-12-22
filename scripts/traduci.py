@@ -1,6 +1,6 @@
 """Traduce in tedesco, francese e inglese, con DeepL, i testi che la redazione scrive in italiano: l'avviso in cima al sito
-(data/avviso.json), gli avvisi delle capanne (data/avvisi-capanne/*.json) e la parte dei guardiani
-(data/testi/capanne/*.json: «guardiani», Markdown, la descrizione della foto «foto_alt» e quella di ogni persona, «ruolo»),
+(data/avviso.json), gli avvisi delle capanne (data/avvisi-capanne/*.json) e i testi delle capanne
+(data/testi/capanne/*.json: «guardiani» e «cucina», Markdown, la descrizione della foto «foto_alt» e quella di ogni persona, «ruolo»),
 comitato e dicasteri (data/persone/*.json: il testo del dicastero, «testo», e il «ruolo» di ogni persona) e le note dei
 recapiti delle capanne (data/testi/contatti/*.json, «recapiti» › «nota»).
 
@@ -37,7 +37,7 @@ LINGUE = {"de": "DE", "fr": "FR", "en": "EN-GB"}
 # file → campi italiani da tradurre
 FILE = [(os.path.join(RADICE, "data", "avviso.json"), ["testo"])]
 FILE += [(f, ["testo"]) for f in sorted(glob.glob(os.path.join(RADICE, "data", "avvisi-capanne", "*.json")))]
-FILE += [(f, ["guardiani", "foto_alt"]) for f in sorted(glob.glob(os.path.join(RADICE, "data", "testi", "capanne", "*.json")))]
+FILE += [(f, ["guardiani", "cucina", "foto_alt"]) for f in sorted(glob.glob(os.path.join(RADICE, "data", "testi", "capanne", "*.json")))]
 FILE += [(f, ["testo"]) for f in sorted(glob.glob(os.path.join(RADICE, "data", "persone", "*.json")))]   # comitato e dicasteri
 FILE += [(f, []) for f in sorted(glob.glob(os.path.join(RADICE, "data", "testi", "contatti", "*.json")))]   # contatti: solo le note dei recapiti
 

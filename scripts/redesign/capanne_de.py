@@ -100,9 +100,6 @@ CONTENUTI_DE = {
         capanna="""<p>Die erste Hütte der Tessiner Berge wurde 1912 am Fuss des gleichnamigen Gipfels gebaut, auf der Leventiner Seite im oberen Val Piumogna. Sie ist ein Basislager für Familien, Wanderer und Bergsteiger: Naturwanderungen, der Lago Morghirolo ganz in der Nähe, die Klettergärten und die grossen Touren der Campo-Tencia-Gruppe mit der klassischen Überschreitung der Cresta dei Corni.</p>
 <p>Das heutige Gebäude, entworfen vom Sektionsarchitekten Oscar Hofmann und 1977 eingeweiht, hat drei Stockwerke: im Erdgeschoss Eingang, Schuhraum, Toiletten und Keller; im ersten Stock eine helle Stube mit 70 Plätzen und die Küche; im zweiten rund 70 Schlafplätze in 7 Lagern, einige mit 4 bis 8 Plätzen, ideal für Familien.</p>
 <p>Die Betten haben Duvets; <strong>der Hüttenschlafsack ist obligatorisch</strong>. Die Hütte hat den Charakter der 1980er-Jahre bewahrt: keine Einzelzimmer mit Bad und keine Föhns!</p>""",
-        cucina="""<p>Ein einfaches, ehrliches Angebot mit einheimischer, aber nicht nur tessinischer Prägung: kalte Teller mit Wurst und Käse aus der Region, Suppen, frische Gnocchi und Polenta mit verschiedenen Beilagen, je nach Saison und Angebot.</p>
-<p>Für Übernachtungsgäste kochen wir Spezialitäten aus der Gegend, mit einem Menü, das je nach Anlass wechselt, inspiriert von den Bergen und mehr.</p>
-<p>Vegetarier, Veganer und Gäste mit besonderer Ernährung sind willkommen: Bitte melden Sie sich frühzeitig, damit wir alle zufriedenstellen können.</p>""",
         team=True,
         accessi=f"""<p>Im Sommer erreicht man die Hütte bequem zu Fuss, auf familienfreundlichen Wegen; im Winter mit Ski ab Dalpe durch das Val Piumogna.</p>
 <p><strong>Nach Dalpe:</strong> von Norden oder Süden auf der A2, Ausfahrt Rodi-Quinto; mit dem öffentlichen Verkehr bis Rodi und von dort mit dem <a href="https://www.postauto.ch/de" rel="noopener">Postauto</a>.</p>
@@ -256,10 +253,6 @@ CONTENUTI_DE = {
         cartella="cristallina",
         capanna="""<p>Die erste moderne Hütte des Schweizer Alpen-Clubs steht auf 2575 m auf dem Cristallinapass, in einem Gebiet, das im Sommer wie im Winter zum Wandern einlädt. Im Sommer ist sie Stützpunkt für die umliegenden Gipfel und für Übergänge ins Maggiatal, ins Val Formazza und ins Gotthardgebiet; im Winter bietet die schneereiche Gegend herrliche Abfahrten und Gipfelkombinationen.</p>
 <p>Sie hat 100 Schlafplätze in Kojen mit Duvets, in 6 Zimmern mit 4, 9 mit 8 und 2 Lagern mit 12 Plätzen, einen Panorama-Speisesaal mit Terrasse, Toiletten mit warmem Wasser im Haus, Dusche, Trocknungsraum und einen Schuhraum mit Hüttenschuhen. Der Hüttenschlafsack ist obligatorisch. Guter Swisscom-Empfang bei der Hütte.</p>""",
-        cucina="""<p>Tagsüber einfache Gerichte für alle: Gnocchi, Ravioli, Wähen, Wurstwaren, Desserts und vieles mehr, alles in der Hütte mit lokalen Schweizer Produkten zubereitet. Für die Halbpension wechseln die Menüs je nach Wochentag, auch mit Blick auf Vegetarier. Dazu eine gute Auswahl an Weinen und Bränden.</p>
-<p><strong>Wichtig:</strong> Teilen Sie uns rechtzeitig mit, wenn Sie vegetarisch oder vegan essen oder Allergien und Unverträglichkeiten haben: Wir bereiten Ihnen gerne ein passendes Menü zu.</p>
-<p>Die Zimmer werden nach Eingang der Reservation und Grösse der Gruppe zugeteilt; Zimmer können nicht exklusiv reserviert werden. Wenn die Hütte bewartet ist, ist die Halbpension obligatorisch.</p>
-<p>Hunde sind willkommen, aber nicht in den Zimmern und Aufenthaltsräumen: Bitte melden Sie sie vor der Ankunft an.</p>""",
         team=True,
         accessi="""<p>Im Sommer erreicht man die Hütte in einigen Stunden zu Fuss, meist auf familienfreundlichen Wegen; im Winter mit Ski aus dem Bedrettotal, von Robiei oder aus dem Val Formazza.</p>
 <ul>
@@ -347,10 +340,6 @@ CONTENUTI_DE = {
         capanna="""<p>Die «Bassa», wie sie seit jeher heisst, wurde 1924 eingeweiht und hat alle Merkmale des ursprünglichen Baus aus Stein und Holz bewahrt: eine Stube voller Geschichte, Schlafräume, in denen Tausende von Bergsteigern übernachtet haben, herzlicher Empfang und eine einheimische Küche, die Magen und Seele füllt.</p>
 <p>Sie hat 24 Schlafplätze in vier kleinen Lagern mit 4, 5 und 7 Plätzen, auch für Familien geeignet, und zwei Doppelzimmer mit Aufpreis; zwei gemütliche Gaststuben mit 20 Plätzen, Toiletten im Haus, Dusche, Solarstrom für die Beleuchtung und Küche mit Holz und Gas. Die Betten haben Duvets; der Hüttenschlafsack ist obligatorisch. Mässiger Handyempfang bei der Hütte.</p>
 <p>Der Winterraum ist immer offen, mit Getränken und Brennholz.</p>""",
-        cucina="""<p>Die Panoramaterrasse lädt zum Essen im Freien ein. Jeden Tag kochen wir mit Produkten aus der Region: Tessiner Gerichte, Käse und Formaggini, Pasta mit Sauce, Suppe, Minestrone und unsere Rösti in verschiedenen Varianten, dazu immer mehrere Kuchen.</p>
-<p>Für Übernachtungsgäste gibt es abends Gerichte und Spezialitäten mit saisonalen Produkten, und ein reichhaltiges Frühstück gibt Kraft für neue Abenteuer.</p>
-<p><strong>Wichtig:</strong> Teilen Sie uns rechtzeitig mit, wenn Sie vegetarisch oder vegan essen oder Allergien und Unverträglichkeiten haben.</p>
-<p>Hunde sind willkommen, aber nicht in den Zimmern: Für sie gibt es einen Platz draussen. Bitte melden Sie Ihren Hund vorher an.</p>""",
         team=True,
         accessi="""<p><strong>Im Sommer</strong> erreicht man die Hütte bequem über den flachen Saumweg durch das Val Carassino ab Compietto. Das Tal ist etwa 6 km lang und führt an zwei Alpen vorbei, der Alpe Bolla und der Alpe Bresciana, wo ein ausgezeichneter Käse entsteht, den man auch in der Hütte geniesst. Der nahe Bach macht den Weg an heissen Tagen ideal für Familien; mit dem Mountainbike genügt etwa eine Stunde.</p>
 <p><strong>Im Winter</strong> steigt man mit Ski ab Dangio durch das Val Soi auf, oder ab Ghirone über den Luzzone und das Val Carassino, bei sicherem Schnee und am besten im Frühling.</p>
@@ -454,10 +443,6 @@ CONTENUTI_DE = {
         capanna="""<p>Mitten in einem Netz von Wegen zwischen einigen der schönsten Orte der Südschweiz steht die Capanna Michela Motterascio auf 2172 m auf der Alpe Motterascio, am Südrand der Greina-Hochebene, im Einklang von Holz, Kupfer und Stein. Unter den Gipfeln von Piz Terri, Pizzo Coroi, Piz Vial, Gaglianera und Piz Valdraus verbringt man Tage voller Wanderungen, Stille und Erholung. Man muss kein erfahrener Bergsteiger sein: Neugier, Begeisterung und etwas Energie genügen.</p>
 <p>Die Hütte ist geräumig: 70 Schlafplätze mit Duvets, ein Panorama-Speisesaal mit 55 Plätzen und Fensterfront zu den Alpen, eine «romantische» Stube mit 20 Plätzen, getrennte Toiletten für Frauen und Männer im Haus, eine Dusche, wenn das Quellwasser reicht, Trocknungsraum und Hüttenschuhe beim Eingang, auch für die Kleinen. Das Wasser ist trinkbares Quellwasser; der Strom kommt von der Photovoltaik, mit einem Generator als Reserve. Der Hüttenschlafsack ist obligatorisch, auch zum Mieten. Kein Handyempfang.</p>
 <p><strong>Winterraum:</strong> 10 Schlafplätze mit Duvets, Getränken, Brennholz und dem Nötigsten (Salz, Zucker, Pulverkaffee). Essen bitte selber mitbringen; Wasser ist nicht garantiert (Brunnen auf der Terrasse, wenn nicht gefroren), und es gibt keine Wintertoilette. Die Reservation ist obligatorisch, online; die Bestätigung enthält alle Informationen.</p>""",
-        cucina="""<p>Mittags laden die Sonnenterrasse und die schöne Stube zu einfachen, regionalen Gerichten ein, warm und kalt, mit atemberaubender Aussicht, dazu das Buffet mit hausgemachten Kuchen. Das Abendessen gibt es um 19 Uhr, je nach Angebot und Einfall des Kochs; danach ein reichhaltiges Frühstück für den nächsten Tag. Gekocht wird vor allem auf dem Holzherd und mit Gas.</p>
-<p><strong>Wichtig:</strong> Teilen Sie uns rechtzeitig mit, wenn Sie vegetarisch oder vegan essen oder Allergien und Unverträglichkeiten haben.</p>
-<p>Für Kinder gibt es Spiele, Bücher, Papier und Farbstifte; am Weg sieht man mit etwas Glück Murmeltiere. Hunde sind willkommen, dürfen aber nicht in die Hütte: Für die Nacht steht der geschützte, trockene Holzschopf mit Decke und Näpfen bereit. Bitte vorher melden.</p>
-<p>Im Sommer hilft die Materialseilbahn bei der Versorgung, der Helikopter bleibt aber unverzichtbar: Bitte nehmen Sie Ihre Abfälle wieder mit ins Tal.</p>""",
         team=True,
         accessi="""<p>Im Sommer erreicht man die Hütte bequem zu Fuss, meist auf familienfreundlichen Wegen. Im Winter steigt man mit Ski durch das Val Camadra und über den Greinapass auf (5-6 h), nur bei gesetztem Schnee und wenn die seitlichen Hänge entladen sind.</p>
 <ul>
@@ -548,13 +533,6 @@ CONTENUTI_DE = {
         capanna="""<p>Die neue Hütte im Besitz des CAS Ticino wurde 2016 eingeweiht, genau 80 Jahre nach dem ersten Bau. Das Projekt «Barlume» der Architekten Oliviero Piffaretti und Carlo Romano (Atelier PeR, Mendrisio), unter dreissig ausgewählt, ist ein einfacher, kubischer Baukörper aus Lärchenholz rund um die Feuerstelle: eine Laterne in der Landschaft, im Dialog mit den Hütten auf den Gipfeln ringsum.</p>
 <p>Der Speisesaal, das Herz der Hütte, hat Fenster auf allen Seiten und bis zu 60 Plätze; die Terrasse ist vom Speisesaal und von der Küche aus zugänglich. In den oberen Stockwerken liegen Zimmer mit 2, 4 und 6 Betten in Kajütenbetten, mit Toiletten auf der Etage; es gibt einen Workshop-Raum für Sitzungen, Kurse und Schulen. Im Untergeschoss liegen die Sanitärräume, der Raum, der Wanderern offensteht, wenn die Hütte geschlossen ist, und der Veloraum mit Akku-Ladestationen und kleiner Werkstatt nach Bike-Hotel-Standard.</p>
 <p>Über ein dichtes Netz von Wander- und Mountainbikewegen leicht erreichbar, mit überraschender Natur, Geschichte und Landschaft, ist sie das ideale Ziel für Familien und Schulen, oder für eine Nacht in der Hütte nach einem geselligen Abendessen.</p>""",
-        cucina="""<p>Wir kochen mit Leidenschaft frische, saisonale Produkte aus der Region, mit der Tessiner Küche als Massstab. Mittagessen gibt es von 11.30 bis 15 Uhr; am Nachmittag immer eine Suppe, kalte Teller und Kuchen. Das Abendessen ist um 19 Uhr: Abends bitten wir um Reservation. Auf Anfrage bereiten wir auch Menüs für besondere Anlässe zu.</p>
-<ul>
-<li>Hausgemachte Kuchen, Minestrone mit Gemüse und Hülsenfrüchten, Tessiner Polenta.</li>
-<li>Käse von den nahen Alpen und Tessiner Wurstwaren.</li>
-<li>Grill auf der Terrasse im Sommer, Wild im Herbst, Käsefondue im Winter.</li>
-</ul>
-<p>Frühstück ab 7.45 Uhr (im Winter ab 8 Uhr). Hunde sind in der Hütte nicht erlaubt; Minderjährige sind in Begleitung eines Erwachsenen willkommen. Ab 22 Uhr bitte Rücksicht auf die Schlafenden nehmen.</p>""",
         team=True,
         accessi="""<p>Zu Fuss oder mit dem Mountainbike ist die Hütte ohne grosse Schwierigkeiten erreichbar, meist auf familienfreundlichen Wegen. Auch im Winter kommt man mit Ski oder Schneeschuhen hinauf, aber denken Sie daran, dass die Verhältnisse in den Bergen anders sein können als im Tal. Parkplätze im Tal sind knapp: besser mit dem öffentlichen Verkehr.</p>
 <ul>

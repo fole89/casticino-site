@@ -24,7 +24,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   nessuno può modificarlo né eliminarlo, nemmeno lui stesso. Nome, e-mail e ruoli si cambiano solo dal database:
   `UPDATE monitori SET ruoli = 'super,amministrazione,materiale,formazione,rimborsi,cassiere,redazione' WHERE email = '…'`.
 - **Accesso delle capanne** (`capanna.js`): in *Accesso e ruoli* › «Aggiungi una capanna» si collega l’indirizzo e-mail di una capanna (colonna
-  `capanna` di `monitori`, nessun ruolo). Chi entra con quell’indirizzo vede solo l’avviso e «Chi vi accoglie» della sua capanna, con i moduli della
+  `capanna` di `monitori`, nessun ruolo). Chi entra con quell’indirizzo vede solo l’avviso, «Chi vi accoglie» e «La cucina» della sua capanna, con i moduli della
   redazione, e pubblica subito; tutto il resto dell’area risponde «non fa parte dell’accesso della capanna». I redattori continuano a vedere e
   cambiare tutto. La Baita del Luca ha solo l’avviso. Rientra con un codice ogni 7 giorni. Aggiungendola non parte nessuna e-mail.
   Quando cambia il guardiano: nuova password della casella e-mail, poi «Scollega tutti i dispositivi».
@@ -165,11 +165,11 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   nel database e nell’archivio finché il responsabile del materiale li approva; poi diventano un file del sito. Rifiutati e tolti si cancellano dopo 30
   giorni, i dati di quelli pubblicati dopo 12 mesi. Il controllo anti-robot passa dal servizio del noleggio (`Gestione.umano()`), che ha la chiave
   di Turnstile. Le risposte alle e-mail arrivano al referente del ruolo «Materiale».
-- **Redazione** (`/redazione`, solo con il ruolo *Redattore*): news, avvisi e testi dei
-  guardiani, e le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`.
+- **Redazione** (`/redazione`, solo con il ruolo *Redattore*): news, avvisi e testi delle
+  capanne, e le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`.
 - **Persone sul sito** (`/gestione/persone-sito`, ruolo *Amministratore*; `personeSito()` in `redazione.js`): comitato, dicasteri e capigita delle
   pagine del sito e i contatti delle capanne (`/gestione/persone-sito/guardiani`, raccolta `contatti`: `data/testi/contatti/<capanna>.json`, il riquadro
-  «Senti il guardiano prima di partire»; foto e testo «Chi vi accoglie» restano alla redazione, `/redazione/capanne`), con gli stessi moduli e la stessa pubblicazione della redazione (`data/persone/*.json`, `data/capigita.json`; foto in
+  «Senti il guardiano prima di partire»; foto e testo «Chi vi accoglie» e la cucina restano alla redazione, «Testi capanne», `/redazione/capanne`), con gli stessi moduli e la stessa pubblicazione della redazione (`data/persone/*.json`, `data/capigita.json`; foto in
   `assets/img/persone/caricate/`, poi `scripts/prepara_persone.py`). Chi ha questo ruolo, come chi pubblica sul sito, ha sessioni più corte.
 - **Da fare**: nella pagina iniziale le cose che aspettano la persona (comande da pagare o ritirare, corsi finiti, rimborsi da concludere, tasse da dichiarare) e quelle di gestione; le stesse personali hanno il numero anche sulla loro voce del menu (`mieDaFare()` in `worker.js`).
 - **Menu di gestione**: per temi (`GESTIONE` in `comune.js`): Materiale, Gite, Formazione, Redazione, Amministrazione. Ognuno vede solo le voci dei suoi ruoli. I numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il

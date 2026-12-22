@@ -9,7 +9,7 @@ export const COSA_FANNO = {
   formazione: "Approva le richieste di corso, iscrive i capigita e segue le scadenze.",
   rimborsi: "Riporta le decisioni del comitato sui rimborsi formazione e approva le spese dei capigita.",
   cassiere: "Conferma le tasse d’iscrizione ricevute e versa i rimborsi formazione e le spese delle gite approvati.",
-  redazione: "Pubblica news, avvisi e testi dei guardiani, carica i documenti interni e legge le idee mandate dalla casella delle idee.",
+  redazione: "Pubblica news, avvisi e testi delle capanne, carica i documenti interni e legge le idee mandate dalla casella delle idee.",
   programma: "Apre e chiude le proposte per il programma gite, imposta anno e chiusura, corregge tutte le gite proposte, esporta il programma e apre la proiezione.",
 };
 
@@ -18,7 +18,13 @@ export const CAPANNE = {
   campotencia: "Capanna Campo Tencia", cristallina: "Capanna Cristallina", adula: "Capanna Adula",
   motterascio: "Capanna Motterascio", montebar: "Capanna Monte Bar", baitadelluca: "Baita del Luca",
 };
-export const SENZA_GUARDIANI = ["baitadelluca"];
+// le parti della pagina di una capanna che si scrivono da «Testi capanne», una pagina per parte (…/redazione/capanne/<capanna>/<parte>):
+// nome e spiegazione; i moduli sono in redazione.js. La Baita del Luca non ne ha
+const PARTI = {
+  guardiani: ["Chi vi accoglie", "Foto, testo e persone che accolgono gli ospiti."],
+  cucina: ["La cucina", "Cosa si mangia in capanna, orari dei pasti, specialità."],
+};
+export const partiCapanna = (k) => k === "baitadelluca" ? {} : PARTI;
 
 // messaggi dopo un'azione riuscita (?ok=…): testi fissi, mai presi dall'indirizzo
 const FATTO = {
@@ -69,7 +75,7 @@ export class Errore extends Error {
 export const eSuper = (persona) => persona.ruoli.split(",").includes("super");
 
 // chi può pubblicare sul sito: news e testi il redattore, annunci del mercatino il materiale, le persone (comitato, dicasteri,
-// capigita) l'amministrazione, il suo avviso e i suoi guardiani l'accesso di una capanna. Le sue sessioni durano meno (worker.js)
+// capigita) l'amministrazione, il suo avviso e i suoi testi l'accesso di una capanna. Le sue sessioni durano meno (worker.js)
 export const pubblicaSulSito = (persona) => !!persona.capanna || ["redazione", "materiale", "amministrazione"].some((r) => haRuolo(persona, r));
 
 export function haRuolo(persona, ruolo) {
@@ -85,9 +91,9 @@ export const DEMO_PERSONE = [
   { id: 3, nome: "Giulia Ferrari", breve: "formazione", chi: "Responsabile della formazione: corsi dei capigita e scadenze." },
   { id: 4, nome: "Paolo Rossi", breve: "rimborsi e spese", chi: "Membro di comitato: riporta le decisioni sui rimborsi e approva le spese." },
   { id: 5, nome: "Anna Galli", breve: "cassiere", chi: "Cassiere: tasse d’iscrizione, versamenti di rimborsi e spese." },
-  { id: 6, nome: "Davide Pedrazzini", breve: "redazione", chi: "Redattore: news, avvisi, guardiani, documenti e idee." },
+  { id: 6, nome: "Davide Pedrazzini", breve: "redazione", chi: "Redattore: news, avvisi, testi delle capanne, documenti e idee." },
   { id: 7, nome: "Chiara Lombardi", breve: "programma gite", chi: "Programma gite: apre le proposte, esporta e proietta il calendario." },
-  { id: 13, nome: "Capanna Cristallina", breve: "capanna", chi: "Accesso di una capanna: cambia solo il suo avviso e «Chi vi accoglie»." },
+  { id: 13, nome: "Capanna Cristallina", breve: "capanna", chi: "Accesso di una capanna: cambia solo il suo avviso, «Chi vi accoglie» e «La cucina»." },
   { id: 8, nome: "Sergio Bernasconi", breve: "tutti i ruoli", chi: "Presidente con tutti i ruoli, anche l’amministrazione delle persone." },
 ];
 
@@ -367,13 +373,13 @@ export const PERSONALI = [
 ];
 // le voci che la persona vede: «Tassa d’iscrizione», «Spese» e «Corsi» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js, spese.js e formazione.js)
 // «Proposte programma» solo con la spunta accesa in Gestione › Programma gite, o per chi ha il ruolo «programma» (proposte.js)
-// l'accesso di una capanna ha solo le sue due voci (capanna.js)
+// l'accesso di una capanna ha solo le sue voci (capanna.js)
 export const personali = (io, imp = {}) => io.capanna ? vociCapanna(io.capanna) : PERSONALI.filter(([via]) =>
   via === "/tassa" ? haRuolo(io, "cassiere") : via === "/formazione" ? haRuolo(io, "formazione") : via === "/spese" ? ["rimborsi", "cassiere"].some((r) => haRuolo(io, r))
     : via === "/proposte" ? haRuolo(io, "programma") || !!imp.proposte_gite && imp.proposte_gite.valore === "1" : true);
 const vociCapanna = (k) => [
   [`/redazione/avvisi/${k}`, "Avviso", "L’avviso sulla pagina della capanna."],
-  ...(SENZA_GUARDIANI.includes(k) ? [] : [[`/redazione/capanne/${k}`, "Chi vi accoglie", "Foto, testo e persone sulla pagina della capanna."]]),
+  ...Object.entries(partiCapanna(k)).map(([p, [nome, spiega]]) => [`/redazione/capanne/${k}/${p}`, nome, spiega]),
 ];
 // la gestione per temi; un tema con `unica` ha una pagina sola e nel menu porta subito lì
 const GESTIONE = [
@@ -397,7 +403,7 @@ const GESTIONE = [
     ["/gestione/documenti", "Documenti interni", "Carica, sostituisci o togli i documenti dell’area riservata.", "redazione"],
     ["/redazione/news", "News", "Scrivi e correggi le news del sito.", "redazione"],
     ["/redazione/avvisi", "Avvisi", "La barra in cima al sito e gli avvisi delle capanne.", "redazione"],
-    ["/redazione/capanne", "Testi guardiani", "Foto, testo e persone di «Chi vi accoglie», per ogni capanna.", "redazione"],
+    ["/redazione/capanne", "Testi capanne", "I guardiani («Chi vi accoglie») e la cucina, per ogni capanna.", "redazione"],
     ["/gestione/idee", "Idee", "Le idee e i suggerimenti mandati dalla casella delle idee.", "redazione", "idee", ["Idea da leggere", "Idee da leggere"]],
   ] },
   { tema: "Amministrazione", voci: [
@@ -416,7 +422,7 @@ export const temiGestione = (io, conti = {}) => GESTIONE.map(({ tema, unica, voc
 const dentro = (url, via) => url.pathname === via || url.pathname.startsWith(`${via}/`);
 
 // pagine con un elenco proprio dentro una voce del menu: nel percorso fanno da passo intermedio
-const INTERMEDI = [["/gestione/persone-sito/capigita", "Capigita"], ["/gestione/persone-sito/guardiani", "Contatti delle capanne"], ["/redazione/capanne", "Testi guardiani"]];
+const INTERMEDI = [["/gestione/persone-sito/capigita", "Capigita"], ["/gestione/persone-sito/guardiani", "Contatti delle capanne"]];
 
 // il percorso in cima alle pagine, come sul sito
 function percorso(url, titolo, gestione, io) {

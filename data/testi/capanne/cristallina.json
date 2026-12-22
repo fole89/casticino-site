@@ -23,6 +23,10 @@
       }
     }
   ],
+  "cucina": "Durante il giorno ricette semplici alla portata di tutti: gnocchi, ravioli, torte salate, salumi, dolci e tanto altro, tutto fatto in capanna con prodotti locali di origine svizzera. Per la mezza pensione i menu cambiano secondo il giorno della settimana, pensando anche ai vegetariani. Vi aspetta inoltre una buona scelta di vini e distillati.\n\n**Importante:** avvisateci in tempo se siete vegetariani o vegani, o se avete allergie o intolleranze: cercheremo di prepararvi un menu adatto.\n\nLe camere si assegnano secondo l’ordine delle riservazioni e la grandezza dei gruppi; non si possono riservare camere a uso esclusivo. Quando la capanna è custodita la mezza pensione è obbligatoria.\n\nI cani sono benvenuti, ma non sono ammessi nelle camere e negli spazi comuni: avvisateci prima dell’arrivo.",
+  "cucina_de": "Tagsüber einfache Gerichte für alle: Gnocchi, Ravioli, Wähen, Wurstwaren, Desserts und vieles mehr, alles in der Hütte mit lokalen Schweizer Produkten zubereitet. Für die Halbpension wechseln die Menüs je nach Wochentag, auch mit Blick auf Vegetarier. Dazu eine gute Auswahl an Weinen und Bränden.\n\n**Wichtig:** Teilen Sie uns rechtzeitig mit, wenn Sie vegetarisch oder vegan essen oder Allergien und Unverträglichkeiten haben: Wir bereiten Ihnen gerne ein passendes Menü zu.\n\nDie Zimmer werden nach Eingang der Reservation und Grösse der Gruppe zugeteilt; Zimmer können nicht exklusiv reserviert werden. Wenn die Hütte bewartet ist, ist die Halbpension obligatorisch.\n\nHunde sind willkommen, aber nicht in den Zimmern und Aufenthaltsräumen: Bitte melden Sie sie vor der Ankunft an.",
+  "cucina_fr": "Pendant la journée, des plats simples pour tous : gnocchis, raviolis, tartes salées, charcuterie, desserts et bien plus, le tout préparé à la cabane avec des produits locaux suisses. Pour la demi-pension, les menus changent selon le jour de la semaine, en pensant aussi aux végétariens. Avec un bon choix de vins et d’eaux-de-vie.\n\n**Important :** prévenez-nous à temps si vous êtes végétarien ou végan ou si vous avez des allergies ou des intolérances : nous préparerons volontiers un menu adapté.\n\nLes chambres sont attribuées selon l’ordre d’arrivée des réservations et la taille du groupe ; elles ne peuvent pas être réservées en exclusivité. Quand la cabane est gardiennée, la demi-pension est obligatoire.\n\nLes chiens sont les bienvenus, mais pas dans les chambres ni dans les salles communes : merci de nous prévenir avant votre arrivée.",
+  "cucina_en": "During the day, simple dishes for everyone: gnocchi, ravioli, savoury tarts, cured meats, desserts and much more, all made at the hut with local Swiss produce. For half board the menus change with the day of the week, with vegetarians in mind too. Plus a good choice of wines and spirits.\n\n**Important:** let us know in good time if you are vegetarian or vegan or have allergies or intolerances: we will gladly prepare a suitable menu.\n\nRooms are allocated according to when bookings arrive and the size of the group; rooms cannot be booked exclusively. When the hut is staffed, half board is compulsory.\n\nDogs are welcome, but not in the bedrooms or common rooms: please let us know before you arrive.",
   "tariffe": [
     {
       "titolo": "Soci CAS/FAT e club con diritto di reciprocità",
@@ -195,6 +199,9 @@
     "guardiani_fr": "dd3c265aec28:168e79fec43a",
     "foto_alt_de": "945aa8315ec3:f0fb3926cf54",
     "foto_alt_fr": "945aa8315ec3:945a2c39b10d",
-    "foto_alt_en": "945aa8315ec3:a191d41525bf"
+    "foto_alt_en": "945aa8315ec3:a191d41525bf",
+    "cucina_de": "b4679ffbf1a3:ac3df21adf09",
+    "cucina_fr": "b4679ffbf1a3:681341bb5d8e",
+    "cucina_en": "b4679ffbf1a3:d10e426d9adc"
   }
 }

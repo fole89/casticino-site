@@ -6,6 +6,10 @@
   "guardiani_en": "New management for the 2027 season",
   "guardiani_fr": "Une nouvelle direction pour la saison 2027",
   "guardiani": "Nuova gestione per la stagione 2027",
+  "cucina": "Un’offerta semplice e genuina, di impronta nostrana ma non solo ticinese: piatti freddi con salumi e formaggi locali, zuppe, gnocchi freschi e polenta con vari accompagnamenti, secondo la stagione e la disponibilità.\n\nA chi pernotta proponiamo specialità del territorio, con un menu che cambia secondo l’occasione, ispirato dalla montagna e non solo.\n\nVegetariani, vegani e chi segue diete speciali sono i benvenuti: avvisateci con largo anticipo, così da accontentare tutti.",
+  "cucina_de": "Ein einfaches, ehrliches Angebot mit einheimischer, aber nicht nur tessinischer Prägung: kalte Teller mit Wurst und Käse aus der Region, Suppen, frische Gnocchi und Polenta mit verschiedenen Beilagen, je nach Saison und Angebot.\n\nFür Übernachtungsgäste kochen wir Spezialitäten aus der Gegend, mit einem Menü, das je nach Anlass wechselt, inspiriert von den Bergen und mehr.\n\nVegetarier, Veganer und Gäste mit besonderer Ernährung sind willkommen: Bitte melden Sie sich frühzeitig, damit wir alle zufriedenstellen können.",
+  "cucina_fr": "Un menu simple et sincère au goût local, mais pas seulement tessinois : assiettes froides de charcuterie et de fromages de la région, soupes, gnocchis frais et polenta avec différents accompagnements, selon la saison et les disponibilités.\n\nPour les hôtes qui passent la nuit, nous cuisinons des spécialités de la région, avec un menu qui change selon l’occasion, inspiré de la montagne et d’ailleurs.\n\nVégétariens, végans et hôtes avec un régime particulier sont les bienvenus : merci de nous prévenir à temps, pour que nous puissions bien accueillir chacun.",
+  "cucina_en": "A simple, honest menu with a local flavour, though not only from Ticino: cold platters of cured meats and cheeses from the region, soups, fresh gnocchi and polenta with various accompaniments, depending on the season and what is available.\n\nFor overnight guests we cook specialities from the area, with a menu that changes with the occasion, inspired by the mountains and beyond.\n\nVegetarians, vegans and guests with special diets are welcome: please let us know in good time, so that we can look after everyone.",
   "tariffe": [
     {
       "righe": [
@@ -173,7 +177,10 @@
   "traduzioni": {
     "guardiani_de": "27cd7b399426:c37437faa744",
     "guardiani_en": "27cd7b399426:1846251e0ce5",
-    "guardiani_fr": "27cd7b399426:0a0b0e4a0cd0"
+    "guardiani_fr": "27cd7b399426:0a0b0e4a0cd0",
+    "cucina_de": "e3f0e20d1641:d8f3bd8b9808",
+    "cucina_fr": "e3f0e20d1641:6a04c31e2836",
+    "cucina_en": "e3f0e20d1641:7a3a74bb939e"
   },
   "prenotare_fr": "- **Réservation obligatoire**, en ligne avec le bouton « Réserver ».\n- Annulation sans frais jusqu’à 18 h **deux jours avant** la date réservée.\n- Pas de réservations ni de demandes par les réseaux sociaux : pour toute information, appelez-nous.\n[Dispositions pour les hôtes](docs/capanne/campotencia/disposizioni-per-gli-ospiti.pdf)\n\n[Conditions générales des cabanes du CAS](docs/capanne/campotencia/cgc-capanne-cas.pdf)",
   "prenotare_de": "- **Reservation obligatorisch**, online mit der Schaltfläche «Reservieren».\n- Kostenlose Annullierung bis 18 Uhr **zwei Tage vor** dem reservierten Datum.\n- Keine Reservationen oder Anfragen über soziale Medien: Rufen Sie uns bitte an.\n[Hinweise für die Gäste](docs/capanne/campotencia/disposizioni-per-gli-ospiti.pdf)\n\n[Allgemeine Geschäftsbedingungen der SAC-Hütten](docs/capanne/campotencia/cgc-capanne-cas.pdf)"

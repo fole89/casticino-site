@@ -214,8 +214,8 @@ def capanna(file):
 
 
 def contenuti(file):
-    """CONTENUTI nella lingua corrente, con i testi che la redazione cambia dall'area riservata («Guardiani»):
-    foto, testo e persone dei guardiani; nello stesso file, data/testi/capanne/<cartella>.json, tariffe e note per prenotare."""
+    """CONTENUTI nella lingua corrente, con i testi che la redazione cambia dall'area riservata («Testi capanne»):
+    la cucina e foto, testo e persone dei guardiani; nello stesso file, data/testi/capanne/<cartella>.json, tariffe e note per prenotare."""
     c = {"it": CONTENUTI, "de": CONTENUTI_DE, "fr": CONTENUTI_FR, "en": CONTENUTI_EN}[LINGUA["lang"]].get(file)
     if not c or not os.path.exists(os.path.join(ROOT, "data", "testi", "capanne", c["cartella"] + ".json")):
         return c
@@ -225,6 +225,8 @@ def contenuti(file):
         c["team"] = dict(testo=testo_md(d, "guardiani"), foto=foto_guardiani(d.get("foto"), esc(testo_campo(d, "foto_alt", True))),
                          persone=[(virgolette(esc(p["nome"])), testo_campo(p, "ruolo"), foto_guardiani(p.get("foto"), esc(p["nome"])))
                                   for p in d.get("persone", [])])
+    if d.get("cucina"):
+        c["cucina"] = testo_md(d, "cucina")
     if d.get("tariffe"):
         c["tariffe"] = [(testo_campo(t, "titolo"), testo_campo(t, "nota"),
                          [(testo_campo(r, "voce"), prezzo_l(r.get("prezzo") or "")) for r in t.get("righe", [])])

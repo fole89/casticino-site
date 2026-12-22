@@ -22,9 +22,6 @@ CONTENUTI = {
         capanna="""<p>La prima capanna delle montagne ticinesi fu costruita nel 1912 ai piedi del pizzo omonimo, sul versante leventinese in alta Val Piumogna. È un campo base per famiglie, escursionisti e alpinisti: escursioni naturalistiche, il Lago Morghirolo a due passi, i giardini d’arrampicata e le grandi ascensioni del gruppo del Campo Tencia, con la classica traversata della Cresta dei Corni.</p>
 <p>L’edificio attuale, progettato dall’architetto sezionale Oscar Hofmann e inaugurato nel 1977, è su tre piani: al pianterreno entrata, locale scarpe, servizi e cantina; al primo piano un luminoso soggiorno da 70 posti e la cucina; al secondo circa 70 posti letto in 7 camerate, alcune da 4-8 posti, ideali per le famiglie.</p>
 <p>I letti hanno piumoni nordici; <strong>il sacco lenzuolo è obbligatorio</strong>. La capanna mantiene il carattere degli anni ’80: niente camere singole con bagno, né asciugacapelli!</p>""",
-        cucina="""<p>Un’offerta semplice e genuina, di impronta nostrana ma non solo ticinese: piatti freddi con salumi e formaggi locali, zuppe, gnocchi freschi e polenta con vari accompagnamenti, secondo la stagione e la disponibilità.</p>
-<p>A chi pernotta proponiamo specialità del territorio, con un menu che cambia secondo l’occasione, ispirato dalla montagna e non solo.</p>
-<p>Vegetariani, vegani e chi segue diete speciali sono i benvenuti: avvisateci con largo anticipo, così da accontentare tutti.</p>""",
         team=True,
         accessi=f"""<p>D’estate la capanna si raggiunge facilmente a piedi, con itinerari adatti alle famiglie; d’inverno con gli sci da Dalpe per la Val Piumogna.</p>
 <p><strong>Come arrivare a Dalpe:</strong> da nord o da sud con l’autostrada A2, uscita Rodi-Quinto; con i mezzi pubblici fino a Rodi e da lì in <a href="https://www.postauto.ch/it" rel="noopener">autopostale</a>.</p>
@@ -178,10 +175,6 @@ CONTENUTI = {
         cartella="cristallina",
         capanna="""<p>La prima capanna moderna del Club Alpino Svizzero sorge a 2575 m sul Passo Cristallina, in una zona molto bella per l’escursionismo estivo e invernale. D’estate è il punto d’appoggio per le cime vicine e per le traversate verso la Valle Maggia, la Val Formazza e il Gottardo; d’inverno la regione, ricca di neve, offre splendide discese e concatenamenti di vette.</p>
 <p>Ha 100 posti letto in cuccette con piumone, in 6 camere da 4, 9 da 8 e 2 dormitori da 12, un refettorio panoramico con terrazza, servizi interni con acqua calda, doccia, locale essiccatoio e locale scarponi con ciabatte per gli ospiti. Il sacco lenzuolo è obbligatorio. Buona ricezione Swisscom vicino alla capanna.</p>""",
-        cucina="""<p>Durante il giorno ricette semplici alla portata di tutti: gnocchi, ravioli, torte salate, salumi, dolci e tanto altro, tutto fatto in capanna con prodotti locali di origine svizzera. Per la mezza pensione i menu cambiano secondo il giorno della settimana, pensando anche ai vegetariani. Vi aspetta inoltre una buona scelta di vini e distillati.</p>
-<p><strong>Importante:</strong> avvisateci in tempo se siete vegetariani o vegani, o se avete allergie o intolleranze: cercheremo di prepararvi un menu adatto.</p>
-<p>Le camere si assegnano secondo l’ordine delle riservazioni e la grandezza dei gruppi; non si possono riservare camere a uso esclusivo. Quando la capanna è custodita la mezza pensione è obbligatoria.</p>
-<p>I cani sono benvenuti, ma non sono ammessi nelle camere e negli spazi comuni: avvisateci prima dell’arrivo.</p>""",
         team=True,
         accessi="""<p>D’estate la capanna si raggiunge a piedi in qualche ora di cammino, per lo più su itinerari adatti alle famiglie; d’inverno con gli sci dalla Valle Bedretto, da Robiei o dalla Val Formazza.</p>
 <ul>
@@ -270,10 +263,6 @@ CONTENUTI = {
         capanna="""<p>La «Bassa», come la si chiama da sempre, è stata inaugurata nel 1924 e ha conservato tutte le caratteristiche dell’edificio originale in pietra e legno: un soggiorno che trasuda storia, dormitori che hanno visto passare migliaia di alpinisti, accoglienza calorosa e una cucina nostrana che riempie lo stomaco e lo spirito.</p>
 <p>Ha 24 posti letto in quattro piccoli dormitori da 4, 5 e 7 posti, adatti anche alle famiglie, e due stanzette matrimoniali con sovrapprezzo; due refettori accoglienti da 20 posti, servizi interni, doccia, pannelli solari per l’illuminazione e cucina a legna e a gas. I letti hanno piumoni; il sacco lenzuolo è obbligatorio. Ricezione discreta vicino alla capanna.</p>
 <p>Il locale invernale è sempre aperto, con bibite e legna.</p>""",
-        cucina="""<p>La terrazza panoramica invita a mangiare all’aperto. Ogni giorno cuciniamo con prodotti locali: piatti ticinesi, formaggi e formaggini, pasta al sugo, zuppa, minestrone e i nostri rösti conditi in vari modi, oltre a diverse torte sempre pronte.</p>
-<p>A chi pernotta la cena propone piatti e specialità secondo i prodotti di stagione, e una ricca colazione dà la forza per nuove avventure.</p>
-<p><strong>Importante:</strong> avvisateci in tempo se siete vegetariani o vegani, o se avete allergie o intolleranze.</p>
-<p>I cani sono benvenuti, ma non nelle camere: per loro c’è una sistemazione all’esterno. Avvisateci prima se portate il vostro cane.</p>""",
         team=True,
         accessi="""<p><strong>D’estate</strong> la capanna si raggiunge facilmente dalla mulattiera pianeggiante della Val Carassino, partendo da Compietto. La valle è lunga circa 6 km e tocca due alpeggi, l’Alpe Bolla e l’Alpe Bresciana, dove si produce un ottimo formaggio che si gusta anche in capanna. Il fiume vicino ne fa una passeggiata ideale per le famiglie nelle giornate calde; in mountain bike basta circa un’ora.</p>
 <p><strong>D’inverno</strong> si sale con gli sci da Dangio per la Val Soi, oppure da Ghirone per il Luzzone e la Val Carassino, con neve sicura e preferibilmente a inizio primavera.</p>
@@ -376,10 +365,6 @@ CONTENUTI = {
         capanna="""<p>Al centro di una costellazione di sentieri tra alcuni dei luoghi più belli della Svizzera meridionale, la Capanna Michela Motterascio sorge a 2172 m sull’Alpe Motterascio, al margine sud dell’altopiano della Greina, in un’armonia di legno, rame e sasso. Sotto i pizzi Terri, Coroi, Vial, Gaglianera e Valdraus si passano giornate tra passeggiate, silenzi e relax. Non serve essere alpinisti esperti: bastano curiosità, passione e un po’ di energia.</p>
 <p>La capanna è ampia: 70 posti letto con piumoni, un refettorio panoramico da 55 posti con vetrata sulle Alpi, un refettorio «romantico» da 20, servizi interni separati per donne e uomini, doccia quando l’acqua di sorgente basta, locale essiccatoio e ciabatte all’ingresso, anche per i più piccoli. L’acqua è di sorgente, potabile; l’elettricità viene dal fotovoltaico, con un generatore di riserva. Il sacco lenzuolo è obbligatorio, anche a noleggio. Non c’è ricezione telefonica.</p>
 <p><strong>Locale invernale:</strong> 10 posti letto con piumoni, bevande, legna e beni di prima necessità (sale, zucchero, caffè in polvere). Il cibo va portato; l’acqua non è garantita (fontana sulla terrazza, se non è ghiacciata) e non c’è WC invernale. La riservazione è obbligatoria, online; la conferma contiene tutte le informazioni.</p>""",
-        cucina="""<p>A pranzo la terrazza al sole e il bel refettorio invitano a gustare piatti semplici e locali, caldi e freddi, con un panorama mozzafiato, e il buffet delle torte fatte in casa. La cena è alle 19.00, con piatti secondo la disponibilità e l’estro dello chef; poi una ricca colazione per ripartire. Si cucina soprattutto con la stufa a legna e i fornelli a gas.</p>
-<p><strong>Importante:</strong> avvisateci in tempo se siete vegetariani o vegani, o se avete allergie o intolleranze.</p>
-<p>Per i bambini ci sono giochi, libri, carta e matite; lungo il sentiero, con un po’ di fortuna, si vedono le marmotte. I cani sono benvenuti ma non entrano in capanna: per la notte c’è la legnaia, riparata e asciutta, con coperta e ciotole. Avvisateci prima.</p>
-<p>D’estate la teleferica aiuta i rifornimenti, ma l’elicottero resta indispensabile: vi chiediamo di riportare a valle i vostri rifiuti.</p>""",
         team=True,
         accessi="""<p>D’estate la capanna si raggiunge facilmente a piedi, per lo più su itinerari adatti alle famiglie. D’inverno si sale con gli sci per la Val Camadra e il Passo della Greina (5-6 h), solo con neve assestata e quando i pendii laterali si sono scaricati.</p>
 <ul>
@@ -470,13 +455,6 @@ CONTENUTI = {
         capanna="""<p>La nuova capanna, di proprietà del CAS Ticino, è stata inaugurata nel 2016, esattamente 80 anni dopo il primo rifugio. Il progetto «Barlume» degli architetti Oliviero Piffaretti e Carlo Romano (Atelier PeR, Mendrisio), scelto tra trenta, è un volume semplice e cubico in legno di larice che ruota intorno al focolare: una lanterna nel paesaggio, in dialogo con le capanne sulle cime vicine.</p>
 <p>Il refettorio, cuore della capanna, ha vetrate su tutti i lati e fino a 60 posti; la terrazza è accessibile dal refettorio e dalla cucina. Ai piani superiori camerette da 2, 4 e 6 posti con letti a castello e servizi al piano; c’è una sala workshop per riunioni, corsi e scuole. Al piano inferiore i servizi, il locale aperto agli escursionisti quando la capanna è chiusa e il deposito biciclette, con ricarica delle batterie e piccola officina secondo gli standard Bike Hotel.</p>
 <p>Facile da raggiungere su una ricca rete di sentieri e di percorsi in mountain bike, con aspetti naturalistici, storici e paesaggistici sorprendenti, è la meta ideale per famiglie e scuole, o per una notte in rifugio dopo una cena in compagnia.</p>""",
-        cucina="""<p>Cuciniamo con passione i prodotti del territorio, freschi e di stagione, con la cultura gastronomica ticinese come riferimento. Il pranzo è servito dalle 11.30 alle 15.00; nel pomeriggio ci sono sempre una zuppa, piatti freddi e torte. La cena è alle 19.00: la sera è gradita la riservazione. Su richiesta prepariamo anche menu per occasioni speciali.</p>
-<ul>
-<li>Torte fatte in capanna, minestrone di verdure e legumi, polenta ticinese.</li>
-<li>Formaggi degli alpeggi vicini e salumi ticinesi.</li>
-<li>Griglia in terrazza d’estate, selvaggina in autunno, fondue al formaggio d’inverno.</li>
-</ul>
-<p>Colazione dalle 7.45 (d’inverno dalle 8.00). I cani non sono ammessi in capanna; i minorenni sono benvenuti se accompagnati da un adulto. Dopo le 22.00 rispettate chi dorme.</p>""",
         team=True,
         accessi="""<p>A piedi o in mountain bike la capanna si raggiunge senza grosse difficoltà, per lo più su itinerari adatti alle famiglie. Anche d’inverno si arriva con gli sci o le racchette, ricordando che in montagna le condizioni possono essere diverse dal fondovalle. I posteggi in valle sono pochi: meglio i mezzi pubblici.</p>
 <ul>
