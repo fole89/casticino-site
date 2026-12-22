@@ -1,7 +1,7 @@
 // Area riservata: impostazioni dell'area (nella pagina «Impostazioni», preferenze.js) e avviso interno, la barra in cima a tutte le pagine (ruolo «amministrazione»).
 // Stanno tutti e due nella tabella «impostazioni», una riga per nome: si leggono a ogni pagina con leggiImpostazioni().
 
-import { Errore, html, crudo, pagina, modulo, vai, testo, oggi, piuGiorni, dataCh, dataValida, giorno } from "./comune.js";
+import { Errore, html, crudo, pagina, modulo, vai, testo, oggi, piuGiorni, dataCh, dataValida, giorno, amministratori, mandaNoleggio } from "./comune.js";
 import { daRicordare, REGOLA_PROMEMORIA } from "./formazione.js";
 import { REGOLA_SOLLECITI } from "./solleciti.js";
 
@@ -26,10 +26,21 @@ export const ultima = (r) => r ? html`<p class="muted">Ultima modifica: ${r.chi}
 // ------------------------------------------------------------------ impostazioni dell'area
 
 // stanno in fondo alla pagina «Impostazioni» di ognuno (preferenze.js), solo per chi ha il ruolo «amministrazione»
-const NOME = "promemoria_formazione", PRATICHE = "promemoria_pratiche";
+const NOME = "promemoria_formazione", PRATICHE = "promemoria_pratiche", SOSPESE = "email_sospese";
+// al contrario delle altre: senza una scelta le e-mail sono sospese (mailSospese() in comune.js)
+export const sospese = (imp) => !imp[SOSPESE] || imp[SOSPESE].valore !== "0";
 
 export async function salvaArea(c, f) {
-  const { imp } = c;
+  const { env, imp } = c, ferma = f.get(SOSPESE) === "1";
+  // «email_vista»: il modulo mostrava la spunta. Senza, una pagina aperta da prima riaprirebbe le e-mail a tutti per sbaglio
+  if (f.has("email_vista") && ferma !== sospese(imp)) {
+    // prima il noleggio, che ha la sua copia: se non risponde non resta niente a metà
+    await mandaNoleggio(env, ferma).catch((e) => {
+      console.log("noleggio", e.message);
+      throw new Errore("Il servizio del noleggio non risponde: non è stato salvato niente. Riprova più tardi.", 503);
+    });
+    await salva(c, SOSPESE, ferma ? "1" : "0");
+  }
   // si salva solo quello che è cambiato, così «Ultima modifica» resta giusta per ognuna
   for (const k of [NOME, PRATICHE]) {
     const v = f.get(k) === "1" ? "1" : "0";
@@ -39,12 +50,16 @@ export async function salvaArea(c, f) {
 }
 
 export async function sezioneArea(c) {
-  const { env, imp } = c, si = acceso(imp, NOME), n = (await daRicordare(env)).length;
+  const { env, imp } = c, si = acceso(imp, NOME), n = (await daRicordare(env)).length, admin = await amministratori(env);
   const quanti = n === 1 ? "1 persona" : `${n} persone`;
   // la spunta delle proposte del programma sta in Gestione › Programma gite (ruolo «programma», proposte.js)
   return html`
     <section id="area"><h2>Per tutta l’area</h2>
       <form method="post" action="/impostazioni">
+        <input type="hidden" name="email_vista" value="1">
+        <label class="spunta"><input type="checkbox" name="${SOSPESE}" value="1"${sospese(imp) ? crudo(" checked") : ""}> <span>Sospendi le e-mail<small>Partono solo verso gli amministratori, codice per entrare compreso: gli altri non possono entrare con un nuovo codice. Vale anche per noleggio e mercatino del sito.</small></span></label>
+        <p class="nota">${sospese(imp) ? `Adesso le e-mail arrivano solo a: ${admin.map((p) => p.nome).join(", ")}. Se togli la spunta, appena salvi ricominciano a partire per tutti; quelle saltate non si recuperano.` : "Adesso le e-mail partono per tutti."}</p>
+        ${ultima(imp[SOSPESE])}
         <label class="spunta"><input type="checkbox" name="${NOME}" value="1"${si ? crudo(" checked") : ""}> <span>Promemoria per le scadenze di formazione<small>${REGOLA_PROMEMORIA}</small></span></label>
         <p class="nota">${!n ? "In questo momento non c’è nessun promemoria da mandare." : si ? `In partenza da stanotte: ${quanti}.` : `Se li attivi adesso, da stanotte partono per ${quanti}.`}</p>
         ${ultima(imp[NOME])}

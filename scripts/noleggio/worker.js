@@ -419,9 +419,9 @@ async function mail(env, a, nome, oggetto, corpo, rispondiA) {
       .bind(new Date().toISOString(), String(a || ""), nome || "", oggetto, corpo)]);
     return;
   }
-  // MAIL_SOLO (wrangler.toml): per ora si scrive solo a questi indirizzi, come nell'area riservata (mailBloccata() in comune.js); vuoto = a tutti
-  const solo = (env.MAIL_SOLO || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
-  if (solo.length && !solo.includes(String(a || "").trim().toLowerCase())) return console.log("e-mail non inviata: per ora solo verso MAIL_SOLO");
+  // e-mail sospese dall'area riservata (Impostazioni › Per tutta l'area): solo verso gli amministratori. Senza la riga restano sospese
+  const blocco = await env.DB.prepare("SELECT sospese, amministratori FROM blocco_mail WHERE id = 1").first();
+  if ((!blocco || blocco.sospese) && !(blocco && JSON.parse(blocco.amministratori).includes(String(a || "").trim().toLowerCase()))) return console.log("e-mail non inviata: sospese, partono solo verso gli amministratori");
   if (!env.BREVO_API_KEY || !env.MAIL_MITTENTE || !a) return;
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
@@ -612,10 +612,13 @@ export class Gestione extends WorkerEntrypoint {
   }
 
   // chi ha il ruolo «Materiale» (aggiornaNoleggio() in comune.js dell'area): [{ nome, email, avvisi }], per primo chi riceve le risposte dei soci
-  async responsabili(elenco) {
+  // posta: { sospese, amministratori: [e-mail] }, vedi mail()
+  async responsabili(elenco, posta) {
     const { env } = this;
     await env.DB.batch([env.DB.prepare("DELETE FROM responsabili"),
-      ...elenco.map((x, i) => env.DB.prepare("INSERT INTO responsabili (posto, nome, email, avvisi) VALUES (?, ?, ?, ?)").bind(i, x.nome, x.email, x.avvisi ? 1 : 0))]);
+      ...elenco.map((x, i) => env.DB.prepare("INSERT INTO responsabili (posto, nome, email, avvisi) VALUES (?, ?, ?, ?)").bind(i, x.nome, x.email, x.avvisi ? 1 : 0)),
+      ...(posta ? [env.DB.prepare("INSERT INTO blocco_mail (id, sospese, amministratori) VALUES (1, ?, ?) ON CONFLICT (id) DO UPDATE SET sospese = excluded.sospese, amministratori = excluded.amministratori")
+        .bind(posta.sospese ? 1 : 0, JSON.stringify(posta.amministratori))] : [])]);
     return {};
   }
 

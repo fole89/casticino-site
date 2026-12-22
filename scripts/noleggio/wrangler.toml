@@ -15,8 +15,6 @@ crons = ["30 2 * * *"]
 [vars]
 ALLOWED_ORIGINS = "https://fole89.github.io,https://casticino.ch"
 INVENTARIO_URL = "https://fole89.github.io/casticino-site/data/noleggio-inventario.json"
-# finché l'area non è aperta le e-mail (anche il codice) partono solo verso questi indirizzi, separati da virgola; per aprire a tutti: "" qui e nell'altro servizio (scripts/monitori), poi deploy di tutti e due
-MAIL_SOLO = "fole89@gmail.com"
 MAIL_GESTORE = "info@casticino.ch"   # di riserva: le richieste vanno a chi ha il ruolo «Materiale» nell'area riservata
 MAIL_MITTENTE = "fole89@gmail.com"   # deve essere un mittente verificato su Brevo; poi noreply@casticino.ch (basta il dominio verificato, senza casella)
 GESTIONE = "https://casticino.fole89.workers.dev/gestione/noleggio"   # area riservata; poi https://intranet.casticino.ch/…

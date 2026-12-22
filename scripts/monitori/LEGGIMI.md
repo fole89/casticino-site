@@ -28,9 +28,10 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   redazione, e pubblica subito; tutto il resto dell’area risponde «non fa parte dell’accesso della capanna». I redattori continuano a vedere e
   cambiare tutto. La Baita del Luca ha solo l’avviso. Rientra con un codice ogni 7 giorni. Aggiungendola non parte nessuna e-mail.
   Quando cambia il guardiano: nuova password della casella e-mail, poi «Scollega tutti i dispositivi».
-- **E-mail sospese** (`MAIL_SOLO` in `wrangler.toml`, qui e in `scripts/noleggio`): finché l’area non è aperta tutte le e-mail, codice compreso,
-  partono solo verso gli indirizzi scritti lì; gli altri non possono entrare. Per aprire a tutti: `MAIL_SOLO = ""` in tutti e due i file e
-  `npx wrangler deploy` in tutte e due le cartelle. Le e-mail saltate nel frattempo non si recuperano, tranne i promemoria notturni, se accesi.
+- **E-mail sospese** (*Impostazioni › Per tutta l’area* › «Sospendi le e-mail», riga `email_sospese` di `impostazioni`): finché la spunta c’è tutte
+  le e-mail, codice compreso, partono solo verso gli amministratori (`mail()` in `comune.js`), anche quelle di noleggio e mercatino. Il noleggio ne
+  tiene una copia (tabella `blocco_mail`), aggiornata al salvataggio, a ogni cambio di ruoli e ogni notte. Senza la riga valgono come sospese. Le
+  e-mail saltate non si recuperano, tranne i promemoria notturni, se accesi.
 - **Gestione documenti** (`/gestione/documenti`, ruolo *Redattore*): solo PDF, fino a 20 MB, con titolo e categoria. Per i documenti importanti si può
   chiedere a tutti la **conferma di lettura**: resta in «Da fare» di ognuno finché non preme «Ho letto il documento» (nessuna e-mail, per scelta); il redattore vede chi ha confermato e chi manca. Sostituendo il PDF si sceglie se chiederla di nuovo. Tabella `letture`. Una categoria nuova si
   crea scrivendone il nome. Sostituendo il PDF il link resta lo stesso.

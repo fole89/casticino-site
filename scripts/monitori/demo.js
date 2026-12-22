@@ -221,7 +221,7 @@ export async function azzera(env) {
     numero_partecipanti: tipologia === "EVE" ? "" : "8", descrizione: tipologia === "EVE" ? "" : "Itinerario classico, materiale da sci alpinismo o da alpinismo secondo la stagione.",
     creata_il: adesso.slice(0, 19).replace("T", " "), autore: capo === 1 ? "area:1" : "" }));
   const chiusura = `${g(45)}T23:59`;
-  for (const [nome, valore] of [["programma_anno", String(prossimo)], ["programma_chiusura", chiusura], ["proposte_gite", "1"]]) {
+  for (const [nome, valore] of [["programma_anno", String(prossimo)], ["programma_chiusura", chiusura], ["proposte_gite", "1"], ["email_sospese", "0"]]) {
     righe.push(riga(env, "impostazioni", { nome, valore, chi: P[7].nome, aggiornata: adesso }));
   }
 

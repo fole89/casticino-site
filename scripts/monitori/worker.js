@@ -23,7 +23,7 @@ import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./
 import { mandaSolleciti, CONSERVA_SOLLECITI } from "./solleciti.js";
 import { CONSERVA_PROGRAMMA, paginaMieGite } from "./programma.js";
 import { instradaCapanna } from "./capanna.js";
-import { CAPANNE, RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
+import { CAPANNE, RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, mailSospese, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
 import { pagamenti } from "./pagamenti.js";
 import { calendarioIcs } from "./calendario.js";
@@ -32,7 +32,7 @@ import { proposte, gestioneProgramma, richiamoProposte } from "./proposte.js";
 import { statistiche, RUOLI_STATISTICHE } from "./statistiche.js";
 import { paginaCerca } from "./cerca.js";
 import { idee, gestioneIdee, CONSERVA_IDEE } from "./idee.js";
-import { avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso, salva as salvaImpostazione } from "./impostazioni.js";
+import { sospese, avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso, salva as salvaImpostazione } from "./impostazioni.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi, PROPRIE } from "./rimborsi.js";
 import { formazione, gestioneFormazione, formazioneDaFare, mandaPromemoria } from "./formazione.js";
@@ -361,10 +361,11 @@ async function verifica(c) {
 
 const aiuto = ({ env }) => html`<p class="muted">Problemi di accesso? Scrivi a <a href="mailto:${env.MAIL_AIUTO}">${env.MAIL_AIUTO}</a>.</p>`;
 
-function paginaAccesso(c) {
+async function paginaAccesso(c) {
+  const ferme = await mailSospese(c.env);
   return pagina(c, "Accesso", ingresso(html`
       <h1>Login area riservata</h1>
-      ${c.env.MAIL_SOLO ? html`<p class="nota">L’area è ancora in preparazione: per ora i codici per entrare non vengono spediti.</p>` : ""}
+      ${ferme ? html`<p class="nota">L’area è ancora in preparazione: per ora i codici per entrare non vengono spediti.</p>` : ""}
       <p>Scrivi l’indirizzo e-mail con cui sei registrato: ti mandiamo un codice per entrare.</p>
       <form method="post" action="/accedi">
         <label>E-mail <input type="email" name="email" required autocomplete="email" maxlength="200" autofocus></label>
@@ -653,7 +654,7 @@ async function paginaPersone(c) {
   return pagina(c, "Accesso e ruoli", html`
     <h1>Accesso e ruoli</h1>
     <p class="lead">Chi può entrare nell’area riservata e con quali ruoli.</p>
-    ${c.env.MAIL_SOLO ? html`<p class="nota">Le e-mail sono sospese: partono solo verso ${c.env.MAIL_SOLO}, codice per entrare compreso. Chiunque altro per ora non può entrare e non riceve avvisi, anche dove una pagina dice «abbiamo avvisato».</p>` : ""}
+    ${sospese(c.imp) ? html`<p class="nota">Le e-mail sono sospese: partono solo verso gli amministratori, codice per entrare compreso. Gli altri per ora non possono entrare e non ricevono avvisi, anche dove una pagina dice «abbiamo avvisato». Si cambia in <a href="/impostazioni#area">Impostazioni › Per tutta l’area</a>.</p>` : ""}
     <details class="apri"><summary>Aggiungi una persona</summary>
       <form method="post" action="/gestione/persone">
         <div class="coppia">

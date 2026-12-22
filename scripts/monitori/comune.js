@@ -107,12 +107,15 @@ function barraDemo(io) {
 
 // ------------------------------------------------------------------ e-mail (Brevo)
 
-// MAIL_SOLO (wrangler.toml): finché l'area non è aperta le e-mail, codice compreso, partono solo verso questi indirizzi (separati da
-// virgola). Vuoto = a tutti. Lo stesso blocco è nel servizio del noleggio
-export const mailBloccata = (env, a) => {
-  const solo = (env.MAIL_SOLO || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
-  return solo.length > 0 && !solo.includes(String(a).trim().toLowerCase());
-};
+// «Sospendi le e-mail» (Impostazioni › Per tutta l'area, impostazioni.js): finché è acceso le e-mail, codice compreso, partono solo verso
+// gli amministratori. Si apre solo con uno «0» scritto apposta: senza la riga restano sospese. Il noleggio ne tiene una copia (aggiornaNoleggio())
+export const mailSospese = async (env) =>
+  !(await env.DB.prepare("SELECT 1 FROM impostazioni WHERE nome = 'email_sospese' AND valore = '0'").first());
+export const amministratori = async (env) => (await env.DB.prepare(
+  `SELECT nome, email FROM monitori WHERE attivo = 1 AND (',' || ruoli || ',' LIKE '%,amministrazione,%' OR ',' || ruoli || ',' LIKE '%,super,%') ORDER BY nome`).all()).results;
+async function mailBloccata(env, a) {
+  return await mailSospese(env) && !(await amministratori(env)).some((p) => p.email === String(a).trim().toLowerCase());
+}
 
 // true se è partita
 export async function mail({ env, url }, a, nome, oggetto, corpo, rispondiA, da = "CAS Ticino – Area riservata") {
@@ -124,8 +127,8 @@ export async function mail({ env, url }, a, nome, oggetto, corpo, rispondiA, da 
     ]);
     return true;
   }
-  if (mailBloccata(env, a)) {
-    console.log("e-mail non inviata: per ora solo verso MAIL_SOLO");
+  if (await mailBloccata(env, a)) {
+    console.log("e-mail non inviata: sospese, partono solo verso gli amministratori");
     return false;
   }
   if (env.SVILUPPO === "1" && ["localhost", "127.0.0.1"].includes(url.hostname)) {
@@ -190,9 +193,11 @@ export async function responsabili(env, ruolo, di = "") {
     .bind(`%,${ruolo},%`, di, `referente_${ruolo}`).all()).results;
 }
 
-// il noleggio tiene una copia del referente del ruolo «Materiale»: riceve le richieste e le risposte dei soci. Se non risponde ci riprova la notte
-export const aggiornaNoleggio = async (env) =>
-  env.NOLEGGIO.responsabili(await responsabili(env, "materiale")).catch((e) => console.log("noleggio", e.message));
+// il noleggio tiene una copia del referente del ruolo «Materiale», che riceve le richieste e le risposte dei soci, e delle e-mail sospese con
+// gli amministratori, gli unici a riceverle. Se non risponde ci riprova la notte
+export const mandaNoleggio = async (env, sospese) =>
+  env.NOLEGGIO.responsabili(await responsabili(env, "materiale"), { sospese, amministratori: (await amministratori(env)).map((p) => p.email) });
+export const aggiornaNoleggio = async (env) => mandaNoleggio(env, await mailSospese(env)).catch((e) => console.log("noleggio", e.message));
 
 // ------------------------------------------------------------------ dati e file
 

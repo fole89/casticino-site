@@ -42,8 +42,6 @@ GITHUB_APP_ID = "Iv23ctXAoK5eVDdVUE0d"               # Client ID dell'applicazio
 SITO = "https://fole89.github.io/casticino-site/"   # logo, caratteri e link «Torna al sito»; poi https://casticino.ch/
 AREA = "https://casticino.fole89.workers.dev/"   # questo servizio, per i link nelle e-mail che partono di notte
 MAIL_MITTENTE = "fole89@gmail.com"                  # provvisorio; deve essere un mittente verificato su Brevo, poi noreply@casticino.ch
-# finché l'area non è aperta le e-mail (anche il codice) partono solo verso questi indirizzi, separati da virgola; per aprire a tutti: "" qui e nell'altro servizio (scripts/noleggio), poi deploy di tutti e due
-MAIL_SOLO = "fole89@gmail.com"
 MAIL_AIUTO = "info@casticino.ch"                    # per chi non riesce a entrare (si legge nella pagina di accesso)
 
 # Area di prova (demo.js): «npx wrangler deploy --env demo», dopo il noleggio di prova. Persone e dati inventati, si entra senza codice,

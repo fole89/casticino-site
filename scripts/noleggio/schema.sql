@@ -93,3 +93,10 @@ CREATE TABLE IF NOT EXISTS magazzino_storia (
   chi TEXT NOT NULL,
   fatto TEXT NOT NULL
 );
+
+-- e-mail sospese dall'area riservata, che lo manda qui insieme ai responsabili: una riga sola (id 1); senza la riga sono sospese per tutti
+CREATE TABLE IF NOT EXISTS blocco_mail (
+  id INTEGER PRIMARY KEY,
+  sospese INTEGER NOT NULL,          -- 1 = solo verso gli amministratori, 0 = a tutti
+  amministratori TEXT NOT NULL       -- JSON: i loro indirizzi e-mail, minuscoli
+);
