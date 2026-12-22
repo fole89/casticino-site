@@ -1,6 +1,6 @@
 {
   "notifica": false,
-  "importante": false,
+  "importante": true,
   "testo": "La capanna è chiusa per l’inverno; il locale invernale è aperto.",
   "testo_de": "Die Hütte ist im Winter geschlossen; der Winterraum ist geöffnet.",
   "testo_en": "The hut is closed for the winter; the winter lounge is open.",
