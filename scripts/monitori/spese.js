@@ -60,7 +60,7 @@ export async function spese(c) {
 
 async function paginaSpese(c, { d = null, errore = "" } = {}) {
   const { env, io } = c, mie = await elenco(env, "s.persona = ? ORDER BY s.id DESC", io.id);
-  const programma = await mieGite(env, io, piuGiorni(oggi(), -GITE_GIORNI)), altra = !programma.length || (d && d.gita_id === "");
+  const programma = await mieGite(env, io, piuGiorni(oggi(), -GITE_GIORNI));
   // il conto dell'ultima volta, per non riscriverlo
   d ??= mie.length ? { iban: mie[0].iban, conto: mie[0].conto } : {};
   return pagina(c, "Spese delle gite", html`
@@ -73,14 +73,14 @@ async function paginaSpese(c, { d = null, errore = "" } = {}) {
         ${programma.length ? html`
         <label>Gita <select name="gita_id"><option value="">Altra gita o attività, non nel programma</option>${programma.map((g) => html`
           <option value="${g.id}"${String(d.gita_id ?? programma[0].id) === String(g.id) ? crudo(" selected") : ""}>${dataCh(g.dal)} · ${g.titolo}</option>`)}</select></label>
-        <p class="muted">Le tue gite dell’ultimo anno nel programma di Droptour. Se non c’è, scegli «Altra gita» e scrivila qui sotto.</p>` : ""}
-        <details class="apri apri--secondo"${altra ? crudo(" open") : ""}><summary>${programma.length ? "Altra gita o attività" : "La gita"}</summary>
+        <p class="muted">Le tue gite dell’ultimo anno nel programma di Droptour. Se non c’è, scegli «Altra gita o attività»: compaiono i campi per scriverla.</p>` : ""}
+        <div class="campi altra-gita">
           <label>Nome della gita o dell’attività <input name="gita" maxlength="200" value="${d.gita}"></label>
           <div class="coppia">
             <label>Dal <input type="date" name="dal" max="${oggi()}" value="${d.dal}"></label>
             <label>Al <input type="date" name="al" max="${oggi()}" value="${d.al}"></label>
           </div>
-        </details>
+        </div>
         <label>Chilometri in auto, andata e ritorno (${franchi(TARIFFA_KM)} al km, calcolato sull’auto piena) <input name="km" inputmode="numeric" maxlength="4" placeholder="0" value="${d.km}"></label>
         ${Object.entries(VOCI).map(([k, nome]) => html`
         <label>${nome}, in franchi <input name="${k}" inputmode="decimal" maxlength="12" placeholder="0.00" value="${d[k]}"></label>`)}

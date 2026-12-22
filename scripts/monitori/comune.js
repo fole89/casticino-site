@@ -826,6 +826,9 @@ li+li{margin-top:6px}
 .ruoli:empty{display:none}
 .comanda{margin-bottom:16px;padding:clamp(18px,2.2vw,26px) clamp(18px,2.2vw,26px) 8px;border:1px solid var(--line-strong)}
 .comanda>form{margin-bottom:20px}
+/* spese.js: nome e date si scrivono solo per una gita fuori programma */
+.campi.altra-gita{width:100%}
+form:has([name=gita_id]):not(:has([name=gita_id] option[value=""]:checked)) .altra-gita{display:none}
 /* «Mi offro» e «Non posso» affiancati (sostituti.js); il modulo aperto prende tutta la riga */
 .risposte{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;margin-bottom:16px}
 .cerca-co{margin-block:20px 24px}.cerca-co .risposte{margin-bottom:0}.cerca-co>.muted{margin:12px 0 0}
