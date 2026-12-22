@@ -734,7 +734,6 @@ async function paginaPersone(c) {
           <button name="azione" value="salva" class="primario">Salva</button>
           <button name="azione" value="scollega" formnovalidate>Scollega tutti i dispositivi</button>
         </form>
-        ${elimina(`/gestione/persone/${p.id}`, "Eliminare l’accesso di questa capanna? Da qui non si può riaggiungere: per sospenderlo basta togliere la spunta «Può entrare nell’area riservata». Avviso e testi sul sito restano.")}
       </details>`)}
     </section>` : ""}
     <section>
@@ -795,6 +794,8 @@ async function cambiaPersona(c, id) {
     return vai("/gestione/persone?ok=scollegata");
   }
   const via = f.get("azione") === "elimina";
+  // le capanne non si aggiungono né si eliminano da qui: per sospenderne una si toglie la spunta «Può entrare»
+  if (via && p.capanna) throw new Errore("L’accesso di una capanna non si elimina: togli la spunta «Può entrare nell’area riservata».", 403);
   // il super-amministratore si cambia solo dal database
   if (eSuper(p)) throw new Errore("Questa persona non si può modificare né eliminare.", 403);
   const attivo = !via && f.get("attivo") === "1";
