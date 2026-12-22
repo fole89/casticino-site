@@ -341,6 +341,12 @@ CREATE TABLE IF NOT EXISTS proposte (
   cerca_co INTEGER NOT NULL DEFAULT 0 -- 1: cerca un co-capogita; 2: trovato, si è offerto da qui
 );
 CREATE INDEX IF NOT EXISTS proposte_inizio ON proposte (data_inizio);
+-- chi ha risposto «Non posso» a una proposta che cerca un co-capogita: gli sparisce solo da «Da fare»
+CREATE TABLE IF NOT EXISTS no_proposte (
+  proposta INTEGER NOT NULL REFERENCES proposte (id) ON DELETE CASCADE,
+  persona INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,
+  PRIMARY KEY (proposta, persona)
+);
 
 -- «Cerca sostituto» (sostituti.js): un capogita cerca un sostituto o un co-capogita per una sua gita futura, gli altri si offrono.
 -- Si cancellano, offerte comprese, il giorno dopo l'inizio della gita

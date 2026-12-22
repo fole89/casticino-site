@@ -54,7 +54,7 @@ const FATTO = {
   ricerca_no: "Va bene: non te lo ricordiamo più.", ricerca_chiusa: "Ricerca chiusa.", offerta_fatta: "Grazie! La tua offerta è arrivata a chi cerca.", offerta_tolta: "Offerta ritirata.", sostituto_scelto: "Scelto: gli scriviamo subito. Ora aggiorna il nome su Droptour.",
   idea_inviata: "Idea inviata. Grazie!", idea_anonima: "Idea inviata in forma anonima. Grazie!", idea_letta: "Idea aggiornata.", idea_eliminata: "Idea eliminata.",
   programma: "Impostazioni del programma salvate.",
-  co_offerto: "Grazie! Ora sei il co-capogita di questa gita.", co_tolto: "Il tuo nome è stato tolto: la gita cerca di nuovo un co-capogita.",
+  co_offerto: "Grazie! Ora sei il co-capogita di questa gita.", co_no: "Va bene: questa gita non è più in «Da fare». Se cambi idea, puoi ancora offrirti.", co_tolto: "Il tuo nome è stato tolto: la gita cerca di nuovo un co-capogita.",
   proposta_inviata: "Gita inserita nel programma. Grazie!", proposta_salvata: "Modifiche salvate.", proposta_eliminata: "Gita eliminata dal programma.",
   impostazioni: "Impostazioni salvate.", avviso: "Avviso pubblicato: si vede da subito.", avviso_tolto: "Avviso tolto.",
   gita_dichiarata: "Gita dichiarata.", versamento_annullato: "Versamento annullato: le gite sono di nuovo da versare.", versamento_ricevuto: "Versamento confermato: ora è in «Ricevuti».", versamento_annulla: "Versamento annullato: le gite sono di nuovo da versare.", gite_aggiornate: "Gite aggiornate.",
@@ -828,6 +828,7 @@ li+li{margin-top:6px}
 .comanda>form{margin-bottom:20px}
 /* «Mi offro» e «Non posso» affiancati (sostituti.js); il modulo aperto prende tutta la riga */
 .risposte{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;margin-bottom:16px}
+.cerca-co{margin-block:20px 24px}.cerca-co .risposte{margin-bottom:0}.cerca-co>.muted{margin:12px 0 0}
 .risposte>*{margin:0}.risposte>[open],.risposte>p{flex:1 0 100%}
 .comanda--dentro{margin:0;padding:4px 0 8px;border:0}
 .comanda ul{margin:0 0 16px;padding-left:20px}

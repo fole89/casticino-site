@@ -75,7 +75,8 @@ export async function richiamoProposte(env, imp) {
 
 // per «Da fare»: le gite proposte da altri che cercano un co-capogita, finché proposte e inserimento sono aperti
 export async function proposteDaFare(env, io) {
-  const [{ results }, acceso, s] = await Promise.all([env.DB.prepare("SELECT titolo, capogita, autore, data_inizio, data_fine FROM proposte WHERE cerca_co = 1 ORDER BY data_inizio, id").all(),
+  const [{ results }, acceso, s] = await Promise.all([env.DB.prepare(`SELECT titolo, capogita, autore, data_inizio, data_fine FROM proposte WHERE cerca_co = 1
+    AND NOT EXISTS (SELECT 1 FROM no_proposte n WHERE n.proposta = proposte.id AND n.persona = ?) ORDER BY data_inizio, id`).bind(io.id).all(),
     env.DB.prepare("SELECT valore FROM impostazioni WHERE nome = 'proposte_gite'").first(), impostazioni(env)]);
   const r = acceso?.valore === "1" && s.aperto ? results.filter((x) => x.data_inizio.startsWith(`${s.anno}-`) && !guida(io, x)) : [];
   return { n: r.length, anno: s.anno, chi: r.length ? `${r[0].capogita} cerca un co-capogita per il programma ${s.anno}: ${r[0].titolo}, ${periodo(r[0])}` : "" };
@@ -111,6 +112,7 @@ async function paginaProgramma(c) {
     nomi: Object.fromEntries(Object.entries(TIPOLOGIE).map(([k, [nome]]) => [k, nome])),
     gite: righe.map((r) => ({ id: r.id, nome: r.titolo, capogita: r.capogita, co: co(r), dal: r.data_inizio, fine: dopo(r.data_fine), tipo: r.tipologia, url: `/proposte/${r.id}` })) };
   const delAnno = righe.filter((r) => r.data_inizio.startsWith(String(s.anno))), cercano = delAnno.filter((r) => r.cerca_co === 1 && !guida(io, r));
+  const no = await rifiutate(env, io);
   return pagina(c, `Programma gite ${s.anno}`, html`
     <h1>Programma gite ${s.anno}</h1>
     <p class="lead">Le gite proposte per il programma ${s.anno}: vedi dove sono già previsti corsi e altre gite, poi proponi le tue.</p>
@@ -119,7 +121,7 @@ async function paginaProgramma(c) {
     ${gestisce(io) ? html`<p class="muted">Anno, chiusura, esportazione in Excel e proiezione: <a href="/gestione/programma">Gestione › Programma gite</a>.</p>` : ""}
     ${cercano.length ? html`<section id="cercano"><h2>Cercano un co-capogita</h2>
       <ul class="elenco">${cercano.map((r) => html`<li><span class="lungo"><a href="/proposte/${r.id}"><strong>${r.titolo}</strong></a><br>
-        <span class="muted">${periodo(r)} · ${TIPOLOGIE[r.tipologia]?.[0] || r.tipologia} · con ${r.capogita}</span></span> <a href="/proposte/${r.id}">Guarda</a></li>`)}</ul>
+        <span class="muted">${periodo(r)} · ${TIPOLOGIE[r.tipologia]?.[0] || r.tipologia} · con ${r.capogita}${no.has(r.id) ? " · hai risposto che non puoi" : ""}</span></span> <a href="/proposte/${r.id}">Guarda</a></li>`)}</ul>
     </section>` : ""}
     <section><h2>Le mie proposte</h2>
       ${mie.length ? html`<ul class="elenco">${mie.map((r) => html`<li><span class="lungo"><a href="/proposte/${r.id}"><strong>${r.titolo}</strong></a><br>
@@ -160,6 +162,9 @@ async function paginaGita(c, id) {
     </details>` : ""}`);
 }
 
+const rifiutate = async (env, io) => new Set((await env.DB.prepare("SELECT proposta FROM no_proposte WHERE persona = ?").bind(io.id).all()).results.map((x) => x.proposta));
+const rifiuta = (env, io, id) => env.DB.prepare("INSERT INTO no_proposte (proposta, persona) VALUES (?, ?) ON CONFLICT DO NOTHING").bind(id, io.id);
+
 // «Cerco un co-capogita» (cerca_co = 1): chi si offre entra subito nella gita (cerca_co = 2) e può tornare indietro finché l'inserimento è
 // aperto. Nessuna e-mail né notifica, di proposito: chi ha proposto la gita lo vede in «Le mie proposte»
 async function sezioneCo({ env, io }, g, s) {
@@ -167,9 +172,10 @@ async function sezioneCo({ env, io }, g, s) {
   if (offerto && aperto) return html`<details class="elimina"><summary>Non posso più guidarla…</summary>
       <form method="post" action="/proposte/${g.id}/co"><p>Il tuo nome viene tolto e la gita cerca di nuovo un co-capogita.</p><button name="azione" value="togli">Sì, togli il mio nome</button></form></details>`;
   if (g.cerca_co !== 1 || guida(io, g)) return "";
-  const m = /^area:(\d+)$/.exec(g.autore || ""), p = m && await env.DB.prepare("SELECT nome, email FROM monitori WHERE id = ? AND attivo = 1").bind(Number(m[1])).first();
-  return html`<div class="nota"><p><strong>${g.capogita} cerca un co-capogita.</strong>${p ? html` Per parlarne prima: <a href="mailto:${p.email}">${p.email}</a>` : ""}</p>
-      ${aperto ? html`<form method="post" action="/proposte/${g.id}/co"><button name="azione" value="offri" class="primario">Mi offro</button></form>` : ""}</div>`;
+  const no = (await rifiutate(env, io)).has(g.id), m = /^area:(\d+)$/.exec(g.autore || ""), p = m && await env.DB.prepare("SELECT nome, email FROM monitori WHERE id = ? AND attivo = 1").bind(Number(m[1])).first();
+  return html`<div class="nota cerca-co"><p><strong>${g.capogita} cerca un co-capogita.</strong>${p ? html` Per parlarne prima: <a href="mailto:${p.email}">${p.email}</a>` : ""}</p>
+      ${aperto ? html`<form method="post" class="risposte" action="/proposte/${g.id}/co"><button name="azione" value="offri" class="primario">Mi offro</button>${no ? "" : html` <button name="azione" value="no">Non posso</button>`}</form>` : ""}
+      ${no ? html`<p class="muted">Hai risposto che non puoi: non è più in «Da fare». Se cambi idea, puoi ancora offrirti.</p>` : ""}</div>`;
 }
 
 async function cambiaCo(c, id) {
@@ -182,8 +188,14 @@ async function cambiaCo(c, id) {
     if (!r.meta.changes) throw new Errore("Questa gita non cerca più un co-capogita: forse qualcuno è arrivato prima.", 409);
     return vai(`/proposte/${id}?ok=co_offerto`);
   }
+  if (azione === "no" && g.cerca_co === 1 && !guida(io, g)) {
+    // chi ha proposto la gita non lo viene a sapere
+    await rifiuta(env, io, id).run();
+    return vai("/proposte?ok=co_no");
+  }
   if (azione !== "togli" || g.cerca_co !== 2 || chiave(g.co_capogita) !== chiave(io.nome)) throw new Errore("Azione non valida.", 403);
-  await env.DB.prepare("UPDATE proposte SET co_capogita = '', cerca_co = 1, modificata_il = ? WHERE id = ? AND cerca_co = 2 AND co_capogita = ?").bind(utc(), id, g.co_capogita).run();
+  // chi si ritira non se la ritrova in «Da fare»
+  await env.DB.batch([env.DB.prepare("UPDATE proposte SET co_capogita = '', cerca_co = 1, modificata_il = ? WHERE id = ? AND cerca_co = 2 AND co_capogita = ?").bind(utc(), id, g.co_capogita), rifiuta(env, io, id)]);
   return vai(`/proposte/${id}?ok=co_tolto`);
 }
 
