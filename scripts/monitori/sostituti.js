@@ -14,7 +14,7 @@ import { notificheAttive, notificaMolti } from "./push.js";
 import { chiave, guidata, gitaProgramma, quandoGita, DROPTOUR_CAPIGITA } from "./programma.js";
 
 const MAX_TESTO = 1000, MAX_NOTA = 500, MAX_TELEFONO = 40;
-const TIPI = { sostituto: ["un sostituto", "Un sostituto: io non posso esserci"], co: ["un co-capogita", "Un co-capogita: guidiamo insieme"] };
+const TIPI = { sostituto: ["un sostituto", "Un sostituto: io non posso esserci"], co: ["un co-capogita", "Un co-capogita: conduciamo insieme"] };
 
 // ------------------------------------------------------------------ dati
 
@@ -56,7 +56,7 @@ async function paginaCerca(c) {
   if (!g || g.annullata || g.dal < oggi() || !guidata(c.io, g.capigita)) return vai("/gite");
   return pagina(c, "Cerca sostituto", html`
     <h1>Cerca sostituto</h1>
-    <p class="lead">Non puoi guidare la gita, o ti serve un co-capogita? Chiedilo agli altri capigita.</p>
+    <p class="lead">Non puoi condurre la gita, o ti serve un co-capogita? Chiedilo agli altri capigita.</p>
     ${moduloNuova(g, notificheAttive(c.env))}`);
 }
 
@@ -71,7 +71,7 @@ export async function sezioniSostituti({ env, io }) {
   return { aperte, cercate: mie.filter((x) => x.stato === "aperta").map((x) => x.gita), sezioni: html`
     ${mie.length ? html`<section><h2>Le tue ricerche</h2>${mie.map((x) => mia(x, off.get(x.id) || []))}</section>` : ""}
     ${scelto.length ? html`<section><h2>Contano su di te</h2>${scelto.map((x) => html`<article class="comanda">${testata(x)}
-      <p>${x.tipo === "co" ? `Guidi con ${x.nome}.` : `Sostituisci ${x.nome}.`} Per accordarvi: <a href="mailto:${x.email}">${x.email}</a></p></article>`)}</section>` : ""}`,
+      <p>${x.tipo === "co" ? `Conduci con ${x.nome}.` : `Sostituisci ${x.nome}.`} Per accordarvi: <a href="mailto:${x.email}">${x.email}</a></p></article>`)}</section>` : ""}`,
     altre: altre.length ? html`<section id="cercano"><h2>Chi cerca un sostituto</h2><div>${altre.map((x) => altra(x, mio(x), no.has(x.id)))}</div></section>` : "" };
 }
 
@@ -171,7 +171,7 @@ async function cambia(c, id) {
   if (x.stato !== "aperta") throw chiusa();
 
   if (azione === "offri" && !mio) {
-    if (guidata(io, x.guide)) throw new Errore("Guidi già questa gita.");
+    if (guidata(io, x.guide)) throw new Errore("Conduci già questa gita.");
     const telefono = testo(f.get("telefono"), MAX_TELEFONO), nota = testo(f.get("nota"), MAX_NOTA, true);
     if (telefono && !/^\+?[\d\s()/.-]{6,}$/.test(telefono)) throw new Errore("Controlla il numero di telefono.");
     const r = await env.DB.prepare(`INSERT INTO offerte_sostituti (richiesta, persona, nome, email, telefono, nota, creata)
@@ -202,7 +202,7 @@ async function cambia(c, id) {
     if (!o) throw new Errore("Questa offerta non c’è più: è stata ritirata.", 409);
     if (!await passa(c, "sostituti", x, `Scelto ${o.nome}`, { stato: "trovata", scelta: o.persona, scelto: o.nome }, ["EXISTS (SELECT 1 FROM offerte_sostituti WHERE id = ?)", o.id])) throw chiusa();
     scrivi(o.email, o.nome, `${x.nome} conta su di te: ${x.titolo}`,
-      `${x.nome} ti ha scelto per ${gita}. ${x.tipo === "co" ? "Guidate insieme." : "Guidi tu al suo posto."}\n\nPer accordarvi scrivi a ${x.email}, o rispondi a questa e-mail.\n\nI dettagli della gita: ${url.origin}/gite/${x.gita}`, x.email);
+      `${x.nome} ti ha scelto per ${gita}. ${x.tipo === "co" ? "La conducete insieme." : "La conduci tu al suo posto."}\n\nPer accordarvi scrivi a ${x.email}, o rispondi a questa e-mail.\n\nI dettagli della gita: ${url.origin}/gite/${x.gita}`, x.email);
     for (const y of off) if (y.id !== o.id) scrivi(y.email, y.nome, `Già trovato: ${x.titolo}`, `${x.nome} ha già trovato ${TIPI[x.tipo][0]} per ${gita}. Grazie per esserti fatto avanti!`);
     return vai("/gite?ok=sostituto_scelto");
   }

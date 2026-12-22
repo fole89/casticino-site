@@ -88,7 +88,7 @@ async function paginaRimborsi(c, { d = {}, errore = "" } = {}) {
         <li><strong>Fai domanda</strong> prima del corso, entro il 30 gennaio dell’anno in cui si svolge.</li>
         <li><strong>Il comitato decide</strong>, in ordine di arrivo. Se il budget dell’anno è esaurito entri in lista d’attesa, con la precedenza per l’anno dopo.</li>
         <li><strong>Carichi l’attestato</strong> appena finito il corso.</li>
-        <li><strong>Dai una mano alla Sezione</strong>: spunti nel programma le gite che guidi, come capogita o co-capogita, dall’anno del corso in poi e, raggiunte almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni in totale, chiedi il versamento: il responsabile verifica, poi il cassiere ti versa il contributo.</li>
+        <li><strong>Dai una mano alla Sezione</strong>: spunti nel programma le gite che conduci, come capogita o co-capogita, dall’anno del corso in poi e, raggiunte almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni in totale, chiedi il versamento: il responsabile verifica, poi il cassiere ti versa il contributo.</li>
       </ol>
       <details class="voce"><summary><strong>Quanto paga il fondo</strong></summary>
         <table><tbody>

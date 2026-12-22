@@ -312,10 +312,10 @@ CAPIGITA_T = {
     "it": dict(titolo="Capigita", sezione="La Sezione", sezione_href="introduzione.html", ritratto="Ritratto di", chi="Chi è",
                dal="Capogita dal", nuovo="Nuovo", nuovi="Nel {anno} se ne sono aggiunti {k}, segnati in rosso.", tutti="Tutti", filtra="Filtra per ruolo", elenco="Elenco dei capigita",
                uno="capogita", molti="capigita",
-               lead="Le gite della sezione sono preparate e guidate da soci volontari, formati nei corsi del CAS: {n} capigita attivi, ognuno con le sue discipline.",
+               lead="Le gite della sezione sono preparate e condotte da soci volontari, formati nei corsi del CAS: {n} capigita attivi, ognuno con le sue discipline.",
                box="<strong>Per i capigita.</strong> Le gite si pubblicano sul portale Droptour; il promemoria raccoglie compiti e procedure del capogita.",
                portale="Portale Droptour", promemoria="Promemoria capigita (PDF)",
-               desc="I {n} capigita del CAS Ticino che preparano e guidano le gite della sezione: estive e invernali, arrampicata, escursionismo e seniori."),
+               desc="I {n} capigita del CAS Ticino che preparano e conducono le gite della sezione: estive e invernali, arrampicata, escursionismo e seniori."),
     "de": dict(titolo="Tourenleitende", sezione="Die Sektion", sezione_href="de/introduzione.html", ritratto="Porträt von", chi="Wer ist",
                dal="Tourenleitung seit", nuovo="Neu", nuovi="{anno} sind {k} neu dazugekommen, rot markiert.", tutti="Alle", filtra="Nach Rolle filtern", elenco="Liste der Tourenleitenden",
                uno="Tourenleitende", molti="Tourenleitende",
@@ -813,12 +813,12 @@ def volontariato():
 <p>Pas besoin d’être artisan : l’envie de faire suffit. Qui a un métier (menuisier, installateur sanitaire, électricien, maçon…) est particulièrement précieux. Les travaux s’organisent avec le gardien et le département infrastructure, qui vous dit où et quand on a besoin d’aide.</p>""")
              + f'\n<p>{mail(MAIL_DICASTERI["Dicastero infrastruttura"])}</p>') + "\n\n" + blocco(
         "capogita-h", tr("Diventare capogita", "Tourenleiter werden", "Becoming a trip leader", "Devenir chef de course"),
-        tr("Il percorso per chi vuole guidare le gite della sezione.", "Der Weg für alle, die Touren der Sektion leiten möchten.", "The path for those who want to lead the section’s trips.", "Le parcours pour qui veut conduire les courses de la section."),
+        tr("Il percorso per chi vuole condurre le gite della sezione.", "Der Weg für alle, die Touren der Sektion leiten möchten.", "The path for those who want to lead the section’s trips.", "Le parcours pour qui veut conduire les courses de la section."),
         tr("""<ol>
 <li><strong>Partecipa</strong> alle gite e ai <a href="corsi.html">corsi</a> della sezione, per fare esperienza.</li>
 <li><strong>Fatti avanti come aiuto-capogita</strong>: può esserlo ogni socio che vuole dare una mano o che segue, o vuole seguire, la formazione da capogita.</li>
 <li><strong>Formati</strong>: i corsi avanzati di alpinismo, sci alpinismo e arrampicata della sezione preparano a fare da capocordata e ai corsi capogita del CAS centrale o monitore Gioventù+Sport.</li>
-<li><strong>Guida le tue gite</strong>, con il sostegno del dicastero sport di montagna, e tieniti aggiornato con i corsi di perfezionamento.</li>
+<li><strong>Conduci le tue gite</strong>, con il sostegno del dicastero sport di montagna, e tieniti aggiornato con i corsi di perfezionamento.</li>
 </ol>
 <p>Le attività della sezione sono volontarie; ai capigita vengono rimborsate le spese vive. Conosci già <a href="capigita.html">i nostri capigita</a>?</p>""",
            """<ol>

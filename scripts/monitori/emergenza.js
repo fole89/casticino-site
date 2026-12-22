@@ -22,14 +22,18 @@ const internazionale = (t) => { const n = t.replace(/[^\d+]/g, ""); return n.sta
 const chiama = (p) => html`<a class="bottone" href="tel:${internazionale(p.telefono)}">${p.nome} · ${p.telefono}</a>`;
 const nomi = (lista) => lista.length ? lista.map((p) => p.nome).join(" o ") : "—";
 
-// le gite della persona in corso oggi o che cominciano domani: la lista si può mandare già la sera prima
+// di queste gite, quelle di cui si scrive adesso: dal giorno prima (la lista si può mandare già la sera) fino a mezzogiorno del giorno dopo, per chi rientra tardi
+export const vicine = (gite, giorno, ore) => gite.filter((x) => !x.annullata && !SENZA_LISTA.includes(x.sigla) && x.dal <= piuGiorni(giorno, 1) && (x.al || x.dal) >= (ore < 12 ? piuGiorni(giorno, -1) : giorno));
+const finita = (x) => (x.al || x.dal) < oggi();
+const oreAdesso = () => Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Zurich", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
 async function giteVicine(env, io) {
   const da = new Date(Date.parse(oggi()) - 20 * 864e5).toISOString().slice(0, 10);
-  return (await gitePersona(env, io, da)).filter((x) => !x.annullata && x.dal <= piuGiorni(oggi(), 1) && (x.al || x.dal) >= oggi() && !SENZA_LISTA.includes(x.sigla));
+  return vicine(await gitePersona(env, io, da), oggi(), oreAdesso());
 }
+// il mattino dopo no: non si sa se il fine gita è già stato comunicato
 export async function emergenzaDaFare(env, io) {
-  const g = await giteVicine(env, io), x = g[0];
-  return { n: g.length, testo: !x ? "" : x.dal > oggi() ? `Domani guidi «${x.titolo}»: puoi già mandare la lista dei partecipanti` : `Oggi guidi «${x.titolo}»: manda la lista dei partecipanti e, alla fine, il fine gita` };
+  const g = (await giteVicine(env, io)).filter((x) => !finita(x)), x = g[0];
+  return { n: g.length, testo: !x ? "" : x.dal > oggi() ? `Domani conduci «${x.titolo}»: puoi già mandare la lista dei partecipanti` : `Oggi conduci «${x.titolo}»: manda la lista dei partecipanti e, alla fine, il fine gita` };
 }
 
 export async function emergenza(c) {
@@ -40,9 +44,9 @@ export async function emergenza(c) {
 }
 
 const whatsapp = (p, messaggio, nome) => html`<a class="bottone bottone--chiaro" href="https://wa.me/${internazionale(p.telefono).slice(1)}?text=${encodeURIComponent(messaggio)}" rel="noopener">${nome}</a>`;
-// i pulsanti solo se c'è una gita (x) oggi o domani; il fine gita da quando è cominciata
+// i pulsanti solo se c'è una gita (x) oggi o domani; il fine gita da quando è cominciata fino al mattino dopo
 const messaggi = (p, x) => { const gita = x && ` «${x.titolo}», ${quandoGita(x)}`; return html`<p><strong>${p.nome}</strong> · <a href="tel:${internazionale(p.telefono)}">${p.telefono}</a></p>
-      ${x ? html`<p class="em-tasti">${whatsapp(p, `Lista partecipanti${gita}:\n`, "Manda la lista")} ${x.dal <= oggi() ? whatsapp(p, `Fine gita${gita}.`, "Comunica il fine gita") : ""}</p>` : ""}`; };
+      ${x ? html`<p class="em-tasti">${finita(x) ? "" : whatsapp(p, `Lista partecipanti${gita}:\n`, "Manda la lista")} ${x.dal <= oggi() ? whatsapp(p, `Fine gita${gita}.`, "Comunica il fine gita") : ""}</p>` : ""}`; };
 
 // in «Le mie gite» (programma.js): a chi mandare la lista e il fine gita; in cima dal giorno prima della gita (`vicina`), se no più sotto e senza pulsanti
 export async function sezioneLista({ env, io, imp }) {
@@ -53,7 +57,7 @@ export async function sezioneLista({ env, io, imp }) {
   return { vicina: mie.length > 0, sezione: !tutti.inverno.length && !tutti.estate.length ? "" : html`
     <section id="gita"><h2>Prima e dopo ogni gita</h2>
       <p><strong>La sera prima o al mattino</strong> manda la lista dei partecipanti e l’eventuale cambio di meta, per telefono o WhatsApp. Se alla partenza cambia qualcosa, mandala di nuovo. <strong>A fine gita</strong> comunica che è finita.</p>
-      ${mie.length ? mie.map((x) => html`<div class="em-gita"><p>${x.dal > oggi() ? "Domani" : "Oggi"}: <a href="/gite/${x.id}">${x.titolo}</a></p>${lista(x)}</div>`) : lista(null)}
+      ${mie.length ? mie.map((x) => html`<div class="em-gita"><p>${x.dal > oggi() ? "Domani" : finita(x) ? "Ieri" : "Oggi"}: <a href="/gite/${x.id}">${x.titolo}</a></p>${lista(x)}</div>`) : lista(null)}
       <p class="muted">${mie.length ? "I pulsanti aprono WhatsApp con il messaggio già cominciato: aggiungi i nomi, o una foto della lista, e invialo tu." : "Dal giorno prima di una tua gita qui trovi i pulsanti per mandare i messaggi con WhatsApp."}</p>
     </section>` };
 }

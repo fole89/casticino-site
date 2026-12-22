@@ -225,14 +225,14 @@ async function vistaCapigita(c, righe, f) {
       <label>Ordine ${sel("ordine", [["", "Più attività"], ["nome", "Alfabetico"]], perNome ? "nome" : "")}</label>
       <label>Ruolo ${sel("ruolo", Object.entries(RUOLI), ruolo, ["", "Tutti"])}</label>
       <label>Stato ${sel("stato", STATI_CAPOGITA.map((s) => [s, s]), stato, ["", "Tutti"])}</label>` })}
-    <p class="lead">Per ogni anno, le attività guidate come capogita o co-capogita, senza le annullate.</p>
+    <p class="lead">Per ogni anno, le attività condotte come capogita o co-capogita, senza le annullate.</p>
     <p>${persone.length === 1 ? "1 persona" : `${persone.length} persone`}.</p>
     <div class="scorre larga" tabindex="0" role="region" aria-label="Capigita"><table class="totali capi">
       <thead><tr><th scope="col">Capogita</th><th scope="col" class="testo">Ruoli</th><th scope="col" class="testo">Stato</th>${anni.map((a) => html`<th scope="col">${a}</th>`)}<th scope="col">Totale</th><th scope="col">Ultima</th></tr></thead>
       <tbody>${persone.map((p) => html`<tr><th scope="row">${p.nome}</th><td class="testo">${ruoli(p)}</td><td class="testo">${statoCapogita(p, quest)}</td>
         ${anni.map((a) => html`<td>${p.anni[a] || ""}</td>`)}<td>${totale(p) || ""}</td><td>${ultimo(p)}</td></tr>`)}</tbody>
     </table></div>
-    <p class="muted">Aiuto capogita: ha guidato attività ma non è nella pagina Capigita del sito. Soccorso: come sopra, ma con solo o quasi solo attività di soccorso. Nuovo: prime attività nel ${quest}. Inattivo: nessuna attività dal ${+quest - INATTIVO + 1}, o mai.</p>`;
+    <p class="muted">Aiuto capogita: ha condotto attività ma non è nella pagina Capigita del sito. Soccorso: come sopra, ma con solo o quasi solo attività di soccorso. Nuovo: prime attività nel ${quest}. Inattivo: nessuna attività dal ${+quest - INATTIVO + 1}, o mai.</p>`;
 }
 
 async function daSeguire(c, righe, f) {
@@ -245,7 +245,7 @@ async function daSeguire(c, righe, f) {
     ${moduloFiltri(f, "problemi", righe, { tutti: false })}
     ${cifre([[senza.length, `Capigita attivi senza attività nel ${anno}`], [inattivi.length, `Capigita inattivi da ${INATTIVO}+ anni`], [senzaCapo.length, `Attività ${anno} senza capogita`]])}
     <section><h2>Senza attività nel ${anno} (${senza.length})</h2><div>
-      <p>Hanno guidato attività negli anni prima, ma nessuna nel ${anno}.</p>
+      <p>Hanno condotto attività negli anni prima, ma nessuna nel ${anno}.</p>
       ${senza.length ? html`<div class="scorre" tabindex="0" role="region" aria-label="Senza attività"><table class="totali">
         <thead><tr><th scope="col">Capogita</th><th scope="col" class="testo">Ruoli</th>${prima.map((a) => html`<th scope="col">${a}</th>`)}</tr></thead>
         <tbody>${senza.map((p) => html`<tr><th scope="row">${p.nome}</th><td class="testo">${ruoli(p)}</td>${prima.map((a) => html`<td>${p.anni[a] || ""}</td>`)}</tr>`)}</tbody>

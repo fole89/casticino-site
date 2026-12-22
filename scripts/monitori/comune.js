@@ -398,7 +398,7 @@ export const PERSONALI = [
   ["/documenti", "Documenti", "Manuali, moduli e regolamenti da consultare e scaricare."],
   ["/materiale-gite", "Noleggio", "Chiedi corde, caschi e altro materiale della sezione per le tue gite e i tuoi corsi.", "Noleggio materiale", "Materiale"],
   ["/materiale", "Acquisto", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande.", "Acquisto materiale", "Materiale"],
-  ["/gite", "Le mie gite", "Le gite che guidi, come capogita o co-capogita: preparazione, lista dei partecipanti, fine gita, sostituti.", "", "Gite"],
+  ["/gite", "Le mie gite", "Le gite che conduci, come capogita o co-capogita: preparazione, lista dei partecipanti, fine gita, sostituti.", "", "Gite"],
   ["/emergenza", "Emergenza", "Chi chiamare e che cosa fare in caso d’incidente.", "In caso d’incidente", "Gite"],
   ["/tassa", "Tassa d’iscrizione", "Dichiara le tasse raccolte nelle tue gite e versale alla sezione.", "", "Gite"],
   ["/spese", "Spese", "Chiedi il rimborso delle spese avute come capogita.", "Spese delle gite", "Gite"],

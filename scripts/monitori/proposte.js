@@ -180,7 +180,7 @@ const rifiuta = (env, io, id) => env.DB.prepare("INSERT INTO no_proposte (propos
 // aperto. Nessuna e-mail né notifica, di proposito: chi ha proposto la gita lo vede in «Le mie proposte»
 async function sezioneCo({ env, io }, g, s) {
   const aperto = s.aperto || gestisce(io), offerto = g.cerca_co === 2 && chiave(g.co_capogita) === chiave(io.nome);
-  if (offerto && aperto) return html`<details class="elimina"><summary>Non posso più guidarla…</summary>
+  if (offerto && aperto) return html`<details class="elimina"><summary>Non posso più condurla…</summary>
       <form method="post" action="/proposte/${g.id}/co"><p>Il tuo nome viene tolto e la gita cerca di nuovo un co-capogita.</p><button name="azione" value="togli">Sì, togli il mio nome</button></form></details>`;
   if (g.cerca_co !== 1 || guida(io, g)) return "";
   const no = (await rifiutate(env, io)).has(g.id), m = /^area:(\d+)$/.exec(g.autore || ""), p = m && await env.DB.prepare("SELECT nome, email FROM monitori WHERE id = ? AND attivo = 1").bind(Number(m[1])).first();
@@ -194,7 +194,7 @@ async function cambiaCo(c, id) {
   if (!g) throw new Errore("Gita non trovata.", 404);
   if (!s.aperto && !gestisce(io)) throw new Errore("L’inserimento delle gite è chiuso.", 409);
   if (azione === "offri") {
-    if (guida(io, g)) throw new Errore("Questa gita la guidi già.");
+    if (guida(io, g)) throw new Errore("Questa gita la conduci già.");
     const r = await env.DB.prepare("UPDATE proposte SET co_capogita = ?, cerca_co = 2, modificata_il = ? WHERE id = ? AND cerca_co = 1").bind(io.nome.slice(0, MAX.co_capogita), utc(), id).run();
     if (!r.meta.changes) throw new Errore("Questa gita non cerca più un co-capogita: forse qualcuno è arrivato prima.", 409);
     return vai(`/proposte/${id}?ok=co_offerto`);
