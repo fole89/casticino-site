@@ -519,11 +519,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F0F2F0;color:#121816;
 
 // calendario: come calendario.css di cas-calendario, con i colori dell'area
 const STILE = `
-/* sezioni separate dallo spazio, non dalle linee */
-main>section{border-top:0;padding-block:clamp(20px,2.4vw,32px)}
-main>section>.elenco{border-top:0}
-main>section>.elenco li:first-child{padding-top:4px}
-main>section>.elenco li:last-child{border-bottom:0}
 .pg-legenda{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .pg-legenda span{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid var(--line);font-size:12px}
 .pg-legenda span{border-radius:6px}.pg-legenda i{border-radius:3px;width:10px;height:10px;display:inline-block}
@@ -543,8 +538,8 @@ main>section>.elenco li:last-child{border-bottom:0}
 .pg-barra span+span{font-weight:450;opacity:.92}
 .pg-elenco{display:grid;gap:24px}
 .pg-mese-elenco h3{margin:0 0 8px;font-size:20px}
-.pg-mese-elenco ul{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
-.pg-mese-elenco li{border-bottom:1px solid var(--line)}
+.pg-mese-elenco ul{margin:0;padding:0;list-style:none}
+.pg-mese-elenco li+li{border-top:1px solid var(--line)}
 .pg-mese-elenco a{display:grid;gap:2px;padding:10px 0 10px 14px;border-left:5px solid var(--pg-colore);text-decoration:none;color:var(--ink)}
 .pg-mese-elenco a:hover{background:var(--surface)}
 .pg-mese-elenco strong{font-weight:650;overflow-wrap:anywhere}

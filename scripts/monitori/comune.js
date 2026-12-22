@@ -623,7 +623,8 @@ main{padding-top:clamp(28px,3.4vw,48px);padding-bottom:clamp(72px,8vw,120px)}
 .crumbs a:hover{color:var(--accent)}
 .crumbs span[aria-hidden]{opacity:.6}
 main>:is(p,form,.elenco,.elimina,.comanda,.pagine,.scorre,.errore,.fatto){max-width:860px}
-section{padding-block:var(--fascia);border-top:1px solid var(--line)}
+/* sezioni separate dallo spazio: le linee solo tra una voce e l'altra di un elenco o di una tabella */
+section{padding-block:clamp(20px,2.4vw,32px)}
 section>:last-child{margin-bottom:0}
 /* come nel sito: a sinistra il titolo, a destra il contenuto */
 @media (min-width:960px){
@@ -725,9 +726,8 @@ section.piena>h2{margin-bottom:16px}
 .demo-riga button:hover{background:var(--ink);color:#fff}
 .temi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px 10px}
 .temi h3{margin:0 0 10px;font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--muted)}
-.elenco.da-fare{border-top:0}
 .elenco.da-fare li:first-child{padding-top:0}
-.elenco.da-fare li:last-child{border-bottom:0;padding-bottom:0}
+.elenco.da-fare li:last-child{padding-bottom:0}
 .da-fare a{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;font-weight:600;text-decoration:none}
 .da-fare a::after{content:"→";color:var(--accent);transition:transform .25s var(--ease)}
 .da-fare .numero{margin:0 12px 0 0}
@@ -798,8 +798,9 @@ form+.muted{margin-top:20px}.elenco+.muted{margin-top:14px}
 .nota{padding:14px 18px;background:var(--surface)}
 .data{padding:14px 18px;border-left:4px solid var(--ink);background:var(--surface)}
 .testo{white-space:pre-line}
-.elenco{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.elenco{list-style:none;margin:0;padding:0}
 .elenco li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 20px;padding:14px 0;border-bottom:1px solid var(--line)}
+.elenco>li:first-child{padding-top:4px}.elenco>li:last-child{border-bottom:0}
 .elenco a{font-weight:600}
 .elenco .stato{align-self:flex-start}
 .lungo{flex:1 1 320px;min-width:0}
@@ -814,8 +815,7 @@ li+li{margin-top:6px}
 .sezioni a[aria-current]{background:var(--ink);border-color:var(--ink);color:#fff}
 .pagine{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin-top:20px}
 
-.voce{border-top:1px solid var(--line)}
-.voce:last-child{border-bottom:1px solid var(--line)}
+.voce+.voce{border-top:1px solid var(--line)}
 .voce>summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;position:relative;padding:14px 32px 14px 0;cursor:pointer;list-style:none}
 .voce>summary::-webkit-details-marker{display:none}
 .voce>summary::after{content:"";position:absolute;right:8px;top:24px;width:8px;height:8px;border-right:1.5px solid;border-bottom:1.5px solid;transform:translateY(-3px) rotate(45deg);transition:transform .2s var(--ease)}
@@ -855,6 +855,7 @@ li+li{margin-top:6px}
 .elimina form+form{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 table{width:100%;margin-bottom:16px;border-collapse:collapse;font-size:16px}
 th,td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+tbody:last-child>tr:last-child>:is(th,td){border-bottom:0}
 th{overflow-wrap:normal;font-size:14px;color:var(--muted)}
 .scorre{overflow-x:auto}
 .qr{display:block;width:min(100%,300px);height:auto;margin-bottom:24px;border:1px solid var(--line)}
