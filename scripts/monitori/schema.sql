@@ -378,3 +378,15 @@ CREATE TABLE IF NOT EXISTS no_sostituti (
   persona INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,
   PRIMARY KEY (richiesta, persona)
 );
+
+-- dispositivi con le notifiche accese (push.js, notifiche.js). chiave: impronta del cookie «dispositivo»; endpoint, p256dh e auth li dà il browser
+CREATE TABLE IF NOT EXISTS dispositivi (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  persona INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,
+  chiave TEXT NOT NULL UNIQUE,
+  endpoint TEXT NOT NULL UNIQUE,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  creato TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS dispositivi_persona ON dispositivi (persona);

@@ -122,11 +122,10 @@ T = {
                sezione="Club Alpino Svizzero, Sezione Ticino", su_instagram="CAS Ticino su Instagram", su_facebook="CAS Ticino su Facebook",
                privacy="Protezione dei dati", locale="it_CH",
                avviso="Avviso", avviso_chiudi="Chiudi l’avviso", avviso_link="Scopri di più",
-               app="App sul telefono", app_installa="Installa l’app", app_ios="Su iPhone: tocca Condividi, poi «Aggiungi alla schermata Home».",
                notifiche="Notifiche", notifiche_p="Le notizie importanti dalla sezione",
                notifiche_attiva="Ricevi le notifiche", notifiche_disattiva="Disattiva le notifiche", notifiche_attive="Notifiche attive su questo dispositivo",
                notifiche_bloccate="Le notifiche sono bloccate: riattivale nelle impostazioni del browser.",
-               notifiche_ios="Su iPhone le notifiche arrivano solo con l’app installata (vedi sopra).",
+               notifiche_ios="Su iPhone le notifiche arrivano solo con il sito installato: tocca Condividi, poi «Aggiungi alla schermata Home».",
                notifiche_errore="Non è stato possibile attivarle. Riprova più tardi."),
     "de": dict(skip="Zum Inhalt", nav="Hauptnavigation", menu_apri="Menü öffnen", menu_chiudi="Menü schliessen", menu="Menü",
                logo_sotto="Schweizer Alpen-Club", cerca="Suche (italienisch)", gite="Tourenprogramm",
@@ -134,11 +133,10 @@ T = {
                sezione="Schweizer Alpen-Club SAC, Sektion Ticino", su_instagram="CAS Ticino auf Instagram", su_facebook="CAS Ticino auf Facebook",
                privacy="Datenschutz", locale="de_CH",
                avviso="Hinweis", avviso_chiudi="Hinweis schliessen", avviso_link="Mehr erfahren",
-               app="App auf dem Telefon", app_installa="App installieren", app_ios="Auf dem iPhone: Teilen antippen, dann «Zum Home-Bildschirm».",
                notifiche="Mitteilungen", notifiche_p="Wichtige Neuigkeiten der Sektion (italienisch)",
                notifiche_attiva="Mitteilungen erhalten", notifiche_disattiva="Mitteilungen ausschalten", notifiche_attive="Mitteilungen auf diesem Gerät aktiv",
                notifiche_bloccate="Mitteilungen sind blockiert: Erlauben Sie sie in den Browser-Einstellungen.",
-               notifiche_ios="Auf dem iPhone kommen Mitteilungen nur mit installierter App an (siehe oben).",
+               notifiche_ios="Auf dem iPhone kommen Mitteilungen nur mit installierter Website an: Teilen antippen, dann «Zum Home-Bildschirm».",
                notifiche_errore="Das Einschalten hat nicht geklappt. Versuchen Sie es später nochmals."),
     "fr": dict(skip="Aller au contenu", nav="Navigation principale", menu_apri="Ouvrir le menu", menu_chiudi="Fermer le menu", menu="Menu",
                logo_sotto="Club Alpin Suisse", cerca="Recherche (en italien)", gite="Programme des courses",
@@ -146,11 +144,10 @@ T = {
                sezione="Club Alpin Suisse CAS, Section Ticino", su_instagram="CAS Ticino sur Instagram", su_facebook="CAS Ticino sur Facebook",
                privacy="Protection des données", locale="fr_CH",
                avviso="Avis", avviso_chiudi="Fermer l’avis", avviso_link="En savoir plus",
-               app="L’app sur votre téléphone", app_installa="Installer l’app", app_ios="Sur iPhone : touchez Partager, puis « Sur l’écran d’accueil ».",
                notifiche="Notifications", notifiche_p="Les nouvelles importantes de la section (en italien)",
                notifiche_attiva="Recevoir les notifications", notifiche_disattiva="Désactiver les notifications", notifiche_attive="Notifications activées sur cet appareil",
                notifiche_bloccate="Les notifications sont bloquées : autorisez-les dans les réglages du navigateur.",
-               notifiche_ios="Sur iPhone, les notifications n’arrivent qu’avec l’app installée (voir ci-dessus).",
+               notifiche_ios="Sur iPhone, les notifications n’arrivent qu’avec le site installé : touchez Partager, puis « Sur l’écran d’accueil ».",
                notifiche_errore="Impossible de les activer. Réessayez plus tard."),
     "en": dict(skip="Skip to content", nav="Main", menu_apri="Open menu", menu_chiudi="Close menu", menu="Menu",
                logo_sotto="Swiss Alpine Club", cerca="Search (in Italian)", gite="Trip programme",
@@ -158,11 +155,10 @@ T = {
                sezione="Swiss Alpine Club SAC, Ticino Section", su_instagram="CAS Ticino on Instagram", su_facebook="CAS Ticino on Facebook",
                privacy="Privacy", locale="en_GB",
                avviso="Notice", avviso_chiudi="Close the notice", avviso_link="Find out more",
-               app="App on your phone", app_installa="Install the app", app_ios="On iPhone: tap Share, then «Add to Home Screen».",
                notifiche="Notifications", notifiche_p="Important news from the section (in Italian)",
                notifiche_attiva="Get notifications", notifiche_disattiva="Turn off notifications", notifiche_attive="Notifications are on for this device",
                notifiche_bloccate="Notifications are blocked: allow them in your browser settings.",
-               notifiche_ios="On iPhone, notifications only arrive with the app installed (see above).",
+               notifiche_ios="On iPhone, notifications only arrive with the site installed: tap Share, then «Add to Home Screen».",
                notifiche_errore="They could not be turned on. Please try again later."),
 }
 
@@ -382,11 +378,6 @@ def footer():
 <span class="brand-text"><strong>CAS Ticino</strong><span>{t('logo_sotto')}</span></span>
 </a>
 <address><a href="mailto:info@casticino.ch">info@casticino.ch</a></address>
-</div>
-<div class="app-install" hidden>
-<h2 class="social-label">{t('app')}</h2>
-<button class="btn btn--secondary app-installa" type="button" hidden>{t('app_installa')}</button>
-<p class="small app-ios" hidden>{t('app_ios')}</p>
 </div>
 {notifiche}</div>
 {SPONSORS.replace("{sostegno}", t('sostegno'))}

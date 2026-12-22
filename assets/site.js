@@ -488,33 +488,6 @@
     .catch(function () {});
 })();
 
-// CAS Ticino - «App sul telefono» nel footer: dove il browser lo permette (Android, computer) il pulsante «Installa»
-// apre la sua richiesta d'installazione; su iPhone e iPad, dove non si può, una riga spiega il gesto
-// (Condividi › Aggiungi alla schermata Home). Niente se il sito è già aperto come app.
-(function () {
-  var box = document.querySelector('.app-install');
-  if (!box) return;
-  var installata = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-  if (installata) return;
-  var bottone = box.querySelector('.app-installa'), richiesta = null;
-  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (ios) { box.querySelector('.app-ios').hidden = false; box.hidden = false; }
-  window.addEventListener('beforeinstallprompt', function (e) {
-    if (ios) return;   // su iPhone si installa solo da Condividi
-    e.preventDefault();
-    richiesta = e;
-    bottone.hidden = false;
-    box.hidden = false;
-  });
-  bottone.addEventListener('click', function () {
-    if (!richiesta) return;
-    richiesta.prompt();
-    richiesta.userChoice.then(function (scelta) { if (scelta.outcome === 'accepted') box.hidden = true; });
-    richiesta = null;
-  });
-  window.addEventListener('appinstalled', function () { box.hidden = true; });
-})();
-
 // CAS Ticino - «Notifiche» nel footer (un solo canale): dopo il clic il browser chiede il permesso e crea un indirizzo
 // di notifica anonimo, salvato nel servizio scripts/notifiche/ (data-api); «Disattiva» lo cancella. Serve il service
 // worker (sw.js): in anteprima locale solo con ?pwa=1. Su iPhone le notifiche arrivano solo con il sito installato.

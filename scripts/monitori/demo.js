@@ -5,6 +5,7 @@
 // Niente di vero qui dentro: solo i file pubblici del sito (avvisi, guardiani, persone, capigita) sono copiati dal sito.
 
 import { DEMO_PERSONE, Errore, html, pagina, modulo, vai, biscotto, casuale, impronta, oggi, piuGiorni, ora, haRuolo, aggiornaNoleggio } from "./comune.js";
+import { passaA } from "./notifiche.js";
 
 const ORA = 3600e3;
 const SESSIONE_ORE = 12;
@@ -48,6 +49,7 @@ async function entra(c) {
   if (!DEMO_PERSONE.some((p) => p.id === id)) throw new Errore("Scegli una delle persone.");
   if (!(await env.DB.prepare("SELECT 1 FROM monitori WHERE id = ?").bind(id).first())) await azzera(env);
   if (c.io) await env.DB.prepare("DELETE FROM sessioni WHERE id = ?").bind(c.io.sessione).run();
+  await passaA(c, id);
   const sessione = casuale();
   await env.DB.prepare("INSERT INTO sessioni (id, monitore, scade) VALUES (?, ?, ?)").bind(await impronta(sessione), id, Date.now() + SESSIONE_ORE * ORA).run();
   return vai("/", [biscotto("sessione", sessione, SESSIONE_ORE * 3600)]);
@@ -65,7 +67,7 @@ export async function paginaPosta(c) {
     .sort((a, b) => b.quando.localeCompare(a.quando)).slice(0, 100);
   return pagina(c, "Posta inviata", html`
     <h1>Posta inviata</h1>
-    <p>Le e-mail che l’area avrebbe spedito: qui non partono, ma puoi leggere cosa riceverebbe ognuno. Le più recenti in cima.</p>
+    <p>Le e-mail che l’area avrebbe spedito: qui non partono, ma puoi leggere cosa riceverebbe ognuno. Le notifiche invece partono davvero, verso i telefoni dove le hai attivate. Le più recenti in cima.</p>
     ${tutte.length ? html`<section class="piena">${tutte.map((x) => html`<details class="voce"><summary><strong>${x.oggetto}</strong>
       <span class="muted">a ${x.nome || x.a} · ${ora(x.quando)} · ${x.da}</span></summary><p class="testo">${x.corpo}</p></details>`)}</section>`
       : html`<p class="muted">Ancora nessuna e-mail: prova a mandare una richiesta o a confermarne una.</p>`}`);
@@ -107,7 +109,7 @@ export async function salvaDemo(env, { percorso, sha, testo }, Cambiato) {
 
 // ------------------------------------------------------------------ dati di partenza
 
-const TABELLE = ["sessioni", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "no_sostituti", "offerte_sostituti", "sostituti", "idee", "proposte", "programma", "storico_gite",
+const TABELLE = ["sessioni", "dispositivi", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "no_sostituti", "offerte_sostituti", "sostituti", "idee", "proposte", "programma", "storico_gite",
   "tasse", "versamenti", "spese", "rimborsi", "corsi", "comande", "annunci", "letture", "documenti", "impostazioni", "posta", "demo_file", "monitori"];
 
 const riga = (env, tabella, o) => env.DB.prepare(`INSERT INTO ${tabella} (${Object.keys(o).join(", ")}) VALUES (${Object.keys(o).map(() => "?").join(", ")})`)

@@ -14,6 +14,7 @@
 //   GITHUB_APP_ID    Client ID dell'applicazione GitHub della redazione
 // Segreti (npx wrangler secret put …):
 //   BREVO_API_KEY    chiave API di Brevo: senza, nessuno riceve il codice e nessuno entra
+//   VAPID_PRIVATA    chiave delle notifiche sul telefono (push.js): con la coda CODA le accende, per ora solo nell'area di prova
 //   GITHUB_APP_KEY   chiave privata dell'applicazione GitHub (il file .pem): senza, la redazione non si apre
 // Solo in .dev.vars, per le prove:
 //   SVILUPPO=1       scrive le e-mail nel terminale invece di spedirle (vale solo su localhost)
@@ -28,6 +29,8 @@ import { CAPANNE, RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, m
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
 import { pagamenti } from "./pagamenti.js";
 import { calendarioIcs } from "./calendario.js";
+import { filePubblici, notifiche, dimentica } from "./notifiche.js";
+import { daCoda } from "./push.js";
 import { preferenze } from "./preferenze.js";
 import { proposte, gestioneProgramma, richiamoProposte } from "./proposte.js";
 import { statistiche, RUOLI_STATISTICHE } from "./statistiche.js";
@@ -81,6 +84,9 @@ export default {
         noto ? e.stato : 500));
     }
   },
+
+  // notifiche a molte persone (push.js)
+  queue: daCoda,
 
   async scheduled(event, env) {
     if (env.DEMO === "1") return azzera(env);   // area di prova: ogni notte si riparte da capo
@@ -138,6 +144,9 @@ async function instrada(c) {
   const ics = metodo === "GET" && via.match(/^\/calendario\/([0-9a-f]{64})\.ics$/);
   if (ics) return calendarioIcs(c, ics[1]);
 
+  const pubblico = metodo === "GET" && filePubblici(c);   // manifesto e service worker dell'app (notifiche.js)
+  if (pubblico) return pubblico;
+
   const annuncio = via.match(/^\/annuncio\/([0-9a-f]{64})$/);
   if (annuncio) return togliAnnuncio(c, annuncio[1]);
 
@@ -157,6 +166,7 @@ async function instrada(c) {
 
   if (via === "/esci" && metodo === "POST") {
     await env.DB.prepare("DELETE FROM sessioni WHERE id = ?").bind(c.io.sessione).run();
+    await dimentica(c);
     return vai("/", [biscotto("sessione", "", 0)]);
   }
   // l'accesso di una capanna si ferma qui: vede solo le sue pagine (capanna.js), mai quelle dei capigita
@@ -209,6 +219,7 @@ async function instrada(c) {
   }
   if (via === "/gite" && metodo === "GET") return paginaMieGite(c);
   if (via === "/gite/sostituto" || via.startsWith("/gite/sostituto/")) return sostituti(c);
+  if (via === "/notifiche" && metodo === "POST") return notifiche(c);
   if (via === "/impostazioni") return preferenze(c);
   if (via === "/calendario") return vai("/impostazioni#calendario");   // la pagina di prima
   if (via === "/proposte" || via.startsWith("/proposte/")) return proposte(c);
@@ -356,6 +367,7 @@ async function verifica(c) {
   const usato = await env.DB.prepare("UPDATE codici SET usato = 1 WHERE id = ? AND usato = 0").bind(id).run();
   if (!usato.meta.changes) return paginaCodice(c, "Il codice è già stato usato: chiedine uno nuovo.", 400);
 
+  await dimentica(c, persona.id);
   const sessione = casuale(), giorni = pubblicaSulSito(persona) ? SESSIONE_REDAZIONE : SESSIONE_GIORNI;
   await env.DB.prepare("INSERT INTO sessioni (id, monitore, scade) VALUES (?, ?, ?)")
     .bind(await impronta(sessione), persona.id, adesso + giorni * 24 * ORA).run();

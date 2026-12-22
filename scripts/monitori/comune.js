@@ -1,5 +1,8 @@
 // Area riservata: parti usate da worker.js, materiale.js, rimborsi.js e redazione.js (ruoli, e-mail, modelli HTML, pagina, utilità).
 
+import { notificheAttive, notifica, testoNotifica } from "./push.js";
+import { testaApp } from "./notifiche.js";
+
 // ruoli oltre a quello di capogita semplice
 export const RUOLI = { amministrazione: "Amministratore", materiale: "Materiale", formazione: "Formazione", rimborsi: "Rimborsi e spese", cassiere: "Cassiere", redazione: "Redattore", programma: "Programma gite" };
 // cosa può fare ognuno, per Accesso e ruoli
@@ -168,20 +171,24 @@ export const TIPI_MAIL = [
   ["quota", "Tassa d’iscrizione", "Versamenti ricevuti o annullati, promemoria quando il termine si avvicina.", "/tassa"],
   ["spese", "Spese delle gite", "Ricevuta, decisioni e versamenti delle tue richieste.", "/spese"],
   ["offerte", "Cerca sostituto", "Le offerte per le tue ricerche e le risposte alle tue offerte.", "/gite"],
+  ["sostituti", "Cerca sostituto: chi cerca", "Quando un altro capogita cerca un sostituto o un co-capogita. Solo come notifica sul telefono, mai per e-mail.", "/gite"],
   ["gestione", "Pratiche da gestire", "Le nuove richieste per i ruoli di cui sei referente e, il lunedì, quelle ferme da tempo. Le trovi comunque in «Da fare».", null],
 ];
-export const tipiMail = (io, imp) => {
+export const tipiMail = (io, imp, notifiche = false) => {
   const vie = personali(io, imp).map(([via]) => via), gestisce = temiGestione(io).length > 0;
-  return TIPI_MAIL.filter(([, , , via]) => via ? vie.includes(via) : gestisce);
+  return TIPI_MAIL.filter(([tipo, , , via]) => (tipo !== "sostituti" || notifiche) && (via ? vie.includes(via) : gestisce));
 };
 export const mailSpente = async (env, persona) =>
   new Set((await env.DB.prepare("SELECT tipo FROM mail_spente WHERE persona = ?").bind(persona).all()).results.map((r) => r.tipo));
 
-// come mail(), ma non parte se chi la riceve ha spento quel tipo: allora dà true, come se fosse partita (i promemoria non la riprovano)
+// come mail(), ma non parte se chi la riceve ha spento quel tipo: allora dà true, come se fosse partita (i promemoria non la riprovano).
+// A chi ha le notifiche (push.js) arriva una notifica al suo posto; le ricevute di quello che uno manda da sé restano e-mail, con i dettagli
 export async function mailA(c, tipo, a, nome, oggetto, corpo, rispondiA) {
   const spenta = await c.env.DB.prepare("SELECT 1 FROM mail_spente s JOIN monitori m ON m.id = s.persona WHERE m.email = ? AND s.tipo = ?")
     .bind(String(a).toLowerCase(), tipo).first();
-  return spenta ? true : mail(c, a, nome, oggetto, corpo, rispondiA);
+  if (spenta) return true;
+  if (notificheAttive(c.env) && a !== c.io?.email && await notifica(c.env, a, testoNotifica(tipo, corpo, c.url.origin)).catch((e) => console.log("notifica", e.message))) return true;
+  return mail(c, a, nome, oggetto, corpo, rispondiA);
 }
 
 // il referente di un ruolo, l'unico che riceve le e-mail di servizio e le risposte: un elenco con lui solo, vuoto se nessuno ha il ruolo.
@@ -450,7 +457,7 @@ const barra = (a) => html`<div class="avviso${a.importante ? " avviso--important
 
 // script e stile in più: solo per i moduli della redazione e del noleggio, gli unici con JavaScript
 // pubblica { lingua, nome, torna, dove }: pagina per chi non ha accesso (annunci.js)
-export function pagina({ env, url, io, avviso, conti = {}, fare = [], imp = {} }, titolo, corpo, stato = 200, { script = "", stile: altro = "", pubblica } = {}) {
+export function pagina({ env, url, io, avviso, conti = {}, fare = [], imp = {} }, titolo, corpo, stato = 200, { script = "", stile: altro = "", pubblica, app } = {}) {
   const nonce = script && casuale(), lingua = pubblica ? pubblica.lingua : "it", nome = pubblica ? pubblica.nome : "Area riservata";
   // fare: le cose che aspettano la persona stessa (mieDaFare() in worker.js), contate sulla loro voce del menu
   const mieN = (via) => fare.reduce((s, [v, n]) => s + (v === via ? n : 0), 0);
@@ -479,7 +486,7 @@ export function pagina({ env, url, io, avviso, conti = {}, fare = [], imp = {} }
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>${titolo} · ${nome} · CAS Ticino</title>
-<link rel="icon" href="${env.SITO}assets/logo-cas.webp">
+<link rel="icon" href="${env.SITO}assets/logo-cas.webp">${testaApp(env)}
 <style>${crudo(stile(env.SITO) + altro)}</style>
 </head>
 <body>
@@ -508,13 +515,13 @@ ${script ? html`<script nonce="${nonce}">${crudo(script)}</script>` : ""}
 </body>
 </html>`;
   return new Response(tutta.s, { status: stato, headers: {
-    "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": `${politica(env)}${nonce ? `; script-src 'nonce-${nonce}'` : ""}`,
+    "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": `${politica(env)}${nonce ? `; script-src 'nonce-${nonce}'` : ""}${nonce && app ? "; connect-src 'self'; worker-src 'self'" : ""}`,
   } });
 }
 
 export function politica(env) {
   const sito = new URL(env.SITO).origin;
-  return `default-src 'none'; style-src 'unsafe-inline'; img-src 'self' ${sito}; font-src ${sito}; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`;
+  return `default-src 'none'; style-src 'unsafe-inline'; img-src 'self' ${sito}; font-src ${sito}; form-action 'self'; base-uri 'none'; frame-ancestors 'none'${notificheAttive(env) ? "; manifest-src 'self'" : ""}`;
 }
 
 // intestazioni di sicurezza su ogni risposta. Referrer-Policy: con «no-referrer» il browser manderebbe

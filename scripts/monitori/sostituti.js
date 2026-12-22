@@ -4,11 +4,13 @@
 //
 //   aperta → (scegli) → trovata; ritirata: da chi ha cercato, o quando cerca di nuovo per la stessa gita
 //
-// Quando uno cerca non parte nessuna e-mail, per non consumare quelle del giorno: gli altri lo vedono in «Da fare» quando entrano.
+// Quando uno cerca non parte nessuna e-mail, per non consumare quelle del giorno: gli altri lo vedono in «Da fare» quando entrano, e chi
+// ha le notifiche sul telefono (push.js) ne riceve una.
 // Si scrive solo a una persona per volta: a chi cerca quando qualcuno si offre, a chi si è offerto quando è deciso.
 // Il giorno dopo l'inizio della gita ricerca e offerte, con i telefoni, si cancellano (scheduled() in worker.js).
 
 import { Errore, html, pagina, modulo, vai, testo, oggi, giorno, mailA, passa } from "./comune.js";
+import { notificheAttive, notificaMolti } from "./push.js";
 import { chiave, guidata, gitaProgramma, quandoGita, DROPTOUR, DROPTOUR_CAPIGITA } from "./programma.js";
 
 const MAX_TESTO = 1000, MAX_NOTA = 500, MAX_TELEFONO = 40;
@@ -55,7 +57,7 @@ async function paginaCerca(c) {
   return pagina(c, "Cerca sostituto", html`
     <h1>Cerca sostituto</h1>
     <p class="lead">Non puoi guidare la gita, o ti serve un co-capogita? Chiedilo agli altri capigita.</p>
-    ${moduloNuova(g)}`);
+    ${moduloNuova(g, notificheAttive(c.env))}`);
 }
 
 // per «Le mie gite»: le sezioni con le ricerche, solo se ce ne sono, e i numeri delle gite per cui la persona sta già cercando
@@ -74,13 +76,13 @@ export async function sezioniSostituti({ env, io }) {
 const testata = (x, stato = "") => html`<h3>${x.titolo}</h3>
         <p class="muted">${quandoGita(x)} · <a href="${DROPTOUR}${x.gita}" rel="noopener">La gita su Droptour</a>${stato}</p>`;
 
-const moduloNuova = (g) => html`
+const moduloNuova = (g, app) => html`
       <form method="post" action="/gite/sostituto"><input type="hidden" name="gita" value="${g.id}">
         <p><strong>${g.titolo}</strong><br><span class="muted">${quandoGita(g)}</span> · <a href="/gite">Un’altra gita</a></p>
         <label>Cosa cerchi <select name="tipo" required>${Object.entries(TIPI).map(([k, [, nome]]) => html`<option value="${k}">${nome}</option>`)}</select></label>
         <label>Cosa è utile sapere (facoltativo) <textarea name="testo" rows="4" maxlength="${MAX_TESTO}"></textarea></label>
         <p class="muted">Per esempio quanti iscritti ci sono o cosa è già organizzato. Lo leggono tutti i capigita: niente nomi dei partecipanti né motivi di salute.</p>
-        <p class="muted">Gli altri capigita vedono la ricerca in «Da fare» quando entrano nell’area. Non parte nessuna e-mail: se manca poco alla gita, senti anche tu qualcuno.</p>
+        <p class="muted">Gli altri capigita vedono la ricerca in «Da fare» quando entrano nell’area${app ? " e chi ha l’app riceve una notifica" : ""}. Non parte nessuna e-mail: se manca poco alla gita, senti anche tu qualcuno.</p>
         <button class="primario">Cerca</button>
       </form>`;
 
@@ -132,7 +134,7 @@ const altra = (x, o, no) => html`<article class="comanda" id="n${x.id}">${testat
 const saluto = "\n\nCAS Ticino";
 
 async function cerca(c) {
-  const { env, io } = c, f = await modulo(c), id = f.get("gita"), tipo = f.get("tipo");
+  const { env, io, ctx } = c, f = await modulo(c), id = f.get("gita"), tipo = f.get("tipo");
   const g = /^\d{1,9}$/.test(id || "") ? await gitaProgramma(env, Number(id)) : null;
   if (!g || g.annullata || g.dal < oggi() || !guidata(io, g.capigita)) throw new Errore("Scegli una tua gita futura del programma.");
   if (!Object.hasOwn(TIPI, tipo)) throw new Errore("Scegli che cosa cerchi.");
@@ -144,7 +146,18 @@ async function cerca(c) {
       .bind(g.id, g.titolo, g.dal, g.al, tipo, nota, io.id, io.nome, io.email, adesso.toISOString()),
   ]);
   if (!r.meta.changes) throw new Errore("Per questa gita hai già una ricerca aperta.", 409);
+  if (notificheAttive(env)) ctx.waitUntil(avvisaAltri(env, io, g, tipo).catch((e) => console.log("sostituti", e.message)));
   return vai("/gite?ok=ricerca_aperta");
+}
+
+// una notifica agli altri capigita che le hanno; chi chiude e riapre la stessa ricerca in giornata non la fa ripartire
+async function avvisaAltri(env, io, g, tipo) {
+  const ieri = new Date(Date.now() - 24 * 3600e3).toISOString();
+  if ((await env.DB.prepare("SELECT COUNT(*) AS n FROM sostituti WHERE gita = ? AND persona = ? AND creata > ?").bind(g.id, io.id, ieri).first()).n > 1) return;
+  const { results } = await env.DB.prepare(`SELECT DISTINCT m.id, m.nome FROM monitori m JOIN dispositivi d ON d.persona = m.id WHERE m.attivo = 1 AND m.capanna = '' AND m.id <> ?
+    AND NOT EXISTS (SELECT 1 FROM mail_spente s WHERE s.persona = m.id AND s.tipo = 'sostituti')`).bind(io.id).all();
+  await notificaMolti(env, results.filter((p) => !guidata(p, g.capigita)).map((p) => p.id),
+    { titolo: tipo === "co" ? "Si cerca un co-capogita" : "Si cerca un sostituto", testo: `${g.titolo}, ${quandoGita(g)}`, via: "/gite" });
 }
 
 async function cambia(c, id) {

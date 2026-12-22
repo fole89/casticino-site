@@ -1062,12 +1062,6 @@ main:has(> .section--surface:last-child) ~ .site-footer{border-top:1px solid var
 .social a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15.5px;text-decoration:none;color:var(--ink-2);transition:color .2s var(--ease)}
 .social a:hover{color:var(--accent)}
 .social svg{display:block;flex-shrink:0}
-/* «App sul telefono» (site.js): pulsante «Installa» dove il browser lo permette, la spiegazione su iPhone */
-.app-install{display:grid;gap:8px;align-content:start;justify-items:start}
-.app-install[hidden],.app-install [hidden]{display:none}
-.app-install h2{font-size:14px;font-weight:600;letter-spacing:0;color:var(--muted)}
-.app-install .btn{min-height:40px;padding:0 16px;font-size:14px}
-.app-install .app-ios{max-width:32ch}
 /* «Notifiche» (site.js): iscrizione e disiscrizione al canale delle notizie importanti */
 .notifiche{display:grid;gap:8px;align-content:start;justify-items:start}
 .notifiche[hidden],.notifiche [hidden]{display:none}

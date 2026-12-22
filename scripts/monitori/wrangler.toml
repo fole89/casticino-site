@@ -73,6 +73,17 @@ name = "LIMITE_ANNUNCI"
 namespace_id = "2003"
 simple = { limit = 5, period = 60 }
 
+# notifiche sul telefono a molte persone (push.js): un gruppo di dispositivi per esecuzione. Con il segreto VAPID_PRIVATA le accende
+[[env.demo.queues.producers]]
+binding = "CODA"
+queue = "casticino-demo-notifiche"
+
+[[env.demo.queues.consumers]]
+queue = "casticino-demo-notifiche"
+max_batch_size = 1
+max_batch_timeout = 1
+max_retries = 1
+
 [env.demo.triggers]
 crons = ["10 3 * * *"]
 

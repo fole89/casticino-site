@@ -4,10 +4,13 @@
 
 import { Errore, html, crudo, pagina, modulo, vai, tipiMail, mailSpente, haRuolo, aggiornaNoleggio } from "./comune.js";
 import { salvaArea, sezioneArea } from "./impostazioni.js";
+import { sezioneApp } from "./notifiche.js";
+import { SCRIPT } from "./notifiche-browser.js";
+import { notificheAttive } from "./push.js";
 import { sezioneCalendario, cambiaCalendario } from "./calendario.js";
 
 export async function preferenze(c) {
-  const { env, io, imp, request } = c, tipi = tipiMail(io, imp);
+  const { env, io, imp, request } = c, app = notificheAttive(env), tipi = tipiMail(io, imp, app);
   const admin = haRuolo(io, "amministrazione");
   if (request.method === "POST") {
     const f = await modulo(c), azione = f.get("azione");
@@ -35,10 +38,11 @@ export async function preferenze(c) {
   const spente = await mailSpente(env, io.id);
   return pagina(c, "Le mie impostazioni", html`
     <h1>Le mie impostazioni</h1>
-    <p class="lead">Quali e-mail ricevere e il calendario da mettere sul telefono.</p>
-    <section id="email"><h2>E-mail</h2>
+    <p class="lead">${app ? "App sul telefono, notifiche, e-mail e calendario." : "Quali e-mail ricevere e il calendario da mettere sul telefono."}</p>
+    ${await sezioneApp(c)}
+    <section id="email"><h2>${app ? "Cosa ricevere" : "E-mail"}</h2>
       <form method="post" action="/impostazioni">
-        <p>Scegli quali e-mail ricevere. Quelle spente non arrivano più, ma tutto resta da vedere qui nell’area riservata.
+        <p>Scegli ${app ? "quali notifiche o e-mail" : "quali e-mail"} ricevere. Quelle spente non arrivano più, ma tutto resta da vedere qui nell’area riservata.
           Il codice per entrare arriva sempre.</p>
         <fieldset class="scegli"><legend class="nascosto">E-mail da ricevere</legend>${tipi.map(([tipo, nome, spiega]) => html`
           <label class="spunta"><input type="checkbox" name="${tipo}" value="1"${spente.has(tipo) ? "" : crudo(" checked")}> <span>${nome}<small>${spiega}</small></span></label>`)}
@@ -47,5 +51,5 @@ export async function preferenze(c) {
       </form>
     </section>
     ${await sezioneCalendario(c)}
-    ${admin ? await sezioneArea(c) : ""}`);
+    ${admin ? await sezioneArea(c) : ""}`, 200, app ? { script: SCRIPT, app } : {});
 }
