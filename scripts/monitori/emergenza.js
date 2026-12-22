@@ -1,8 +1,8 @@
 // Area riservata: «In caso d'incidente» (/emergenza, tutti tranne le capanne): chi chiamare, che cosa fare e non fare.
 // Dagli stessi contatti viene «Prima e dopo ogni gita» in «Le mie gite»: a chi mandare la lista dei partecipanti e il fine gita. I nomi e i numeri stanno solo in D1 (impostazioni, «emergenza»), mai nel codice, che è pubblico:
-// li cambia chi ha il ruolo «amministrazione» in Gestione › Amministrazione › Emergenza (/gestione/emergenza). Il giorno della gita è in «Da fare».
+// li cambia chi ha il ruolo «amministrazione» in Gestione › Amministrazione › Emergenza (/gestione/emergenza). Dal giorno prima della gita è in «Da fare».
 
-import { Errore, haRuolo, html, pagina, modulo, vai, testo, oggi } from "./comune.js";
+import { Errore, haRuolo, html, pagina, modulo, vai, testo, oggi, piuGiorni } from "./comune.js";
 import { salva as salvaImpostazione, ultima } from "./impostazioni.js";
 import { gitePersona, quandoGita } from "./programma.js";
 
@@ -22,14 +22,14 @@ const internazionale = (t) => { const n = t.replace(/[^\d+]/g, ""); return n.sta
 const chiama = (p) => html`<a class="bottone" href="tel:${internazionale(p.telefono)}">${p.nome} · ${p.telefono}</a>`;
 const nomi = (lista) => lista.length ? lista.map((p) => p.nome).join(" o ") : "—";
 
-// le gite della persona in corso oggi, di cui si manda la lista
-async function giteOggi(env, io) {
+// le gite della persona in corso oggi o che cominciano domani: la lista si può mandare già la sera prima
+async function giteVicine(env, io) {
   const da = new Date(Date.parse(oggi()) - 20 * 864e5).toISOString().slice(0, 10);
-  return (await gitePersona(env, io, da)).filter((x) => !x.annullata && x.dal <= oggi() && (x.al || x.dal) >= oggi() && !SENZA_LISTA.includes(x.sigla));
+  return (await gitePersona(env, io, da)).filter((x) => !x.annullata && x.dal <= piuGiorni(oggi(), 1) && (x.al || x.dal) >= oggi() && !SENZA_LISTA.includes(x.sigla));
 }
 export async function emergenzaDaFare(env, io) {
-  const g = await giteOggi(env, io);
-  return { n: g.length, testo: g.length ? `Oggi guidi «${g[0].titolo}»: manda la lista dei partecipanti e, alla fine, il fine gita` : "" };
+  const g = await giteVicine(env, io), x = g[0];
+  return { n: g.length, testo: !x ? "" : x.dal > oggi() ? `Domani guidi «${x.titolo}»: puoi già mandare la lista dei partecipanti` : `Oggi guidi «${x.titolo}»: manda la lista dei partecipanti e, alla fine, il fine gita` };
 }
 
 export async function emergenza(c) {
@@ -40,20 +40,21 @@ export async function emergenza(c) {
 }
 
 const whatsapp = (p, messaggio, nome) => html`<a class="bottone bottone--chiaro" href="https://wa.me/${internazionale(p.telefono).slice(1)}?text=${encodeURIComponent(messaggio)}" rel="noopener">${nome}</a>`;
-const messaggi = (p, gita) => html`<p><strong>${p.nome}</strong> · <a href="tel:${internazionale(p.telefono)}">${p.telefono}</a></p>
-      <p class="em-tasti">${whatsapp(p, `Lista partecipanti${gita}:\n`, "Manda la lista")} ${whatsapp(p, `Fine gita${gita}.`, "Comunica il fine gita")}</p>`;
+// i pulsanti solo se c'è una gita (x) oggi o domani; il fine gita da quando è cominciata
+const messaggi = (p, x) => { const gita = x && ` «${x.titolo}», ${quandoGita(x)}`; return html`<p><strong>${p.nome}</strong> · <a href="tel:${internazionale(p.telefono)}">${p.telefono}</a></p>
+      ${x ? html`<p class="em-tasti">${whatsapp(p, `Lista partecipanti${gita}:\n`, "Manda la lista")} ${x.dal <= oggi() ? whatsapp(p, `Fine gita${gita}.`, "Comunica il fine gita") : ""}</p>` : ""}`; };
 
-// in «Le mie gite» (programma.js): a chi mandare la lista e il fine gita; in cima il giorno della gita (`oggi`), se no più sotto
+// in «Le mie gite» (programma.js): a chi mandare la lista e il fine gita; in cima dal giorno prima della gita (`vicina`), se no più sotto e senza pulsanti
 export async function sezioneLista({ env, io, imp }) {
-  const oggiMie = await giteOggi(env, io), tutti = contatti(imp);
+  const mie = await giteVicine(env, io), tutti = contatti(imp);
   const referenti = (x) => x && !INCERTE.includes(x.sigla) ? [INVERNALI.includes(x.sigla) ? "inverno" : "estate"] : ["inverno", "estate"];
   const lista = (x) => referenti(x).map((k) => html`<h3>${k === "inverno" ? "Gite invernali" : "Gite estive"}</h3>
-      ${tutti[k].map((p) => messaggi(p, x ? ` «${x.titolo}», ${quandoGita(x)}` : ""))}`);
-  return { oggi: oggiMie.length > 0, sezione: !tutti.inverno.length && !tutti.estate.length ? "" : html`
+      ${tutti[k].map((p) => messaggi(p, x))}`);
+  return { vicina: mie.length > 0, sezione: !tutti.inverno.length && !tutti.estate.length ? "" : html`
     <section id="gita"><h2>Prima e dopo ogni gita</h2>
-      <p><strong>Al mattino</strong>, quando sai che i partecipanti sono tutti presenti, manda la lista aggiornata e l’eventuale cambio di meta, per telefono o WhatsApp. <strong>A fine gita</strong> comunica che è finita.</p>
-      ${oggiMie.length ? oggiMie.map((x) => html`<div class="em-gita"><p>Oggi: <a href="/gite/${x.id}">${x.titolo}</a></p>${lista(x)}</div>`) : lista(null)}
-      <p class="muted">I pulsanti aprono WhatsApp con il messaggio già cominciato: aggiungi i nomi, o una foto della lista, e invialo tu.</p>
+      <p><strong>La sera prima o al mattino</strong> manda la lista dei partecipanti e l’eventuale cambio di meta, per telefono o WhatsApp. Se alla partenza cambia qualcosa, mandala di nuovo. <strong>A fine gita</strong> comunica che è finita.</p>
+      ${mie.length ? mie.map((x) => html`<div class="em-gita"><p>${x.dal > oggi() ? "Domani" : "Oggi"}: <a href="/gite/${x.id}">${x.titolo}</a></p>${lista(x)}</div>`) : lista(null)}
+      <p class="muted">${mie.length ? "I pulsanti aprono WhatsApp con il messaggio già cominciato: aggiungi i nomi, o una foto della lista, e invialo tu." : "Dal giorno prima di una tua gita qui trovi i pulsanti per mandare i messaggi con WhatsApp."}</p>
     </section>` };
 }
 

@@ -107,7 +107,7 @@ const conta = (righe) => { const f = righe.filter((x) => !x.annullata && x.dal <
 
 // «Le mie gite»: quelle guidate come capogita o co-capogita, anno per anno
 export async function paginaMieGite(c) {
-  const { env, io } = c, [programma, { cercate, sezioni }, schede, lista, stati] = await Promise.all([tutte(env), sezioniSostituti(c), env.DB.prepare("SELECT id FROM programma_schede").all(), sezioneLista(c), statiPreparazioni(env)]);
+  const { env, io } = c, [programma, { cercate, sezioni, altre, aperte }, schede, lista, stati] = await Promise.all([tutte(env), sezioniSostituti(c), env.DB.prepare("SELECT id FROM programma_schede").all(), sezioneLista(c), statiPreparazioni(env)]);
   const dettagli = new Set(schede.results.map((x) => x.id)), mie = programma.filter((x) => guidata(io, x.capigita));
   // in cima quelle in programma, dalla più vicina, poi quelle fatte, anno per anno dalla più recente
   const future = mie.filter((x) => x.dal >= oggi()).reverse(), anni = [...Map.groupBy(mie.filter((x) => x.dal < oggi()), (x) => x.dal.slice(0, 4))];
@@ -119,13 +119,15 @@ export async function paginaMieGite(c) {
     <p><a class="bottone" href="${DROPTOUR_CAPIGITA}" rel="noopener">Gestisci le tue gite su Droptour</a></p>
     <p class="muted">Iscritti, comunicazioni ai partecipanti e resoconto si gestiscono su Droptour, con il tuo accesso da capogita.</p>
     <p><a href="/emergenza">In caso d’incidente</a></p>
-    ${lista.oggi ? lista.sezione : ""}
+    ${aperte ? html`<p><a href="#cercano">${aperte === 1 ? "Un capogita cerca un sostituto o un co-capogita" : `${aperte} capigita cercano un sostituto o un co-capogita`}</a></p>` : ""}
+    ${lista.vicina ? lista.sezione : ""}
     ${sezioni}
     ${future.length ? html`
     <section><h2>In programma</h2>
       ${elenco(future)}
     </section>` : ""}
-    ${lista.oggi || !future.length ? "" : lista.sezione}
+    ${altre}
+    ${lista.vicina || !future.length ? "" : lista.sezione}
     ${anni.map(([anno, righe]) => {
       const n = conta(righe);
       return html`

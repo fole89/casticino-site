@@ -66,11 +66,13 @@ export async function sezioniSostituti({ env, io }) {
   const no = new Set(tutte.length ? (await env.DB.prepare("SELECT richiesta FROM no_sostituti WHERE persona = ?").bind(io.id).all()).results.map((x) => x.richiesta) : []);
   const mie = tutte.filter((x) => x.persona === io.id), altre = tutte.filter((x) => x.persona !== io.id && x.stato === "aperta" && !guidata(io, x.guide));
   const scelto = tutte.filter((x) => x.stato === "trovata" && x.scelta === io.id);
-  return { cercate: mie.filter((x) => x.stato === "aperta").map((x) => x.gita), sezioni: html`
+  // le ricerche degli altri stanno sotto le proprie gite, una riga ciascuna; `aperte`: quelle a cui non ha ancora risposto
+  const mio = (x) => (off.get(x.id) || []).find((o) => o.persona === io.id), aperte = altre.filter((x) => !mio(x) && !no.has(x.id)).length;
+  return { aperte, cercate: mie.filter((x) => x.stato === "aperta").map((x) => x.gita), sezioni: html`
     ${mie.length ? html`<section><h2>Le tue ricerche</h2>${mie.map((x) => mia(x, off.get(x.id) || []))}</section>` : ""}
     ${scelto.length ? html`<section><h2>Contano su di te</h2>${scelto.map((x) => html`<article class="comanda">${testata(x)}
-      <p>${x.tipo === "co" ? `Guidi con ${x.nome}.` : `Sostituisci ${x.nome}.`} Per accordarvi: <a href="mailto:${x.email}">${x.email}</a></p></article>`)}</section>` : ""}
-    ${altre.length ? html`<section><h2>Chi cerca un sostituto</h2>${altre.map((x) => altra(x, (off.get(x.id) || []).find((o) => o.persona === io.id), no.has(x.id)))}</section>` : ""}` };
+      <p>${x.tipo === "co" ? `Guidi con ${x.nome}.` : `Sostituisci ${x.nome}.`} Per accordarvi: <a href="mailto:${x.email}">${x.email}</a></p></article>`)}</section>` : ""}`,
+    altre: altre.length ? html`<section id="cercano"><h2>Chi cerca un sostituto</h2><div>${altre.map((x) => altra(x, mio(x), no.has(x.id)))}</div></section>` : "" };
 }
 
 const testata = (x, stato = "") => html`<h3>${x.titolo}</h3>
@@ -111,9 +113,9 @@ function mia(x, off) {
 }
 
 // no: ha già risposto «Non posso»; può sempre ripensarci e offrirsi
-const altra = (x, o, no) => html`<article class="comanda" id="n${x.id}">${testata(x)}
-        <p><strong>${x.nome}</strong> cerca ${TIPI[x.tipo][0]}.</p>${x.testo ? html`<p class="testo">${x.testo}</p>` : ""}
-        ${o ? html`<p><span class="stato">Offerta mandata</span> ${x.nome} ti scrive appena sceglie.</p>
+const altra = (x, o, no) => html`<details class="voce" id="n${x.id}"><summary><strong>${x.titolo}</strong> <span class="muted">${quandoGita(x)} · ${x.nome} cerca ${TIPI[x.tipo][0]}</span>${o ? html` <span class="stato">Offerta mandata</span>` : no ? html` <span class="stato">Non posso</span>` : ""}</summary>
+        <p><a href="/gite/${x.gita}">Dettagli della gita</a></p>${x.testo ? html`<p class="testo">${x.testo}</p>` : ""}
+        ${o ? html`<p>${x.nome} ti scrive appena sceglie.</p>
         <details class="elimina"><summary>Ritira l’offerta…</summary>
           <form method="post" action="/gite/sostituto/${x.id}"><p>${x.nome} riceve un’e-mail.</p><button name="azione" value="togli">Sì, ritira</button></form>
         </details>` : html`
@@ -127,7 +129,7 @@ const altra = (x, o, no) => html`<article class="comanda" id="n${x.id}">${testat
         </details>
         ${no ? html`<p class="muted">Hai risposto che non puoi: non è più in «Da fare». Se cambi idea, puoi ancora offrirti.</p>`
           : html`<form method="post" action="/gite/sostituto/${x.id}"><button name="azione" value="no">Non posso</button></form>`}</div>`}
-      </article>`;
+      </details>`;
 
 // ------------------------------------------------------------------ azioni
 
@@ -157,7 +159,7 @@ async function avvisaAltri(env, io, g, tipo) {
   const { results } = await env.DB.prepare(`SELECT DISTINCT m.id, m.nome FROM monitori m JOIN dispositivi d ON d.persona = m.id WHERE m.attivo = 1 AND m.capanna = '' AND m.id <> ?
     AND NOT EXISTS (SELECT 1 FROM mail_spente s WHERE s.persona = m.id AND s.tipo = 'sostituti')`).bind(io.id).all();
   await notificaMolti(env, results.filter((p) => !guidata(p, g.capigita)).map((p) => p.id),
-    { titolo: tipo === "co" ? "Si cerca un co-capogita" : "Si cerca un sostituto", testo: `${g.titolo}, ${quandoGita(g)}`, via: "/gite" });
+    { titolo: tipo === "co" ? "Si cerca un co-capogita" : "Si cerca un sostituto", testo: `${g.titolo}, ${quandoGita(g)}`, via: "/gite#cercano" });
 }
 
 async function cambia(c, id) {
