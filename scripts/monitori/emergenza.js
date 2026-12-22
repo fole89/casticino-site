@@ -1,17 +1,22 @@
 // Area riservata: «In caso d'incidente» (/emergenza, tutti tranne le capanne): chi chiamare, che cosa fare e non fare.
 // Dagli stessi contatti viene «Prima e dopo ogni gita» in «Le mie gite»: a chi mandare la lista dei partecipanti e il fine gita. I nomi e i numeri stanno solo in D1 (impostazioni, «emergenza»), mai nel codice, che è pubblico:
-// li cambia chi ha il ruolo «amministrazione» in /emergenza/contatti. Il giorno della gita è in «Da fare».
+// li cambia chi ha il ruolo «amministrazione» in Gestione › Amministrazione › Emergenza (/gestione/emergenza). Il giorno della gita è in «Da fare».
 
-import { Errore, haRuolo, html, crudo, pagina, modulo, vai, testo, oggi } from "./comune.js";
+import { Errore, haRuolo, html, pagina, modulo, vai, testo, oggi } from "./comune.js";
 import { salva as salvaImpostazione, ultima } from "./impostazioni.js";
 import { gitePersona, quandoGita } from "./programma.js";
 
-const RIGHE = 5, INVERNALI = ["SA", "RA", "CASC"], INCERTE = ["COR", "ESC"];   // corsi ed escursioni ci sono tutto l'anno: si mostrano tutti e due i referenti
+const INVERNALI = ["SA", "RA", "CASC"], INCERTE = ["COR", "ESC"];   // corsi ed escursioni ci sono tutto l'anno: si mostrano tutti e due i referenti
 const SENZA_LISTA = ["EVE", "SOC", "CUL"];
-const SPUNTE = [["lieve", "Evento lieve"], ["inverno", "Lista gite invernali"], ["estate", "Lista gite estive"]];
-
-// l'ordine è quello in cui si chiama il comitato di crisi
-const contatti = (imp) => imp.emergenza ? JSON.parse(imp.emergenza.valore) : [];
+// i gruppi di contatti: chiave, titolo, spiegazione, quante persone
+const GRUPPI = [
+  ["maggiore", "Evento maggiore", "Il comitato di crisi, nell’ordine in cui i capigita devono chiamare.", 3],
+  ["lieve", "Evento lieve", "Chi si informa a fine gita.", 2],
+  ["inverno", "Prima e dopo ogni gita: gite invernali", "A chi si mandano la lista dei partecipanti e il fine gita.", 1],
+  ["estate", "Prima e dopo ogni gita: gite estive", "A chi si mandano la lista dei partecipanti e il fine gita.", 1],
+];
+const VUOTI = Object.fromEntries(GRUPPI.map(([k]) => [k, []]));
+const contatti = (imp) => ({ ...VUOTI, ...(imp.emergenza && JSON.parse(imp.emergenza.valore)) });
 // 079 000 00 00 → +41790000000
 const internazionale = (t) => { const n = t.replace(/[^\d+]/g, ""); return n.startsWith("+") ? n : n.startsWith("00") ? `+${n.slice(2)}` : `+41${n.slice(1)}`; };
 const chiama = (p) => html`<a class="bottone" href="tel:${internazionale(p.telefono)}">${p.nome} · ${p.telefono}</a>`;
@@ -31,10 +36,6 @@ export async function emergenza(c) {
   const { url, request } = c, via = url.pathname, post = request.method === "POST";
   if (via === "/emergenza" && !post) return paginaEmergenza(c);
   if (via === "/emergenza/contatti.vcf" && !post) return rubrica(c);
-  if (via === "/emergenza/contatti") {
-    if (!haRuolo(c.io, "amministrazione")) throw new Errore("Questa pagina è riservata all’amministrazione.", 403);
-    return post ? salva(c) : paginaContatti(c, contatti(c.imp));
-  }
   throw new Errore("Pagina non trovata.", 404);
 }
 
@@ -44,11 +45,11 @@ const messaggi = (p, gita) => html`<p><strong>${p.nome}</strong> · <a href="tel
 
 // in «Le mie gite» (programma.js): a chi mandare la lista e il fine gita; in cima il giorno della gita (`oggi`), se no più sotto
 export async function sezioneLista({ env, io, imp }) {
-  const oggiMie = await giteOggi(env, io), per = (k) => contatti(imp).filter((p) => p[k]);
+  const oggiMie = await giteOggi(env, io), tutti = contatti(imp);
   const referenti = (x) => x && !INCERTE.includes(x.sigla) ? [INVERNALI.includes(x.sigla) ? "inverno" : "estate"] : ["inverno", "estate"];
   const lista = (x) => referenti(x).map((k) => html`<h3>${k === "inverno" ? "Gite invernali" : "Gite estive"}</h3>
-      ${per(k).map((p) => messaggi(p, x ? ` «${x.titolo}», ${quandoGita(x)}` : ""))}`);
-  return { oggi: oggiMie.length > 0, sezione: !contatti(imp).length ? "" : html`
+      ${tutti[k].map((p) => messaggi(p, x ? ` «${x.titolo}», ${quandoGita(x)}` : ""))}`);
+  return { oggi: oggiMie.length > 0, sezione: !tutti.inverno.length && !tutti.estate.length ? "" : html`
     <section id="gita"><h2>Prima e dopo ogni gita</h2>
       <p><strong>Al mattino</strong>, quando sai che i partecipanti sono tutti presenti, manda la lista aggiornata e l’eventuale cambio di meta, per telefono o WhatsApp. <strong>A fine gita</strong> comunica che è finita.</p>
       ${oggiMie.length ? oggiMie.map((x) => html`<div class="em-gita"><p>Oggi: <a href="/gite/${x.id}">${x.titolo}</a></p>${lista(x)}</div>`) : lista(null)}
@@ -57,69 +58,77 @@ export async function sezioneLista({ env, io, imp }) {
 }
 
 async function paginaEmergenza(c) {
-  const { io, imp } = c, tutti = contatti(imp), per = (k) => tutti.filter((p) => p[k]);
+  const { io, imp } = c, tutti = contatti(imp);
   return pagina(c, "In caso d’incidente", html`
     <h1>In caso d’incidente</h1>
-    ${tutti.length ? "" : html`<p class="errore">I contatti della sezione non sono ancora stati inseriti.</p>`}
+    ${tutti.maggiore.length ? "" : html`<p class="errore">I contatti della sezione non sono ancora stati inseriti.</p>`}
     <section><h2>Soccorso</h2>
       <p class="em-tasti"><a class="bottone" href="tel:1414">1414 · Rega</a> <a class="bottone" href="tel:144">144 · Ambulanza</a> <a class="bottone" href="tel:112">112 · Emergenza europeo</a></p>
     </section>
     <section><h2>Evento maggiore</h2>
       <p>Più persone coinvolte, ferito grave o decesso, incidente in valanga.</p>
       <p><strong>Allarma il comitato di crisi.</strong> Chiama in quest’ordine, finché qualcuno risponde:</p>
-      <ol class="em-ordine">${tutti.map((p) => html`<li>${chiama(p)}</li>`)}</ol>
+      <ol class="em-ordine">${tutti.maggiore.map((p) => html`<li>${chiama(p)}</li>`)}</ol>
     </section>
     <section><h2>Evento lieve</h2>
       <p>Una sola persona coinvolta, con un danno leggero: caviglia, ginocchio, spalla, gamba…</p>
-      <p>Informa <strong>a fine gita</strong> ${nomi(per("lieve"))}.</p>
-      <p class="em-tasti">${per("lieve").map((p) => html`${chiama(p)} `)}</p>
+      <p>Informa <strong>a fine gita</strong> ${nomi(tutti.lieve)}.</p>
+      <p class="em-tasti">${tutti.lieve.map((p) => html`${chiama(p)} `)}</p>
     </section>
     <section><h2>Che cosa fare</h2>
       <ul><li>Raccogli le informazioni sull’accaduto.</li><li>Dai un primo supporto al gruppo.</li></ul>
       <p class="errore"><strong>Nessuna comunicazione con i media o con esterni, in nessun caso.</strong> L’unica comunicazione ammessa è quella ai familiari sulla propria situazione personale.</p>
     </section>
-    ${tutti.length ? html`<section><h2>Senza rete</h2>
+    ${tutti.maggiore.length ? html`<section><h2>Senza rete</h2>
       <p>In montagna questa pagina potrebbe non aprirsi: salva adesso i numeri nella rubrica del telefono.</p>
       <p><a class="bottone" href="/emergenza/contatti.vcf">Salva i contatti</a></p>
     </section>` : ""}
-    ${haRuolo(io, "amministrazione") ? html`<p><a href="/emergenza/contatti">Modifica i contatti</a></p>` : ""}`, 200, { stile: STILE });
+    ${haRuolo(io, "amministrazione") ? html`<p><a href="/gestione/emergenza">Modifica i contatti</a></p>` : ""}`, 200, { stile: STILE });
 }
 
 function rubrica({ imp }) {
   const p = (t) => t.replace(/([\\,;])/g, "\\$1");
-  const corpo = contatti(imp).map((x) => ["BEGIN:VCARD", "VERSION:3.0", `N:;${p(x.nome)} (emergenza CAS);;;`, `FN:${p(x.nome)} (emergenza CAS)`, `TEL;TYPE=CELL:${internazionale(x.telefono)}`, "END:VCARD", ""].join("\r\n")).join("");
+  const corpo = [...new Map(Object.values(contatti(imp)).flat().map((x) => [internazionale(x.telefono), x])).values()].map((x) => ["BEGIN:VCARD", "VERSION:3.0", `N:;${p(x.nome)} (emergenza CAS);;;`, `FN:${p(x.nome)} (emergenza CAS)`, `TEL;TYPE=CELL:${internazionale(x.telefono)}`, "END:VCARD", ""].join("\r\n")).join("");
   if (!corpo) throw new Errore("I contatti non sono ancora stati inseriti.", 404);
   return new Response(corpo, { headers: { "Content-Type": "text/vcard; charset=utf-8", "Content-Disposition": 'attachment; filename="emergenza-cas-ticino.vcf"' } });
 }
 
-// ------------------------------------------------------------------ contatti (ruolo «amministrazione»)
+// ------------------------------------------------------------------ contatti (Gestione › Amministrazione › Emergenza)
 
-function paginaContatti(c, righe, errore = "") {
-  return pagina(c, "Contatti d’emergenza", html`
-    <h1>Contatti d’emergenza</h1>
-    <p class="lead">Il comitato di crisi, nell’ordine in cui i capigita devono chiamare. Li vede solo chi entra nell’area.</p>
-    ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
-    <form method="post" action="/emergenza/contatti">
-      ${Array.from({ length: RIGHE }, (_, i) => { const p = righe[i] || {}; return html`<fieldset class="scegli em-riga"><legend>${i + 1}° da chiamare</legend>
-        <div class="coppia"><label>Nome <input name="nome${i}" maxlength="80" value="${p.nome || ""}"></label>
-        <label>Telefono <input type="tel" name="telefono${i}" maxlength="25" value="${p.telefono || ""}"></label></div>
-        ${SPUNTE.map(([k, nome]) => html`<label class="spunta"><input type="checkbox" name="${k}${i}" value="1"${p[k] ? crudo(" checked") : ""}> <span>${nome}</span></label>`)}
-      </fieldset>`; })}
-      <p class="muted">«Evento lieve»: chi si informa a fine gita. «Lista»: a chi si mandano i partecipanti e il fine gita. Per togliere una persona svuota la riga.</p>
-      <button class="primario">Salva</button> <a href="/emergenza">Annulla</a>
-    </form>
-    ${ultima(c.imp.emergenza)}`, errore ? 400 : 200, { stile: STILE });
+export async function gestioneEmergenza(c) {
+  if (c.request.method !== "POST") return paginaContatti(c, contatti(c.imp));
+  const f = await modulo(c), d = Object.fromEntries(GRUPPI.map(([k, , , n]) => [k, Array.from({ length: n }, (_, i) => ({ nome: testo(f.get(`${k}_nome${i}`), 80), telefono: testo(f.get(`${k}_telefono${i}`), 25) }))]));
+  const numeri = new Map();
+  for (const [k, titolo] of GRUPPI) {
+    const righe = d[k].filter((p) => p.nome || p.telefono);
+    if (!righe.length) return paginaContatti(c, d, `Inserisci almeno una persona per «${titolo}».`);
+    for (const p of righe) {
+      const n = internazionale(p.telefono), chi = p.nome.toLowerCase();
+      if (!p.nome || !/^\+[1-9]\d{7,14}$/.test(n)) return paginaContatti(c, d, `«${titolo}»: controlla nome e numero di ${p.nome || p.telefono}.`);
+      // la stessa persona sta di solito in più gruppi: un numero cambiato in uno solo sarebbe un errore pericoloso
+      if (numeri.has(chi) && numeri.get(chi) !== n) return paginaContatti(c, d, `${p.nome} ha due numeri diversi: correggilo dappertutto.`);
+      numeri.set(chi, n);
+    }
+  }
+  await salvaImpostazione(c, "emergenza", JSON.stringify(Object.fromEntries(Object.entries(d).map(([k, r]) => [k, r.filter((p) => p.nome)]))));
+  return vai("/gestione/emergenza?ok=emergenza");
 }
 
-async function salva(c) {
-  const f = await modulo(c);
-  const righe = Array.from({ length: RIGHE }, (_, i) => ({ nome: testo(f.get(`nome${i}`), 80), telefono: testo(f.get(`telefono${i}`), 25),
-    ...Object.fromEntries(SPUNTE.map(([k]) => [k, f.get(`${k}${i}`) === "1"])) })).filter((p) => p.nome || p.telefono);
-  if (!righe.length) return paginaContatti(c, righe, "Inserisci almeno una persona.");
-  for (const p of righe) if (!p.nome || !/^\+[1-9]\d{7,14}$/.test(internazionale(p.telefono))) return paginaContatti(c, righe, `Controlla nome e numero: ${p.nome || p.telefono}.`);
-  for (const [k, nome] of SPUNTE) if (!righe.some((p) => p[k])) return paginaContatti(c, righe, `Nessuno è scelto per «${nome}».`);
-  await salvaImpostazione(c, "emergenza", JSON.stringify(righe));
-  return vai("/emergenza?ok=emergenza");
+function paginaContatti(c, d, errore = "") {
+  return pagina(c, "Emergenza", html`
+    <h1>Emergenza</h1>
+    <p class="lead">I contatti che i capigita trovano in <a href="/emergenza">In caso d’incidente</a> e in <a href="/gite">Le mie gite</a>. Li vede solo chi entra nell’area.</p>
+    ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
+    <form method="post" action="/gestione/emergenza">
+      ${GRUPPI.map(([k, titolo, spiega, n]) => html`<fieldset class="scegli em-riga"><legend>${titolo}</legend>
+        <p class="muted">${spiega}</p>
+        ${Array.from({ length: n }, (_, i) => { const p = d[k][i] || {}, num = n > 1 ? `${i + 1}. ` : ""; return html`<div class="coppia">
+          <label>${num}Nome <input name="${k}_nome${i}" maxlength="80" autocomplete="off" value="${p.nome || ""}"></label>
+          <label>Telefono <input type="tel" name="${k}_telefono${i}" maxlength="25" autocomplete="off" value="${p.telefono || ""}"></label></div>`; })}
+      </fieldset>`)}
+      <button class="primario">Salva</button>
+    </form>
+    ${ultima(c.imp.emergenza)}`, errore ? 400 : 200, { stile: STILE });
 }
 
 export const STILE = `

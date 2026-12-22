@@ -445,6 +445,7 @@ const GESTIONE = [
     ["/gestione/persone", "Accesso e ruoli", "Chi può entrare e con quali ruoli.", "amministrazione", "accessi", ["Richiesta di accesso da approvare", "Richieste di accesso da approvare"]],
     ["/gestione/persone-sito", "Persone sul sito", "Comitato, dicasteri e capigita sulle pagine del sito: nomi, ruoli e foto.", "amministrazione"],
     ["/gestione/avviso", "Avviso interno", "La barra in cima all’area riservata.", "amministrazione"],
+    ["/gestione/emergenza", "Emergenza", "Chi chiamare in caso d’incidente e a chi mandare la lista dei partecipanti.", "amministrazione"],
     ["/gestione/pagamenti", "Pagamenti", "Spese e rimborsi da versare, in un file per l’e-banking.", "cassiere"],
   ] },
 ];

@@ -36,7 +36,7 @@ import { preferenze } from "./preferenze.js";
 import { proposte, gestioneProgramma, richiamoProposte, proposteDaFare } from "./proposte.js";
 import { statistiche } from "./statistiche.js";
 import { paginaCerca } from "./cerca.js";
-import { emergenza, emergenzaDaFare } from "./emergenza.js";
+import { emergenza, gestioneEmergenza, emergenzaDaFare } from "./emergenza.js";
 import { idee, gestioneIdee, CONSERVA_IDEE } from "./idee.js";
 import { sospese, avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso, salva as salvaImpostazione } from "./impostazioni.js";
 import { materiale, gestioneMateriale } from "./materiale.js";
@@ -79,7 +79,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|magazzino|formazione|rimborsi|tassa|spese|pagamenti|capigita|avviso|mercatino|idee|programma)|documenti|materiale-gite|materiale|formazione|rimborsi|tassa|spese|gite|emergenza|impostazioni|proposte|idee|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|magazzino|formazione|rimborsi|tassa|spese|pagamenti|capigita|avviso|emergenza|mercatino|idee|programma)|documenti|materiale-gite|materiale|formazione|rimborsi|tassa|spese|gite|emergenza|impostazioni|proposte|idee|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -282,6 +282,7 @@ async function instrada(c) {
     if (!haRuolo(c.io, "amministrazione")) throw new Errore("Questa pagina è riservata all’amministrazione.", 403);
     if (via === "/gestione/impostazioni") return vai("/impostazioni#area");   // la pagina di prima: ora sta nelle impostazioni di ognuno
     if (via === "/gestione/avviso") return avvisoInterno(c);
+    if (via === "/gestione/emergenza") return gestioneEmergenza(c);
     if (via === "/gestione/persone-sito" || via.startsWith("/gestione/persone-sito/")) return personeSito(c);
     if (via === "/gestione/persone") return metodo === "POST" ? aggiungiPersona(c) : paginaPersone(c);
     if (via === "/gestione/persone/referenti" && metodo === "POST") return cambiaReferenti(c);

@@ -231,7 +231,7 @@ export async function azzera(env) {
     creata_il: adesso.slice(0, 19).replace("T", " "), autore: P[capo] && capo !== 13 ? `area:${capo}` : "", cerca_co: CERCANO.includes(titolo) ? 1 : 0 }));
   const chiusura = `${g(45)}T23:59`;
   for (const [nome, valore] of [["programma_anno", String(prossimo)], ["programma_chiusura", chiusura], ["proposte_gite", "1"], ["email_sospese", "0"],
-    ["emergenza", JSON.stringify([[8, 1, 0, 1], [9, 0, 0, 0], [10, 1, 1, 0]].map(([p, lieve, inverno, estate], i) => ({ nome: P[p].nome, telefono: `079 000 00 1${i}`, lieve: !!lieve, inverno: !!inverno, estate: !!estate })))]]) {
+    ["emergenza", JSON.stringify(Object.fromEntries(Object.entries({ maggiore: [8, 9, 10], lieve: [8, 10], inverno: [10], estate: [8] }).map(([k, a]) => [k, a.map((p) => ({ nome: P[p].nome, telefono: `079 000 00 ${p + 10}` }))])))]]) {
     righe.push(riga(env, "impostazioni", { nome, valore, chi: P[7].nome, aggiornata: adesso }));
   }
 
