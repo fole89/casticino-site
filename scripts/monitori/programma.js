@@ -16,7 +16,7 @@ export const chiave = (nome) => {
 export const guidata = (io, capigita) => capigita.some((n) => chiave(n) === chiave(io.nome));
 
 export const giorniGita = (x) => Math.round((Date.parse(x.al || x.dal) - Date.parse(x.dal)) / 864e5) + 1;
-const DROPTOUR_CAPIGITA = "https://ssl.dropnet.ch/casticino/manager/touren/index.php";   // dove il capogita gestisce le sue gite
+export const DROPTOUR_CAPIGITA = "https://ssl.dropnet.ch/casticino/manager/touren/index.php";   // dove il capogita gestisce le sue gite
 export const DROPTOUR = "https://ssl.dropnet.ch/casticino/gite/index.php?page=detail&touren_nummer=";
 // «12 iscritti su 15 posti»; posti 0 = senza limite
 export const iscrittiTesto = (x) => x.iscritti == null ? "" : `${x.iscritti === 1 ? "1 iscritto" : `${x.iscritti} iscritti`}${x.posti ? ` su ${x.posti} posti` : ""}`;
@@ -98,7 +98,7 @@ export async function paginaMieGite(c) {
   // in cima quelle in programma, dalla più vicina, con il link alla gita su Droptour (che toglie quelle passate); sotto quelle fatte, anno per anno dalla più recente
   const future = mie.filter((x) => x.dal >= oggi()).reverse(), anni = [...Map.groupBy(mie.filter((x) => x.dal < oggi()), (x) => x.dal.slice(0, 4))];
   const elenco = (righe) => html`<ul class="elenco">${righe.map((x) => html`<li><span class="lungo">${x.dal >= oggi() ? html`<a href="${DROPTOUR}${x.id}" rel="noopener"><strong>${x.titolo}</strong></a>` : html`<strong>${x.titolo}</strong>`}<br><span class="muted">${quandoGita(x)} · ${giorniTesto(x.giorni)}${
-    x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal >= oggi() ? iscrittiTesto(x) || "in programma" : ""}</span></li>`)}</ul>`;
+    x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal >= oggi() ? iscrittiTesto(x) || "in programma" : ""}${x.dal >= oggi() && !x.annullata ? html`<br><a href="/sostituti?gita=${x.id}#nuova">Cerca sostituto</a>` : ""}</span></li>`)}</ul>`;
   return pagina(c, "Le mie gite", html`
     <h1>Le mie gite</h1>
     <p class="lead">Le gite del programma che guidi come capogita o co-capogita, anno per anno.</p>

@@ -312,7 +312,7 @@ CREATE TABLE IF NOT EXISTS calendari (
 -- e-mail spente da ognuno nelle sue Impostazioni (preferenze.js, TIPI_MAIL in comune.js): una riga per tipo spento, senza righe arrivano tutte
 CREATE TABLE IF NOT EXISTS mail_spente (
   persona INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,
-  tipo TEXT NOT NULL,                -- comande, noleggio, formazione, scadenze, rimborsi, quota, spese, gestione
+  tipo TEXT NOT NULL,                -- comande, noleggio, formazione, scadenze, rimborsi, quota, spese, sostituti, offerte, gestione
   PRIMARY KEY (persona, tipo)
 );
 
@@ -340,3 +340,35 @@ CREATE TABLE IF NOT EXISTS proposte (
   creata_il TEXT NOT NULL, modificata_il TEXT NOT NULL DEFAULT '', autore TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS proposte_inizio ON proposte (data_inizio);
+
+-- «Cerca sostituto» (sostituti.js): un capogita cerca un sostituto o un co-capogita per una sua gita futura, gli altri si offrono.
+-- Si cancellano, offerte comprese, il giorno dopo l'inizio della gita
+CREATE TABLE IF NOT EXISTS sostituti (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  gita INTEGER NOT NULL,             -- numero Droptour
+  titolo TEXT NOT NULL,
+  dal TEXT NOT NULL,
+  al TEXT NOT NULL DEFAULT '',       -- vuoto: un giorno solo
+  tipo TEXT NOT NULL,                -- sostituto o co
+  testo TEXT NOT NULL DEFAULT '',
+  persona INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,-- chi cerca
+  nome TEXT NOT NULL,
+  email TEXT NOT NULL,
+  stato TEXT NOT NULL,               -- aperta, trovata, ritirata
+  scelta INTEGER,                    -- la persona scelta
+  scelto TEXT NOT NULL DEFAULT '',   -- il suo nome
+  creata TEXT NOT NULL,
+  aggiornata TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sostituti_stato ON sostituti (stato, dal);
+CREATE TABLE IF NOT EXISTS offerte_sostituti (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  richiesta INTEGER NOT NULL REFERENCES sostituti (id) ON DELETE CASCADE,
+  persona INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,
+  nome TEXT NOT NULL,
+  email TEXT NOT NULL,
+  telefono TEXT NOT NULL DEFAULT '',
+  nota TEXT NOT NULL DEFAULT '',
+  creata TEXT NOT NULL,
+  UNIQUE (richiesta, persona)
+);

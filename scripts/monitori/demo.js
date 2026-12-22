@@ -107,11 +107,15 @@ export async function salvaDemo(env, { percorso, sha, testo }, Cambiato) {
 
 // ------------------------------------------------------------------ dati di partenza
 
-const TABELLE = ["sessioni", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "idee", "proposte", "programma", "storico_gite",
+const TABELLE = ["sessioni", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "offerte_sostituti", "sostituti", "idee", "proposte", "programma", "storico_gite",
   "tasse", "versamenti", "spese", "rimborsi", "corsi", "comande", "annunci", "letture", "documenti", "impostazioni", "posta", "demo_file", "monitori"];
 
 const riga = (env, tabella, o) => env.DB.prepare(`INSERT INTO ${tabella} (${Object.keys(o).join(", ")}) VALUES (${Object.keys(o).map(() => "?").join(", ")})`)
   .bind(...Object.values(o).map((v) => v !== null && typeof v === "object" ? JSON.stringify(v) : v));
+
+// chi guida che cosa, al posto di data/capigita.json del sito (sostituti.js)
+export const CAPIGITA_DEMO = [["Laura Bianchi", "invernale", "escursionismo"], ["Marco Verdi", "invernale", "estivo"], ["Sergio Bernasconi", "estivo", "invernale"], ["Luca Moretti", "invernale", "estivo"],
+  ["Elena Rusconi", "invernale", "arrampicata"], ["Fabio Cattaneo", "escursionismo", "seniori"], ["Martina Delcò", "arrampicata"]].map(([nome, ...ruoli]) => ({ nome, ruoli }));
 
 // cancella tutto e rimette i dati di partenza, con le date spostate su oggi
 export async function azzera(env) {
@@ -224,6 +228,15 @@ export async function azzera(env) {
   for (const [nome, valore] of [["programma_anno", String(prossimo)], ["programma_chiusura", chiusura], ["proposte_gite", "1"], ["email_sospese", "0"]]) {
     righe.push(riga(env, "impostazioni", { nome, valore, chi: P[7].nome, aggiornata: adesso }));
   }
+
+  // «Cerca sostituto»: Fabio e Martina cercano; per la gita di Laura si parte da zero, per la dimostrazione
+  const ricerca = (id, gita, persona, tipo, testo, quando) => { const x = GITE.find((y) => y[0] === gita); return riga(env, "sostituti", { id, gita, titolo: x[1], dal: g(x[2]), al: x[2] === x[3] ? "" : g(x[3]),
+    tipo, testo, persona, ...chi(persona), stato: "aperta", creata: ts(quando), aggiornata: ts(quando) }); };
+  righe.push(
+    ricerca(1, 900110, 11, "sostituto", "Otto iscritti, gita facile. Il pranzo in capanna è già prenotato.", -2),
+    ricerca(2, 900112, 12, "co", "Siamo in tanti: cerco una seconda persona per le corde.", -1),
+    riga(env, "offerte_sostituti", { richiesta: 1, persona: 10, ...chi(10), telefono: "079 000 00 04", nota: "Conosco bene il percorso.", creata: ts(-1) }),
+  );
 
   // casella delle idee e annunci del mercatino arrivati dal sito
   righe.push(

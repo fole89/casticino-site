@@ -22,6 +22,7 @@
 import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./tasse.js";
 import { mandaSolleciti, CONSERVA_SOLLECITI } from "./solleciti.js";
 import { CONSERVA_PROGRAMMA, paginaMieGite } from "./programma.js";
+import { sostituti, sostitutiDaFare, richiamoSostituti } from "./sostituti.js";
 import { instradaCapanna } from "./capanna.js";
 import { CAPANNE, RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, mailSospese, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
@@ -72,7 +73,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|magazzino|formazione|rimborsi|tassa|spese|pagamenti|capigita|avviso|mercatino|idee|programma)|documenti|materiale-gite|materiale|formazione|rimborsi|tassa|spese|gite|impostazioni|proposte|idee|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|magazzino|formazione|rimborsi|tassa|spese|pagamenti|capigita|avviso|mercatino|idee|programma)|documenti|materiale-gite|materiale|formazione|rimborsi|tassa|spese|gite|sostituti|impostazioni|proposte|idee|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -93,6 +94,7 @@ export default {
       env.DB.prepare("DELETE FROM accessi WHERE creata < ?").bind(new Date(adesso - CONSERVA_ACCESSI * 24 * ORA).toISOString()),
       env.DB.prepare("DELETE FROM registro WHERE tabella = 'redazione' AND quando < datetime('now', ?)").bind(`-${CONSERVA_REDAZIONE} months`),
       env.DB.prepare("DELETE FROM idee WHERE creata < date('now', ?)").bind(`-${CONSERVA_IDEE} months`),
+      env.DB.prepare("DELETE FROM sostituti WHERE dal < ?").bind(oggi()),
       conserva(env, "comande", "aggiornata < ?", comandePrima),
       env.DB.prepare("DELETE FROM comande WHERE stato IN ('consegnata', 'annullata') AND aggiornata < ?").bind(comandePrima),
     ]);
@@ -114,7 +116,7 @@ export default {
       env.DB.prepare("DELETE FROM promemoria WHERE scade < ?").bind(oggi()),
     ]);
     await env.DB.prepare(
-      "DELETE FROM registro WHERE (tabella = 'comande' AND riga NOT IN (SELECT id FROM comande)) OR (tabella = 'rimborsi' AND riga NOT IN (SELECT id FROM rimborsi)) OR (tabella = 'corsi' AND riga NOT IN (SELECT id FROM corsi)) OR (tabella = 'tasse' AND riga NOT IN (SELECT id FROM tasse)) OR (tabella = 'versamenti' AND riga NOT IN (SELECT id FROM versamenti)) OR (tabella = 'spese' AND riga NOT IN (SELECT id FROM spese))"
+      "DELETE FROM registro WHERE (tabella = 'comande' AND riga NOT IN (SELECT id FROM comande)) OR (tabella = 'rimborsi' AND riga NOT IN (SELECT id FROM rimborsi)) OR (tabella = 'corsi' AND riga NOT IN (SELECT id FROM corsi)) OR (tabella = 'tasse' AND riga NOT IN (SELECT id FROM tasse)) OR (tabella = 'versamenti' AND riga NOT IN (SELECT id FROM versamenti)) OR (tabella = 'spese' AND riga NOT IN (SELECT id FROM spese)) OR (tabella = 'sostituti' AND riga NOT IN (SELECT id FROM sostituti))"
     ).run();
     const file = [...results.flatMap((r) => [r.attestato, r.ricevuta]), ...diSpese.flatMap((r) => JSON.parse(r.ricevute))].filter(Boolean);
     if (file.length) await env.ARCHIVIO.delete(file);
@@ -206,6 +208,7 @@ async function instrada(c) {
     return gestioneSpese(c);
   }
   if (via === "/gite" && metodo === "GET") return paginaMieGite(c);
+  if (via === "/sostituti" || via.startsWith("/sostituti/")) return sostituti(c);
   if (via === "/impostazioni") return preferenze(c);
   if (via === "/calendario") return vai("/impostazioni#calendario");   // la pagina di prima
   if (via === "/proposte" || via.startsWith("/proposte/")) return proposte(c);
@@ -438,12 +441,12 @@ async function chiediAccesso(c) {
 
 // le cose che aspettano la persona stessa: [voce del menu, quante, [testo per una, per più]]. Per «Da fare» e per i numeri sulle voci personali del menu
 async function mieDaFare({ env, io }) {
-  const [mie, corsi, quote] = await Promise.all([env.DB.prepare(
+  const [mie, corsi, quote, cerco] = await Promise.all([env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM comande WHERE monitore = ?1 AND stato = 'da_pagare') AS pagare,
             (SELECT COUNT(*) FROM comande WHERE monitore = ?1 AND stato = 'arrivata') AS ritirare,
             (SELECT COUNT(*) FROM rimborsi WHERE persona = ?1 AND stato = 'approvata' AND al <= ?2 AND attestato IS NULL) AS concludere,
             (SELECT COUNT(*) FROM documenti d WHERE conferma <> '' AND NOT EXISTS (SELECT 1 FROM letture WHERE documento = d.id AND persona = ?1 AND quando >= d.conferma)) AS leggere`
-  ).bind(io.id, oggi()).first(), formazioneDaFare(env, io), tasseDaFare(env, io)]);
+  ).bind(io.id, oggi()).first(), formazioneDaFare(env, io), tasseDaFare(env, io), sostitutiDaFare(env, io)]);
   return [
     ["/documenti", mie.leggere, ["Documento importante da leggere e confermare", "Documenti importanti da leggere e confermare"]],
     ["/materiale", mie.pagare, ["La tua comanda è da pagare", "Le tue comande da pagare"]],
@@ -452,6 +455,8 @@ async function mieDaFare({ env, io }) {
     ["/formazione", corsi.concludere, ["Il tuo corso è finito: segnalo come concluso", "I tuoi corsi finiti: segnali come conclusi"]],
     ["/formazione", corsi.scadenze, ["Un tuo corso è scaduto o scade presto: serve un aggiornamento", "I tuoi corsi scaduti o in scadenza: serve un aggiornamento"]],
     ["/tassa", quote, ["Tassa d’iscrizione da dichiarare per una tua gita", "Tassa d’iscrizione da dichiarare per le tue gite"]],
+    ["/sostituti", cerco.scegliere, ["Qualcuno si offre per la tua gita: scegli", "Tue ricerche con offerte: scegli"]],
+    ["/sostituti", cerco.droptour, ["Sostituto trovato: aggiorna il nome su Droptour", "Sostituti trovati: aggiorna i nomi su Droptour"]],
   ].filter(([, n]) => n);
 }
 
@@ -464,10 +469,11 @@ async function paginaIniziale(c) {
   // «Per te» per temi come la gestione (il tema è il quinto campo di PERSONALI); le voci senza tema in fondo, sotto «Altro»
   const per = [...Map.groupBy(personali(io, c.imp), (v) => v[4] || "Altro")].sort(([a], [b]) => (a === "Altro") - (b === "Altro"));
   const scheda = (via, nome, spiega) => html`<li><a href="${via}"><strong>${nome}</strong><span>${spiega}</span></a></li>`;
-  const richiamo = await richiamoProposte(c.env, c.imp);
+  const [richiamo, aiuto] = await Promise.all([richiamoProposte(c.env, c.imp), richiamoSostituti(c.env, io)]);
   return pagina(c, "Inizio", html`
     <h1>Ciao ${io.nome.split(" ")[0]}</h1>
     ${richiamo}
+    ${aiuto}
     ${fare.length ? html`
     <section class="piena"><h2>Da fare</h2>
       <ul class="elenco da-fare">${fare.map(([via, n, [uno, molti]]) => html`<li><a href="${via}"><span><span class="numero">${n}</span>${n === 1 ? uno : molti}</span></a></li>`)}</ul>
