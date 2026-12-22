@@ -1,6 +1,6 @@
-// Area riservata: «In caso d'incidente» (/emergenza, tutti tranne le capanne): chi chiamare, che cosa fare e non fare, e a chi mandare la lista dei
-// partecipanti prima della gita e il fine gita. I nomi e i numeri stanno solo in D1 (impostazioni, «emergenza»), mai nel codice, che è pubblico:
-// li cambia chi ha il ruolo «amministrazione» in /emergenza/contatti. Il giorno della gita la pagina è in «Da fare».
+// Area riservata: «In caso d'incidente» (/emergenza, tutti tranne le capanne): chi chiamare, che cosa fare e non fare.
+// Dagli stessi contatti viene «Prima e dopo ogni gita» in «Le mie gite»: a chi mandare la lista dei partecipanti e il fine gita. I nomi e i numeri stanno solo in D1 (impostazioni, «emergenza»), mai nel codice, che è pubblico:
+// li cambia chi ha il ruolo «amministrazione» in /emergenza/contatti. Il giorno della gita è in «Da fare».
 
 import { Errore, haRuolo, html, crudo, pagina, modulo, vai, testo, oggi } from "./comune.js";
 import { salva as salvaImpostazione, ultima } from "./impostazioni.js";
@@ -24,7 +24,7 @@ async function giteOggi(env, io) {
 }
 export async function emergenzaDaFare(env, io) {
   const g = await giteOggi(env, io);
-  return { n: g.length, testo: g.length ? `Oggi guidi «${g[0].titolo}»: lista partecipanti, fine gita e numeri d’emergenza` : "" };
+  return { n: g.length, testo: g.length ? `Oggi guidi «${g[0].titolo}»: manda la lista dei partecipanti e, alla fine, il fine gita` : "" };
 }
 
 export async function emergenza(c) {
@@ -42,11 +42,22 @@ const whatsapp = (p, messaggio, nome) => html`<a class="bottone bottone--chiaro"
 const messaggi = (p, gita) => html`<p><strong>${p.nome}</strong> · <a href="tel:${internazionale(p.telefono)}">${p.telefono}</a></p>
       <p class="em-tasti">${whatsapp(p, `Lista partecipanti${gita}:\n`, "Manda la lista")} ${whatsapp(p, `Fine gita${gita}.`, "Comunica il fine gita")}</p>`;
 
-async function paginaEmergenza(c) {
-  const { env, io, imp } = c, tutti = contatti(imp), oggiMie = await giteOggi(env, io), per = (k) => tutti.filter((p) => p[k]);
+// in «Le mie gite» (programma.js): a chi mandare la lista e il fine gita; in cima il giorno della gita (`oggi`), se no più sotto
+export async function sezioneLista({ env, io, imp }) {
+  const oggiMie = await giteOggi(env, io), per = (k) => contatti(imp).filter((p) => p[k]);
   const referenti = (x) => x && !INCERTE.includes(x.sigla) ? [INVERNALI.includes(x.sigla) ? "inverno" : "estate"] : ["inverno", "estate"];
   const lista = (x) => referenti(x).map((k) => html`<h3>${k === "inverno" ? "Gite invernali" : "Gite estive"}</h3>
       ${per(k).map((p) => messaggi(p, x ? ` «${x.titolo}», ${quandoGita(x)}` : ""))}`);
+  return { oggi: oggiMie.length > 0, sezione: !contatti(imp).length ? "" : html`
+    <section id="gita"><h2>Prima e dopo ogni gita</h2>
+      <p><strong>Al mattino</strong>, quando sai che i partecipanti sono tutti presenti, manda la lista aggiornata e l’eventuale cambio di meta, per telefono o WhatsApp. <strong>A fine gita</strong> comunica che è finita.</p>
+      ${oggiMie.length ? oggiMie.map((x) => html`<div class="em-gita"><p>Oggi: <a href="/gite/${x.id}">${x.titolo}</a></p>${lista(x)}</div>`) : lista(null)}
+      <p class="muted">I pulsanti aprono WhatsApp con il messaggio già cominciato: aggiungi i nomi, o una foto della lista, e invialo tu.</p>
+    </section>` };
+}
+
+async function paginaEmergenza(c) {
+  const { io, imp } = c, tutti = contatti(imp), per = (k) => tutti.filter((p) => p[k]);
   return pagina(c, "In caso d’incidente", html`
     <h1>In caso d’incidente</h1>
     ${tutti.length ? "" : html`<p class="errore">I contatti della sezione non sono ancora stati inseriti.</p>`}
@@ -66,11 +77,6 @@ async function paginaEmergenza(c) {
     <section><h2>Che cosa fare</h2>
       <ul><li>Raccogli le informazioni sull’accaduto.</li><li>Dai un primo supporto al gruppo.</li></ul>
       <p class="errore"><strong>Nessuna comunicazione con i media o con esterni, in nessun caso.</strong> L’unica comunicazione ammessa è quella ai familiari sulla propria situazione personale.</p>
-    </section>
-    <section id="gita"><h2>Prima e dopo ogni gita</h2>
-      <p><strong>Al mattino</strong>, quando sai che i partecipanti sono tutti presenti, manda la lista aggiornata e l’eventuale cambio di meta, per telefono o WhatsApp. <strong>A fine gita</strong> comunica che è finita.</p>
-      ${oggiMie.length ? oggiMie.map((x) => html`<div class="em-gita"><p>Oggi: <a href="/gite/${x.id}">${x.titolo}</a></p>${lista(x)}</div>`) : lista(null)}
-      <p class="muted">I pulsanti aprono WhatsApp con il messaggio già cominciato: aggiungi i nomi, o una foto della lista, e invialo tu.</p>
     </section>
     ${tutti.length ? html`<section><h2>Senza rete</h2>
       <p>In montagna questa pagina potrebbe non aprirsi: salva adesso i numeri nella rubrica del telefono.</p>
@@ -116,7 +122,7 @@ async function salva(c) {
   return vai("/emergenza?ok=emergenza");
 }
 
-const STILE = `
+export const STILE = `
 .em-tasti{display:flex;flex-wrap:wrap;gap:10px}
 .em-ordine{display:grid;gap:10px}
 .bottone--chiaro{background:transparent;border-color:var(--line-strong);color:var(--ink)}

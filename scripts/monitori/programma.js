@@ -4,6 +4,7 @@
 
 import { Errore, haRuolo, RUOLI_STATISTICHE, html, pagina, oggi, piuGiorni, dataCh } from "./comune.js";
 import { sezioniSostituti } from "./sostituti.js";
+import { sezioneLista, STILE as STILE_LISTA } from "./emergenza.js";
 
 export const CONSERVA_PROGRAMMA = 30;   // mesi: più dei 24 dei rimborsi e delle spese che le citano
 
@@ -99,7 +100,7 @@ const conta = (righe) => { const f = righe.filter((x) => !x.annullata && x.dal <
 
 // «Le mie gite»: quelle guidate come capogita o co-capogita, anno per anno
 export async function paginaMieGite(c) {
-  const { env, io } = c, [programma, { cercate, sezioni }, schede] = await Promise.all([tutte(env), sezioniSostituti(c), env.DB.prepare("SELECT id FROM programma_schede").all()]);
+  const { env, io } = c, [programma, { cercate, sezioni }, schede, lista] = await Promise.all([tutte(env), sezioniSostituti(c), env.DB.prepare("SELECT id FROM programma_schede").all(), sezioneLista(c)]);
   const dettagli = new Set(schede.results.map((x) => x.id)), mie = programma.filter((x) => guidata(io, x.capigita));
   // in cima quelle in programma, dalla più vicina, poi quelle fatte, anno per anno dalla più recente
   const future = mie.filter((x) => x.dal >= oggi()).reverse(), anni = [...Map.groupBy(mie.filter((x) => x.dal < oggi()), (x) => x.dal.slice(0, 4))];
@@ -110,12 +111,14 @@ export async function paginaMieGite(c) {
     <p class="lead">Le gite del programma che guidi come capogita o co-capogita, anno per anno.</p>
     <p><a class="bottone" href="${DROPTOUR_CAPIGITA}" rel="noopener">Gestisci le tue gite su Droptour</a></p>
     <p class="muted">Iscritti, comunicazioni ai partecipanti e resoconto si gestiscono su Droptour, con il tuo accesso da capogita.</p>
-    <p><a href="/emergenza">In caso d’incidente, lista partecipanti e fine gita</a></p>
+    <p><a href="/emergenza">In caso d’incidente</a></p>
+    ${lista.oggi ? lista.sezione : ""}
     ${sezioni}
     ${future.length ? html`
     <section><h2>In programma</h2>
       ${elenco(future)}
     </section>` : ""}
+    ${lista.oggi || !future.length ? "" : lista.sezione}
     ${anni.map(([anno, righe]) => {
       const n = conta(righe);
       return html`
@@ -124,7 +127,7 @@ export async function paginaMieGite(c) {
     </section>`;
     })}
     ${mie.length ? "" : html`<p class="muted">Nel programma non c’è nessuna gita con il tuo nome come capogita o co-capogita.</p>`}
-    <p><a href="/impostazioni#calendario">Mettile nel calendario del telefono</a></p>`);
+    <p><a href="/impostazioni#calendario">Mettile nel calendario del telefono</a></p>`, 200, { stile: STILE_LISTA });
 }
 
 // un valore della scheda (update_gite.py): testo già reso sicuro per l'HTML, con dentro solo <a href="…" rel="noopener">…</a>. Si riscrive qui da capo:

@@ -480,7 +480,7 @@ async function mieDaFare({ env, io }) {
             (SELECT COUNT(*) FROM documenti d WHERE conferma <> '' AND NOT EXISTS (SELECT 1 FROM letture WHERE documento = d.id AND persona = ?1 AND quando >= d.conferma)) AS leggere`
   ).bind(io.id, oggi()).first(), formazioneDaFare(env, io), tasseDaFare(env, io), sostitutiDaFare(env, io), proposteDaFare(env, io), emergenzaDaFare(env, io)]);
   return [
-    ["/emergenza#gita", guida.n, [guida.testo, "Oggi guidi più gite: liste partecipanti, fine gita e numeri d’emergenza"]],
+    ["/gite#gita", guida.n, [guida.testo, "Oggi guidi più gite: manda le liste dei partecipanti e, alla fine, il fine gita"]],
     ["/documenti", mie.leggere, ["Documento importante da leggere e confermare", "Documenti importanti da leggere e confermare"]],
     ["/materiale", mie.pagare, ["La tua comanda è da pagare", "Le tue comande da pagare"]],
     ["/materiale", mie.ritirare, ["La tua comanda è arrivata: da ritirare", "Le tue comande arrivate, da ritirare"]],

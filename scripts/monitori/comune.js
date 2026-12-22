@@ -396,8 +396,8 @@ export const PERSONALI = [
   ["/documenti", "Documenti", "Manuali, moduli e regolamenti da consultare e scaricare."],
   ["/materiale-gite", "Noleggio", "Chiedi corde, caschi e altro materiale della sezione per le tue gite e i tuoi corsi.", "Noleggio materiale", "Materiale"],
   ["/materiale", "Acquisto", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande.", "Acquisto materiale", "Materiale"],
-  ["/gite", "Le mie gite", "Le gite che guidi, come capogita o co-capogita. Se non puoi, cerca un sostituto.", "", "Gite"],
-  ["/emergenza", "Emergenza", "Chi chiamare e che cosa fare in caso d’incidente; a chi mandare la lista dei partecipanti e il fine gita.", "In caso d’incidente", "Gite"],
+  ["/gite", "Le mie gite", "Le gite che guidi, come capogita o co-capogita: lista dei partecipanti, fine gita, sostituti.", "", "Gite"],
+  ["/emergenza", "Emergenza", "Chi chiamare e che cosa fare in caso d’incidente.", "In caso d’incidente", "Gite"],
   ["/tassa", "Tassa d’iscrizione", "Dichiara le tasse raccolte nelle tue gite e versale alla sezione.", "", "Gite"],
   ["/spese", "Spese", "Chiedi il rimborso delle spese avute come capogita.", "Spese delle gite", "Gite"],
   ["/proposte", "Proposte programma", "Il calendario del prossimo programma: vedi cosa c’è già e proponi le tue gite.", "", "Gite"],
@@ -480,7 +480,7 @@ const barra = (a) => html`<div class="avviso${a.importante ? " avviso--important
 export function pagina({ env, url, io, avviso, conti = {}, fare = [], imp = {} }, titolo, corpo, stato = 200, { script = "", stile: altro = "", pubblica, app } = {}) {
   const nonce = script && casuale(), lingua = pubblica ? pubblica.lingua : "it", nome = pubblica ? pubblica.nome : "Area riservata";
   // fare: le cose che aspettano la persona stessa (mieDaFare() in worker.js), contate sulla loro voce del menu
-  const mieN = (via) => fare.reduce((s, [v, n]) => s + (v === via ? n : 0), 0);
+  const mieN = (via) => fare.reduce((s, [v, n]) => s + (v.split("#")[0] === via ? n : 0), 0);   // «/gite#gita» conta su «/gite»
   const gestione = io ? temiGestione(io, conti) : [], attesa = gestione.reduce((s, t) => s + t.n, 0) + fare.reduce((s, [, n]) => s + n, 0);
   const numero = (n) => n ? html` <span class="numero">${n}<span class="nascosto"> da elaborare</span></span>` : "";
   const voce = (via, testo, n) => html`<a href="${via}"${dentro(url, via) ? crudo(' aria-current="page"') : ""}>${testo}${numero(n)}</a>`;
