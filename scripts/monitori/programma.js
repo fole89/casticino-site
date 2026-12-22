@@ -6,8 +6,13 @@ import { Errore, html, pagina, oggi, piuGiorni, dataCh } from "./comune.js";
 
 export const CONSERVA_PROGRAMMA = 30;   // mesi: più dei 24 dei rimborsi e delle spese che le citano
 
-// i nomi di Droptour e quelli dell'area possono avere accenti o ordine diversi
-export const chiave = (nome) => nome.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^a-z]+/).filter(Boolean).sort().join(" ");
+// i nomi di Droptour e quelli dell'area possono avere accenti o ordine diversi; quelli scritti proprio in un altro modo su Droptour vanno in
+// STESSA_PERSONA (chiave sbagliata → giusta), se no la persona conta due volte nelle statistiche e non trova le sue gite
+const STESSA_PERSONA = { "geoffrey jolly": "geoffroy jolly" };
+export const chiave = (nome) => {
+  const k = nome.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^a-z]+/).filter(Boolean).sort().join(" ");
+  return Object.hasOwn(STESSA_PERSONA, k) ? STESSA_PERSONA[k] : k;
+};
 export const guidata = (io, capigita) => capigita.some((n) => chiave(n) === chiave(io.nome));
 
 export const giorniGita = (x) => Math.round((Date.parse(x.al || x.dal) - Date.parse(x.dal)) / 864e5) + 1;

@@ -18,7 +18,7 @@ const NON_GUIDANO = ["aiuto", "soccorso"];   // ruoli di capigita.json che da so
 const RUOLI = { estivo: "Estivo", invernale: "Invernale", arrampicata: "Arrampicata", escursionismo: "Escursionismo", seniori: "Seniori",
   aiuto: "Aiuto capogita", soccorso: "Soccorso alpino" };   // come RUOLI_CAPIGITA in redazione.js
 // non negli elenchi delle persone (le loro gite contano comunque): capigita che non ci sono più e capigita che non sono persone
-const ESCLUSI = ["Stefano Larghi", "Michela Albisetti", "Comitato CAS Ticino"].map(chiave);
+const ESCLUSI = ["Stefano Larghi", "Michela Albisetti", "Comitato CAS Ticino", "Segretariato Seniori"].map(chiave);
 const MESI = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
 const STATI = { annullata: "Annullata", completa: "Completa", "nuova data": "Nuova data" };
 
