@@ -23,7 +23,7 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./tasse.js";
 import { mandaSolleciti, CONSERVA_SOLLECITI } from "./solleciti.js";
-import { CONSERVA_PROGRAMMA, paginaMieGite } from "./programma.js";
+import { CONSERVA_PROGRAMMA, paginaMieGite, paginaGitaProgramma } from "./programma.js";
 import { sostituti, sostitutiDaFare } from "./sostituti.js";
 import { instradaCapanna } from "./capanna.js";
 import { RUOLI, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, mailSospese, biscotto, leggiBiscotto, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
@@ -229,6 +229,8 @@ async function instrada(c) {
     return gestioneSpese(c);
   }
   if (via === "/gite" && metodo === "GET") return paginaMieGite(c);
+  const gita = metodo === "GET" && via.match(/^\/gite\/(\d{1,9})$/);
+  if (gita) return paginaGitaProgramma(c, Number(gita[1]));
   if (via === "/gite/sostituto" || via.startsWith("/gite/sostituto/")) return sostituti(c);
   if (via === "/notifiche" && metodo === "POST") return notifiche(c);
   if (via === "/impostazioni") return preferenze(c);

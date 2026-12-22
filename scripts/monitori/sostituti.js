@@ -11,7 +11,7 @@
 
 import { Errore, html, pagina, modulo, vai, testo, oggi, giorno, mailA, passa } from "./comune.js";
 import { notificheAttive, notificaMolti } from "./push.js";
-import { chiave, guidata, gitaProgramma, quandoGita, DROPTOUR, DROPTOUR_CAPIGITA } from "./programma.js";
+import { chiave, guidata, gitaProgramma, quandoGita, DROPTOUR_CAPIGITA } from "./programma.js";
 
 const MAX_TESTO = 1000, MAX_NOTA = 500, MAX_TELEFONO = 40;
 const TIPI = { sostituto: ["un sostituto", "Un sostituto: io non posso esserci"], co: ["un co-capogita", "Un co-capogita: guidiamo insieme"] };
@@ -74,7 +74,7 @@ export async function sezioniSostituti({ env, io }) {
 }
 
 const testata = (x, stato = "") => html`<h3>${x.titolo}</h3>
-        <p class="muted">${quandoGita(x)} · <a href="${DROPTOUR}${x.gita}" rel="noopener">La gita su Droptour</a>${stato}</p>`;
+        <p class="muted">${quandoGita(x)} · <a href="/gite/${x.gita}">Dettagli della gita</a>${stato}</p>`;
 
 const moduloNuova = (g, app) => html`
       <form method="post" action="/gite/sostituto"><input type="hidden" name="gita" value="${g.id}">
@@ -200,7 +200,7 @@ async function cambia(c, id) {
     if (!o) throw new Errore("Questa offerta non c’è più: è stata ritirata.", 409);
     if (!await passa(c, "sostituti", x, `Scelto ${o.nome}`, { stato: "trovata", scelta: o.persona, scelto: o.nome }, ["EXISTS (SELECT 1 FROM offerte_sostituti WHERE id = ?)", o.id])) throw chiusa();
     scrivi(o.email, o.nome, `${x.nome} conta su di te: ${x.titolo}`,
-      `${x.nome} ti ha scelto per ${gita}. ${x.tipo === "co" ? "Guidate insieme." : "Guidi tu al suo posto."}\n\nPer accordarvi scrivi a ${x.email}, o rispondi a questa e-mail.\n\nLa gita su Droptour: ${DROPTOUR}${x.gita}`, x.email);
+      `${x.nome} ti ha scelto per ${gita}. ${x.tipo === "co" ? "Guidate insieme." : "Guidi tu al suo posto."}\n\nPer accordarvi scrivi a ${x.email}, o rispondi a questa e-mail.\n\nI dettagli della gita: ${url.origin}/gite/${x.gita}`, x.email);
     for (const y of off) if (y.id !== o.id) scrivi(y.email, y.nome, `Già trovato: ${x.titolo}`, `${x.nome} ha già trovato ${TIPI[x.tipo][0]} per ${gita}. Grazie per esserti fatto avanti!`);
     return vai("/gite?ok=sostituto_scelto");
   }

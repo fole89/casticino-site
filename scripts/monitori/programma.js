@@ -42,7 +42,11 @@ export async function copiaProgramma(env) {
       FROM json_each(?1) WHERE 1
     ON CONFLICT (id) DO UPDATE SET titolo = excluded.titolo, dal = excluded.dal, al = excluded.al, sigla = excluded.sigla, tipo = excluded.tipo, gruppi = excluded.gruppi,
       capigita = excluded.capigita, cond = excluded.cond, tecn = excluded.tecn, stato = excluded.stato, posti = excluded.posti, iscritti = excluded.iscritti,
-      aggiornata = excluded.aggiornata`).bind(dati, adesso)]);
+      aggiornata = excluded.aggiornata`).bind(dati, adesso),
+    // i dettagli per la pagina della gita; restano anche quando Droptour la toglie dall'elenco
+    env.DB.prepare(`INSERT INTO programma_schede (id, dettagli) SELECT CAST(value ->> 'id' AS INTEGER), json_object('tipo', value ->> 'tipo', 'stato', value ->> 'stato',
+      'iscrizione', value ->> 'iscrizione', 'iscrizione_dal', value ->> 'iscrizione_dal', 'iscrizione_al', value ->> 'iscrizione_al', 'scheda', json(coalesce(value -> 'scheda', '[]')))
+      FROM json_each(?1) WHERE 1 ON CONFLICT (id) DO UPDATE SET dettagli = excluded.dettagli`).bind(dati)]);
   return tutte;
 }
 
@@ -95,10 +99,11 @@ const conta = (righe) => { const f = righe.filter((x) => !x.annullata && x.dal <
 
 // «Le mie gite»: quelle guidate come capogita o co-capogita, anno per anno
 export async function paginaMieGite(c) {
-  const { env, io } = c, [programma, { cercate, sezioni }] = await Promise.all([tutte(env), sezioniSostituti(c)]), mie = programma.filter((x) => guidata(io, x.capigita));
-  // in cima quelle in programma, dalla più vicina, con il link alla gita su Droptour (che toglie quelle passate); sotto quelle fatte, anno per anno dalla più recente
+  const { env, io } = c, [programma, { cercate, sezioni }, schede] = await Promise.all([tutte(env), sezioniSostituti(c), env.DB.prepare("SELECT id FROM programma_schede").all()]);
+  const dettagli = new Set(schede.results.map((x) => x.id)), mie = programma.filter((x) => guidata(io, x.capigita));
+  // in cima quelle in programma, dalla più vicina, poi quelle fatte, anno per anno dalla più recente
   const future = mie.filter((x) => x.dal >= oggi()).reverse(), anni = [...Map.groupBy(mie.filter((x) => x.dal < oggi()), (x) => x.dal.slice(0, 4))];
-  const elenco = (righe) => html`<ul class="elenco">${righe.map((x) => html`<li><span class="lungo">${x.dal >= oggi() ? html`<a href="${DROPTOUR}${x.id}" rel="noopener"><strong>${x.titolo}</strong></a>` : html`<strong>${x.titolo}</strong>`}<br><span class="muted">${quandoGita(x)} · ${giorniTesto(x.giorni)}${
+  const elenco = (righe) => html`<ul class="elenco">${righe.map((x) => html`<li><span class="lungo">${dettagli.has(x.id) ? html`<a href="/gite/${x.id}"><strong>${x.titolo}</strong></a>` : html`<strong>${x.titolo}</strong>`}<br><span class="muted">${quandoGita(x)} · ${giorniTesto(x.giorni)}${
     x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal >= oggi() ? iscrittiTesto(x) || "in programma" : ""}${x.dal >= oggi() && !x.annullata ? html`<br>${cercate.includes(x.id) ? "ricerca aperta" : html`<a href="/gite/sostituto?gita=${x.id}">Cerca sostituto</a>`}` : ""}</span></li>`)}</ul>`;
   return pagina(c, "Le mie gite", html`
     <h1>Le mie gite</h1>
@@ -119,4 +124,30 @@ export async function paginaMieGite(c) {
     })}
     ${mie.length ? "" : html`<p class="muted">Nel programma non c’è nessuna gita con il tuo nome come capogita o co-capogita.</p>`}
     <p><a href="/impostazioni#calendario">Mettile nel calendario del telefono</a></p>`);
+}
+
+// un valore della scheda (update_gite.py): testo già reso sicuro per l'HTML, con dentro solo <a href="…" rel="noopener">…</a>. Si riscrive qui da capo:
+// passano solo i link http(s) e mailto, tutto il resto torna testo
+const ENTITA = { amp: "&", lt: "<", gt: ">", quot: '"', "#x27": "'", "#39": "'" };
+const semplice = (t) => t.replace(/&(amp|lt|gt|quot|#x27|#39);/g, (_, e) => ENTITA[e]);
+const valoreScheda = (t) => String(t).split(/(<a href="[^"]*" rel="noopener">[^<]*<\/a>)/).map((p) => {
+  const m = /^<a href="([^"]*)" rel="noopener">([^<]*)<\/a>$/.exec(p), via = m && semplice(m[1]);
+  return !m ? semplice(p) : /^(https?:\/\/|mailto:)/i.test(via) ? html`<a href="${via}" rel="noopener">${semplice(m[2])}</a>` : semplice(m[2]);
+});
+
+// i dettagli di una gita del programma, senza passare da Droptour; le modifiche si fanno solo là
+export async function paginaGitaProgramma(c, id) {
+  const { env, io } = c, [x, s] = await Promise.all([gitaProgramma(env, id), env.DB.prepare("SELECT dettagli FROM programma_schede WHERE id = ?").bind(id).first()]);
+  if (!x) throw new Errore("Gita non trovata.", 404);
+  const d = s ? JSON.parse(s.dettagli) : {}, mia = guidata(io, x.capigita), futura = x.dal >= oggi() && !x.annullata;
+  const cercata = mia && futura && await env.DB.prepare("SELECT 1 FROM sostituti WHERE gita = ? AND stato IN ('aperta', 'trovata')").bind(id).first();
+  const iscrizioni = !d.iscrizione ? "" : [d.iscrizione_dal && `dal ${dataCh(d.iscrizione_dal)}`, d.iscrizione_al && `al ${dataCh(d.iscrizione_al)}`].filter(Boolean).join(" ");
+  const righe = [["Data", `${quandoGita(x)} · ${giorniTesto(x.giorni)}`], ["Tipo", d.tipo], ["Gruppo", x.gruppi.join(", ")], [x.capigita.length > 1 ? "Capigita" : "Capogita", x.capigita.join(", ")],
+    ["Iscritti", iscrittiTesto(x)], ["Iscrizioni", iscrizioni], ...(d.scheda || []).map(([k, v]) => [k, valoreScheda(v)])].filter(([, v]) => v && v.length);
+  return pagina(c, x.titolo, html`
+    <h1>${x.titolo}</h1>
+    ${x.annullata ? html`<p class="errore">Questa gita è annullata.</p>` : d.stato === "completa" && futura ? html`<p class="nota">La gita è completa.</p>` : ""}
+    <table><tbody>${righe.map(([k, v]) => html`<tr><th scope="row">${k}</th><td class="testo">${v}</td></tr>`)}</tbody></table>
+    <p class="muted">Dati di Droptour del ${dataCh(x.aggiornata.slice(0, 10))}: si aggiornano una volta al giorno.${mia ? html` Per cambiare la gita o vedere chi è iscritto: <a href="${DROPTOUR_CAPIGITA}" rel="noopener">Droptour</a>.` : ""}</p>
+    <p><a href="/gite">Torna a «Le mie gite»</a>${mia && futura && !cercata ? html` · <a href="/gite/sostituto?gita=${x.id}">Cerca sostituto</a>` : ""}</p>`);
 }

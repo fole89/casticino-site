@@ -274,6 +274,11 @@ CREATE TABLE IF NOT EXISTS programma (
 );
 -- database già creati: ALTER TABLE programma ADD COLUMN iscritti INTEGER; ALTER TABLE programma ADD COLUMN posti INTEGER;
 CREATE INDEX IF NOT EXISTS programma_dal ON programma (dal);
+-- i dettagli per la pagina della gita (/gite/<numero>), da data/gite.json: JSON con tipo, stato, iscrizioni e scheda; a parte per non appesantire gli elenchi
+CREATE TABLE IF NOT EXISTS programma_schede (
+  id INTEGER PRIMARY KEY REFERENCES programma (id) ON DELETE CASCADE,
+  dettagli TEXT NOT NULL
+);
 
 -- storico del programma per le statistiche (statistiche.js): le gite 2017–2027 importate una volta dalla vecchia dashboard,
 -- poi aggiornato ogni notte da copiaProgramma(); non si cancella. Solo dati delle gite e nomi dei capigita

@@ -109,7 +109,7 @@ export async function salvaDemo(env, { percorso, sha, testo }, Cambiato) {
 
 // ------------------------------------------------------------------ dati di partenza
 
-const TABELLE = ["sessioni", "dispositivi", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "no_sostituti", "offerte_sostituti", "sostituti", "idee", "no_proposte", "proposte", "programma", "storico_gite",
+const TABELLE = ["sessioni", "dispositivi", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "no_sostituti", "offerte_sostituti", "sostituti", "idee", "no_proposte", "proposte", "programma_schede", "programma", "storico_gite",
   "tasse", "versamenti", "spese", "rimborsi", "corsi", "comande", "annunci", "letture", "documenti", "impostazioni", "posta", "demo_file", "monitori"];
 
 const riga = (env, tabella, o) => env.DB.prepare(`INSERT INTO ${tabella} (${Object.keys(o).join(", ")}) VALUES (${Object.keys(o).map(() => "?").join(", ")})`)
@@ -148,6 +148,12 @@ export async function azzera(env) {
     id: id + k * 1000, titolo, dal: g(dal - 365 * k), al: dal === al ? "" : g(al - 365 * k), sigla, tipo: TIPI[sigla], gruppi,
     capigita: capi.map((x) => P[x].nome), cond: DIFF[sigla][0], tecn: DIFF[sigla][1], stato: (id + k) % 6 ? "" : "annullata",
     posti: id % 2 ? 12 : null, iscritti: k === 0 && dal >= 0 ? (id % 7) + 4 : null, durata: null, aggiornata: adesso }));
+
+  // i dettagli delle gite in programma, per la loro pagina
+  for (const [id, , dal, , sigla] of GITE) if (dal >= 0) righe.push(riga(env, "programma_schede", { id, dettagli: { tipo: TIPI[sigla], stato: "", iscrizione: 1, iscrizione_dal: g(dal - 60), iscrizione_al: g(dal - 3),
+    scheda: [["Ritrovo", "Ore 7:00, posteggio di Rivera, uscita dell&#x27;autostrada"], ["Esigenze", DIFF[sigla].filter(Boolean).map((x, i) => `${i ? "Tecn." : "Cond."} ${x}`).join("\n")],
+      ["Percorso / Dettagli", "Salita per l&#x27;itinerario classico e discesa per lo stesso percorso. In caso di brutto tempo si sceglie una meta più bassa."],
+      ["Costi", "Viaggio in auto private, spese divise tra i partecipanti."], ["Carte", "<a href=\"https://map.geo.admin.ch/\" rel=\"noopener\">Carta nazionale 1:25000</a>"]].filter((x) => x[1]) } }));
 
   // comande di materiale: una per stato, sulla prossima data d'ordine
   const giorno = prossimaData(g(14));
