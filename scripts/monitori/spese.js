@@ -146,7 +146,7 @@ async function chiedi(c) {
   ctx.waitUntil(mailA(c, "spese", io.email, io.nome, `Spese gite: richiesta n. ${id} ricevuta`,
     `Ciao ${io.nome},\n\nabbiamo ricevuto la tua richiesta n. ${id}:\n\n${riassunto(x)}\n\nTi scriviamo quando è stata controllata.\n\nLe tue spese: ${url.origin}/spese\n\nCAS Ticino`));
   // nelle e-mail mai l'IBAN
-  for (const r of await responsabili(env, "rimborsi")) {
+  for (const r of await responsabili(env, "rimborsi", io.email)) {
     ctx.waitUntil(mailA(c, "gestione", r.email, r.nome, `Spese gite: nuova richiesta n. ${id} di ${io.nome}`,
       `${io.nome} (${io.email}) chiede il rimborso di queste spese:\n\n${riassunto(x)}\n\n${d.note}\n\nPer approvarla: ${url.origin}/gestione/spese\n\nCAS Ticino`, io.email));
   }
@@ -288,7 +288,7 @@ async function cambia(c, id) {
   ctx.waitUntil(mailA(c, "spese", x.email, x.nome, `Spese gite: richiesta n. ${id} ${oggetto}`,
     `Ciao ${x.nome},\n\n${frase}\n\nLe tue spese: ${url.origin}/spese\n\nCAS Ticino`, io.email));
   // nelle e-mail mai l'IBAN
-  if (azione === "approva") for (const r of await responsabili(env, "cassiere")) {
+  if (azione === "approva") for (const r of await responsabili(env, "cassiere", x.email)) {
     ctx.waitUntil(mailA(c, "gestione", r.email, r.nome, `Spese gite: richiesta n. ${id} da versare`,
       `${io.nome} ha approvato la richiesta n. ${id} di ${x.nome} per la gita «${x.gita}»: da versare ${franchi(importo)}.\n\nPer versarla: ${url.origin}/gestione/spese\n\nCAS Ticino`, io.email));
   }

@@ -211,8 +211,9 @@ const attivitaTesto = (x) => JSON.parse(x.programma).map((g) => `- ${quandoGita(
 const riassunto = (x) => `${x.corso}\n${TIPI[x.tipo][0]}\nEnte: ${x.ente}\nData: ${periodo(x)}\nQuota: ${franchi(x.costo)}`;
 
 // nelle e-mail mai l'IBAN
-async function avvisaResponsabili(c, oggetto, frase, ruoli = ["rimborsi"]) {
-  const chi = (await Promise.all(ruoli.map((r) => responsabili(c.env, r)))).flat();
+// di: chi ha fatto la domanda, che non può gestirla
+async function avvisaResponsabili(c, oggetto, frase, ruoli = ["rimborsi"], di = c.io.email) {
+  const chi = (await Promise.all(ruoli.map((r) => responsabili(c.env, r, di)))).flat();
   for (const r of new Map(chi.map((x) => [x.email, x])).values()) {   // chi ha due ruoli riceve un'e-mail sola
     c.ctx.waitUntil(mailA(c, "gestione", r.email, r.nome, oggetto, `${frase}\n\nPer gestirla: ${c.url.origin}/gestione/rimborsi`, c.io.email));
   }
@@ -420,7 +421,7 @@ async function cambia(c, id) {
   c.ctx.waitUntil(mailA(c, "rimborsi", x.email, x.nome, `Rimborso formazione: domanda n. ${id} ${oggetto}`,
     `Ciao ${x.nome},\n\n${frase}\n\nLe tue domande: ${c.url.origin}/rimborsi\n\nCAS Ticino`, c.io.email));
   if (azione === "convalida") await avvisaResponsabili(c, `Rimborso formazione: domanda n. ${id} da versare`,
-    `${c.io.nome} ha verificato la domanda n. ${id} di ${x.nome} per «${x.corso}»: da versare ${franchi(x.contributo)}.`, ["cassiere"]);
+    `${c.io.nome} ha verificato la domanda n. ${id} di ${x.nome} per «${x.corso}»: da versare ${franchi(x.contributo)}.`, ["cassiere"], x.email);
   return vai(`/gestione/rimborsi?ok=rimborso_${azione}`);
 }
 

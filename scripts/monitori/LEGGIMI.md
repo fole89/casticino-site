@@ -11,19 +11,23 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   collegato 30 giorni su quel dispositivo, 7 se può pubblicare sul sito (*Redattore* o *Materiale*). Chi non è nell’elenco vede la stessa pagina, ma non riceve nulla.
   Ogni indirizzo può chiedere al massimo 5 codici all’ora.
 - **Richiesta di accesso** (`/richiesta`, dalla pagina di login): chi non è nell’elenco scrive nome, e-mail e di cosa si occupa. Arriva
-  un’e-mail a chi ha il ruolo «Amministratore» e la richiesta compare in *Accesso e ruoli*: «Approva e avvisa» aggiunge la persona, senza ruoli, e le scrive;
+  un’e-mail alla persona principale del ruolo «Amministratore» e la richiesta compare in *Accesso e ruoli*: «Approva e avvisa» aggiunge la persona, senza ruoli, e le scrive;
   «Elimina» la toglie senza avvisare. Quelle non elaborate si cancellano dopo 60 giorni.
 - **Accesso e ruoli** (`/gestione/persone`, solo con il ruolo *Amministratore*): si aggiunge una persona con
   nome, cognome ed e-mail, si danno i ruoli e si vede chi ha quali. Togliendo la spunta «Può entrare» l’accesso finisce subito, su tutti i dispositivi.
   L’ultimo amministratore non si può togliere: conviene averne almeno due.
+  **Persona principale**: più persone possono avere lo stesso ruolo e fare le stesse cose, ma le e-mail di servizio (nuove richieste, pratiche ferme del lunedì,
+  risposte di soci e capigita) arrivano solo alla principale, scelta in «Chi ha un ruolo» (`impostazioni`, righe `principale_<ruolo>`; `responsabili()` in `comune.js`).
+  Se nessuno l’ha scelta, o se perde il ruolo, vale la prima dell’elenco, il super-amministratore per ultimo. Nessuno gestisce i propri rimborsi e le proprie spese:
+  se li chiede la persona principale, l’e-mail va alla seconda. Se la principale spegne le «Pratiche da gestire» la pagina lo segnala in rosso.
   Chi ha nel database anche il ruolo `super` ha sempre tutti i ruoli: nelle pagine appare come un normale amministratore, ma
-  nessuno può modificarlo né eliminarlo, nemmeno lui stesso. Nome, e-mail e ruoli si cambiano solo dal database; il ruolo si dà scrivendo tutti i ruoli (servono per gli avvisi via e-mail):
+  nessuno può modificarlo né eliminarlo, nemmeno lui stesso. Nome, e-mail e ruoli si cambiano solo dal database:
   `UPDATE monitori SET ruoli = 'super,amministrazione,materiale,formazione,rimborsi,cassiere,redazione' WHERE email = '…'`.
 - **Gestione documenti** (`/gestione/documenti`, ruolo *Redattore*): solo PDF, fino a 20 MB, con titolo e categoria. Per i documenti importanti si può
   chiedere a tutti la **conferma di lettura**: resta in «Da fare» di ognuno finché non preme «Ho letto il documento» (nessuna e-mail, per scelta); il redattore vede chi ha confermato e chi manca. Sostituendo il PDF si sceglie se chiederla di nuovo. Tabella `letture`. Una categoria nuova si
   crea scrivendone il nome. Sostituendo il PDF il link resta lo stesso.
 - **Acquisto materiale** (`/materiale`): il capogita scrive nome, quantità e link di ogni articolo. Non c’entra con il noleggio.
-- **Gestione comande** (`/gestione/materiale`, solo con il ruolo *Materiale*, che riceve anche l’e-mail di ogni
+- **Gestione comande** (`/gestione/materiale`, solo con il ruolo *Materiale*, la cui persona principale riceve anche l’e-mail di ogni
   comanda nuova):
   1. L’ordine al fornitore parte a fine gennaio, aprile, luglio e ottobre (`DATE` in `materiale.js`). Una comanda nuova va
      alla prima data che dista almeno 14 giorni (`CHIUDE_GIORNI`).
@@ -50,7 +54,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   - *Chi può avere il G+S*: le gite e i corsi della sezione, giovani compresi, chiesti nell’area riservata; i noleggi privati vedono solo i pezzi nostri. È fisso nel codice del noleggio (`CON_GS`).
 - **Formazione** (`/formazione`, `formazione.js`): il capogita chiede l’iscrizione a un corso, aggiunge quelli già fatti (anche senza attestato) e
   vede quando deve aggiornarsi. «Chiedi il rimborso» apre la domanda al fondo con i dati del corso già scritti.
-- **Gestione corsi** (`/gestione/formazione`, solo con il ruolo *Formazione*, che riceve un’e-mail per ogni richiesta):
+- **Gestione corsi** (`/gestione/formazione`, solo con il ruolo *Formazione*, la cui persona principale riceve un’e-mail per ogni richiesta):
   1. **Approva**, poi si fa l’iscrizione presso l’ente e si segna **Iscrizione fatta**; si può anche segnarla subito. Ogni passaggio avvisa il capogita.
   2. A corso finito il capogita lo segna come concluso, con l’attestato; può farlo anche il responsabile.
   3. *Scadenze*: le qualifiche di ognuno (*Capogita G+S* estivo, invernale e arrampicata; *Capogita CAS* con le stesse discipline), calcolate
@@ -136,7 +140,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   scorrono da sole; calendario, proiezione ed Excel mostrano solo le gite che cominciano nell’anno del programma (le altre restano salvate: per rivederle si rimette quell’anno); a destra le ultime gite inserite, che lampeggiano per un minuto, l’indirizzo per inserirle, la legenda e il numero di gite. Rilegge le gite ogni 3 secondi
   (`/gestione/programma/proiezione.json`, con l’ETag). Spazio: pausa; frecce: un mese avanti o indietro; Esc: esce. Tempi in `TEMPI` di `proposte.js`.
 - **Idee e suggerimenti** (`/idee`, tutti; `idee.js`): la casella delle idee. Si manda con il proprio nome o in forma anonima: allora nella tabella `idee` restano vuoti
-  numero, nome ed e-mail, la data è solo il giorno e il registro non ne tiene traccia. Chi ha il ruolo *Redattore* riceve un’e-mail (tipo «Pratiche da gestire», senza il testo),
+  numero, nome ed e-mail, la data è solo il giorno e il registro non ne tiene traccia. La persona principale del ruolo *Redattore* riceve un’e-mail (tipo «Pratiche da gestire», senza il testo),
   le legge in Redazione › **Idee** (`/gestione/idee`, contate in «Da fare» finché non sono segnate come lette) e può eliminarle; si cancellano da sole dopo 24 mesi (`CONSERVA_IDEE`).
 - **Ruoli in due**: in Accesso e ruoli un avviso rosso se *Rimborsi e spese* ha meno di due persone (`IN_DUE` in `worker.js`). Il cassiere può essere uno solo: fa solo il cassiere.
 - **Archivio del programma** (`programma.js`, tabella `programma`): ogni notte si copiano tutte le gite di `data/gite.json` del sito, di tutti i gruppi, con i nomi dei capigita, perché Droptour toglie
@@ -152,7 +156,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Mercatino** (`/gestione/mercatino`, ruolo *Materiale*): gli annunci mandati con il modulo del sito (`annunci.js`) restano
   nel database e nell’archivio finché il responsabile del materiale li approva; poi diventano un file del sito. Rifiutati e tolti si cancellano dopo 30
   giorni, i dati di quelli pubblicati dopo 12 mesi. Il controllo anti-robot passa dal servizio del noleggio (`Gestione.umano()`), che ha la chiave
-  di Turnstile. Le risposte alle e-mail arrivano al responsabile, il primo con il ruolo «Materiale».
+  di Turnstile. Le risposte alle e-mail arrivano alla persona principale del ruolo «Materiale».
 - **Redazione** (`/redazione`, solo con il ruolo *Redattore*): news, avvisi e testi dei
   guardiani, e le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`.
 - **Persone sul sito** (`/gestione/persone-sito`, ruolo *Amministratore*; `personeSito()` in `redazione.js`): comitato, dicasteri e capigita delle

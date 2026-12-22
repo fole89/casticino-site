@@ -242,7 +242,7 @@ CREATE INDEX IF NOT EXISTS spese_persona ON spese (persona);
 
 -- impostazioni dell'amministratore e avviso interno (impostazioni.js)
 CREATE TABLE IF NOT EXISTS impostazioni (
-  nome TEXT PRIMARY KEY,             -- promemoria_formazione e promemoria_pratiche (1 o 0), avviso (JSON: testo, scadenza, importante)
+  nome TEXT PRIMARY KEY,             -- promemoria_formazione e promemoria_pratiche (1 o 0), principale_<ruolo> (id della persona che riceve le e-mail), avviso (JSON: testo, scadenza, importante)
   valore TEXT NOT NULL,
   chi TEXT NOT NULL,
   aggiornata TEXT NOT NULL

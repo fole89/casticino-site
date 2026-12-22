@@ -97,8 +97,8 @@ interno tra i due servizi (`[[services]]` nel suo `wrangler.toml`). Se cambia `G
 L’indirizzo della pagina, per il link nell’e-mail al responsabile, è `GESTIONE` in `wrangler.toml`.
 Chi nell’area riservata spegne le e-mail del noleggio (sue Impostazioni) finisce nella tabella `senza_mail` (`silenzia()`): per le sue richieste
 non parte nessuna e-mail; quelle dal modulo del sito restano.
-Le nuove richieste arrivano a chi ha il ruolo «Materiale» nell’area riservata, e al primo di loro arrivano le risposte dei soci: l’area manda qui
-l’elenco (`responsabili()`, tabella `responsabili`) a ogni cambio di ruoli e ogni notte. Se nessuno ha il ruolo vale `MAIL_GESTORE`.
+Le nuove richieste e le risposte dei soci arrivano alla persona principale del ruolo «Materiale» nell’area riservata: l’area la manda qui
+(`responsabili()`, tabella `responsabili`) a ogni cambio di ruoli e ogni notte. Se nessuno ha il ruolo vale `MAIL_GESTORE`.
 
 ## Mittente delle e-mail
 Non serve una casella apposta. Quando su Brevo è verificato il dominio `casticino.ch` (alcuni record DNS nuovi, DKIM, da **aggiungere** senza
