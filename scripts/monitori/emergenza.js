@@ -16,7 +16,7 @@ const GRUPPI = [
   ["estate", "Prima e dopo ogni gita: gite estive", "A chi si mandano la lista dei partecipanti e il fine gita.", 1],
 ];
 const VUOTI = Object.fromEntries(GRUPPI.map(([k]) => [k, []]));
-const contatti = (imp) => ({ ...VUOTI, ...(imp.emergenza && JSON.parse(imp.emergenza.valore)) });
+export const contatti = (imp) => ({ ...VUOTI, ...(imp.emergenza && JSON.parse(imp.emergenza.valore)) });
 // 079 000 00 00 → +41790000000
 const internazionale = (t) => { const n = t.replace(/[^\d+]/g, ""); return n.startsWith("+") ? n : n.startsWith("00") ? `+${n.slice(2)}` : `+41${n.slice(1)}`; };
 const chiama = (p) => html`<a class="bottone" href="tel:${internazionale(p.telefono)}">${p.nome} · ${p.telefono}</a>`;

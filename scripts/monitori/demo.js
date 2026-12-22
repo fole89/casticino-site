@@ -109,7 +109,7 @@ export async function salvaDemo(env, { percorso, sha, testo }, Cambiato) {
 
 // ------------------------------------------------------------------ dati di partenza
 
-const TABELLE = ["sessioni", "dispositivi", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "no_sostituti", "offerte_sostituti", "sostituti", "idee", "no_proposte", "proposte", "programma_schede", "programma", "storico_gite",
+const TABELLE = ["preparazioni_storia", "preparazioni", "sessioni", "dispositivi", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "no_sostituti", "offerte_sostituti", "sostituti", "idee", "no_proposte", "proposte", "programma_schede", "programma", "storico_gite",
   "tasse", "versamenti", "spese", "rimborsi", "corsi", "comande", "annunci", "letture", "documenti", "impostazioni", "posta", "demo_file", "monitori"];
 
 const riga = (env, tabella, o) => env.DB.prepare(`INSERT INTO ${tabella} (${Object.keys(o).join(", ")}) VALUES (${Object.keys(o).map(() => "?").join(", ")})`)
@@ -234,6 +234,14 @@ export async function azzera(env) {
     ["emergenza", JSON.stringify(Object.fromEntries(Object.entries({ maggiore: [8, 9, 10], lieve: [8, 10], inverno: [10], estate: [8] }).map(([k, a]) => [k, a.map((p) => ({ nome: P[p].nome, telefono: `079 000 00 ${p + 10}` }))])))]]) {
     righe.push(riga(env, "impostazioni", { nome, valore, chi: P[7].nome, aggiornata: adesso }));
   }
+
+  // la preparazione cominciata di una gita di Laura
+  const cominciata = { percorso: "Da All’Acqua per la Val Rotondo, salita nel canalone est, discesa per lo stesso percorso.", orario: "05:30 partenza\n08:30 deposito sci\n10:30 cima\n13:00 rientro",
+    alternative: "Pizzo Gallina, se il canalone non è in condizioni.", materiale: ["ARTVA, pala e sonda per tutti", "Ramponi e piccozza", "Farmacia"] };
+  const nota = { id: 1, k: "neve", testo: "Bollettino: grado 2, attenzione agli accumuli sopra i 2400 m, versanti nord ed est.", quando: ts(-1), chi: P[1].nome };
+  righe.push(riga(env, "preparazioni", { gita: 900109, dal: g(12), versione: 2, dati: { ...cominciata, note: [nota], ultima_nota: 1 }, pronta: 0, chi: P[1].nome, creata: ts(-3), aggiornata: ts(-1) }),
+    riga(env, "preparazioni_storia", { gita: 900109, versione: 1, quando: ts(-3), chi: P[1].nome, campi: cominciata }),
+    riga(env, "preparazioni_storia", { gita: 900109, versione: 2, quando: ts(-1), chi: P[1].nome, campi: { nota_aggiunta: [nota] } }));
 
   // «Cerca sostituto»: Fabio e Martina cercano; per la gita di Laura si parte da zero, per la dimostrazione
   const ricerca = (id, gita, persona, tipo, testo, quando) => { const x = GITE.find((y) => y[0] === gita); return riga(env, "sostituti", { id, gita, titolo: x[1], dal: g(x[2]), al: x[2] === x[3] ? "" : g(x[3]),

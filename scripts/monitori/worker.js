@@ -24,6 +24,7 @@ import { WorkerEntrypoint } from "cloudflare:workers";
 import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./tasse.js";
 import { mandaSolleciti, CONSERVA_SOLLECITI } from "./solleciti.js";
 import { CONSERVA_PROGRAMMA, paginaMieGite, paginaGitaProgramma } from "./programma.js";
+import { preparazione, CONSERVA_PREPARAZIONI } from "./preparazione.js";
 import { sostituti, sostitutiDaFare } from "./sostituti.js";
 import { instradaCapanna } from "./capanna.js";
 import { RUOLI, RUOLI_STATISTICHE, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, mailSospese, biscotto, leggiBiscotto, ricordaPagina, paginaChiesta, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
@@ -131,6 +132,8 @@ export default {
     if (file.length) await env.ARCHIVIO.delete(file);
     await env.DB.prepare("DELETE FROM solleciti WHERE quando < ?").bind(await mesiFa(CONSERVA_SOLLECITI)).run();
     await env.DB.prepare("DELETE FROM programma WHERE dal < date('now', ?)").bind(`-${CONSERVA_PROGRAMMA} months`).run();
+    await env.DB.prepare("DELETE FROM preparazioni WHERE dal < date('now', ?)").bind(`-${CONSERVA_PREPARAZIONI} months`).run();
+    await env.DB.prepare("DELETE FROM preparazioni_storia WHERE gita NOT IN (SELECT gita FROM preparazioni)").run();
     const imp = await leggiImpostazioni(env);
     if (acceso(imp, "promemoria_formazione")) await mandaPromemoria({ env, url: new URL(env.AREA) });
     if (acceso(imp, "promemoria_pratiche")) await mandaSolleciti(env).catch((e) => console.log("solleciti", e.message));
@@ -233,6 +236,8 @@ async function instrada(c) {
   if (via === "/gite" && metodo === "GET") return paginaMieGite(c);
   const gita = metodo === "GET" && via.match(/^\/gite\/(\d{1,9})$/);
   if (gita) return paginaGitaProgramma(c, Number(gita[1]));
+  const prepara = via.match(/^\/gite\/(\d{1,9})\/preparazione(\/anteprima)?$/);
+  if (prepara && (metodo === "GET" || !prepara[2])) return preparazione(c, Number(prepara[1]), !!prepara[2]);
   if (via === "/gite/sostituto" || via.startsWith("/gite/sostituto/")) return sostituti(c);
   if (via === "/emergenza" || via.startsWith("/emergenza/")) return emergenza(c);
   if (via === "/notifiche" && metodo === "POST") return notifiche(c);

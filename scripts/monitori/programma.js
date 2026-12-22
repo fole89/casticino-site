@@ -4,6 +4,7 @@
 
 import { Errore, haRuolo, RUOLI_STATISTICHE, html, pagina, oggi, piuGiorni, dataCh } from "./comune.js";
 import { sezioniSostituti } from "./sostituti.js";
+import { statiPreparazioni, pulsantePreparazione } from "./preparazione.js";
 import { sezioneLista, STILE as STILE_LISTA } from "./emergenza.js";
 
 export const CONSERVA_PROGRAMMA = 30;   // mesi: più dei 24 dei rimborsi e delle spese che le citano
@@ -100,12 +101,12 @@ const conta = (righe) => { const f = righe.filter((x) => !x.annullata && x.dal <
 
 // «Le mie gite»: quelle guidate come capogita o co-capogita, anno per anno
 export async function paginaMieGite(c) {
-  const { env, io } = c, [programma, { cercate, sezioni }, schede, lista] = await Promise.all([tutte(env), sezioniSostituti(c), env.DB.prepare("SELECT id FROM programma_schede").all(), sezioneLista(c)]);
+  const { env, io } = c, [programma, { cercate, sezioni }, schede, lista, stati] = await Promise.all([tutte(env), sezioniSostituti(c), env.DB.prepare("SELECT id FROM programma_schede").all(), sezioneLista(c), statiPreparazioni(env)]);
   const dettagli = new Set(schede.results.map((x) => x.id)), mie = programma.filter((x) => guidata(io, x.capigita));
   // in cima quelle in programma, dalla più vicina, poi quelle fatte, anno per anno dalla più recente
   const future = mie.filter((x) => x.dal >= oggi()).reverse(), anni = [...Map.groupBy(mie.filter((x) => x.dal < oggi()), (x) => x.dal.slice(0, 4))];
   const elenco = (righe) => html`<ul class="elenco">${righe.map((x) => html`<li><span class="lungo">${dettagli.has(x.id) ? html`<a href="/gite/${x.id}"><strong>${x.titolo}</strong></a>` : html`<strong>${x.titolo}</strong>`}<br><span class="muted">${quandoGita(x)} · ${giorniTesto(x.giorni)}${
-    x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal >= oggi() ? iscrittiTesto(x) || "in programma" : ""}${x.dal >= oggi() && !x.annullata ? html`<br>${cercate.includes(x.id) ? "ricerca aperta" : html`<a href="/gite/sostituto?gita=${x.id}">Cerca sostituto</a>`}` : ""}</span></li>`)}</ul>`;
+    x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal >= oggi() ? iscrittiTesto(x) || "in programma" : ""}${x.dal >= oggi() && !x.annullata ? html`<br>${cercate.includes(x.id) ? "ricerca aperta" : html`<a href="/gite/sostituto?gita=${x.id}">Cerca sostituto</a>`}` : ""}</span>${pulsantePreparazione(x, stati)}</li>`)}</ul>`;
   return pagina(c, "Le mie gite", html`
     <h1>Le mie gite</h1>
     <p class="lead">Le gite del programma che guidi come capogita o co-capogita, anno per anno.</p>
@@ -140,7 +141,7 @@ const valoreScheda = (t) => String(t).split(/(<a href="[^"]*" rel="noopener">[^<
 });
 
 // le gite più vecchie dell'archivio, dallo storico delle statistiche: solo per chi le vede già là o le ha guidate
-async function gitaStorico(env, io, id) {
+export async function gitaStorico(env, io, id) {
   const r = await env.DB.prepare("SELECT * FROM storico_gite WHERE id = ?").bind(id).first(), x = r && leggi(r);
   return x && (RUOLI_STATISTICHE.some((k) => haRuolo(io, k)) || guidata(io, x.capigita)) ? { ...x, annullata: x.stato === "annullata", vecchia: true } : null;
 }
@@ -152,14 +153,16 @@ export async function paginaGitaProgramma(c, id) {
   if (!x) throw new Errore("Gita non trovata.", 404);
   const d = s ? JSON.parse(s.dettagli) : { tipo: x.tipo || x.sigla }, mia = guidata(io, x.capigita), futura = x.dal >= oggi() && !x.annullata;
   const cercata = mia && futura && await env.DB.prepare("SELECT 1 FROM sostituti WHERE gita = ? AND stato IN ('aperta', 'trovata')").bind(id).first();
+  const prepara = mia ? pulsantePreparazione(x, await statiPreparazioni(env)) : "";
   const iscrizioni = !d.iscrizione ? "" : [d.iscrizione_dal && `dal ${dataCh(d.iscrizione_dal)}`, d.iscrizione_al && `al ${dataCh(d.iscrizione_al)}`].filter(Boolean).join(" ");
   const righe = [["Data", `${quandoGita(x)} · ${x.durata === "Sera" ? "sera" : giorniTesto(x.giorni)}`], ["Tipo", d.tipo], ["Gruppo", x.gruppi.join(", ")], [x.capigita.length > 1 ? "Capigita" : "Capogita", x.capigita.join(", ")],
     ["Iscritti", iscrittiTesto(x)], ["Iscrizioni", iscrizioni], ["Difficoltà", s ? "" : [x.cond, x.tecn].filter(Boolean).join(" · ")], ...(d.scheda || []).map(([k, v]) => [k, valoreScheda(v)])].filter(([, v]) => v && v.length);
   return pagina(c, x.titolo, html`
     <h1>${x.titolo}</h1>
     ${x.annullata ? html`<p class="errore">Questa gita è annullata.</p>` : d.stato === "completa" && futura ? html`<p class="nota">La gita è completa.</p>` : ""}
+    ${prepara ? html`<p>${prepara}</p>` : ""}
     <table><tbody>${righe.map(([k, v]) => html`<tr><th scope="row">${k}</th><td class="testo">${v}</td></tr>`)}</tbody></table>
     ${s ? "" : html`<p class="muted">Di questa gita l’area conserva solo i dati essenziali. <a href="${DROPTOUR}${x.id}" rel="noopener">Scheda su Droptour</a></p>`}
     ${x.vecchia ? "" : html`<p class="muted">Dati di Droptour del ${dataCh(x.aggiornata.slice(0, 10))}: si aggiornano una volta al giorno.${mia ? html` Per cambiare la gita o vedere chi è iscritto: <a href="${DROPTOUR_CAPIGITA}" rel="noopener">Droptour</a>.` : ""}</p>`}
-    ${mia ? html`<p><a href="/gite">Torna a «Le mie gite»</a>${futura && !cercata ? html` · <a href="/gite/sostituto?gita=${x.id}">Cerca sostituto</a>` : ""}</p>` : ""}`);
+    ${mia ? html`<p><a href="/gite">Torna a «Le mie gite»</a>${futura && !cercata ? html` · <a href="/gite/sostituto?gita=${x.id}">Cerca sostituto</a>` : ""}</p>` : ""}`, 200, { stile: STILE_LISTA });
 }

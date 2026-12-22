@@ -403,3 +403,24 @@ CREATE TABLE IF NOT EXISTS dispositivi (
   creato TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS dispositivi_persona ON dispositivi (persona);
+
+-- preparazione delle gite (preparazione.js): un modulo per gita, lo stesso per capogita e co-capogita. Si cancella 36 mesi dopo la gita
+CREATE TABLE IF NOT EXISTS preparazioni (
+  gita INTEGER PRIMARY KEY,          -- numero Droptour; senza legame con «programma», che si cancella prima
+  dal TEXT NOT NULL,
+  versione INTEGER NOT NULL,         -- sale a ogni salvataggio
+  dati TEXT NOT NULL,                -- JSON: i campi, le note datate, il materiale spuntato
+  pronta INTEGER NOT NULL DEFAULT 0,
+  chi TEXT NOT NULL,                 -- l'ultimo che ha salvato
+  creata TEXT NOT NULL,
+  aggiornata TEXT NOT NULL
+);
+-- ogni salvataggio, con i soli campi cambiati: mostra quando ci si è preparati e serve a unire i testi di due persone; non si modifica mai
+CREATE TABLE IF NOT EXISTS preparazioni_storia (
+  gita INTEGER NOT NULL,
+  versione INTEGER NOT NULL,
+  quando TEXT NOT NULL,
+  chi TEXT NOT NULL,
+  campi TEXT NOT NULL,               -- JSON
+  PRIMARY KEY (gita, versione)
+);
