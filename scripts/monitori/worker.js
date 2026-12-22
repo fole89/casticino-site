@@ -33,7 +33,7 @@ import { calendarioIcs } from "./calendario.js";
 import { filePubblici, notifiche, dimentica } from "./notifiche.js";
 import { daCoda, notifica, notificheAttive } from "./push.js";
 import { preferenze } from "./preferenze.js";
-import { proposte, gestioneProgramma, richiamoProposte } from "./proposte.js";
+import { proposte, gestioneProgramma, richiamoProposte, proposteDaFare } from "./proposte.js";
 import { statistiche, RUOLI_STATISTICHE } from "./statistiche.js";
 import { paginaCerca } from "./cerca.js";
 import { idee, gestioneIdee, CONSERVA_IDEE } from "./idee.js";
@@ -464,12 +464,12 @@ async function chiediAccesso(c) {
 
 // le cose che aspettano la persona stessa: [voce del menu, quante, [testo per una, per più]]. Per «Da fare» e per i numeri sulle voci personali del menu
 async function mieDaFare({ env, io }) {
-  const [mie, corsi, quote, cerco] = await Promise.all([env.DB.prepare(
+  const [mie, corsi, quote, cerco, co] = await Promise.all([env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM comande WHERE monitore = ?1 AND stato = 'da_pagare') AS pagare,
             (SELECT COUNT(*) FROM comande WHERE monitore = ?1 AND stato = 'arrivata') AS ritirare,
             (SELECT COUNT(*) FROM rimborsi WHERE persona = ?1 AND stato = 'approvata' AND al <= ?2 AND attestato IS NULL) AS concludere,
             (SELECT COUNT(*) FROM documenti d WHERE conferma <> '' AND NOT EXISTS (SELECT 1 FROM letture WHERE documento = d.id AND persona = ?1 AND quando >= d.conferma)) AS leggere`
-  ).bind(io.id, oggi()).first(), formazioneDaFare(env, io), tasseDaFare(env, io), sostitutiDaFare(env, io)]);
+  ).bind(io.id, oggi()).first(), formazioneDaFare(env, io), tasseDaFare(env, io), sostitutiDaFare(env, io), proposteDaFare(env, io)]);
   return [
     ["/documenti", mie.leggere, ["Documento importante da leggere e confermare", "Documenti importanti da leggere e confermare"]],
     ["/materiale", mie.pagare, ["La tua comanda è da pagare", "Le tue comande da pagare"]],
@@ -481,6 +481,7 @@ async function mieDaFare({ env, io }) {
     ["/gite", cerco.scegliere, ["Qualcuno si offre per la tua gita: scegli", "Tue ricerche con offerte: scegli"]],
     ["/gite", cerco.droptour, ["Sostituto trovato: aggiorna il nome su Droptour", "Sostituti trovati: aggiorna i nomi su Droptour"]],
     ["/gite", cerco.altre, [cerco.chi, "Capigita che cercano un sostituto o un co-capogita"]],
+    ["/proposte", co.n, [co.chi, `Gite per il programma ${co.anno} che cercano un co-capogita`]],
   ].filter(([, n]) => n);
 }
 
@@ -493,7 +494,7 @@ async function paginaIniziale(c) {
   // «Per te» per temi come la gestione (il tema è il quinto campo di PERSONALI); le voci senza tema in fondo, sotto «Altro»
   const per = [...Map.groupBy(personali(io, c.imp), (v) => v[4] || "Altro")].sort(([a], [b]) => (a === "Altro") - (b === "Altro"));
   const scheda = (via, nome, spiega) => html`<li><a href="${via}"><strong>${nome}</strong><span>${spiega}</span></a></li>`;
-  const richiamo = await richiamoProposte(c.env, c.imp, io);
+  const richiamo = await richiamoProposte(c.env, c.imp);
   return pagina(c, "Inizio", html`
     <h1>Ciao ${io.nome.split(" ")[0]}</h1>
     ${richiamo}

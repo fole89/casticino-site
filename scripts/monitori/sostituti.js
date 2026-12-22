@@ -117,7 +117,7 @@ const altra = (x, o, no) => html`<article class="comanda" id="n${x.id}">${testat
         <details class="elimina"><summary>Ritira l’offerta…</summary>
           <form method="post" action="/gite/sostituto/${x.id}"><p>${x.nome} riceve un’e-mail.</p><button name="azione" value="togli">Sì, ritira</button></form>
         </details>` : html`
-        <details class="apri"><summary>Mi offro</summary>
+        <div class="risposte"><details class="apri"><summary>Mi offro</summary>
           <form method="post" action="/gite/sostituto/${x.id}">
             <label>Telefono (facoltativo) <input type="tel" name="telefono" maxlength="${MAX_TELEFONO}" autocomplete="tel"></label>
             <label>Messaggio (facoltativo) <textarea name="nota" rows="3" maxlength="${MAX_NOTA}"></textarea></label>
@@ -126,7 +126,7 @@ const altra = (x, o, no) => html`<article class="comanda" id="n${x.id}">${testat
           </form>
         </details>
         ${no ? html`<p class="muted">Hai risposto che non puoi: non è più in «Da fare». Se cambi idea, puoi ancora offrirti.</p>`
-          : html`<form method="post" action="/gite/sostituto/${x.id}"><button name="azione" value="no">Non posso</button></form>`}`}
+          : html`<form method="post" action="/gite/sostituto/${x.id}"><button name="azione" value="no">Non posso</button></form>`}</div>`}
       </article>`;
 
 // ------------------------------------------------------------------ azioni

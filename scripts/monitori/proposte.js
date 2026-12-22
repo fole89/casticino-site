@@ -63,16 +63,22 @@ async function impostazioni(env) {
 }
 
 // per la pagina iniziale: il riquadro in evidenza finché le proposte sono accese e l'inserimento è aperto (worker.js)
-export async function richiamoProposte(env, imp, io) {
+export async function richiamoProposte(env, imp) {
   if (!accese(imp)) return "";
   const s = await impostazioni(env);
   if (!s.aperto) return "";
-  const n = (await env.DB.prepare("SELECT capogita, autore FROM proposte WHERE cerca_co = 1 AND data_inizio LIKE ?").bind(`${s.anno}-%`).all()).results.filter((r) => !guida(io, r)).length;
   return html`<section class="piena richiamo"><h2>Programma gite ${s.anno}</h2>
       <p>Le proposte per il programma ${s.anno} sono aperte${s.chiusura ? html` fino al <strong>${dataCh(s.chiusura.slice(0, 10))} alle ${s.chiusura.slice(11)}</strong>` : ""}: guarda il calendario e proponi le tue gite.</p>
-      ${n ? html`<p><a href="/proposte#cercano">${n === 1 ? "Una gita cerca" : `${n} gite cercano`} un co-capogita</a>: puoi guidarla tu?</p>` : ""}
       <p><a class="bottone" href="/proposte/nuova">Proponi una gita</a> <a href="/proposte">Vedi il calendario</a></p>
     </section>`;
+}
+
+// per «Da fare»: le gite proposte da altri che cercano un co-capogita, finché proposte e inserimento sono aperti
+export async function proposteDaFare(env, io) {
+  const [{ results }, acceso, s] = await Promise.all([env.DB.prepare("SELECT titolo, capogita, autore, data_inizio, data_fine FROM proposte WHERE cerca_co = 1 ORDER BY data_inizio, id").all(),
+    env.DB.prepare("SELECT valore FROM impostazioni WHERE nome = 'proposte_gite'").first(), impostazioni(env)]);
+  const r = acceso?.valore === "1" && s.aperto ? results.filter((x) => x.data_inizio.startsWith(`${s.anno}-`) && !guida(io, x)) : [];
+  return { n: r.length, anno: s.anno, chi: r.length ? `${r[0].capogita} cerca un co-capogita per il programma ${s.anno}: ${r[0].titolo}, ${periodo(r[0])}` : "" };
 }
 
 const leggiGita = (r) => r && { ...r, id: Number(r.id), gruppi: JSON.parse(r.gruppi || "[]") };
@@ -163,7 +169,7 @@ async function sezioneCo({ env, io }, g, s) {
   if (g.cerca_co !== 1 || guida(io, g)) return "";
   const m = /^area:(\d+)$/.exec(g.autore || ""), p = m && await env.DB.prepare("SELECT nome, email FROM monitori WHERE id = ? AND attivo = 1").bind(Number(m[1])).first();
   return html`<div class="nota"><p><strong>${g.capogita} cerca un co-capogita.</strong>${p ? html` Per parlarne prima: <a href="mailto:${p.email}">${p.email}</a>` : ""}</p>
-      ${aperto ? html`<form method="post" action="/proposte/${g.id}/co"><button name="azione" value="offri" class="primario">La guido con te</button></form>` : ""}</div>`;
+      ${aperto ? html`<form method="post" action="/proposte/${g.id}/co"><button name="azione" value="offri" class="primario">Mi offro</button></form>` : ""}</div>`;
 }
 
 async function cambiaCo(c, id) {
@@ -501,6 +507,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#F0F2F0;color:#121816;
 
 // calendario: come calendario.css di cas-calendario, con i colori dell'area
 const STILE = `
+/* sezioni separate dallo spazio, non dalle linee */
+main>section{border-top:0;padding-block:clamp(20px,2.4vw,32px)}
+main>section>.elenco{border-top:0}
+main>section>.elenco li:first-child{padding-top:4px}
+main>section>.elenco li:last-child{border-bottom:0}
 .pg-legenda{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .pg-legenda span{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid var(--line);font-size:12px}
 .pg-legenda span{border-radius:6px}.pg-legenda i{border-radius:3px;width:10px;height:10px;display:inline-block}
