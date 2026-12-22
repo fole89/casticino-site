@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS richieste (
   nota_gestore TEXT,                 -- messaggi del responsabile, con data
   tipo TEXT NOT NULL DEFAULT 'noleggio', -- noleggio (privato), gita (dal sito se persona è vuota), giovani (gratis), corso (forfait)
   attivita TEXT NOT NULL DEFAULT '', -- nome della gita o del corso
+  messaggio TEXT NOT NULL DEFAULT '', -- l'ultimo messaggio del responsabile a chi ha chiesto, da mostrare nell'area riservata
   persona INTEGER                    -- chi l'ha chiesto dall'area riservata (id nella sua tabella monitori)
 );
 CREATE INDEX IF NOT EXISTS richieste_periodo ON richieste (stato, dal, al);

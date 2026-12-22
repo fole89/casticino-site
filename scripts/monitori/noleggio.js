@@ -343,6 +343,7 @@ async function paginaGite(c, { d = daIndirizzo(c), errore = "" } = {}) {
         <p>${periodo(r)}</p>
         ${elencoRighe(r)}
         <p>${prezzo(r)}</p>
+        ${r.messaggio ? html`<p class="testo nota">${r.messaggio}</p>` : ""}
         ${["attesa", "confermata"].includes(r.stato) ? html`
         <details class="elimina"><summary>Ritira la richiesta…</summary>
           <form method="post" action="/materiale-gite/${r.id}"><p>Ritirare la richiesta n. ${r.id}? Non si può annullare.</p><button>Sì, ritira</button></form>

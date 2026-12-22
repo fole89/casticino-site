@@ -90,7 +90,7 @@ export async function sezioneApp({ env, io, request }) {
   const chiave = await chiaveDispositivo(request);
   const { results } = await env.DB.prepare("SELECT chiave FROM dispositivi WHERE persona = ?").bind(io.id).all(), qui = results.some((x) => x.chiave === chiave), altri = results.length - qui;
   return html`<section id="app" data-chiave="${chiavePubblica(env)}" data-attivo="${qui ? 1 : 0}"><h2>App e notifiche</h2>
-      <p>Metti l’area riservata sul telefono come un’app e ricevi le novità come notifiche, al posto delle e-mail. Per e-mail arrivano ancora il codice per entrare, le ricevute di quello che mandi tu e le risposte sul noleggio.</p>
+      <p>Metti l’area riservata sul telefono come un’app e ricevi le novità come notifiche, al posto delle e-mail. Per e-mail arrivano ancora il codice per entrare e le ricevute di quello che mandi tu.</p>
       <div data-se="ios" hidden><p class="nota"><strong>Su iPhone</strong> prima va installata: apri questa pagina in Safari, tocca Condividi e poi «Aggiungi alla schermata Home». Apri l’app nuova, entra e torna qui per attivare le notifiche.</p></div>
       <p data-se="installa" hidden><button type="button" data-fai="installa">Installa l’app</button></p>
       <div data-se="spente" hidden><p><button type="button" class="primario" data-fai="attiva">Attiva le notifiche su questo dispositivo</button></p></div>

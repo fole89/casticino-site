@@ -20,6 +20,7 @@
 //   SVILUPPO=1       scrive le e-mail nel terminale invece di spedirle (vale solo su localhost)
 //   GITHUB_PROVA     un finto GitHub su localhost, al posto di quello vero
 
+import { WorkerEntrypoint } from "cloudflare:workers";
 import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./tasse.js";
 import { mandaSolleciti, CONSERVA_SOLLECITI } from "./solleciti.js";
 import { CONSERVA_PROGRAMMA, paginaMieGite } from "./programma.js";
@@ -30,7 +31,7 @@ import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
 import { pagamenti } from "./pagamenti.js";
 import { calendarioIcs } from "./calendario.js";
 import { filePubblici, notifiche, dimentica } from "./notifiche.js";
-import { daCoda } from "./push.js";
+import { daCoda, notifica, notificheAttive } from "./push.js";
 import { preferenze } from "./preferenze.js";
 import { proposte, gestioneProgramma, richiamoProposte } from "./proposte.js";
 import { statistiche, RUOLI_STATISTICHE } from "./statistiche.js";
@@ -133,6 +134,16 @@ export default {
     if (acceso(imp, "promemoria_pratiche")) await mandaSolleciti(env).catch((e) => console.log("solleciti", e.message));
   },
 };
+
+// collegamento interno per il noleggio (notifica() in scripts/noleggio/worker.js): una notifica a una persona dell'area.
+// chi: { persona: id } o { email }; false = non arrivata, allora il noleggio manda la sua e-mail
+export class Avvisi extends WorkerEntrypoint {
+  async notifica({ persona, email }, dati) {
+    if (!notificheAttive(this.env)) return false;
+    const a = email || (await this.env.DB.prepare("SELECT email FROM monitori WHERE id = ?").bind(persona).first())?.email;
+    return a ? notifica(this.env, a, dati) : false;
+  }
+}
 
 async function instrada(c) {
   const { request, env, url } = c, via = url.pathname, metodo = request.method;

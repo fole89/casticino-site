@@ -32,6 +32,13 @@ binding = "DB"
 database_name = "casticino-noleggio-demo"
 database_id = "2db5f253-3c98-4d4b-8c65-41bdb8755580"
 
+# notifiche sul telefono a chi le ha attivate nell'area di prova (Avvisi in monitori/worker.js). I due servizi si chiamano a vicenda: la prima
+# volta si pubblica il noleggio senza questo blocco, poi l'area, poi di nuovo il noleggio con il blocco
+[[env.demo.services]]
+binding = "AREA"
+service = "casticino-demo"
+entrypoint = "Avvisi"
+
 [env.demo.vars]
 DEMO = "1"
 ALLOWED_ORIGINS = ""

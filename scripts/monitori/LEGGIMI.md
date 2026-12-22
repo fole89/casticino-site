@@ -128,12 +128,13 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   Per la ricerca non parte nessuna e-mail, di proposito (consumerebbe quelle del giorno): si scrive solo a chi cerca quando qualcuno si offre, e a chi si è offerto quando è deciso. Il nome su
   Droptour va cambiato a mano: «Da fare» lo ricorda finché il programma copiato di notte non è aggiornato. Ricerche, offerte e telefoni si cancellano la notte dopo l’inizio della gita.
 - **App e notifiche** (`/impostazioni`, `notifiche.js`, `push.js`; **per ora solo nell’area di prova**): l’area si installa sul telefono come un’app e le novità arrivano come notifiche al posto delle
-  e-mail; se nessun dispositivo le riceve parte l’e-mail. Restano per e-mail il codice, le ricevute di quello che uno manda da sé e i messaggi del noleggio. Testi generici, senza nomi né importi. Le
+  e-mail; se nessun dispositivo le riceve parte l’e-mail. Restano per e-mail il codice e le ricevute di quello che uno manda da sé. Il noleggio passa da qui con il collegamento `AREA` (`Avvisi` in `worker.js`). Testi generici, senza nomi né importi. Le
   ricerche di «Cerca sostituto» avvisano chi ha le notifiche. Su iPhone funzionano solo con l’app installata (Safari › Condividi › Aggiungi alla schermata Home).
   Per accenderle nell’area vera, **solo con l’indirizzo definitivo** (se cambia, tutti devono reinstallare e riattivare):
   1. `npx wrangler queues create casticino-notifiche`; in `wrangler.toml` copiare i blocchi `queues` di `[env.demo]` senza `env.demo.` e con questo nome;
   2. creare una chiave P-256 in formato JWK (`kty`, `crv`, `x`, `y`, `d`) e salvarla con `npx wrangler secret put VAPID_PRIVATA`, senza scriverla altrove: se cambia, tutti devono riattivare le notifiche;
-  3. pubblicare. La tabella `dispositivi` c’è già.
+  3. in `noleggio/wrangler.toml` copiare il blocco `services` con `AREA` (servizio `casticino`);
+  4. pubblicare l’area, poi il noleggio. La tabella `dispositivi` c’è già.
 - **Statistiche** (Gestione › Gite, `/gestione/statistiche`, ruoli *Programma gite*, *Amministratore*, *Formazione*, *Rimborsi e spese*; `statistiche.js`): le gite dal 2017
   (tabella `storico_gite`), con la vista Capigita: attività per anno, giorni già fatti e gite ancora in programma nell’anno scelto. `/gestione/capigita`, la pagina di prima, rimanda lì.
 - **Le mie impostazioni** (`/impostazioni`, tutti, ultima voce del menu personale; nella barra larga è la rotella accanto al nome; `preferenze.js`; chi ha il ruolo *Amministratore* vede in fondo anche le impostazioni dell’area, vedi sotto): quali e-mail ricevere, per tipologia (`TIPI_MAIL` in `comune.js`:

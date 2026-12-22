@@ -67,7 +67,7 @@ export default {
       const nota = `${r.nota_gestore ? r.nota_gestore + "\n" : ""}${dataCh(oggi())} Scaduta: non confermata entro ${SCADE_GIORNI} giorni`;
       await env.DB.prepare("UPDATE richieste SET stato = 'scaduta', aggiornata = ?, nota_gestore = ? WHERE id = ? AND stato = 'attesa'")
         .bind(ora.toISOString(), nota, r.id).run();
-      ctx.waitUntil(allaPersona(env, r, testi(r).oggetto("scaduta"),
+      ctx.waitUntil(allaPersona(env, r, "scaduta",
         mailSocio({ ...r, righe: JSON.parse(r.righe) }, "scaduta", "")));
     }
     // prima di cancellarle, restano i totali dell'anno (senza nomi), nello stesso colpo
@@ -318,7 +318,7 @@ async function richiesta(request, env, ctx) {
   ctx.waitUntil(Promise.all([
     aiResponsabili(env, `Noleggio: nuova richiesta n. ${r.id} di ${nome}`,
       mailGestore(r, env.GESTIONE), email),
-    allaPersona(env, r, TESTI[lingua].oggetto("ricevuta"), mailSocio(r, "ricevuta", "")),
+    allaPersona(env, r, "ricevuta", mailSocio(r, "ricevuta", "")),
   ]));
   return json({ ok: true, numero: r.id, totale });
 }
@@ -399,14 +399,24 @@ async function gestori(env) {
   return results.length ? results : [{ nome: "Responsabile materiale", email: env.MAIL_GESTORE, avvisi: 1 }];
 }
 async function aiResponsabili(env, oggetto, corpo, rispondiA) {
-  for (const g of await gestori(env)) if (g.avvisi) await mail(env, g.email, g.nome, oggetto, corpo, rispondiA);
+  for (const g of await gestori(env)) {
+    if (g.avvisi && !await notifica(env, { email: g.email }, "Novità su una richiesta di materiale.", "/gestione/noleggio")) await mail(env, g.email, g.nome, oggetto, corpo, rispondiA);
+  }
+}
+
+// notifica sul telefono al posto dell'e-mail, a chi l'ha attivata nell'area riservata (Avvisi in scripts/monitori/worker.js). false: non è
+// arrivata, o le notifiche qui non ci sono (manca il collegamento AREA in wrangler.toml): allora parte l'e-mail
+async function notifica(env, chi, testo, via) {
+  if (!env.AREA) return false;
+  return env.AREA.notifica(chi, { titolo: "Noleggio materiale", testo, via }).catch((e) => { console.log("notifica", e.message); return false; });
 }
 
 // a chi ha fatto la richiesta; se l'ha fatta dall'area riservata, solo se non ha spento le e-mail del noleggio nelle sue Impostazioni
-// (silenzia() di Gestione)
-async function allaPersona(env, r, oggetto, corpo) {
+// (silenzia() di Gestione). La ricevuta resta un'e-mail: è l'unica copia dei dettagli che la persona si può tenere
+async function allaPersona(env, r, tipo, corpo) {
   if (r.persona != null && await env.DB.prepare("SELECT 1 FROM senza_mail WHERE persona = ?").bind(r.persona).first()) return;
-  return mail(env, r.email, r.nome, oggetto, corpo, (await gestori(env))[0].email);
+  if (r.persona != null && tipo !== "ricevuta" && await notifica(env, { persona: r.persona }, "Novità su una tua richiesta.", "/materiale-gite")) return;
+  return mail(env, r.email, r.nome, testi(r).oggetto(tipo), corpo, (await gestori(env))[0].email);
 }
 
 
@@ -689,7 +699,7 @@ export class Gestione extends WorkerEntrypoint {
     // (i pezzi rotti si scrivono solo se la riga della richiesta porta la nota di questa riconsegna)
     const perche = `${motivo} (noleggio n. ${id})`, fatta = "EXISTS (SELECT 1 FROM richieste WHERE id = ? AND stato = 'riconsegnata' AND nota_gestore = ? AND aggiornata = ?)", adesso = new Date().toISOString();
     const [{ meta }] = await env.DB.batch([
-      env.DB.prepare("UPDATE richieste SET stato = ?, aggiornata = ?, nota_gestore = ?, totale = ? WHERE id = ? AND stato = ?").bind(nuovo, adesso, nota, r.totale, id, r.stato),
+      env.DB.prepare("UPDATE richieste SET stato = ?, aggiornata = ?, nota_gestore = ?, totale = ?, messaggio = ? WHERE id = ? AND stato = ?").bind(nuovo, adesso, nota, r.totale, tipoMail ? messaggio : r.messaggio, id, r.stato),
       ...fuori.flatMap((x) => [
         x.fonte === "gs"
           ? env.DB.prepare(`INSERT INTO gs_fuori (chiave, pezzi, motivo, dal) SELECT ?, ?, ?, ? WHERE ${fatta}
@@ -703,7 +713,7 @@ export class Gestione extends WorkerEntrypoint {
     ]);
     if (!meta.changes) return giaCambiata;
     if (tipoMail) {
-      ctx.waitUntil(allaPersona(env, r, testi(r).oggetto(tipoMail),
+      ctx.waitUntil(allaPersona(env, r, tipoMail,
         mailSocio({ ...r, righe: JSON.parse(r.righe) }, tipoMail, messaggio)));
     }
     if (fuori.length) return { fuori: fuori.reduce((s, x) => s + x.pezzi, 0), troppi: troppiPrenotati(await inventario(env), await prenotati(env)).length > 0 };
@@ -745,11 +755,11 @@ export class Gestione extends WorkerEntrypoint {
     r.id = await inserisci(env, r);
     if (r.id === null) return { errore: "Nel frattempo un’altra richiesta ha preso lo stesso materiale: controlla le quantità e riprova." };
     if (d.gestore) {
-      if (d.avvisa && r.email) ctx.waitUntil(allaPersona(env, r, testi(r).oggetto("confermata"), mailSocio(r, "confermata", "")));
+      if (d.avvisa && r.email) ctx.waitUntil(allaPersona(env, r, "confermata", mailSocio(r, "confermata", "")));
     } else {
       ctx.waitUntil(Promise.all([
         aiResponsabili(env, `Materiale: nuova richiesta n. ${r.id} di ${r.nome}`, mailGestore(r, env.GESTIONE), r.email),
-        allaPersona(env, r, testi(r).oggetto("ricevuta"), mailSocio(r, "ricevuta", "")),
+        allaPersona(env, r, "ricevuta", mailSocio(r, "ricevuta", "")),
       ]));
     }
     return { id: r.id };
