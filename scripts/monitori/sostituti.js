@@ -1,4 +1,4 @@
-// Area riservata: «Cerca sostituto» (/sostituti). Un capogita cerca chi lo sostituisca, o un co-capogita, per una sua gita futura del
+// Area riservata: «Cerca sostituto», dentro «Le mie gite» (/gite). Un capogita cerca chi lo sostituisca, o un co-capogita, per una sua gita futura del
 // programma; gli altri si offrono, lui ne sceglie uno e gli altri lo sanno. Le iscrizioni e il nome del capogita restano su Droptour:
 // finché là non c'è il nome nuovo, la pagina lo ricorda a chi ha cercato.
 //
@@ -9,7 +9,7 @@
 // Il giorno dopo l'inizio della gita ricerca e offerte, con i telefoni, si cancellano (scheduled() in worker.js).
 
 import { Errore, html, pagina, modulo, vai, testo, oggi, giorno, mailA, passa } from "./comune.js";
-import { chiave, guidata, gitePersona, gitaProgramma, quandoGita, DROPTOUR, DROPTOUR_CAPIGITA } from "./programma.js";
+import { chiave, guidata, gitaProgramma, quandoGita, DROPTOUR, DROPTOUR_CAPIGITA } from "./programma.js";
 
 const MAX_TESTO = 1000, MAX_NOTA = 500, MAX_TELEFONO = 40;
 const TIPI = { sostituto: ["un sostituto", "Un sostituto: io non posso esserci"], co: ["un co-capogita", "Un co-capogita: guidiamo insieme"] };
@@ -39,43 +39,42 @@ export async function sostitutiDaFare(env, io) {
 
 // ------------------------------------------------------------------ pagine
 
+// tutto sta in «Le mie gite» (programma.js); qui il modulo per una gita e le azioni
 export async function sostituti(c) {
   const { request, url } = c, post = request.method === "POST";
-  if (url.pathname === "/sostituti") return post ? cerca(c) : paginaSostituti(c);
-  const m = url.pathname.match(/^\/sostituti\/(\d{1,9})$/);
+  if (url.pathname === "/gite/sostituto") return post ? cerca(c) : paginaCerca(c);
+  const m = url.pathname.match(/^\/gite\/sostituto\/(\d{1,9})$/);
   if (!m || !post) throw new Errore("Pagina non trovata.", 404);
   return cambia(c, Number(m[1]));
 }
 
-async function paginaSostituti(c) {
-  const { env, io, url } = c, [tutte, future] = await Promise.all([visibili(env), gitePersona(env, io, oggi())]), off = await offerte(env, tutte);
-  const mie = tutte.filter((x) => x.persona === io.id), altre = tutte.filter((x) => x.persona !== io.id && x.stato === "aperta" && !guidata(io, x.guide));
-  const scelto = tutte.filter((x) => x.stato === "trovata" && x.scelta === io.id);
-  const libere = future.filter((g) => !g.annullata && !mie.some((x) => x.gita === g.id && x.stato === "aperta"));
-  const chiesta = libere.find((g) => String(g.id) === url.searchParams.get("gita"));
+async function paginaCerca(c) {
+  const id = c.url.searchParams.get("gita"), g = /^\d{1,9}$/.test(id || "") ? await gitaProgramma(c.env, Number(id)) : null;
+  if (!g || g.annullata || g.dal < oggi() || !guidata(c.io, g.capigita)) return vai("/gite");
   return pagina(c, "Cerca sostituto", html`
     <h1>Cerca sostituto</h1>
-    <p class="lead">Non puoi guidare una tua gita, o ti serve un co-capogita? Chiedilo agli altri capigita.</p>
+    <p class="lead">Non puoi guidare la gita, o ti serve un co-capogita? Chiedilo agli altri capigita.</p>
+    ${moduloNuova(g)}`);
+}
+
+// per «Le mie gite»: le sezioni con le ricerche, solo se ce ne sono, e i numeri delle gite per cui la persona sta già cercando
+export async function sezioniSostituti({ env, io }) {
+  const tutte = await visibili(env), off = tutte.length ? await offerte(env, tutte) : new Map();
+  const mie = tutte.filter((x) => x.persona === io.id), altre = tutte.filter((x) => x.persona !== io.id && x.stato === "aperta" && !guidata(io, x.guide));
+  const scelto = tutte.filter((x) => x.stato === "trovata" && x.scelta === io.id);
+  return { cercate: mie.filter((x) => x.stato === "aperta").map((x) => x.gita), sezioni: html`
     ${mie.length ? html`<section><h2>Le tue ricerche</h2>${mie.map((x) => mia(x, off.get(x.id) || []))}</section>` : ""}
-    ${scelto.length ? html`<section><h2>Conto su di te</h2>${scelto.map((x) => html`<article class="comanda">${testata(x)}
+    ${scelto.length ? html`<section><h2>Contano su di te</h2>${scelto.map((x) => html`<article class="comanda">${testata(x)}
       <p>${x.tipo === "co" ? `Guidi con ${x.nome}.` : `Sostituisci ${x.nome}.`} Per accordarvi: <a href="mailto:${x.email}">${x.email}</a></p></article>`)}</section>` : ""}
-    ${chiesta ? "" : html`<section><h2>Chi cerca adesso</h2>
-      ${altre.length ? altre.map((x) => altra(x, (off.get(x.id) || []).find((o) => o.persona === io.id))) : html`<p class="muted">In questo momento nessun altro cerca.</p>`}
-    </section>`}
-    <section id="nuova"><h2>Nuova ricerca</h2>
-      ${chiesta ? moduloNuova(chiesta) : libere.length ? html`
-      <p>Per quale gita?</p>
-      <ul class="elenco">${libere.map((g) => html`<li><span class="lungo"><strong>${g.titolo}</strong><br><span class="muted">${quandoGita(g)}</span></span> <a href="/sostituti?gita=${g.id}#nuova">Cerca</a></li>`)}</ul>`
-        : html`<p class="muted">Nel programma non c’è nessuna tua gita futura per cui cercare. Compaiono quelle con il tuo nome come capogita o co-capogita su Droptour.</p>`}
-    </section>`);
+    ${altre.length ? html`<section><h2>Chi cerca un sostituto</h2>${altre.map((x) => altra(x, (off.get(x.id) || []).find((o) => o.persona === io.id)))}</section>` : ""}` };
 }
 
 const testata = (x, stato = "") => html`<h3>${x.titolo}</h3>
         <p class="muted">${quandoGita(x)} · <a href="${DROPTOUR}${x.gita}" rel="noopener">La gita su Droptour</a>${stato}</p>`;
 
 const moduloNuova = (g) => html`
-      <form method="post" action="/sostituti"><input type="hidden" name="gita" value="${g.id}">
-        <p><strong>${g.titolo}</strong><br><span class="muted">${quandoGita(g)}</span> · <a href="/sostituti#nuova">Un’altra gita</a></p>
+      <form method="post" action="/gite/sostituto"><input type="hidden" name="gita" value="${g.id}">
+        <p><strong>${g.titolo}</strong><br><span class="muted">${quandoGita(g)}</span> · <a href="/gite">Un’altra gita</a></p>
         <label>Cosa cerchi <select name="tipo" required>${Object.entries(TIPI).map(([k, [, nome]]) => html`<option value="${k}">${nome}</option>`)}</select></label>
         <label>Cosa è utile sapere (facoltativo) <textarea name="testo" rows="4" maxlength="${MAX_TESTO}"></textarea></label>
         <p class="muted">Per esempio quanti iscritti ci sono o cosa è già organizzato. Lo leggono tutti i capigita: niente nomi dei partecipanti né motivi di salute.</p>
@@ -92,17 +91,17 @@ function mia(x, off) {
     return html`<article class="comanda" id="n${x.id}">${testata(x)}
         <p><span class="stato stato--approvata">Trovato</span> <strong>${x.scelto}</strong>${o ? html` · ${chiamalo(o)}` : ""}</p>
         ${sistemata(x) ? "" : html`<p class="nota">Manca un passo: su Droptour il nome del capogita non cambia da solo. <a href="${DROPTOUR_CAPIGITA}" rel="noopener">Aggiornalo su Droptour</a>; qui si vede dal giorno dopo.</p>`}
-        <p class="muted">Se ${x.scelto} non può più, avvisatevi e fai una nuova ricerca qui sotto.</p>
+        <p class="muted">Se ${x.scelto} non può più, avvisatevi e cerca di nuovo dalla gita qui sotto.</p>
       </article>`;
   }
   return html`<article class="comanda" id="n${x.id}">${testata(x)}
         ${cerchi}
         ${off.length ? html`<p><strong>${off.length === 1 ? "Si è offerta una persona" : `Si sono offerte ${off.length} persone`}</strong></p>
-        ${off.map((o) => html`<form method="post" action="/sostituti/${x.id}"><input type="hidden" name="offerta" value="${o.id}">
+        ${off.map((o) => html`<form method="post" action="/gite/sostituto/${x.id}"><input type="hidden" name="offerta" value="${o.id}">
           <p><strong>${o.nome}</strong> · ${chiamalo(o)}</p>${o.nota ? html`<p class="testo">${o.nota}</p>` : ""}
           <button name="azione" value="scegli" class="primario">Scegli ${o.nome}</button></form>`)}` : html`<p class="muted">Ancora nessuna offerta. Quando qualcuno si offre ti scriviamo.</p>`}
         <details class="elimina"><summary>Chiudi la ricerca…</summary>
-          <form method="post" action="/sostituti/${x.id}"><p>Non ti serve più, o hai trovato in un altro modo? Chi si è offerto riceve un’e-mail.</p><button name="azione" value="ritira">Sì, chiudi</button></form>
+          <form method="post" action="/gite/sostituto/${x.id}"><p>Non ti serve più, o hai trovato in un altro modo? Chi si è offerto riceve un’e-mail.</p><button name="azione" value="ritira">Sì, chiudi</button></form>
         </details>
       </article>`;
 }
@@ -111,10 +110,10 @@ const altra = (x, o) => html`<article class="comanda" id="n${x.id}">${testata(x)
         <p><strong>${x.nome}</strong> cerca ${TIPI[x.tipo][0]}.</p>${x.testo ? html`<p class="testo">${x.testo}</p>` : ""}
         ${o ? html`<p><span class="stato">Offerta mandata</span> ${x.nome} ti scrive appena sceglie.</p>
         <details class="elimina"><summary>Ritira l’offerta…</summary>
-          <form method="post" action="/sostituti/${x.id}"><p>${x.nome} riceve un’e-mail.</p><button name="azione" value="togli">Sì, ritira</button></form>
+          <form method="post" action="/gite/sostituto/${x.id}"><p>${x.nome} riceve un’e-mail.</p><button name="azione" value="togli">Sì, ritira</button></form>
         </details>` : html`
         <details class="apri"><summary>Mi offro</summary>
-          <form method="post" action="/sostituti/${x.id}">
+          <form method="post" action="/gite/sostituto/${x.id}">
             <label>Telefono (facoltativo) <input type="tel" name="telefono" maxlength="${MAX_TELEFONO}" autocomplete="tel"></label>
             <label>Messaggio (facoltativo) <textarea name="nota" rows="3" maxlength="${MAX_NOTA}"></textarea></label>
             <p class="muted">Il tuo nome, la tua e-mail e il telefono li vede solo ${x.nome}.</p>
@@ -140,7 +139,7 @@ async function cerca(c) {
       .bind(g.id, g.titolo, g.dal, g.al, tipo, nota, io.id, io.nome, io.email, adesso.toISOString()),
   ]);
   if (!r.meta.changes) throw new Errore("Per questa gita hai già una ricerca aperta.", 409);
-  return vai("/sostituti?ok=ricerca_aperta");
+  return vai("/gite?ok=ricerca_aperta");
 }
 
 async function cambia(c, id) {
@@ -160,15 +159,15 @@ async function cambia(c, id) {
       .bind(id, io.id, io.nome, io.email, telefono, nota, new Date().toISOString(), id).run();
     // un doppio clic non manda due e-mail
     if (r.meta.changes) scrivi(x.email, x.nome, `${io.nome} si offre: ${x.titolo}`,
-      `${io.nome} si offre per ${gita}.\n${nota ? `\n${nota}\n` : ""}\nE-mail: ${io.email}${telefono ? `\nTelefono: ${telefono}` : ""}\n\nPer scegliere: ${url.origin}/sostituti`, io.email);
-    return vai("/sostituti?ok=offerta_fatta");
+      `${io.nome} si offre per ${gita}.\n${nota ? `\n${nota}\n` : ""}\nE-mail: ${io.email}${telefono ? `\nTelefono: ${telefono}` : ""}\n\nPer scegliere: ${url.origin}/gite`, io.email);
+    return vai("/gite?ok=offerta_fatta");
   }
   if (azione === "togli" && !mio) {
     // solo finché è aperta: chi è già stato scelto si accorda di persona
     const r = await env.DB.prepare("DELETE FROM offerte_sostituti WHERE richiesta = ?1 AND persona = ?2 AND EXISTS (SELECT 1 FROM sostituti WHERE id = ?1 AND stato = 'aperta')").bind(id, io.id).run();
     if (!r.meta.changes) throw chiusa();
-    scrivi(x.email, x.nome, `${io.nome} ha ritirato l’offerta: ${x.titolo}`, `${io.nome} non può più per ${gita}.\n\nLa tua ricerca: ${url.origin}/sostituti`);
-    return vai("/sostituti?ok=offerta_tolta");
+    scrivi(x.email, x.nome, `${io.nome} ha ritirato l’offerta: ${x.titolo}`, `${io.nome} non può più per ${gita}.\n\nLa tua ricerca: ${url.origin}/gite`);
+    return vai("/gite?ok=offerta_tolta");
   }
   if (!mio) throw new Errore("Azione non valida.", 403);
 
@@ -180,12 +179,12 @@ async function cambia(c, id) {
     scrivi(o.email, o.nome, `${x.nome} conta su di te: ${x.titolo}`,
       `${x.nome} ti ha scelto per ${gita}. ${x.tipo === "co" ? "Guidate insieme." : "Guidi tu al suo posto."}\n\nPer accordarvi scrivi a ${x.email}, o rispondi a questa e-mail.\n\nLa gita su Droptour: ${DROPTOUR}${x.gita}`, x.email);
     for (const y of off) if (y.id !== o.id) scrivi(y.email, y.nome, `Già trovato: ${x.titolo}`, `${x.nome} ha già trovato ${TIPI[x.tipo][0]} per ${gita}. Grazie per esserti fatto avanti!`);
-    return vai("/sostituti?ok=sostituto_scelto");
+    return vai("/gite?ok=sostituto_scelto");
   }
   if (azione === "ritira") {
     if (!await passa(c, "sostituti", x, "Ricerca chiusa", { stato: "ritirata" })) throw chiusa();
     for (const y of off) scrivi(y.email, y.nome, `Ricerca chiusa: ${x.titolo}`, `${x.nome} non cerca più per ${gita}. Grazie per esserti fatto avanti!`);
-    return vai("/sostituti?ok=ricerca_chiusa");
+    return vai("/gite?ok=ricerca_chiusa");
   }
   throw new Errore("Azione non valida.");
 }

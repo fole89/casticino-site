@@ -167,7 +167,7 @@ export const TIPI_MAIL = [
   ["rimborsi", "Rimborsi formazione", "Ricevuta, decisioni e versamenti delle tue domande, promemoria per l’attestato.", "/rimborsi"],
   ["quota", "Tassa d’iscrizione", "Versamenti ricevuti o annullati, promemoria quando il termine si avvicina.", "/tassa"],
   ["spese", "Spese delle gite", "Ricevuta, decisioni e versamenti delle tue richieste.", "/spese"],
-  ["offerte", "Cerca sostituto", "Le offerte per le tue ricerche e le risposte alle tue offerte.", "/sostituti"],
+  ["offerte", "Cerca sostituto", "Le offerte per le tue ricerche e le risposte alle tue offerte.", "/gite"],
   ["gestione", "Pratiche da gestire", "Le nuove richieste per i ruoli di cui sei referente e, il lunedì, quelle ferme da tempo. Le trovi comunque in «Da fare».", null],
 ];
 export const tipiMail = (io, imp) => {
@@ -370,8 +370,7 @@ export const PERSONALI = [
   ["/documenti", "Documenti", "Manuali, moduli e regolamenti da consultare e scaricare."],
   ["/materiale-gite", "Noleggio", "Chiedi corde, caschi e altro materiale della sezione per le tue gite e i tuoi corsi.", "Noleggio materiale", "Materiale"],
   ["/materiale", "Acquisto", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande.", "Acquisto materiale", "Materiale"],
-  ["/gite", "Le mie gite", "Le gite che guidi, come capogita o co-capogita, anno per anno.", "", "Gite"],
-  ["/sostituti", "Cerca sostituto", "Chiedi agli altri capigita di sostituirti o di guidare con te, e rispondi a chi cerca.", "", "Gite"],
+  ["/gite", "Le mie gite", "Le gite che guidi, come capogita o co-capogita. Se non puoi, cerca un sostituto.", "", "Gite"],
   ["/tassa", "Tassa d’iscrizione", "Dichiara le tasse raccolte nelle tue gite e versale alla sezione.", "", "Gite"],
   ["/spese", "Spese", "Chiedi il rimborso delle spese avute come capogita.", "Spese delle gite", "Gite"],
   ["/proposte", "Proposte programma", "Il calendario del prossimo programma: vedi cosa c’è già e proponi le tue gite.", "", "Gite"],

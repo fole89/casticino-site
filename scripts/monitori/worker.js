@@ -73,7 +73,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|magazzino|formazione|rimborsi|tassa|spese|pagamenti|capigita|avviso|mercatino|idee|programma)|documenti|materiale-gite|materiale|formazione|rimborsi|tassa|spese|gite|sostituti|impostazioni|proposte|idee|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|magazzino|formazione|rimborsi|tassa|spese|pagamenti|capigita|avviso|mercatino|idee|programma)|documenti|materiale-gite|materiale|formazione|rimborsi|tassa|spese|gite|impostazioni|proposte|idee|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>
@@ -208,7 +208,7 @@ async function instrada(c) {
     return gestioneSpese(c);
   }
   if (via === "/gite" && metodo === "GET") return paginaMieGite(c);
-  if (via === "/sostituti" || via.startsWith("/sostituti/")) return sostituti(c);
+  if (via === "/gite/sostituto" || via.startsWith("/gite/sostituto/")) return sostituti(c);
   if (via === "/impostazioni") return preferenze(c);
   if (via === "/calendario") return vai("/impostazioni#calendario");   // la pagina di prima
   if (via === "/proposte" || via.startsWith("/proposte/")) return proposte(c);
@@ -455,9 +455,9 @@ async function mieDaFare({ env, io }) {
     ["/formazione", corsi.concludere, ["Il tuo corso è finito: segnalo come concluso", "I tuoi corsi finiti: segnali come conclusi"]],
     ["/formazione", corsi.scadenze, ["Un tuo corso è scaduto o scade presto: serve un aggiornamento", "I tuoi corsi scaduti o in scadenza: serve un aggiornamento"]],
     ["/tassa", quote, ["Tassa d’iscrizione da dichiarare per una tua gita", "Tassa d’iscrizione da dichiarare per le tue gite"]],
-    ["/sostituti", cerco.scegliere, ["Qualcuno si offre per la tua gita: scegli", "Tue ricerche con offerte: scegli"]],
-    ["/sostituti", cerco.droptour, ["Sostituto trovato: aggiorna il nome su Droptour", "Sostituti trovati: aggiorna i nomi su Droptour"]],
-    ["/sostituti", cerco.altre, [cerco.chi, "Capigita che cercano un sostituto o un co-capogita"]],
+    ["/gite", cerco.scegliere, ["Qualcuno si offre per la tua gita: scegli", "Tue ricerche con offerte: scegli"]],
+    ["/gite", cerco.droptour, ["Sostituto trovato: aggiorna il nome su Droptour", "Sostituti trovati: aggiorna i nomi su Droptour"]],
+    ["/gite", cerco.altre, [cerco.chi, "Capigita che cercano un sostituto o un co-capogita"]],
   ].filter(([, n]) => n);
 }
 

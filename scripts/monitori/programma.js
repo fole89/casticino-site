@@ -3,6 +3,7 @@
 // rimborsi (rimborsi.js), spese (spese.js); la tassa d'iscrizione (tasse.js) ne usa una parte. Si cancellano dopo CONSERVA_PROGRAMMA mesi.
 
 import { Errore, html, pagina, oggi, piuGiorni, dataCh } from "./comune.js";
+import { sezioniSostituti } from "./sostituti.js";
 
 export const CONSERVA_PROGRAMMA = 30;   // mesi: più dei 24 dei rimborsi e delle spese che le citano
 
@@ -94,16 +95,17 @@ const conta = (righe) => { const f = righe.filter((x) => !x.annullata && x.dal <
 
 // «Le mie gite»: quelle guidate come capogita o co-capogita, anno per anno
 export async function paginaMieGite(c) {
-  const { env, io } = c, mie = (await tutte(env)).filter((x) => guidata(io, x.capigita));
+  const { env, io } = c, [programma, { cercate, sezioni }] = await Promise.all([tutte(env), sezioniSostituti(c)]), mie = programma.filter((x) => guidata(io, x.capigita));
   // in cima quelle in programma, dalla più vicina, con il link alla gita su Droptour (che toglie quelle passate); sotto quelle fatte, anno per anno dalla più recente
   const future = mie.filter((x) => x.dal >= oggi()).reverse(), anni = [...Map.groupBy(mie.filter((x) => x.dal < oggi()), (x) => x.dal.slice(0, 4))];
   const elenco = (righe) => html`<ul class="elenco">${righe.map((x) => html`<li><span class="lungo">${x.dal >= oggi() ? html`<a href="${DROPTOUR}${x.id}" rel="noopener"><strong>${x.titolo}</strong></a>` : html`<strong>${x.titolo}</strong>`}<br><span class="muted">${quandoGita(x)} · ${giorniTesto(x.giorni)}${
-    x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal >= oggi() ? iscrittiTesto(x) || "in programma" : ""}${x.dal >= oggi() && !x.annullata ? html`<br><a href="/sostituti?gita=${x.id}#nuova">Cerca sostituto</a>` : ""}</span></li>`)}</ul>`;
+    x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal >= oggi() ? iscrittiTesto(x) || "in programma" : ""}${x.dal >= oggi() && !x.annullata ? html`<br>${cercate.includes(x.id) ? "ricerca aperta" : html`<a href="/gite/sostituto?gita=${x.id}">Cerca sostituto</a>`}` : ""}</span></li>`)}</ul>`;
   return pagina(c, "Le mie gite", html`
     <h1>Le mie gite</h1>
     <p class="lead">Le gite del programma che guidi come capogita o co-capogita, anno per anno.</p>
     <p><a class="bottone" href="${DROPTOUR_CAPIGITA}" rel="noopener">Gestisci le tue gite su Droptour</a></p>
     <p class="muted">Iscritti, comunicazioni ai partecipanti e resoconto si gestiscono su Droptour, con il tuo accesso da capogita.</p>
+    ${sezioni}
     ${future.length ? html`
     <section><h2>In programma</h2>
       ${elenco(future)}

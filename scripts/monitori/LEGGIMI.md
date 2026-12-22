@@ -123,8 +123,8 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   dopo il pagamento «Segna come versati» fa come «Versato» nelle singole pratiche, e-mail comprese. Mai le proprie pratiche. Provare il primo file con la banca prima di usarlo davvero.
 - **Le mie gite** (`/gite`, tutti; `programma.js`): dall’archivio del programma, le gite guidate come capogita o co-capogita anno per anno. Contano le gite fatte e non annullate. Quelle in programma portano alla gita su Droptour.
   Non stanno nella pagina iniziale, apposta: le gite si gestiscono su Droptour, qui solo alcune cose legate alle gite.
-- **Cerca sostituto** (`/sostituti`, tutti, nel menu sotto Gite; `sostituti.js`, tabelle `sostituti` e `offerte_sostituti`): per una sua gita futura del programma il capogita cerca un sostituto o un
-  co-capogita (anche da «Le mie gite»). Gli altri vedono la ricerca in «Da fare» e premono «Mi offro»; lui sceglie, chi è scelto riceve i contatti e gli altri sanno che è stato trovato.
+- **Cerca sostituto** (dentro «Le mie gite», senza voce di menu; modulo e azioni in `/gite/sostituto`; `sostituti.js`, tabelle `sostituti` e `offerte_sostituti`): per una sua gita futura del programma il capogita cerca un sostituto o un
+  co-capogita con il link accanto alla gita. Gli altri vedono la ricerca in «Da fare» e premono «Mi offro»; lui sceglie, chi è scelto riceve i contatti e gli altri sanno che è stato trovato.
   Per la ricerca non parte nessuna e-mail, di proposito (consumerebbe quelle del giorno): si scrive solo a chi cerca quando qualcuno si offre, e a chi si è offerto quando è deciso. Il nome su
   Droptour va cambiato a mano: «Da fare» lo ricorda finché il programma copiato di notte non è aggiornato. Ricerche, offerte e telefoni si cancellano la notte dopo l’inizio della gita.
 - **Statistiche** (Gestione › Gite, `/gestione/statistiche`, ruoli *Programma gite*, *Amministratore*, *Formazione*, *Rimborsi e spese*; `statistiche.js`): le gite dal 2017
