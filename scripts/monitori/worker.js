@@ -501,7 +501,7 @@ async function mieDaFare({ env, io }) {
     ["/rimborsi", mie.concludere, ["Il tuo corso è finito: carica l’attestato", "I tuoi corsi finiti: carica gli attestati"]],
     ["/formazione", corsi.concludere, ["Il tuo corso è finito: segnalo come concluso", "I tuoi corsi finiti: segnali come conclusi"]],
     ["/formazione", corsi.scadenze, ["Un tuo corso è scaduto o scade presto: serve un aggiornamento", "I tuoi corsi scaduti o in scadenza: serve un aggiornamento"]],
-    ["/tassa", quote, ["Tassa d’iscrizione da dichiarare per una tua gita", "Tassa d’iscrizione da dichiarare per le tue gite"]],
+    ["/tassa", quote, ["Tassa d’iscrizione da registrare", "Tassa d’iscrizione da registrare"]],
     ["/gite", cerco.scegliere, ["Qualcuno si offre per la tua gita: scegli", "Tue ricerche con offerte: scegli"]],
     ["/gite", cerco.droptour, ["Sostituto trovato: aggiorna il nome su Droptour", "Sostituti trovati: aggiorna i nomi su Droptour"]],
     ["/gite#cercano", cerco.altre, [cerco.chi, "Capigita che cercano un sostituto o un co-capogita"]],
