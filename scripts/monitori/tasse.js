@@ -68,9 +68,10 @@ export async function copiaGite(env) {
 
 // ------------------------------------------------------------------ capogita
 
-// per la pagina iniziale: gite fatte ancora da dichiarare
+// per «Da fare»: gite ancora da dichiarare, al più presto AVVISO giorni prima della partenza
+const AVVISO = 7;
 export async function tasseDaFare(env, io) {
-  return vede(io) ? (await gite(env, "stato = 'attesa'")).filter((x) => fatta(x) && mia(io, x)).length : 0;
+  return vede(io) ? (await gite(env, "stato = 'attesa'")).filter((x) => fatta(x) && x.dal <= piuGiorni(oggi(), AVVISO) && mia(io, x)).length : 0;
 }
 
 export async function tasse(c) {
