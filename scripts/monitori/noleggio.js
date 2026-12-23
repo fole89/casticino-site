@@ -325,12 +325,13 @@ async function paginaGite(c, { d = daIndirizzo(c), errore = "" } = {}) {
         <button class="primario">Invia la richiesta</button>
       </div></section>
     </form>` : html`
-    <section><h2>Nuova richiesta</h2>
-      ${prossime.length ? html`
-      <p>Per una tua gita del programma:</p>
+    ${prossime.length ? html`
+    <section><h2>Per una tua gita in programma</h2><div>
+      <p>Date e nome sono già pronti: ti resta da scegliere il materiale.</p>
       <ul class="elenco">${[...prossime].reverse().map((g) => html`<li><span class="lungo"><strong>${g.titolo}</strong><br><span class="muted">${quandoGita(g)}</span></span> <a href="${via}?gita=${g.id}">Scegli il materiale</a></li>`)}</ul>
-      <p>Per gite fuori programma, scegli la tipologia e le date di noleggio.</p>`
-      : html`<p>Scegli la tipologia e le date, dal ritiro alla riconsegna, da una settimana a tre mesi prima: vedi subito cosa è libero.</p>`}
+    </div></section>` : ""}
+    <section><h2>${prossime.length ? "Per un’altra gita o un corso" : "Nuova richiesta"}</h2>
+      <p>${prossime.length ? "Per tutto quello che non è nell’elenco qui sopra: scegli" : "Scegli"} la tipologia e le date, dal ritiro alla riconsegna, da una settimana a tre mesi prima: vedi subito cosa è libero.</p>
       ${passoDate(via, d, TIPI_GITE, piuGiorni(oggi(), 7))}
       <p class="muted">Il ritiro è al magazzino di Manno.</p>
     </section>`;
