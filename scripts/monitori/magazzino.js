@@ -3,9 +3,11 @@
 // (per esempio i ramponi) può avere pezzi G+S e pezzi nostri; quelli fuori uso escono subito dalla disponibilità del noleggio.
 // Due pagine: quantità e prezzi (tutti gli articoli insieme) e, in /materiale, controlli e guasti. Il materiale G+S va solo
 // a gite e corsi della sezione, quello nostro anche ai privati (CON_GS nel servizio).
-// I dati stanno nel servizio del noleggio (classe Gestione in scripts/noleggio/worker.js): qui solo le pagine.
+// I dati stanno nel servizio del noleggio (classe Gestione in scripts/noleggio/worker.js): qui solo le pagine. Fanno eccezione i codici
+// della porta (/codici), nella tabella «impostazioni» dell'area: mai nel repository, che è pubblico.
 
 import { Errore, html, crudo, pagina, modulo, vai, testo, dataCh, dataValida, giorno, ora, oggi, piuGiorni } from "./comune.js";
+import { salva as salvaImpostazione, ultima } from "./impostazioni.js";
 
 const PRESTO = 30;   // giorni: controlli e sostituzioni in arrivo
 const OGNI = [[6, "Ogni 6 mesi"], [12, "Ogni anno"], [24, "Ogni 2 anni"], [36, "Ogni 3 anni"], [0, "Nessun controllo"]];
@@ -17,6 +19,7 @@ export async function gestioneMagazzino(c) {
   const { request, url, env, io } = c, via = url.pathname.slice("/gestione/magazzino".length), post = request.method === "POST";
   if (!via) return post ? salvaQuantita(c) : paginaQuantita(c);
   if (via === "/cambio") return post ? registraCambio(c) : paginaCambio(c);
+  if (via === "/codici") return post ? salvaCodici(c) : paginaCodici(c);
   if (via === "/materiale") return post ? aggiungi(c) : paginaMagazzino(c);
   const m = via.match(/^\/materiale\/(\d+|gs)$/);
   if (!m || !post) throw new Errore("Pagina non trovata.", 404);
@@ -46,7 +49,7 @@ async function aggiungi(c) {
 
 function sezioni(qui) {
   const voce = (via, nome) => html`<a href="/gestione/magazzino${via}"${via === qui ? crudo(' aria-current="page"') : ""}>${nome}</a>`;
-  return html`<nav class="sezioni" aria-label="Magazzino">${voce("", "Quantità e prezzi")}${voce("/materiale", "Controlli e guasti")}</nav>`;
+  return html`<nav class="sezioni" aria-label="Magazzino">${voce("", "Quantità e prezzi")}${voce("/materiale", "Controlli e guasti")}${voce("/codici", "Codici della porta")}</nav>`;
 }
 
 const avvisoTroppi = (troppi) => troppi.length ? html`<div class="errore"><p>Sono prenotati più pezzi di quelli disponibili:</p><ul>${troppi.map((t) => html`<li>${t}</li>`)}</ul><p>Guarda chi li ha chiesti nel <a href="/gestione/noleggio/calendario">calendario del noleggio</a>.</p></div>` : "";
@@ -123,6 +126,34 @@ async function salvaQuantita(c) {
   }
   await c.env.NOLEGGIO.salvaQuantita(nuove, prezzi, c.io.nome);
   return vai("/gestione/magazzino?ok=quantita");
+}
+
+// ------------------------------------------------------------------ codici della porta
+
+const CODICI = [["esterno", "Codice esterno", "Per chi ritira il materiale: si comunica quando è pronto."],
+  ["interno", "Codice interno", "Solo per chi gestisce il materiale: non va dato a nessun altro."]];
+
+function paginaCodici(c, d = null, errore = "") {
+  const riga = c.imp.codici_magazzino, codici = d || (riga ? JSON.parse(riga.valore) : {});
+  return pagina(c, "Codici della porta", html`
+    <h1>Codici della porta</h1>
+    <p class="lead">I codici per entrare in magazzino. Li vede solo chi ha il ruolo «Materiale». Quando cambiano sulla porta, aggiornali anche qui.</p>
+    ${sezioni("/codici")}
+    ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
+    <form method="post" action="/gestione/magazzino/codici">
+      ${CODICI.map(([k, nome, spiega]) => html`
+      <label>${nome} <input name="${k}" required maxlength="10" inputmode="numeric" autocomplete="off" value="${codici[k] || ""}"><small>${spiega}</small></label>`)}
+      <button class="primario">Salva</button>
+    </form>
+    ${ultima(riga)}`, errore ? 400 : 200);
+}
+
+async function salvaCodici(c) {
+  const f = await modulo(c), d = Object.fromEntries(CODICI.map(([k]) => [k, testo(f.get(k), 11)]));
+  if (!Object.values(d).every((v) => /^\d{3,10}$/.test(v))) return paginaCodici(c, d, "Scrivi tutti e due i codici, solo cifre (da 3 a 10). Non è stato salvato niente.");
+  if (d.esterno === d.interno) return paginaCodici(c, d, "I due codici sono uguali: chi ritira il materiale conoscerebbe anche quello interno. Non è stato salvato niente.");
+  await salvaImpostazione(c, "codici_magazzino", JSON.stringify(d));
+  return vai("/gestione/magazzino/codici?ok=codici");
 }
 
 // ------------------------------------------------------------------ controlli e guasti

@@ -52,7 +52,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   la può ritirare finché il materiale non è uscito.
 - **Gestione noleggio** (`/gestione/noleggio`, stesso ruolo *Materiale*): le richieste dei soci dal sito e quelle dei capigita,
   l’inserimento a mano e il calendario. Nei moduli la tipologia si sceglie con le date, perché decide quale materiale si vede. I dati stanno nel servizio del noleggio, come funziona è nel `LEGGIMI.md` di `scripts/noleggio`, che va pubblicato prima di questo.
-- **Magazzino** (`/gestione/magazzino`, `magazzino.js`, stesso ruolo *Materiale*), due pagine. I dati stanno nel servizio del noleggio.
+- **Magazzino** (`/gestione/magazzino`, `magazzino.js`, stesso ruolo *Materiale*), tre pagine. I dati stanno nel servizio del noleggio, tranne i codici.
   - *Quantità e prezzi*: per ogni articolo i pezzi G+S e il prezzo (si scrivono qui), i nostri, quelli fuori uso e gli utilizzabili.
   - *Cambio del materiale G+S* (`/gestione/magazzino/cambio`): alle due date (`CAMBI_GS` nel servizio del noleggio) compare in «Da fare» finché non si registrano le nuove quantità, tutte
     insieme (si può già da 30 giorni prima); i pezzi rotti tornano utilizzabili. Le richieste che arrivano a quel giorno avvisano che le quantità possono variare.
@@ -61,6 +61,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
     può avere pezzi G+S e nostri. I pezzi rotti o mancanti si segnano di solito alla riconsegna, nella scheda del noleggio («Qualcosa è rotto o manca…»), scegliendo se erano G+S o nostri. I pezzi fuori uso escono subito dalla disponibilità; un controllo scaduto non toglie niente da solo: compare in «Da fare» e, se i promemoria sono
     accesi, nell’e-mail del lunedì. Aggiungendo materiale nostro si dice se era già contato tra i pezzi G+S (allora si toglie da lì) o se è in più.
   - *Chi può avere il G+S*: le gite e i corsi della sezione, giovani compresi, chiesti nell’area riservata; i noleggi privati vedono solo i pezzi nostri. È fisso nel codice del noleggio (`CON_GS`).
+  - *Codici della porta* (`/gestione/magazzino/codici`): quello esterno, da comunicare a chi ritira, e quello interno, solo per chi gestisce. Stanno nella tabella `impostazioni` (riga `codici_magazzino`): **mai nel repository**, che è pubblico.
 - **Formazione** (`/formazione`, `formazione.js`): il capogita chiede l’iscrizione a un corso, aggiunge quelli già fatti (anche senza attestato) e
   vede quando deve aggiornarsi. «Chiedi il rimborso» apre la domanda al fondo con i dati del corso già scritti.
 - **Gestione corsi** (`/gestione/formazione`, solo con il ruolo *Formazione*, il cui referente riceve un’e-mail per ogni richiesta):
