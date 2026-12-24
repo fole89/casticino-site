@@ -6,6 +6,7 @@
 //   annullata: dal responsabile fino a «confermata», dal capogita solo finché è «inviata»
 
 import { Errore, html, crudo, pagina, modulo, vai, testo, mailA, oggi, piuGiorni, dataCh, dataValida, franchi, centesimi, responsabili, passa, registro, storia } from "./comune.js";
+import { codiceEsterno } from "./magazzino.js";
 
 const DATE = ["01-31", "04-30", "07-31", "10-31"];   // giorni in cui parte l'ordine, mese-giorno
 const CHIUDE_GIORNI = 14;    // chi ordina negli ultimi giorni prima di una data passa alla successiva: serve il tempo per pagare
@@ -79,6 +80,7 @@ async function paginaMateriale(c, { righe = [{}, {}, {}], note = "", errore = ""
       <article class="comanda">
         ${testata(x)}
         ${corpo(x)}
+        ${x.stato === "arrivata" && codiceEsterno(c.imp) ? html`<p>${conCodice(codiceEsterno(c.imp))}</p>` : ""}
         ${x.stato === "inviata" ? html`
         <details class="elimina"><summary>Ritira la comanda…</summary>
           <form method="post" action="/materiale/${x.id}"><p>Ritirare la comanda n. ${x.id}? Non si può annullare.</p><button name="azione" value="ritira">Sì, ritira</button></form>
@@ -219,7 +221,7 @@ function scheda(x, pagamento, passi) {
         ${bottone("accetta", "Accetta e chiedi il pagamento")}`) : ""}
       ${x.stato === "da_pagare" ? modulo(bottone("pagata", "Pagamento ricevuto: conferma")) : ""}
       ${x.stato === "confermata" ? modulo(html`
-        <label>Consegna o ritiro <textarea name="messaggio" rows="3" required maxlength="1000" placeholder="Dove e quando si ritira il materiale"></textarea></label>
+        <label>Consegna o ritiro <textarea name="messaggio" rows="3" required maxlength="1000" placeholder="Dove e quando si ritira il materiale. Il codice della porta si aggiunge da solo"></textarea></label>
         ${bottone("arrivata", "Il materiale è arrivato: avvisa")}`) : ""}
       ${x.stato === "arrivata" ? modulo(bottone("consegnata", "Consegnata")) : ""}
       ${x.stato !== "arrivata" ? html`
@@ -232,6 +234,9 @@ function scheda(x, pagamento, passi) {
       </details>` : ""}
     </article>`;
 }
+
+// il ritiro può essere anche altrove: lo dice il messaggio di chi gestisce
+const conCodice = (codice) => `Se ritiri al magazzino di Manno, il codice della porta è ${codice}.`;
 
 // azione → [stati di partenza, campi da cambiare, testo per il registro, oggetto e testo dell'e-mail]
 const AZIONI = {
@@ -246,7 +251,7 @@ const AZIONI = {
   pagata: [["da_pagare"], () => ({ stato: "confermata" }), (x) => `Pagamento confermato: ${franchi(x.totale)}`, "confermata",
     (x) => `abbiamo ricevuto il pagamento di ${franchi(x.totale)}: la tua comanda n. ${x.id} è confermata.\n\n${elencoRighe(x.righe)}\n\nL’ordine parte il ${dataCh(x.giorno)}. Ti scriviamo quando il materiale arriva.`],
   arrivata: [["confermata"], (x, f) => ({ stato: "arrivata", messaggio: messaggio(f) }), () => "Arrivo comunicato", "arrivata",
-    (x) => `il materiale della tua comanda n. ${x.id} è arrivato.\n\n${x.messaggio}\n\n${elencoRighe(x.righe)}`],
+    (x, codice) => `il materiale della tua comanda n. ${x.id} è arrivato.\n\n${x.messaggio}\n\n${codice ? `${conCodice(codice)}\n\n` : ""}${elencoRighe(x.righe)}`],
   consegnata: [["arrivata"], () => ({ stato: "consegnata" }), () => "Consegnata"],
   annulla: [["inviata", "da_pagare", "confermata"], (x, f) => ({ stato: "annullata", messaggio: messaggio(f) }), (x) => `Annullata: ${x.messaggio}`, "annullata",
     (x) => `la tua comanda n. ${x.id} è stata annullata.\n\n${x.messaggio}\n\n${elencoRighe(x.righe)}`],
@@ -273,7 +278,7 @@ async function cambiaComanda(c, id) {
   if (!da.includes(x.stato)) throw giaFatta;
   const nuovi = campi(x, f);
   if (!(await passa(c, "comande", x, fatto({ ...x, ...nuovi }), nuovi))) throw giaFatta;
-  if (frase) avvisa(c, { ...x, ...nuovi }, oggetto, frase({ ...x, ...nuovi }));
+  if (frase) avvisa(c, { ...x, ...nuovi }, oggetto, frase({ ...x, ...nuovi }, codiceEsterno(c.imp)));
   return vai(`/gestione/materiale?ok=comanda_${nome}`);
 }
 
@@ -310,7 +315,7 @@ async function paginaOrdine(c, data) {
       <h2>È arrivato tutto?</h2>
       <p>Avvisa insieme tutte le persone di questo ordine. Se manca qualcosa, usa invece le singole comande.</p>
       <form method="post" action="/gestione/materiale/ordine/${data}">
-        <label>Consegna o ritiro <textarea name="messaggio" rows="3" required maxlength="1000" placeholder="Dove e quando si ritira il materiale"></textarea></label>
+        <label>Consegna o ritiro <textarea name="messaggio" rows="3" required maxlength="1000" placeholder="Dove e quando si ritira il materiale. Il codice della porta si aggiunge da solo"></textarea></label>
         <button name="azione" value="arrivate" class="primario">Avvisa tutti (${pronte.length})</button>
       </form>
     </section>` : ""}`);
@@ -322,7 +327,7 @@ async function arrivate(c, data) {
   const [, campi, fatto, oggetto, frase] = AZIONI.arrivata;
   for (const x of await comande(env, "c.giorno = ? AND c.stato = 'confermata'", data)) {
     const nuovi = campi(x, f);
-    if (await passa(c, "comande", x, fatto(nuovi), nuovi)) avvisa(c, { ...x, ...nuovi }, oggetto, frase({ ...x, ...nuovi }));
+    if (await passa(c, "comande", x, fatto(nuovi), nuovi)) avvisa(c, { ...x, ...nuovi }, oggetto, frase({ ...x, ...nuovi }, codiceEsterno(c.imp)));
   }
   return vai("/gestione/materiale?ok=comanda_arrivate");
 }

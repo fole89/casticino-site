@@ -5,6 +5,7 @@
 
 import { Errore, html, crudo, pagina, modulo, vai, testo, leggiEmail, dataCh, dataValida, oggi, piuGiorni, ora, elimina } from "./comune.js";
 import { SCRIPT } from "./noleggio-browser.js";
+import { codiceEsterno } from "./magazzino.js";
 import { mieGite, gitaProgramma, quandoGita } from "./programma.js";
 
 const STATI = {
@@ -33,7 +34,7 @@ export async function gestioneNoleggio(c) {
     [...f.keys()].filter((k) => k.startsWith("rotti ")).map((k) => {   // «rotti <chiave> <gs o lotto>»
       const v = testo(f.get(k), 5), [, chiave, fonte] = k.split(" ");
       return { chiave, fonte, pezzi: /^\d{0,3}$/.test(v) ? Number(v) : NaN };
-    }), testo(f.get("motivo"), 300));
+    }), testo(f.get("motivo"), 300), codiceEsterno(c.imp));
   if (r.errore) throw new Errore(r.errore, 409);
   if (r.fuori) return vai(`/gestione/noleggio?ok=noleggio_${r.troppi ? "rotti_troppi" : "rotti"}`);
   return vai(`/gestione/noleggio?ok=noleggio_${testo(f.get("azione"), 20)}`);   // in cima: la scheda ha cambiato gruppo, il messaggio dice che cosa è successo
@@ -118,7 +119,7 @@ function scheda(r, conclusa = false) {
         ${invia(html`${
           r.tipo === "corso" ? html`<label>Prezzo forfettario in franchi (0 se è gratis) <input name="totale" required inputmode="numeric" maxlength="12"></label>`
           : r.tipo === "gita" ? html`<label>Totale in franchi <input name="totale" required inputmode="numeric" maxlength="12" value="${r.totale}"><span class="muted">Calcolato con le tariffe del noleggio. Correggilo se serve.</span></label>` : ""}${
-          messaggio(`Messaggio per ${r.persona ? "il capogita" : "il socio"} (facoltativo)`, "Per esempio quando si può ritirare")}${bottone("conferma", "Conferma e avvisa")}`)}
+          messaggio(`Messaggio per ${r.persona ? "il capogita" : "il socio"} (facoltativo)`, "Per esempio quando si può ritirare. Il codice della porta si aggiunge da solo")}${bottone("conferma", "Conferma e avvisa")}`)}
         <details class="elimina"><summary>Rifiuta…</summary>${invia(html`${messaggio("Motivo (facoltativo)")}${bottone("rifiuta", "Rifiuta e avvisa", "")}`)}</details>` : ""}
       ${r.stato === "confermata" ? html`
         ${invia(bottone("ritira", "Materiale ritirato"))}
@@ -280,7 +281,7 @@ async function inserisci(c) {
     if (!d.nome) throw new Errore("Scrivi nome e cognome.");
     if (d.email && !email) throw new Errore("Controlla l’indirizzo e-mail.");
     if (d.avvisa && !email) throw new Errore("Per mandare la conferma serve l’indirizzo e-mail.");
-    const r = await c.env.NOLEGGIO.crea({ ...d, email, righe: righeScelte(d), totale: franchiInteri(d.totale), gestore: c.io.nome });
+    const r = await c.env.NOLEGGIO.crea({ ...d, email, righe: righeScelte(d), totale: franchiInteri(d.totale), gestore: c.io.nome, codice: codiceEsterno(c.imp) });
     if (r.errore) throw new Errore(r.errore);
   } catch (e) {
     if (!(e instanceof Errore)) throw e;
@@ -345,6 +346,7 @@ async function paginaGite(c, { d = daIndirizzo(c), errore = "" } = {}) {
         ${elencoRighe(r)}
         <p>${prezzo(r)}</p>
         ${r.messaggio ? html`<p class="testo nota">${r.messaggio}</p>` : ""}
+        ${["confermata", "ritirata"].includes(r.stato) && codiceEsterno(c.imp) ? html`<p>Codice della porta del magazzino: <strong>${codiceEsterno(c.imp)}</strong></p>` : ""}
         ${["attesa", "confermata"].includes(r.stato) ? html`
         <details class="elimina"><summary>Ritira la richiesta…</summary>
           <form method="post" action="/materiale-gite/${r.id}"><p>Ritirare la richiesta n. ${r.id}? Non si può annullare.</p><button>Sì, ritira</button></form>

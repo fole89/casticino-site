@@ -130,14 +130,17 @@ async function salvaQuantita(c) {
 
 // ------------------------------------------------------------------ codici della porta
 
-const CODICI = [["esterno", "Codice esterno", "Per chi ritira il materiale: si comunica quando è pronto."],
+const CODICI = [["esterno", "Codice esterno", "Per chi ritira il materiale: si aggiunge da solo alla conferma del noleggio e all’avviso che una comanda è arrivata."],
   ["interno", "Codice interno", "Solo per chi gestisce il materiale: non va dato a nessun altro."]];
+
+// quello esterno, da mettere nei messaggi di ritiro (noleggio.js, materiale.js); vuoto se non è ancora stato scritto
+export const codiceEsterno = (imp) => imp.codici_magazzino ? JSON.parse(imp.codici_magazzino.valore).esterno : "";
 
 function paginaCodici(c, d = null, errore = "") {
   const riga = c.imp.codici_magazzino, codici = d || (riga ? JSON.parse(riga.valore) : {});
   return pagina(c, "Codici della porta", html`
     <h1>Codici della porta</h1>
-    <p class="lead">I codici per entrare in magazzino. Li vede solo chi ha il ruolo «Materiale». Quando cambiano sulla porta, aggiornali anche qui.</p>
+    <p class="lead">I codici per entrare in magazzino. Li vede solo chi ha il ruolo «Materiale». Quando cambiano sulla porta, aggiornali anche qui. Chi ha già ricevuto il codice esterno per e-mail ha quello vecchio: se deve ancora ritirare, avvisalo.</p>
     ${sezioni("/codici")}
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
     <form method="post" action="/gestione/magazzino/codici">

@@ -463,6 +463,7 @@ const TESTI = {
     periodo: (dal, al, g) => `Dal ${dal} al ${al} (${g} ${g === 1 ? "giorno" : "giorni"})`,
     totale: (t) => `Totale indicativo: Fr. ${t}.–, da pagare alla riconsegna in contanti o con TWINT.`,
     luogo: "Ritiro e riconsegna al magazzino di Manno.",
+    codice: (k) => `Codice della porta del magazzino: ${k}`,
     rispondi: "Per domande rispondi a questa e-mail.",
     firma: "CAS Ticino, noleggio materiale",
   },
@@ -481,6 +482,7 @@ const TESTI = {
     periodo: (dal, al, g) => `Vom ${dal} bis ${al} (${g} ${g === 1 ? "Tag" : "Tage"})`,
     totale: (t) => `Total ungefähr: Fr. ${t}.–, zu bezahlen bei der Rückgabe, bar oder mit TWINT.`,
     luogo: "Abholung und Rückgabe im Lager in Manno.",
+    codice: (k) => `Türcode des Materiallagers: ${k}`,
     rispondi: "Für Fragen antworten Sie auf diese E-Mail.",
     firma: "SAC Sektion Ticino, Materialvermietung",
   },
@@ -499,6 +501,7 @@ const TESTI = {
     periodo: (dal, al, g) => `Du ${dal} au ${al} (${g} ${g === 1 ? "jour" : "jours"})`,
     totale: (t) => `Total indicatif : Fr. ${t}.–, à payer au retour en espèces ou par TWINT.`,
     luogo: "Retrait et retour au dépôt de Manno.",
+    codice: (k) => `Code de la porte du dépôt : ${k}`,
     rispondi: "Pour toute question, répondez à cet e-mail.",
     firma: "CAS Ticino, location de matériel",
   },
@@ -517,6 +520,7 @@ const TESTI = {
     periodo: (dal, al, g) => `From ${dal} to ${al} (${g} ${g === 1 ? "day" : "days"})`,
     totale: (t) => `Approximate total: CHF ${t}, payable on return in cash or by TWINT.`,
     luogo: "Pick-up and return at the store in Manno.",
+    codice: (k) => `Equipment store door code: ${k}`,
     rispondi: "If you have any questions, reply to this e-mail.",
     firma: "SAC Ticino Section, equipment hire",
   },
@@ -549,7 +553,8 @@ function elencoRighe(r, lingua) {
   return r.righe.map((x) => `${x.quantita} × ${(lingua !== "it" && x[lingua]) || x.nome}${x.taglia ? ` (${x.taglia})` : ""}`).join("\n");
 }
 
-function mailSocio(r, tipo, messaggio) {
+// codice: quello esterno della porta, che l'area riservata passa con la conferma (qui non si salva)
+function mailSocio(r, tipo, messaggio, codice = "") {
   const T = testi(r);
   const g = elencoGiorni(r.dal, r.al).length;
   return [
@@ -557,7 +562,7 @@ function mailSocio(r, tipo, messaggio) {
     ...(messaggio ? [`${T.messaggio}:`, messaggio, ""] : []),
     ...(r.attivita ? [`${TIPI[r.tipo]}: ${r.attivita}`] : []),
     T.periodo(dataCh(r.dal), dataCh(r.al), g), "", elencoRighe(r, r.lingua), "",
-    ...(tipo === "ricevuta" || tipo === "confermata" ? [dallArea(r) ? prezzoGita(r, tipo) : T.totale(r.totale), T.luogo, ""] : []),
+    ...(tipo === "ricevuta" || tipo === "confermata" ? [dallArea(r) ? prezzoGita(r, tipo) : T.totale(r.totale), T.luogo, ...(tipo === "confermata" && codice ? [T.codice(codice)] : []), ""] : []),
     T.rispondi, "", T.firma,
   ].join("\n");
 }
@@ -659,7 +664,7 @@ export class Gestione extends WorkerEntrypoint {
   // riconsegna, che possono essere diversi dal preventivo (meno giorni); le gite giovani sono gratis
   // rotti: solo alla riconsegna, i pezzi rotti o mancanti [{ chiave, fonte: "gs" o id del lotto, pezzi }], motivo: che cosa è successo;
   // vanno fuori uso nel magazzino nella stessa transazione. Dà { fuori: pezzi, troppi: true se ora le prenotazioni superano i pezzi }
-  async cambia(id, nome, messaggio, chi, totale = null, rotti = [], motivo = "") {
+  async cambia(id, nome, messaggio, chi, totale = null, rotti = [], motivo = "", codice = "") {
     const { env, ctx } = this;
     const r = await env.DB.prepare("SELECT * FROM richieste WHERE id = ?").bind(id).first();
     if (!r) return { errore: "Richiesta non trovata: forse è già stata eliminata." };
@@ -714,7 +719,7 @@ export class Gestione extends WorkerEntrypoint {
     if (!meta.changes) return giaCambiata;
     if (tipoMail) {
       ctx.waitUntil(allaPersona(env, r, tipoMail,
-        mailSocio({ ...r, righe: JSON.parse(r.righe) }, tipoMail, messaggio)));
+        mailSocio({ ...r, righe: JSON.parse(r.righe) }, tipoMail, messaggio, codice)));
     }
     if (fuori.length) return { fuori: fuori.reduce((s, x) => s + x.pezzi, 0), troppi: troppiPrenotati(await inventario(env), await prenotati(env)).length > 0 };
     return {};
@@ -737,7 +742,7 @@ export class Gestione extends WorkerEntrypoint {
   }
 
   // richiesta dall'area riservata. d: { tipo, attivita, dal, al, nome, email, telefono, note, righe: [{chiave, quantita}], persona };
-  // se la inserisce chi gestisce anche { gestore: nome, totale, avvisa }: nasce già confermata
+  // se la inserisce chi gestisce anche { gestore: nome, totale, avvisa, codice }: nasce già confermata
   async crea(d) {
     const { env, ctx } = this, periodo = controllaDate(d.dal, d.al, Boolean(d.gestore));
     if (periodo.errore) return { errore: erroreDate(periodo.errore, d.gestore) };
@@ -755,7 +760,7 @@ export class Gestione extends WorkerEntrypoint {
     r.id = await inserisci(env, r);
     if (r.id === null) return { errore: "Nel frattempo un’altra richiesta ha preso lo stesso materiale: controlla le quantità e riprova." };
     if (d.gestore) {
-      if (d.avvisa && r.email) ctx.waitUntil(allaPersona(env, r, "confermata", mailSocio(r, "confermata", "")));
+      if (d.avvisa && r.email) ctx.waitUntil(allaPersona(env, r, "confermata", mailSocio(r, "confermata", "", d.codice)));
     } else {
       ctx.waitUntil(Promise.all([
         aiResponsabili(env, `Materiale: nuova richiesta n. ${r.id} di ${r.nome}`, mailGestore(r, env.GESTIONE), r.email),
