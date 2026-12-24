@@ -92,7 +92,7 @@ function moduloGita(x) {
   return html`
     <form method="post" action="/tassa/gita/${x.id}">
       <label>Quante persone devono la tassa? <input type="number" name="partecipanti" required min="0" max="${MAX_PERSONE}" inputmode="numeric" value="${gia ? x.partecipanti : x.iscritti || ""}"></label>
-      <p class="muted">${gia ? "" : `Iscritti su Droptour: ${x.iscritti}. `}Conta anche chi si è iscritto e non è venuto. Non contare te, l’eventuale co-capogita e i giovani. Se la gita è annullata su Droptour sparisce da sola da questo elenco.</p>
+      ${gia ? "" : html`<p class="muted">Iscritti su Droptour: ${x.iscritti}.</p>`}
       <button class="${gia ? "" : "primario"}">${gia ? "Correggi" : "Salva"}</button>
     </form>`;
 }
@@ -109,7 +109,7 @@ async function paginaTasse(c) {
   return pagina(c, "Tassa d’iscrizione", html`
     <h1>Tassa d’iscrizione</h1>
     ${avvisoProva()}
-    <p class="lead">Ogni partecipante paga ${franchi(TARIFFA)} al giorno di gita: li incassi tu e li versi alla sezione una volta per stagione. Capogita, co-capogita e giovani non pagano.</p>
+    <p class="lead">Ogni partecipante paga ${franchi(TARIFFA)} al giorno di gita: li incassi tu e li versi alla sezione una volta per stagione. Capogita, co-capogita e giovani non pagano. Conta anche chi si è iscritto e poi si è disiscritto o non è venuto.</p>
     <section><h2>Gite da dichiarare</h2>
       ${attesa.length ? attesa.map((x) => html`
       <article class="comanda">

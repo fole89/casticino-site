@@ -1,8 +1,8 @@
 // Area riservata: le impostazioni di ognuno («Impostazioni» nel menu personale, /impostazioni; chi ha il ruolo «amministrazione»
 // vede in fondo anche quelle di tutta l'area, sezioneArea() di impostazioni.js). Quali e-mail ricevere (TIPI_MAIL in comune.js: di base tutte, la tabella
-// `mail_spente` tiene solo quelle spente) e il calendario personale (calendario.js).
+// `mail_spente` tiene solo quelle spente), il conto per rimborsi e spese (tabella `conti`, lo usano rimborsi.js e spese.js) e il calendario personale (calendario.js).
 
-import { Errore, html, crudo, pagina, modulo, vai, tipiMail, mailSpente, haRuolo, aggiornaNoleggio } from "./comune.js";
+import { Errore, html, crudo, pagina, modulo, vai, tipiMail, mailSpente, haRuolo, aggiornaNoleggio, contoSalvato, campiConto, leggiConto } from "./comune.js";
 import { salvaArea, sezioneArea } from "./impostazioni.js";
 import { sezioneApp } from "./notifiche.js";
 import { SCRIPT } from "./notifiche-browser.js";
@@ -17,6 +17,16 @@ export async function preferenze(c) {
     if (azione === "area") {
       if (!admin) throw new Errore("Le impostazioni dell’area sono riservate all’amministrazione.", 403);
       return salvaArea(c, f);
+    }
+    if (azione === "conto") {
+      const d = await leggiConto(env, io, f);
+      if (d.errore) throw new Errore(d.errore);
+      await env.DB.prepare("INSERT INTO conti (persona, iban, conto) VALUES (?, ?, ?) ON CONFLICT (persona) DO UPDATE SET iban = excluded.iban, conto = excluded.conto").bind(io.id, d.iban, d.conto).run();
+      return vai("/impostazioni?ok=conto");
+    }
+    if (azione === "conto_togli") {
+      await env.DB.prepare("DELETE FROM conti WHERE persona = ?").bind(io.id).run();
+      return vai("/impostazioni?ok=conto_tolto");
     }
     if (azione !== "mail") return cambiaCalendario(c, azione);
     // si cambiano solo i tipi che la persona vede: gli altri restano come sono
@@ -35,10 +45,10 @@ export async function preferenze(c) {
     if (haRuolo(io, "materiale")) c.ctx.waitUntil(aggiornaNoleggio(env));
     return vai("/impostazioni?ok=preferenze");
   }
-  const spente = await mailSpente(env, io.id);
+  const spente = await mailSpente(env, io.id), conto = await contoSalvato(env, io);
   return pagina(c, "Le mie impostazioni", html`
     <h1>Le mie impostazioni</h1>
-    <p class="lead">${app ? "App sul telefono, notifiche, e-mail e calendario." : "Quali e-mail ricevere e il calendario da mettere sul telefono."}</p>
+    <p class="lead">${app ? "App sul telefono, notifiche, e-mail, conto per i rimborsi e calendario." : "Quali e-mail ricevere, il conto per i rimborsi e il calendario da mettere sul telefono."}</p>
     ${await sezioneApp(c)}
     <section id="email"><h2>${app ? "Cosa ricevere" : "E-mail"}</h2>
       <form method="post" action="/impostazioni">
@@ -48,6 +58,14 @@ export async function preferenze(c) {
           <label class="spunta"><input type="checkbox" name="${tipo}" value="1"${spente.has(tipo) ? "" : crudo(" checked")}> <span>${nome}<small>${spiega}</small></span></label>`)}
         </fieldset>
         <button name="azione" value="mail" class="primario">Salva</button>
+      </form>
+    </section>
+    <section id="conto"><h2>Conto per i rimborsi</h2>
+      <p>Lo scrivi una volta e vale per tutte le tue prossime domande. Quelle già mandate restano sul conto di allora.</p>
+      <form method="post" action="/impostazioni">${campiConto(conto || {})}
+        <p class="muted">Lo vede solo il cassiere, nelle domande che mandi.</p>
+        <button name="azione" value="conto" class="primario">Salva</button>
+        ${conto ? html`<button name="azione" value="conto_togli" formnovalidate>Togli il conto</button>` : ""}
       </form>
     </section>
     ${await sezioneCalendario(c)}

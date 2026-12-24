@@ -5,7 +5,7 @@
 //   inviata → (approva, con l'importo riconosciuto) → approvata → (versa) → versata; rifiutata: con un motivo, prima dell'approvazione; ritirata: dal capogita
 
 import {
-  haRuolo, Errore, html, crudo, pagina, modulo, vai, testo, mailA, oggi, piuGiorni, dataCh, dataValida, franchi, centesimi, controllaIban, giorno,
+  haRuolo, Errore, html, crudo, pagina, modulo, vai, testo, mailA, oggi, piuGiorni, dataCh, dataValida, franchi, centesimi, contoSalvato, sceltaConto, leggiConto, giorno,
   responsabili, passa, registro, storia, archivia, invia,
 } from "./comune.js";
 import { totali } from "./riepilogo.js";
@@ -60,7 +60,7 @@ export async function spese(c) {
 
 async function paginaSpese(c, { d = null, errore = "" } = {}) {
   const { env, io } = c, mie = await elenco(env, "s.persona = ? ORDER BY s.id DESC", io.id);
-  const programma = await mieGite(env, io, piuGiorni(oggi(), -GITE_GIORNI));
+  const programma = await mieGite(env, io, piuGiorni(oggi(), -GITE_GIORNI)), salvato = await contoSalvato(env, io);
   // il conto dell'ultima volta, per non riscriverlo
   d ??= mie.length ? { iban: mie[0].iban, conto: mie[0].conto } : {};
   return pagina(c, "Spese delle gite", html`
@@ -87,8 +87,7 @@ async function paginaSpese(c, { d = null, errore = "" } = {}) {
         <label>Spiegazione (tragitto, numero di notti, cos’è «altro») <textarea name="note" rows="3" required maxlength="1000">${d.note}</textarea></label>
         <label>Ricevute (PDF o foto, al massimo ${MAX_RICEVUTE}, 10 MB l’una) <input type="file" name="ricevute" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></label>
         <p class="muted">Per i chilometri in auto non servono.</p>
-        <label>IBAN <input name="iban" required maxlength="42" autocomplete="off" placeholder="CH…" value="${d.iban}"></label>
-        <label>Intestatario del conto e indirizzo <textarea name="conto" rows="3" required maxlength="300">${d.conto}</textarea></label>
+        ${sceltaConto(salvato, d)}
         <button class="primario">Invia la richiesta</button>
         <p class="muted">L’IBAN lo vede solo il cassiere.</p>
       </form>
@@ -108,12 +107,13 @@ async function paginaSpese(c, { d = null, errore = "" } = {}) {
 
 async function chiedi(c) {
   const { env, ctx, io, url } = c, f = await modulo(c, MAX_RICEVUTE * MAX_FILE + 1e5);
-  const d = Object.fromEntries([["gita_id", 9], ["gita", 200], ["dal", 10], ["al", 10], ["iban", 42], ["km", 6], ...Object.keys(VOCI).map((k) => [k, 12])].map(([k, n]) => [k, testo(f.get(k), n)]));
+  const d = Object.fromEntries([["gita_id", 9], ["gita", 200], ["dal", 10], ["al", 10], ["km", 6], ...Object.keys(VOCI).map((k) => [k, 12])].map(([k, n]) => [k, testo(f.get(k), n)]));
   // una gita del programma: nome e date vengono da lì
   const gita = /^\d{1,9}$/.test(d.gita_id) ? await gitaProgramma(env, Number(d.gita_id)) : null;
   if (gita && !gita.annullata && gita.dal <= oggi()) Object.assign(d, { gita: gita.titolo, dal: gita.dal, al: gita.al || gita.dal });
-  d.note = testo(f.get("note"), 1000, true); d.conto = testo(f.get("conto"), 300, true);
-  const iban = d.iban.replace(/\s/g, "").toUpperCase(), importi = {}, file = f.getAll("ricevute").filter((x) => x instanceof File && x.size);
+  d.note = testo(f.get("note"), 1000, true); const conto = await leggiConto(env, io, f);
+  Object.assign(d, { iban: conto.iban, conto: conto.conto });
+  const importi = {}, file = f.getAll("ricevute").filter((x) => x instanceof File && x.size);
   for (const k of Object.keys(VOCI)) importi[k] = /^[0.,]*$/.test(d[k]) ? 0 : centesimi(d[k]);   // null: non si capisce
   const km = /^\d*$/.test(d.km) ? Number(d.km) : -1, auto = km * TARIFFA_KM;
   const totale = Object.values(importi).reduce((s, n) => s + n, auto), sbagliata = Object.keys(VOCI).find((k) => importi[k] === null);
@@ -127,7 +127,7 @@ async function chiedi(c) {
     !d.note ? "Serve una breve spiegazione delle spese." :
     file.length > MAX_RICEVUTE ? `Le ricevute possono essere al massimo ${MAX_RICEVUTE}.` :
     !file.length && totale > auto ? "Manca la ricevuta: solo per i chilometri in auto se ne può fare a meno." :
-    controllaIban(iban) || (!d.conto ? "Serve l’intestatario del conto, con l’indirizzo." : "");
+    conto.errore;
   if (errore) return paginaSpese(c, { d, errore: file.length ? `${errore} Poi scegli di nuovo le ricevute.` : errore });
 
   const chiavi = [], adesso = new Date().toISOString();
@@ -137,7 +137,7 @@ async function chiedi(c) {
     ({ id } = await env.DB.prepare(
       `INSERT INTO spese (persona, nome, email, gita_id, gita, dal, al, km, auto, mezzi, pernottamento, altro, totale, note, ricevute, iban, conto, stato, creata, aggiornata)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inviata', ?, ?) RETURNING id`
-    ).bind(io.id, io.nome, io.email, gita ? gita.id : null, d.gita, d.dal, d.al, km, auto, importi.mezzi, importi.pernottamento, importi.altro, totale, d.note, JSON.stringify(chiavi), iban, d.conto, adesso, adesso).first());
+    ).bind(io.id, io.nome, io.email, gita ? gita.id : null, d.gita, d.dal, d.al, km, auto, importi.mezzi, importi.pernottamento, importi.altro, totale, d.note, JSON.stringify(chiavi), d.iban, d.conto, adesso, adesso).first());
   } catch (e) {
     if (chiavi.length) await env.ARCHIVIO.delete(chiavi);
     throw e;

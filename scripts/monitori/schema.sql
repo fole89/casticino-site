@@ -322,6 +322,13 @@ CREATE TABLE IF NOT EXISTS mail_spente (
   PRIMARY KEY (persona, tipo)
 );
 
+-- il conto di ognuno per rimborsi e spese, scritto nelle sue Impostazioni (preferenze.js); ogni domanda ne tiene una copia
+CREATE TABLE IF NOT EXISTS conti (
+  persona INTEGER PRIMARY KEY REFERENCES monitori (id) ON DELETE CASCADE,
+  iban TEXT NOT NULL,                -- senza spazi
+  conto TEXT NOT NULL                -- intestatario e indirizzo
+);
+
 -- casella delle idee (idee.js): in forma anonima persona, nome ed e-mail restano vuoti; creata è solo il giorno. Si cancellano dopo 24 mesi
 CREATE TABLE IF NOT EXISTS idee (
   id INTEGER PRIMARY KEY,

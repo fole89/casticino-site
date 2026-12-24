@@ -9,7 +9,7 @@
 
 import {
   haRuolo, crudo,
-  Errore, html, pagina, modulo, vai, testo, mailA, oggi, piuGiorni, dataCh, dataValida, franchi, centesimi, controllaIban, giorno,
+  Errore, html, pagina, modulo, vai, testo, mailA, oggi, piuGiorni, dataCh, dataValida, franchi, centesimi, contoSalvato, sceltaConto, leggiConto, giorno,
   responsabili, passa, registro, storia, archivia, invia,
 } from "./comune.js";
 import { DISCIPLINE } from "./corsi-gs.js";
@@ -129,8 +129,7 @@ async function paginaRimborsi(c, { d = {}, errore = "" } = {}) {
           <label>Al <input type="date" name="al" required min="${DAL_ANNO}-01-01" value="${d.al}"></label>
         </div>
         <label>Quota del corso in franchi <input name="costo" required inputmode="decimal" maxlength="12" placeholder="450.00" value="${d.costo}"></label>
-        <label>IBAN <input name="iban" required maxlength="42" autocomplete="off" placeholder="CH…" value="${d.iban}"></label>
-        <label>Intestatario del conto e indirizzo <textarea name="conto" rows="3" required maxlength="300">${d.conto}</textarea></label>
+        ${sceltaConto(await contoSalvato(c.env, c.io), d)}
         <label>Osservazioni <textarea name="note" rows="3" maxlength="1000">${d.note}</textarea></label>
         <button class="primario">Invia la domanda</button>
       </form>
@@ -178,24 +177,24 @@ function concludi(x, programma) {
 
 async function chiedi(c) {
   const { env, ctx, io, url } = c, f = await modulo(c);
-  const d = Object.fromEntries([["tipo", 20], ["corso", 200], ["ente", 200], ["dal", 10], ["al", 10], ["costo", 12], ["iban", 42]].map(([k, n]) => [k, testo(f.get(k), n)]));
-  d.conto = testo(f.get("conto"), 300, true); d.note = testo(f.get("note"), 1000, true);
-  const costo = centesimi(d.costo), iban = d.iban.replace(/\s/g, "").toUpperCase(), ibanErrato = controllaIban(iban);
+  const d = Object.fromEntries([["tipo", 20], ["corso", 200], ["ente", 200], ["dal", 10], ["al", 10], ["costo", 12]].map(([k, n]) => [k, testo(f.get(k), n)]));
+  const conto = await leggiConto(env, io, f);
+  Object.assign(d, { iban: conto.iban, conto: conto.conto }); d.note = testo(f.get("note"), 1000, true);
+  const costo = centesimi(d.costo);
   const errore =
     !Object.hasOwn(TIPI, d.tipo) ? "Scegli il tipo di corso." :
     !d.corso || !d.ente ? "Servono il nome del corso e l’ente organizzatore." :
     !dataValida(d.dal) || !dataValida(d.al) || d.al < d.dal ? "Controlla le date del corso." :
     Number(d.dal.slice(0, 4)) < DAL_ANNO ? `Il fondo vale per i corsi dal ${DAL_ANNO}.` :
     !costo ? "Controlla la quota: scrivila per esempio così: 450.00" :
-    ibanErrato ? ibanErrato :
-    !d.conto ? "Serve l’intestatario del conto, con l’indirizzo." : "";
+    conto.errore;
   if (errore) return paginaRimborsi(c, { d, errore });
 
   const adesso = new Date().toISOString();
   const { id } = await env.DB.prepare(
     `INSERT INTO rimborsi (persona, nome, email, tipo, corso, ente, dal, al, costo, iban, conto, note, stato, creata, aggiornata)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'inviata', ?, ?) RETURNING id`
-  ).bind(io.id, io.nome, io.email, d.tipo, d.corso, d.ente, d.dal, d.al, costo, iban, d.conto, d.note, adesso, adesso).first();
+  ).bind(io.id, io.nome, io.email, d.tipo, d.corso, d.ente, d.dal, d.al, costo, d.iban, d.conto, d.note, adesso, adesso).first();
   const x = { ...d, id, costo };
   ctx.waitUntil(mailA(c, "rimborsi", io.email, io.nome, `Rimborso formazione: domanda n. ${id} ricevuta`,
     `Ciao ${io.nome},\n\nabbiamo ricevuto la tua domanda n. ${id}:\n\n${riassunto(x)}\n\n` +

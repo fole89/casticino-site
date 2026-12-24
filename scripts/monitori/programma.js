@@ -134,7 +134,6 @@ export async function paginaMieGite(c) {
     <p class="lead">Le gite del programma che conduci come capogita o co-capogita, anno per anno.</p>
     <p><a class="bottone" href="${DROPTOUR_CAPIGITA}" rel="noopener">Gestisci le tue gite su Droptour</a></p>
     <p class="muted">Iscritti, comunicazioni ai partecipanti e resoconto si gestiscono su Droptour, con il tuo accesso da capogita.</p>
-    <p><a href="/emergenza">In caso d’incidente</a></p>
     ${aperte ? html`<p><a href="#cercano">${aperte === 1 ? "Un capogita cerca un sostituto o un co-capogita" : `${aperte} capigita cercano un sostituto o un co-capogita`}</a></p>` : ""}
     ${lista.vicina ? lista.sezione : ""}
     ${sezioni}

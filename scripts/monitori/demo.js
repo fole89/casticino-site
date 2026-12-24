@@ -129,7 +129,7 @@ export async function salvaDemo(env, { percorso, sha, testo }, Cambiato) {
 
 // ------------------------------------------------------------------ dati di partenza
 
-const TABELLE = ["preparazioni_partecipanti", "preparazioni_immagini", "preparazioni_storia", "preparazioni", "sessioni", "dispositivi", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "annullamenti", "no_sostituti", "offerte_sostituti", "sostituti", "idee", "no_proposte", "proposte", "programma_schede", "programma", "storico_gite",
+const TABELLE = ["preparazioni_partecipanti", "preparazioni_immagini", "preparazioni_storia", "preparazioni", "sessioni", "dispositivi", "codici", "accessi", "calendari", "mail_spente", "conti", "promemoria", "registro", "riepilogo", "solleciti", "annullamenti", "no_sostituti", "offerte_sostituti", "sostituti", "idee", "no_proposte", "proposte", "programma_schede", "programma", "storico_gite",
   "tasse", "versamenti", "spese", "rimborsi", "corsi", "comande", "annunci", "letture", "documenti", "impostazioni", "posta", "demo_file", "monitori"];
 
 const riga = (env, tabella, o) => env.DB.prepare(`INSERT INTO ${tabella} (${Object.keys(o).join(", ")}) VALUES (${Object.keys(o).map(() => "?").join(", ")})`)
@@ -193,6 +193,7 @@ export async function azzera(env) {
 
   // rimborsi della formazione
   const conto = (id) => `${P[id].nome}, Via Cantonale 1, 6500 Bellinzona`;
+  righe.push(riga(env, "conti", { persona: 1, iban: "CH9300762011623852957", conto: conto(1) }));
   righe.push(
     riga(env, "rimborsi", { persona: 1, ...chi(1), tipo: "sanitario", corso: "Primo soccorso in montagna", ente: "Associazione svizzera dei samaritani", dal: g(30), al: g(31), costo: 42000,
       iban: "CH9300762011623852957", conto: conto(1), stato: "inviata", gite: 5, giorni: 7, programma: [], creata: ts(-4), aggiornata: ts(-4) }),

@@ -3,7 +3,7 @@
 // per tutti. Il file non cambia niente: dopo il pagamento il cassiere torna qui e segna come versate le pratiche, con le solite e-mail.
 // Nel file solo conti svizzeri o del Liechtenstein; gli altri si pagano a mano dalla pagina di ogni pratica.
 
-import { Errore, html, crudo, pagina, modulo, vai, oggi, dataCh, dataValida, piuGiorni, franchi, registro, storia } from "./comune.js";
+import { Errore, html, crudo, pagina, modulo, vai, oggi, dataCh, dataValida, piuGiorni, franchi, registro, storia, iban4 } from "./comune.js";
 import { speseDaVersare, versaSpesa, spesaPropria } from "./spese.js";
 import { rimborsiDaVersare, versaRimborso, rimborsoPropria } from "./rimborsi.js";
 import { CONTO } from "./tasse.js";
@@ -11,7 +11,6 @@ import { CONTO } from "./tasse.js";
 const NEL_FILE = "Nel file per l’e-banking";   // inizio della riga nel registro
 
 const svizzero = (iban) => /^(CH|LI)/.test(iban);
-const iban4 = (iban) => iban.replace(/(.{4})(?=.)/g, "$1 ");
 
 // le pratiche da pagare, nello stesso formato; mai le proprie (chi ha le due cose insieme le lascia a un altro cassiere)
 async function righe(c) {

@@ -52,6 +52,7 @@ const FATTO = {
   spesa_chiesta: "Richiesta inviata: ti abbiamo mandato un riassunto per e-mail.", spesa_ritirata: "Richiesta ritirata.",
   spesa_approva: "Richiesta approvata: ora è in «Approvate, da versare».", spesa_rifiuta: "Richiesta non accolta.", spesa_versa: "Versamento confermato: la richiesta è conclusa.",
   pagamenti: "Segnati come versati: ogni capogita riceve la sua e-mail.", pagamenti_parte: "Alcuni pagamenti erano già cambiati nel frattempo: controlla l’elenco.",
+  conto: "Conto salvato: da ora i moduli usano questo.", conto_tolto: "Conto tolto: i moduli te lo chiedono di nuovo.",
   preferenze: "Scelta delle e-mail salvata.", calendario: "Calendario pronto: aggiungilo con uno dei pulsanti.", calendario_tolto: "Calendario spento: l’indirizzo non funziona più.",
   ricerca_aperta: "Ricerca aperta: gli altri capigita la vedono in «Da fare».",
   ricerca_no: "Va bene: non te lo ricordiamo più.", ricerca_chiusa: "Ricerca chiusa.", offerta_fatta: "Grazie! La tua offerta è arrivata a chi cerca.", offerta_tolta: "Offerta ritirata.", sostituto_scelto: "Scelto: gli scriviamo subito. Ora aggiorna il nome su Droptour.",
@@ -381,6 +382,22 @@ export function controllaIban(s) {
   for (const n of (s.slice(4) + s.slice(0, 4)).replace(/[A-Z]/g, (l) => l.charCodeAt(0) - 55)) resto = (resto * 10 + Number(n)) % 97;
   return resto === 1 ? "" : "L’IBAN contiene un errore di battitura: le cifre di controllo non tornano. Ricopialo dalla banca o dalla carta del conto.";
 }
+export const iban4 = (iban) => iban.replace(/(.{4})(?=.)/g, "$1 ");
+
+// il conto su cui la persona riceve rimborsi e spese, salvato nelle sue Impostazioni (preferenze.js): i moduli non lo chiedono più.
+// Ogni domanda ne tiene una copia: cambiarlo non tocca quelle già mandate
+export const contoSalvato = (env, io) => env.DB.prepare("SELECT iban, conto FROM conti WHERE persona = ?").bind(io.id).first();
+export const campiConto = (d) => html`
+        <label>IBAN <input name="iban" required maxlength="42" autocomplete="off" placeholder="CH…" value="${d.iban}"></label>
+        <label>Intestatario del conto e indirizzo <textarea name="conto" rows="3" required maxlength="300" placeholder="Nome e cognome, via, NAP e luogo">${d.conto}</textarea></label>`;
+export const sceltaConto = (salvato, d) => salvato ? html`
+        <p class="testo nota">Il versamento arriva sul tuo conto:\n${iban4(salvato.iban)}\n${salvato.conto}\n<a href="/impostazioni#conto">Cambialo nelle impostazioni</a></p>` : html`${campiConto(d)}
+        <p class="muted">Per non riscriverlo ogni volta, salvalo nelle <a href="/impostazioni#conto">impostazioni</a>.</p>`;
+// dal modulo, o quello salvato se il modulo non lo chiedeva; errore: cosa non va, o ""
+export async function leggiConto(env, io, f) {
+  const d = !f.has("iban") && await contoSalvato(env, io) || { iban: testo(f.get("iban"), 42).replace(/\s/g, "").toUpperCase(), conto: testo(f.get("conto"), 300, true) };
+  return { ...d, errore: controllaIban(d.iban) || (d.conto ? "" : "Serve l’intestatario del conto, con l’indirizzo.") };
+}
 export const franchi = (c) => `Fr.\u00a0${(c / 100).toFixed(2)}`;   // spazio unificatore: l’importo non va a capo da solo
 
 // ------------------------------------------------------------------ pagina
@@ -409,7 +426,7 @@ export const PERSONALI = [
   ["/formazione", "Corsi", "Tieni traccia dei tuoi corsi e delle scadenze, chiedi l’iscrizione a un corso.", "La mia formazione", "Formazione"],
   ["/rimborsi", "Rimborsi", "Chiedi un contributo per un corso e segui le tue domande.", "Rimborsi formazione", "Formazione"],
   ["/idee", "Idee", "Manda alla sezione un’idea o un suggerimento, con il tuo nome o in forma anonima.", "Idee e suggerimenti"],
-  ["/impostazioni", "Impostazioni", "Scegli quali e-mail ricevere e metti le tue gite e scadenze nel calendario del telefono.", "Le mie impostazioni"],
+  ["/impostazioni", "Impostazioni", "Scegli quali e-mail ricevere, salva il conto per i rimborsi e metti le tue gite e scadenze nel calendario del telefono.", "Le mie impostazioni"],
 ];
 // le voci che la persona vede: «Tassa d’iscrizione», «Spese» e «Corsi» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js, spese.js e formazione.js)
 // «Proposte programma» solo con la spunta accesa in Gestione › Programma gite, o per chi ha il ruolo «programma» (proposte.js)
