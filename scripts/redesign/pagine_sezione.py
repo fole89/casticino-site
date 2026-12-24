@@ -168,6 +168,20 @@ def ruolo(r):
     return tr(r, RUOLI_DE.get(r, r), RUOLI_EN.get(r, r), RUOLI_FR.get(r, r))
 
 
+def foto_bio(ph, classe, p, dove):
+    """Il ritratto e, se la persona ha scritto una presentazione, il box che si apre toccandolo (.member--bio, site.js):
+    (classe in più, ritratto, box). La presentazione resta in italiano anche nelle pagine tradotte. dove: rende unico l'id."""
+    ritratto, bio = f'<span class="{classe}">{ph}</span>', p.get("presentazione")
+    if not bio:
+        return "", f'<div class="{classe}">{ph}</div>', ""
+    id_bio = f'bio-{dove}{slug_nome(p["nome"])}'
+    lang = "" if LINGUA["lang"] == "it" else ' lang="it"'
+    return (" member--bio",
+            f'<button type="button" class="bio-toggle" aria-expanded="false" aria-controls="{id_bio}" aria-label="{CAPIGITA_T[LINGUA["lang"]]["chi"]} {esc(p["nome"])}">'
+            f'{ritratto}<span class="bio-segno" aria-hidden="true"></span></button>',
+            f'<p class="bio" id="{id_bio}"{lang}>{html_escape(bio)}</p>')
+
+
 def comitato():
     people = []
     ritratto = tr("Ritratto di", "Porträt von", "Portrait of", "Portrait de")
@@ -176,12 +190,13 @@ def comitato():
         name = esc(p["nome"])
         ph = (f'<img src="{p["foto"]}" alt="{ritratto} {name}" width="96" height="96" loading="lazy">'
               if p.get("foto") else f'<span aria-hidden="true">{initials(p["nome"])}</span>')
-        people.append(f"""<article class="person">
-<div class="person-photo">{ph}</div>
+        piu, ritratto_bio, bio = foto_bio(ph, "person-photo", p, "")
+        people.append(f"""<article class="person{piu}">
+{ritratto_bio}
 <div class="person-body">
 <span class="role">{ruolo_persona(p)}</span>
 <h2>{name}</h2>
-</div>
+</div>{bio}
 </article>""")
     n = in_lettere(len(membri))
     if de():
@@ -251,8 +266,9 @@ def organizzazione():
             name = esc(p["nome"])
             ph = (f'<img src="{p["foto"]}" alt="{tr("Ritratto di", "Porträt von", "Portrait of", "Portrait de")} {name}" width="60" height="60" loading="lazy" decoding="async">'
                   if p.get("foto") else f'<span aria-hidden="true">{initials(p["nome"])}</span>')
-            ms.append(f'<div class="member"><div class="member-photo">{ph}</div>'
-                      f'<div class="member-body"><strong>{name}</strong><span>{role}</span></div></div>')
+            piu, ritratto, bio = foto_bio(ph, "member-photo", p, f"{i}-")
+            ms.append(f'<div class="member{piu}">{ritratto}'
+                      f'<div class="member-body"><strong>{name}</strong><span>{role}</span></div>{bio}</div>')
         titolo = tr(title, DICASTERI_DE[title], DICASTERI_EN[title], DICASTERI_FR[title])
         testo = testo_campo(d, "testo")
         depts.append(f"""<article class="dept" id="{CARTELLE_DICASTERI[title]}" aria-labelledby="d{i}-h" data-reveal>
@@ -343,7 +359,6 @@ CAPIGITA_T = {
 def capigita():
     """Capigita da data/capigita.json: l'amministrazione lo cambia nell'area riservata, scripts/capigita.py lo aggiorna
     dall'export Droptour (senza dati personali) tenendo foto e presentazioni."""
-    # «presentazione»: una o due frasi scritte dal capogita (in italiano anche nelle pagine tradotte), nel box sulla foto
     capi = json.load(open(os.path.join(ROOT, "data", "capigita.json"), encoding="utf-8"))["capigita"]
     tx = CAPIGITA_T[LINGUA["lang"]]
     nomi = {k: tr(n, RUOLI_CAPIGITA_DE[k], RUOLI_CAPIGITA_EN[k], RUOLI_CAPIGITA_FR[k]) for k, n in RUOLI_CAPIGITA}
@@ -360,16 +375,8 @@ def capigita():
         dal = f'<span>{tx["dal"]} <span class="num">{p["dal"]}</span></span>' if p.get("dal") else ""
         tag = f' <span class="tag-nuovo">{tx["nuovo"]}</span>' if nuovo else ""
         corpo = f'<div class="member-body"><strong>{p["nome"]}{tag}</strong><span>{ruoli}</span>{dal}</div>'
-        bio = p.get("presentazione")
-        if bio:
-            id_bio = "bio-" + slug_nome(p["nome"])
-            lang = "" if LINGUA["lang"] == "it" else ' lang="it"'
-            schede.append(f'<div class="member member--bio{" member--nuovo" if nuovo else ""}" data-ruoli="{" ".join(p["ruoli"])}">'
-                          f'<button type="button" class="bio-toggle" aria-expanded="false" aria-controls="{id_bio}" aria-label="{tx["chi"]} {p["nome"]}">'
-                          f'<span class="member-photo">{ph}</span><span class="bio-segno" aria-hidden="true"></span></button>'
-                          f'{corpo}<p class="bio" id="{id_bio}"{lang}>{html_escape(bio)}</p></div>')
-        else:
-            schede.append(f'<div class="member{" member--nuovo" if nuovo else ""}" data-ruoli="{" ".join(p["ruoli"])}"><div class="member-photo">{ph}</div>{corpo}</div>')
+        piu, ritratto, bio = foto_bio(ph, "member-photo", p, "")
+        schede.append(f'<div class="member{piu}{" member--nuovo" if nuovo else ""}" data-ruoli="{" ".join(p["ruoli"])}">{ritratto}{corpo}{bio}</div>')
     conta = {k: sum(k in p["ruoli"] for p in capi) for k, _ in RUOLI_CAPIGITA}
     filtri = "\n".join([f'<button type="button" data-filtro="" aria-pressed="true">{tx["tutti"]} <span class="num">{len(capi)}</span></button>'] +
                        [f'<button type="button" data-filtro="{k}" aria-pressed="false">{nomi[k]} <span class="num">{conta[k]}</span></button>'

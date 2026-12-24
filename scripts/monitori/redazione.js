@@ -9,6 +9,7 @@
 //   /gestione/persone-sito/<gruppo>                  comitato o un dicastero, tutte le persone in un modulo
 //   /gestione/persone-sito/capigita[/<nome>|/nuova]  i capigita, uno per uno
 //   /gestione/persone-sito/guardiani[/<capanna>]     contatti delle capanne: «Senti il guardiano prima di partire» (nomi, telefoni, e-mail)
+//   /impostazioni/profilo                            la propria foto e presentazione sul sito, ognuno la sua (profilo())
 //   /redazione/modifiche                             chi ha pubblicato cosa
 //   /redazione/anteprima                             la news o il testo come apparirà, senza pubblicare niente
 // Le capanne con un accesso loro (capanna.js) aprono solo i moduli del proprio avviso e dei propri testi, e poi tornano alla pagina iniziale.
@@ -18,6 +19,7 @@ import { CAPANNE, partiCapanna, Errore, html, crudo, pagina, vai, modulo, testo,
 import { TIPI, MAX_FOTO, daApprovare, prenota, approvato, rifiutato } from "./annunci.js";
 import { cartella, leggiFile, salva, base64, Cambiato } from "./github.js";
 import { markdown } from "./markdown.js";
+import { chiave } from "./programma.js";
 import { SCRIPT, STILE, ALT_VUOTO } from "./redazione-browser.js";
 
 const PER_PAGINA = 30;
@@ -718,9 +720,13 @@ async function elencoPersone(c) {
   const tutti = await leggiFile(c.env, [...capanne.map((k) => `data/testi/contatti/${k}.json`), ...chiavi.map((k) => `data/persone/${k}.json`), "data/capigita.json"]);
   const file = tutti.slice(capanne.length), guardiani = tutti.slice(0, capanne.length).reduce((n, f) => n + (f?.dati.nomi.length || 0), 0);
   const quante = (n) => n === 1 ? "1 persona" : `${n} persone`;
+  const { results } = await c.env.DB.prepare("SELECT nome FROM monitori WHERE attivo = 1 AND capanna = ''").all(), conAccesso = new Set(results.map((r) => chiave(r.nome)));
+  const sulSito = new Map(file.flatMap((f) => f ? f.dati.persone || f.dati.capigita : []).filter((p) => p.nome).map((p) => [chiave(p.nome), p.nome]));
+  const senza = [...sulSito].filter(([k]) => !conAccesso.has(k)).map(([, nome]) => nome);
   return pagina(c, "Persone sul sito", html`
     <h1>Persone sul sito</h1>
-    <p class="lead">Nomi, ruoli e foto delle pagine Comitato, Organizzazione e Capigita, e i contatti dei guardiani delle capanne. Ogni modifica è sul sito in pochi minuti; i ruoli si traducono da soli.</p>
+    <p class="lead">Chi compare nelle pagine Comitato, Organizzazione e Capigita e con quale ruolo, e i contatti dei guardiani delle capanne. Foto e presentazione le cambia ognuno in «Impostazioni»; qui si possono correggere o togliere. Ogni modifica è sul sito in pochi minuti; i ruoli si traducono da soli.</p>
+    ${senza.length && c.env.DEMO !== "1" ? html`<p class="nota">Non trovano il loro profilo in «Impostazioni», perché nessun accesso all’area ha il loro nome: ${senza.join(", ")}. Si aggiungono o si correggono in <a href="/gestione/persone">Accesso e ruoli</a>, con il nome scritto come sul sito.</p>` : ""}
     <section><h2>La sezione</h2>
       <ul class="elenco">${chiavi.map((k, i) => html`
         <li><a href="/gestione/persone-sito/${k}">${GRUPPI[k]}</a> <span class="muted">${file[i] ? quante(file[i].dati.persone.length) : "manca il file"}</span></li>`)}</ul>
@@ -756,6 +762,7 @@ function campiMembro(c, p, i, dicastero) {
         ${campo(i < 0 ? "Aggiungi: nome" : "Nome", "membro_nome", p.nome, { max: 100, aiuto: dicastero && i < 0 ? "Vuoto: sul sito compare «Da definire»." : "" })}
         <input type="hidden" name="membro_n" value="${i < 0 ? "" : i}">
         ${campo("Ruolo", "membro_ruolo", p.ruolo, { max: 150, aiuto: i < 0 ? "Es. «Responsabile sentieri» o «Ispettore Capanna Adula». Si traduce da solo." : "" })}
+        ${area("Presentazione (facoltativa)", "membro_presentazione", p.presentazione, { righe: 3, max: MAX_PRESENTAZIONE, aiuto: i < 0 ? "Di solito la scrive la persona stessa, nelle sue impostazioni. Resta in italiano." : "" })}
         ${campo("Posizione", "membro_posizione", i < 0 ? "" : String(i + 1), { tipo: "number", aiuto: i < 0 ? "Vuoto: in fondo." : "" })}
         ${fotoInput(p.foto ? "Sostituisci la foto" : "Foto", "membro_foto", p.foto ? "" : "Con il viso ben visibile. Senza foto si vedono le iniziali.")}
         ${i < 0 ? "" : html`${p.foto ? html`<label class="spunta"><input type="checkbox" name="membro_senza_foto" value="${i}"> Togli la foto</label>` : ""}
@@ -765,12 +772,12 @@ function campiMembro(c, p, i, dicastero) {
 
 // righe del modulo, nell'ordine; riga = posizione nel modulo, per ritrovare la foto scelta
 function membriScritti(f) {
-  const nomi = f.getAll("membro_nome"), numeri = f.getAll("membro_n"), ruoli = f.getAll("membro_ruolo"), posizioni = f.getAll("membro_posizione"), foto = f.getAll("membro_foto");
+  const nomi = f.getAll("membro_nome"), numeri = f.getAll("membro_n"), ruoli = f.getAll("membro_ruolo"), posizioni = f.getAll("membro_posizione"), foto = f.getAll("membro_foto"), presentazioni = f.getAll("membro_presentazione");
   const togli = f.getAll("membro_togli"), senzaFoto = f.getAll("membro_senza_foto");
   return nomi.map((nome, riga) => {
     const n = numeri[riga] || "", pos = Number.parseInt(posizioni[riga], 10);
     return {
-      riga, n, nome: testo(nome, 100), ruolo: testo(ruoli[riga], 150), posizione: Number.isFinite(pos) ? pos : Infinity,
+      riga, n, nome: testo(nome, 100), ruolo: testo(ruoli[riga], 150), presentazione: testo(presentazioni[riga], MAX_PRESENTAZIONE), posizione: Number.isFinite(pos) ? pos : Infinity,
       file: foto[riga] instanceof File && foto[riga].size ? foto[riga] : null, via: n !== "" && togli.includes(n), senzaFoto: n !== "" && senzaFoto.includes(n),
     };
   }).filter((m) => !m.via && (m.n !== "" || m.nome || m.ruolo || m.file));
@@ -782,6 +789,7 @@ function bozzaGruppo(f, d) {
     // traduzioni e foto restano, se il ruolo cambia scripts/traduci.py lo ritraduce
     const p = { ...(m.n !== "" && vecchie[Number(m.n)]), nome: m.nome, ruolo: m.ruolo, _riga: m.riga, _ordine: [m.posizione, k] };
     if (m.senzaFoto) delete p.foto;
+    if (m.presentazione && m.nome) p.presentazione = m.presentazione; else delete p.presentazione;
     return p;
   }).sort((a, b) => a._ordine[0] - b._ordine[0] || a._ordine[1] - b._ordine[1]);
   for (const p of persone) delete p._ordine;
@@ -879,6 +887,85 @@ async function caricaCapogita(f, d) {
     p.foto = nuova.percorso;
   }
   return [d, caricati];
+}
+
+// ---------------- il proprio profilo: foto e presentazione, le stesse ovunque la persona compare
+
+const FILE_PERSONE = [...Object.entries(GRUPPI).map(([k, nome]) => ({ percorso: `data/persone/${k}.json`, elenco: "persone", nome, rientro: RACCOLTE.persone.rientro })),
+  { percorso: "data/capigita.json", elenco: "capigita", nome: "Capigita", rientro: RACCOLTE.capigita.rientro }];
+
+// i file in cui c'è la persona, trovata per nome come nelle gite; io: le sue righe, da cambiare sul posto
+async function dovePersona(c) {
+  const letti = await leggiFile(c.env, FILE_PERSONE.map((x) => x.percorso)), k = chiave(c.io.nome);
+  return FILE_PERSONE.map((x, i) => ({ ...x, letto: letti[i], io: letti[i] ? letti[i].dati[x.elenco].filter((p) => p.nome && chiave(p.nome) === k) : [] })).filter((x) => x.io.length);
+}
+const primo = (dove, campo) => dove.flatMap((x) => x.io).map((p) => p[campo]).find(Boolean) || "";
+const doveCompare = (dove) => dove.map((x) => x.nome).join(", ");
+
+// in «Le mie impostazioni», solo per chi è sul sito; se GitHub non risponde il resto della pagina si apre lo stesso
+export async function sezioneProfilo(c) {
+  let dove;
+  try { dove = await dovePersona(c); } catch (e) { console.log("profilo", e.message); return ""; }
+  if (!dove.length) return "";
+  const manca = [primo(dove, "foto") ? "" : "la foto", primo(dove, "presentazione") ? "" : "la presentazione"].filter(Boolean);
+  return html`<section id="profilo"><h2>Il mio profilo sul sito</h2>
+      <p>La foto e la presentazione che si vedono sul sito pubblico, in: ${doveCompare(dove)}.${manca.length ? ` Per ora ${manca.length > 1 ? "mancano" : "manca"} ${manca.join(" e ")}.` : ""}</p>
+      <p><a class="bottone" href="/impostazioni/profilo">Cambia foto e presentazione</a></p>
+    </section>`;
+}
+
+export async function profilo(c) {
+  const dove = await dovePersona(c);
+  if (!dove.length) throw new Errore("Il tuo nome non è nelle pagine Comitato, Organizzazione o Capigita del sito. Se dovrebbe esserci, scrivi all’amministrazione.", 404);
+  if (c.request.method === "GET") return mostraProfilo(c, dove, primo(dove, "presentazione"));
+  const f = await modulo(c, MAX_INVIO), presentazione = testo(f.get("presentazione"), MAX_PRESENTAZIONE);
+  try {
+    await salvaProfilo(c, dove, presentazione, f);
+  } catch (e) {
+    if (!(e instanceof Errore)) throw e;
+    return mostraProfilo(c, dove, presentazione, `${e.message}${scelti(f, "foto").length ? " La foto va scelta di nuovo." : ""}`, e.stato);
+  }
+  return vai("/impostazioni?ok=profilo");
+}
+
+async function salvaProfilo(c, dove, presentazione, f) {
+  const [file] = scelti(f, "foto"), nuova = file && await prepara(file, DOVE_PERSONE, FOTO);
+  for (let prova = 1; ; prova++) {
+    const foto = nuova ? nuova.percorso : f.get("senza_foto") ? "" : primo(dove, "foto"), scritti = [];
+    for (const x of dove) {
+      const prima = JSON.stringify(x.io);
+      for (const p of x.io) {
+        if (foto) p.foto = foto; else delete p.foto;
+        if (presentazione) p.presentazione = presentazione; else delete p.presentazione;
+      }
+      if (JSON.stringify(x.io) !== prima) scritti.push({ percorso: x.percorso, sha: x.letto.sha, testo: scrivi(x, x.letto.dati) });
+    }
+    if (!scritti.length) return;
+    try {
+      await salva(c.env, { ...scritti[0], altri: scritti.slice(1), caricati: nuova ? [nuova] : [], messaggio: "Redazione: aggiornato un profilo" });
+      return annota(c, c.io.id, c.io.nome, "Aggiornato il proprio profilo sul sito");
+    } catch (e) {
+      // nello stesso file ci sono tutti gli altri: se l'ha cambiato qualcun altro si rilegge e si rimette solo il proprio
+      if (!(e instanceof Cambiato) || prova === 3) throw e;
+      dove = await dovePersona(c);
+    }
+  }
+}
+
+function mostraProfilo(c, dove, presentazione, errore = "", stato = 200) {
+  const foto = primo(dove, "foto");
+  return pagina(c, "Il mio profilo sul sito", html`
+    <h1>Il mio profilo sul sito</h1>
+    <p class="lead">Compari sul sito pubblico in: ${doveCompare(dove)}. Foto e presentazione sono le stesse dappertutto e si vedono in pochi minuti.</p>
+    ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
+    <form class="redazione" method="post" enctype="multipart/form-data"${errore ? crudo(" data-cambiato") : ""}>
+      ${foto.includes("/caricate/") ? html`<p class="nota">La tua foto nuova è in preparazione: sul sito arriva tra un paio di minuti.</p>` : ritratto(c, foto)}
+      ${foto ? html`<label class="spunta"><input type="checkbox" name="senza_foto" value="1"> Togli la foto</label>` : ""}
+      ${fotoInput(foto ? "Sostituisci la foto" : "Foto", "foto", "Con il viso ben visibile: viene ritagliata in verticale (6:7), con il viso in alto al centro. Senza foto si vedono le iniziali.")}
+      ${area("Presentazione (facoltativa)", "presentazione", presentazione, { righe: 4, max: MAX_PRESENTAZIONE, aiuto: "Una o due frasi su di te: sul sito si aprono toccando la foto. Restano in italiano anche nelle pagine tradotte." })}
+      <p class="muted">Nome, ruolo e gruppi li cambia l’amministrazione.</p>
+      <div class="azioni"><button class="primario">Pubblica</button><a href="/impostazioni">Annulla</a></div>
+    </form>`, stato, { script: SCRIPT, stile: STILE });
 }
 
 // ---------------- contatti delle capanne: «Senti il guardiano prima di partire»

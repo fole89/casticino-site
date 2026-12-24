@@ -54,6 +54,9 @@ Le capanne con un accesso proprio possono cambiare da sole il loro avviso e ques
 
 ## Persone sul sito
 
+Foto e presentazione le cambia **ognuno da sé**, in «Impostazioni» › «Il mio profilo sul sito»: valgono in tutte le pagine in cui
+compare. L’accesso si abbina per nome: in *Accesso e ruoli* va scritto come sul sito (l’elenco «Persone sul sito» segnala chi non è abbinato).
+
 Solo per chi ha il ruolo *Amministratore*, in Amministrazione › «Persone sul sito»: nomi, ruoli e foto delle pagine
 Comitato, Organizzazione (i cinque dicasteri, con il loro testo) e Capigita, e i contatti delle capanne.
 - **Guardiani**: per ogni capanna il riquadro «Senti il guardiano prima di partire»: chi sono (guardiano, guardiana,
@@ -62,6 +65,7 @@ Comitato, Organizzazione (i cinque dicasteri, con il loro testo) e Capigita, e i
   Foto e testo «Chi vi accoglie» restano alla redazione (Testi capanne, qui sopra).
 - **Comitato e dicasteri**: un modulo per gruppo con tutte le persone. Il numero «Posizione» decide l’ordine; nei dicasteri
   un nome vuoto compare come «Da definire». Ruoli e testo si scrivono in italiano: il resto si traduce da solo.
+- **Presentazione**: facoltativa per tutti, resta in italiano; sul sito si apre toccando la foto. Qui si corregge o si toglie, gruppo per gruppo.
 - **Capigita**: uno per uno, con l’anno «Capogita dal», i ruoli (sono i filtri della pagina), la presentazione facoltativa
   (resta in italiano) e la foto. L’elenco intero si può anche rifare dall’export di Droptour (`scripts/capigita.py`):
   foto e presentazioni restano.

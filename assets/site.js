@@ -368,7 +368,7 @@
   avvia();
 })();
 
-// CAS Ticino - capigita: la presentazione si apre passando sulla foto (CSS) e, per i touch, toccandola;
+// CAS Ticino - comitato, dicasteri e capigita: la presentazione si apre passando sulla foto (CSS) e, per i touch, toccandola;
 // si chiude toccando fuori o con Esc.
 (function () {
   var aperti = document.getElementsByClassName('is-open');

@@ -156,6 +156,8 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   comande, noleggio, corsi, scadenze delle qualifiche, rimborsi, tassa d’iscrizione, spese, pratiche da gestire; ognuno vede solo quelle delle sue voci e dei suoi ruoli), tutte **accese** di base:
   la tabella `mail_spente` tiene solo quelle spente. Le e-mail a una persona partono con `mailA(c, tipo, …)`, che salta quelle spente; codice per entrare e accesso dato
   partono sempre. Le e-mail del noleggio le manda il suo servizio: la scelta va anche là (`silenzia()` di `Gestione`, tabella `senza_mail`). Sotto, il calendario personale:
+- **Il mio profilo sul sito** (`/impostazioni/profilo`, solo chi compare in Comitato, Organizzazione o Capigita; `profilo()` in `redazione.js`): foto e presentazione,
+  scritte in un commit solo in tutti i file in cui c’è la persona, abbinata per nome (`chiave()` in `programma.js`). Chi c’è e con quale ruolo lo decide l’amministrazione.
 - **Conto per i rimborsi** (nelle impostazioni; tabella `conti`): IBAN, intestatario e indirizzo, scritti una volta. Se c’è, i moduli di *Rimborsi formazione* e *Spese delle gite* lo mostrano e non lo chiedono più (`sceltaConto()` e `leggiConto()` in `comune.js`); se no si scrive
   nel modulo come prima. Ogni domanda ne tiene una copia, che vede solo il cassiere; il conto salvato si cancella con la persona.
 - **Calendario** (nelle impostazioni; `/calendario` rimanda lì; `calendario.js`): un indirizzo segreto `/calendario/<gettone>.ics` (iCalendar, senza accesso) da abbonare in Google, Apple o Outlook:

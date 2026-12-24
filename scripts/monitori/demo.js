@@ -118,12 +118,11 @@ export async function leggiDemo(env, percorsi) {
 }
 
 // come salva() di github.js: si ferma se il file è cambiato nel frattempo; foto e PDF caricati non si tengono
-export async function salvaDemo(env, { percorso, sha, testo }, Cambiato) {
-  const [attuale] = await leggiDemo(env, [percorso]);
-  if ((attuale && attuale.sha) !== sha) throw new Cambiato();
-  if (testo === null) await env.DB.prepare("DELETE FROM demo_file WHERE percorso = ?").bind(percorso).run();
-  else await env.DB.prepare("INSERT INTO demo_file (percorso, sha, testo) VALUES (?, ?, ?) ON CONFLICT (percorso) DO UPDATE SET sha = excluded.sha, testo = excluded.testo")
-    .bind(percorso, casuale().slice(0, 40), testo).run();
+export async function salvaDemo(env, scritti, Cambiato) {
+  const attuali = await leggiDemo(env, scritti.map((x) => x.percorso));
+  if (scritti.some((x, i) => (attuali[i] && attuali[i].sha) !== x.sha)) throw new Cambiato();
+  await env.DB.batch(scritti.map(({ percorso, testo }) => testo === null ? env.DB.prepare("DELETE FROM demo_file WHERE percorso = ?").bind(percorso) : env.DB.prepare("INSERT INTO demo_file (percorso, sha, testo) VALUES (?, ?, ?) ON CONFLICT (percorso) DO UPDATE SET sha = excluded.sha, testo = excluded.testo")
+    .bind(percorso, casuale().slice(0, 40), testo)));
   return {};
 }
 
@@ -404,7 +403,12 @@ export async function azzera(env) {
     ...CAPANNE.filter((k) => k !== "baitadelluca").map((k) => `data/testi/capanne/${k}.json`),
     ...["comitato", "infrastruttura", "sport-di-montagna", "giovani", "senior", "comunicazione"].map((k) => `data/persone/${k}.json`)];
   const letti = await Promise.all(pubblici.map((p) => fetch(env.SITO + p).then((r) => r.ok ? r.text() : null).catch(() => null)));
-  pubblici.forEach((p, i) => { if (letti[i]) file.push([p, letti[i]]); });
+  pubblici.forEach((p, i) => {
+    if (!letti[i]) return;
+    // la capogita di prova è anche sul sito, così vede «Il mio profilo sul sito»
+    if (p === "data/capigita.json") { const d = JSON.parse(letti[i]); d.capigita.push({ nome: P[1].nome, dal: anno - 4, ruoli: ["estivo", "invernale"] }); file.push([p, d]); }
+    else file.push([p, letti[i]]);
+  });
   for (const [percorso, dati] of file) righe.push(env.DB.prepare("INSERT INTO demo_file (percorso, sha, testo) VALUES (?, ?, ?)")
     .bind(percorso, casuale().slice(0, 40), typeof dati === "string" ? dati : JSON.stringify(dati, null, 2) + "\n"));
 

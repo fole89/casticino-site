@@ -44,7 +44,7 @@ import { sospese, avvisoInterno, avvisoAttivo, leggiImpostazioni, acceso, salva 
 import { materiale, gestioneMateriale } from "./materiale.js";
 import { rimborsi, gestioneRimborsi, PROPRIE } from "./rimborsi.js";
 import { formazione, gestioneFormazione, formazioneDaFare, mandaPromemoria } from "./formazione.js";
-import { redazione, mercatino, personeSito } from "./redazione.js";
+import { redazione, mercatino, personeSito, profilo } from "./redazione.js";
 import { riceviAnnuncio, togliAnnuncio, pulisciAnnunci } from "./annunci.js";
 import { gestioneNoleggio, materialeGite, noleggiDaConfermare } from "./noleggio.js";
 import { gestioneMagazzino, materialeDaControllare } from "./magazzino.js";
@@ -249,6 +249,7 @@ async function instrada(c) {
   if (via === "/emergenza" || via.startsWith("/emergenza/")) return emergenza(c);
   if (via === "/notifiche" && metodo === "POST") return notifiche(c);
   if (via === "/impostazioni") return preferenze(c);
+  if (via === "/impostazioni/profilo") return profilo(c);
   if (via === "/calendario") return vai("/impostazioni#calendario");   // la pagina di prima
   if (via === "/proposte" || via.startsWith("/proposte/")) return proposte(c);
   if (via === "/gestione/statistiche" || via.startsWith("/gestione/statistiche/")) {

@@ -46,26 +46,27 @@ export async function leggiFile(env, percorsi, versione = RAMO) {
 
 // ------------------------------------------------------------------ pubblicazione
 
-// Un solo commit con il file (testo null = eliminato) e le foto e i PDF caricati [{ percorso, contenuto }].
+// Un solo commit con il file (testo null = eliminato), eventuali `altri` file { percorso, sha, testo } e le foto e i PDF caricati [{ percorso, contenuto }].
 // sha: versione del file da cui si è partiti, null se è nuovo. Mai «force»: se intanto il sito cambia si riparte
 // dall'ultima versione, e se è cambiato proprio questo file ci si ferma, così non si perde niente.
-export async function salva(env, { percorso, sha, testo, caricati = [], messaggio }) {
-  if (!PERCORSI.some((p) => p.test(percorso)) || !caricati.every((f) => CARICATI.test(f.percorso))) {
+export async function salva(env, { percorso, sha, testo, altri = [], caricati = [], messaggio }) {
+  const scritti = [{ percorso, sha, testo }, ...altri];
+  if (!scritti.every((x) => PERCORSI.some((p) => p.test(x.percorso))) || !caricati.every((f) => CARICATI.test(f.percorso))) {
     throw new Errore("Questo file non si può cambiare dalla redazione.", 403);
   }
-  if (env.DEMO === "1") return salvaDemo(env, { percorso, sha, testo }, Cambiato);
+  if (env.DEMO === "1") return salvaDemo(env, scritti, Cambiato);
   const repo = `/repos/${env.REPO}`, invia = (via, dati) => github(env, repo + via, { method: "POST", body: JSON.stringify(dati) });
   const file = { mode: "100644", type: "blob" }, tree = [];
   for (const f of caricati) {
     const b = await leggi(await invia("/git/blobs", { content: base64(f.contenuto), encoding: "base64" }));
     tree.push({ ...file, path: f.percorso, sha: b.sha });
   }
-  tree.push(testo === null ? { ...file, path: percorso, sha: null } : { ...file, path: percorso, content: testo });
+  for (const x of scritti) tree.push(x.testo === null ? { ...file, path: x.percorso, sha: null } : { ...file, path: x.percorso, content: x.testo });
 
   for (let prova = 0; prova < 3; prova++) {
     const { object: { sha: base } } = await leggi(await github(env, `${repo}/git/ref/heads/${RAMO}`));
-    const [attuale] = await leggiFile(env, [percorso], base);
-    if ((attuale && attuale.sha) !== sha) throw new Cambiato();
+    const attuali = await leggiFile(env, scritti.map((x) => x.percorso), base);
+    if (scritti.some((x, i) => (attuali[i] && attuali[i].sha) !== x.sha)) throw new Cambiato();
     const albero = await leggi(await invia("/git/trees", { base_tree: base, tree }));
     // senza autore: su GitHub risulta l'applicazione, il nome di chi ha scritto resta nel registro dell'area
     const commit = await leggi(await invia("/git/commits", { message: messaggio, tree: albero.sha, parents: [base] }));

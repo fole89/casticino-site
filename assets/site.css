@@ -579,17 +579,18 @@ body:has(.salti.is-fisso) .site-nav.scrolled{box-shadow:none}
 /* Capigita: griglia su più colonne e filtro per ruolo (site.js) */
 .members--griglia{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
 .members [hidden]{display:none}
-/* capigita: presentazione nel box che si apre sulla foto (hover, focus o tocco: site.js) */
+/* comitato, dicasteri e capigita: presentazione nel box che si apre sulla foto (hover, focus o tocco: site.js) */
 .member--bio{position:relative}
 .bio-toggle{position:relative;width:60px;height:60px;padding:0;border:0;background:none;cursor:pointer;color:inherit;font:inherit}
-.bio-toggle .member-photo{transition:box-shadow .18s var(--ease)}
-.bio-toggle:hover .member-photo,.bio-toggle:focus-visible .member-photo,.member--bio.is-open .member-photo{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.person .bio-toggle{width:96px;height:96px}
+.bio-toggle>:first-child{transition:box-shadow .18s var(--ease)}
+.bio-toggle:hover>:first-child,.bio-toggle:focus-visible>:first-child,.member--bio.is-open .bio-toggle>:first-child{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
 .bio-toggle:focus-visible{outline:none}
 .bio-segno{position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
 .bio{position:absolute;left:0;top:calc(100% + 12px);z-index:30;width:min(360px,100%);padding:16px 18px;background:var(--bg);border:1px solid var(--line);box-shadow:var(--shadow);font-size:15px;line-height:1.55;color:var(--ink-2);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .18s var(--ease),transform .18s var(--ease),visibility 0s linear .2s}
 .bio::before{content:"";position:absolute;left:22px;top:-13px;border:6px solid transparent;border-bottom-color:var(--line-strong)}
 .member--bio:has(.bio-toggle:hover) .bio,.bio:hover,.bio-toggle:focus-visible~.bio,.member--bio.is-open .bio{opacity:1;visibility:visible;transform:none;transition-delay:0s}
-@media (prefers-reduced-motion:reduce){.bio,.bio-toggle .member-photo{transition:none}}
+@media (prefers-reduced-motion:reduce){.bio,.bio-toggle>:first-child{transition:none}}
 .filtro{display:flex;flex-wrap:wrap;gap:8px}
 .filtro[hidden]{display:none}
 .filtro button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid var(--line-strong);background:transparent;color:var(--ink-2);font:inherit;font-size:15px;font-weight:550;cursor:pointer;transition:border-color .2s var(--ease),color .2s var(--ease),background-color .2s var(--ease)}

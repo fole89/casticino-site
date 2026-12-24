@@ -12,7 +12,7 @@ export const CONSERVA_PROGRAMMA = 30;   // mesi: più dei 24 dei rimborsi e dell
 
 // i nomi di Droptour e quelli dell'area possono avere accenti o ordine diversi; quelli scritti proprio in un altro modo su Droptour vanno in
 // STESSA_PERSONA (chiave sbagliata → giusta), se no la persona conta due volte nelle statistiche e non trova le sue gite
-const STESSA_PERSONA = { "geoffrey jolly": "geoffroy jolly" };
+const STESSA_PERSONA = { "geoffrey jolly": "geoffroy jolly", "cati eisenhut": "caterina eisenhut" };
 export const chiave = (nome) => {
   const k = nome.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().split(/[^a-z]+/).filter(Boolean).sort().join(" ");
   return Object.hasOwn(STESSA_PERSONA, k) ? STESSA_PERSONA[k] : k;

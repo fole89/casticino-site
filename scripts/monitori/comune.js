@@ -52,7 +52,7 @@ const FATTO = {
   spesa_chiesta: "Richiesta inviata: ti abbiamo mandato un riassunto per e-mail.", spesa_ritirata: "Richiesta ritirata.",
   spesa_approva: "Richiesta approvata: ora è in «Approvate, da versare».", spesa_rifiuta: "Richiesta non accolta.", spesa_versa: "Versamento confermato: la richiesta è conclusa.",
   pagamenti: "Segnati come versati: ogni capogita riceve la sua e-mail.", pagamenti_parte: "Alcuni pagamenti erano già cambiati nel frattempo: controlla l’elenco.",
-  conto: "Conto salvato: da ora i moduli usano questo.", conto_tolto: "Conto tolto: i moduli te lo chiedono di nuovo.",
+  conto: "Conto salvato: da ora i moduli usano questo.", conto_tolto: "Conto tolto: i moduli te lo chiedono di nuovo.", profilo: "Profilo salvato: sul sito si vede in pochi minuti.",
   preferenze: "Scelta delle e-mail salvata.", calendario: "Calendario pronto: aggiungilo con uno dei pulsanti.", calendario_tolto: "Calendario spento: l’indirizzo non funziona più.",
   ricerca_aperta: "Ricerca aperta: gli altri capigita la vedono in «Da fare».",
   ricerca_no: "Va bene: non te lo ricordiamo più.", ricerca_chiusa: "Ricerca chiusa.", offerta_fatta: "Grazie! La tua offerta è arrivata a chi cerca.", offerta_tolta: "Offerta ritirata.", sostituto_scelto: "Scelto: gli scriviamo subito. Ora aggiorna il nome su Droptour.",
@@ -426,7 +426,7 @@ export const PERSONALI = [
   ["/formazione", "Corsi", "Tieni traccia dei tuoi corsi e delle scadenze, chiedi l’iscrizione a un corso.", "La mia formazione", "Formazione"],
   ["/rimborsi", "Rimborsi", "Chiedi un contributo per un corso e segui le tue domande.", "Rimborsi formazione", "Formazione"],
   ["/idee", "Idee", "Manda alla sezione un’idea o un suggerimento, con il tuo nome o in forma anonima.", "Idee e suggerimenti"],
-  ["/impostazioni", "Impostazioni", "Scegli quali e-mail ricevere, salva il conto per i rimborsi e metti le tue gite e scadenze nel calendario del telefono.", "Le mie impostazioni"],
+  ["/impostazioni", "Impostazioni", "Cambia la tua foto e la presentazione sul sito, scegli quali e-mail ricevere, salva il conto per i rimborsi e metti le tue gite e scadenze nel calendario del telefono.", "Le mie impostazioni"],
 ];
 // le voci che la persona vede: «Tassa d’iscrizione», «Spese» e «Corsi» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js, spese.js e formazione.js)
 // «Proposte programma» solo con la spunta accesa in Gestione › Programma gite, o per chi ha il ruolo «programma» (proposte.js)
@@ -466,7 +466,7 @@ const GESTIONE = [
   ] },
   { tema: "Amministrazione", voci: [
     ["/gestione/persone", "Accesso e ruoli", "Chi può entrare e con quali ruoli.", "amministrazione", "accessi", ["Richiesta di accesso da approvare", "Richieste di accesso da approvare"]],
-    ["/gestione/persone-sito", "Persone sul sito", "Comitato, dicasteri e capigita sulle pagine del sito: nomi, ruoli e foto.", "amministrazione"],
+    ["/gestione/persone-sito", "Persone sul sito", "Comitato, dicasteri e capigita sulle pagine del sito: chi c’è e con quale ruolo. Foto e presentazione le cambia ognuno nelle sue impostazioni.", "amministrazione"],
     ["/gestione/avviso", "Avviso interno", "La barra in cima all’area riservata.", "amministrazione"],
     ["/gestione/emergenza", "Emergenza", "Chi chiamare in caso d’incidente e a chi mandare la lista dei partecipanti.", "amministrazione"],
     ["/gestione/pagamenti", "Pagamenti", "Spese e rimborsi da versare, in un file per l’e-banking.", "cassiere"],

@@ -1,12 +1,13 @@
 // Area riservata: le impostazioni di ognuno («Impostazioni» nel menu personale, /impostazioni; chi ha il ruolo «amministrazione»
 // vede in fondo anche quelle di tutta l'area, sezioneArea() di impostazioni.js). Quali e-mail ricevere (TIPI_MAIL in comune.js: di base tutte, la tabella
-// `mail_spente` tiene solo quelle spente), il conto per rimborsi e spese (tabella `conti`, lo usano rimborsi.js e spese.js) e il calendario personale (calendario.js).
+// `mail_spente` tiene solo quelle spente), il conto per rimborsi e spese (tabella `conti`, lo usano rimborsi.js e spese.js), il profilo sul sito (/impostazioni/profilo, profilo() in redazione.js) e il calendario personale (calendario.js).
 
 import { Errore, html, crudo, pagina, modulo, vai, tipiMail, mailSpente, haRuolo, aggiornaNoleggio, contoSalvato, campiConto, leggiConto } from "./comune.js";
 import { salvaArea, sezioneArea } from "./impostazioni.js";
 import { sezioneApp } from "./notifiche.js";
 import { SCRIPT } from "./notifiche-browser.js";
 import { notificheAttive } from "./push.js";
+import { sezioneProfilo } from "./redazione.js";
 import { sezioneCalendario, cambiaCalendario } from "./calendario.js";
 
 export async function preferenze(c) {
@@ -45,10 +46,11 @@ export async function preferenze(c) {
     if (haRuolo(io, "materiale")) c.ctx.waitUntil(aggiornaNoleggio(env));
     return vai("/impostazioni?ok=preferenze");
   }
-  const spente = await mailSpente(env, io.id), conto = await contoSalvato(env, io);
+  const spente = await mailSpente(env, io.id), conto = await contoSalvato(env, io), mioProfilo = await sezioneProfilo(c);
   return pagina(c, "Le mie impostazioni", html`
     <h1>Le mie impostazioni</h1>
     <p class="lead">${app ? "App sul telefono, notifiche, e-mail, conto per i rimborsi e calendario." : "Quali e-mail ricevere, il conto per i rimborsi e il calendario da mettere sul telefono."}</p>
+    ${mioProfilo}
     ${await sezioneApp(c)}
     <section id="email"><h2>${app ? "Cosa ricevere" : "E-mail"}</h2>
       <form method="post" action="/impostazioni">
