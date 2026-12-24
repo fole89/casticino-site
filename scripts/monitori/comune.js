@@ -62,7 +62,7 @@ const FATTO = {
   co_offerto: "Grazie! Ora sei il co-capogita di questa gita.", co_no: "Va bene: questa gita non è più in «Da fare». Se cambi idea, puoi ancora offrirti.", co_tolto: "Il tuo nome è stato tolto: la gita cerca di nuovo un co-capogita.",
   proposta_inviata: "Gita inserita nel programma. Grazie!", corso_inviato: "Corso inserito nel programma, una voce per ogni data. Grazie!", proposta_salvata: "Modifiche salvate.", proposta_eliminata: "Gita eliminata dal programma.",
   impostazioni: "Impostazioni salvate.", avviso: "Avviso pubblicato: si vede da subito.", avviso_tolto: "Avviso tolto.",
-  gita_dichiarata: "Gita dichiarata.", versamento_annullato: "Versamento annullato: le gite sono di nuovo da versare.", versamento_ricevuto: "Versamento confermato: ora è in «Ricevuti».", versamento_annulla: "Versamento annullato: le gite sono di nuovo da versare.", gite_aggiornate: "Gite aggiornate.",
+  gita_dichiarata: "Gita dichiarata.", versamento_annullato: "Versamento annullato: le gite sono di nuovo da versare.", versamento_ricevuto: "Versamento confermato: ora è in «Ricevuti».", versamento_annulla: "Versamento annullato: le gite sono di nuovo da versare.",
   iscrizione_chiesta: "Richiesta inviata: ti scriviamo appena c’è una risposta.", iscrizione_ritirata: "Richiesta ritirata.",
   corso_aggiunto: "Corso aggiunto.", corso_concluso: "Corso concluso.", corso_salvato: "Salvato.", corso_tolto: "Corso eliminato.", corso_inserito: "Corso inserito.",
   corso_approva: "Richiesta approvata: ora è in «Da iscrivere».", corso_iscrivi: "Iscrizione fatta: ora è in «Iscritti e in corso».", corso_iscrivi_finito: "Iscrizione fatta: ora è in «Finiti, da concludere».",

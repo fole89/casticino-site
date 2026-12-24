@@ -216,10 +216,6 @@ async function ritira(c, id) {
 export async function gestioneTasse(c) {
   const { request, url } = c, via = url.pathname.slice("/gestione/tassa".length), post = request.method === "POST";
   if (!via && !post) return paginaGestione(c);
-  if (via === "/aggiorna" && post) {
-    await copiaGite(c.env);
-    return vai("/gestione/tassa?ok=gite_aggiornate");
-  }
   const m = via.match(/^\/(\d+)$/);
   if (m && post) return cambia(c, Number(m[1]));
   throw new Errore("Pagina non trovata.", 404);
@@ -245,7 +241,7 @@ async function paginaGestione(c) {
       ${stagioni.length ? html`
       <div class="scorre stretta" tabindex="0" role="region" aria-label="Stagioni"><table class="totali"><thead><tr><th scope="col">Da versare entro</th><th scope="col">Gite</th><th scope="col">Dichiarato</th><th scope="col">Ricevuto</th></tr></thead><tbody>${stagioni.map(([entro, x]) => html`
         <tr><th scope="row">${dataCh(entro)}</th><td>${x.length}</td><td>${franchi(somma(x))}</td><td>${franchi(somma(x.filter((y) => ricevuti.has(y.versamento))))}</td></tr>`)}</tbody></table></div>` : html`<p class="muted">Ancora nessuna gita.</p>`}
-      <form method="post" action="/gestione/tassa/aggiorna"><button>Aggiorna le gite dal programma</button></form>
+      <p class="muted">Le gite si aggiornano da sole ogni notte e ogni mattina.</p>
     </section>
     <section><h2>Versamenti da controllare (${aperti.length})</h2>
       ${aperti.length ? aperti.map((v) => html`

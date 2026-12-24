@@ -142,7 +142,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   Droptour va cambiato a mano: «Da fare» lo ricorda finché il programma copiato di notte non è aggiornato. Ricerche, offerte e telefoni si cancellano la notte dopo l’inizio della gita.
 - **Annullare una gita** (dentro «Le mie gite», modulo in `/gite/annullamento`; `annullamenti.js`, tabella `annullamenti`): il capogita non la annulla da sé, lo chiede con un motivo dal link accanto alla gita. Il referente
   del ruolo *Programma gite* riceve un’e-mail e chi ha il ruolo accetta o rifiuta (con un motivo) in Gestione › Programma gite; il capogita riceve la risposta. Accettata, la gita va annullata a mano su Droptour: «Da fare» lo ricorda finché
-  la copia del programma non la dà annullata. Le richieste si cancellano la notte dopo l’inizio della gita. Che i capigita non possano annullare da Droptour si imposta là, non qui.
+  la copia del programma non la dà annullata (alle 2:40 e alle 8 UTC: le gite vengono da `data/gite.json`, ma lo stato si legge direttamente da Droptour, `statiDroptour()` in `programma.js`). Le richieste si cancellano la notte dopo l’inizio della gita. Che i capigita non possano annullare da Droptour si imposta là, non qui.
 - **App e notifiche** (`/impostazioni`, `notifiche.js`, `push.js`; accese nell’area vera dal 22.12.2026, con le e-mail ancora sospese per tutti gli altri): l’area si installa sul telefono come un’app e le novità arrivano come notifiche al posto delle
   e-mail; se nessun dispositivo le riceve parte l’e-mail. Restano per e-mail il codice e le ricevute di quello che uno manda da sé. Il noleggio passa da qui con il collegamento `AREA` (`Avvisi` in `worker.js`). Testi generici, senza nomi né importi. Le
   ricerche di «Cerca sostituto» avvisano chi ha le notifiche. Su iPhone funzionano solo con l’app installata (Safari › Condividi › Aggiungi alla schermata Home);
@@ -185,7 +185,6 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
 - **Ruoli in due**: in Accesso e ruoli un avviso rosso se *Rimborsi e spese* ha meno di due persone (`IN_DUE` in `worker.js`). Il cassiere può essere uno solo: fa solo il cassiere.
 - **Archivio del programma** (`programma.js`, tabella `programma`): ogni notte si copiano tutte le gite di `data/gite.json` del sito, di tutti i gruppi, con i nomi dei capigita, perché Droptour toglie
   quelle passate. Lo usano i rimborsi (attività), le spese e la tassa d’iscrizione; il capogita è riconosciuto dal nome, senza badare ad accenti e ordine. Dopo 30 mesi le gite si cancellano.
-  Anche il pulsante «Aggiorna le gite dal programma» della tassa lo aggiorna.
 - **Impostazioni dell’area** (sezione «Per tutta l’area» in fondo alle «Impostazioni», `/impostazioni#area`, solo per il ruolo *Amministratore*; `/gestione/impostazioni` rimanda lì; `sezioneArea()`/`salvaArea()` in `impostazioni.js`): due spunte, **spente** all’inizio. La seconda accende i promemoria sulle pratiche
   in sospeso (`solleciti.js`, testo in `REGOLA_SOLLECITI`): al capogita per l’attestato di un rimborso approvato (14 giorni e 2 mesi dopo la fine del corso) e per le tasse
   d’iscrizione da dichiarare o versare (14 giorni prima del termine di stagione); il lunedì, a chi gestisce, un’e-mail sola con le pratiche ferme da più di 7 giorni. Ogni promemoria

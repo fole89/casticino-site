@@ -26,12 +26,27 @@ export const DROPTOUR = "https://ssl.dropnet.ch/casticino/gite/index.php?page=de
 export const iscrittiTesto = (x) => x.iscritti == null ? "" : `${x.iscritti === 1 ? "1 iscritto" : `${x.iscritti} iscritti`}${x.posti ? ` su ${x.posti} posti` : ""}`;
 export const quandoGita = (x) => x.al && x.al !== x.dal ? `${dataCh(x.dal)} – ${dataCh(x.al)}` : dataCh(x.dal);
 
+// lo stato di ogni gita letto da Droptour: data/gite.json può essere vecchio di un giorno, quando update-gite.yml parte in ritardo. Se Droptour
+// non risponde restano annullate quelle che lo erano già. Numero della gita → stato, come STATO in scripts/update_gite.py
+const ELENCO_DROPTOUR = "https://ssl.dropnet.ch/casticino/dropnetapps/tours/api/?action=command&command=getItems&limit=500&language=it";
+const STATO_DROPTOUR = { 2: "annullata", 3: "completa" };
+async function statiDroptour(env) {
+  try {
+    const r = await fetch(ELENCO_DROPTOUR, { signal: AbortSignal.timeout(60e3) });   // a volte ci mette 15 secondi
+    const stati = new Map((r.ok ? await r.text() : "").split("<item ").slice(1).map((x) => [/^id="(\d+)"/.exec(x)?.[1], / tour_status="(\d+)"/.exec(x)?.[1]])
+      .filter(([id, s]) => id && s).map(([id, s]) => [id, STATO_DROPTOUR[s] || ""]));
+    if (stati.size) return stati;
+    console.log("stati Droptour", r.status);
+  } catch (e) { console.log("stati Droptour", e.message); }
+  return new Map((await env.DB.prepare("SELECT id FROM programma WHERE annullata = 1").all()).results.map((x) => [String(x.id), "annullata"]));
+}
+
 // copia nell'archivio e restituisce le gite del programma così come arrivano
 export async function copiaProgramma(env) {
   if (env.DEMO === "1") return [];   // area di prova: il programma è inventato (demo.js), non si copia quello vero
-  const r = await fetch(`${env.SITO}data/gite.json`);
+  const [r, stati] = await Promise.all([fetch(`${env.SITO}data/gite.json`), statiDroptour(env)]);
   if (!r.ok) throw new Errore("Il programma delle gite non risponde: riprova più tardi.", 502);
-  const tutte = (await r.json()).gite.filter((g) => /^\d+$/.test(g.id));
+  const tutte = (await r.json()).gite.filter((g) => /^\d+$/.test(g.id)).map((g) => ({ ...g, stato: stati.get(g.id) ?? g.stato }));
   const dati = JSON.stringify(tutte), adesso = new Date().toISOString();
   await env.DB.batch([env.DB.prepare(`INSERT INTO programma (id, titolo, dal, al, sigla, gruppi, capigita, annullata, aggiornata, iscritti, posti)
     SELECT CAST(value ->> 'id' AS INTEGER), value ->> 'titolo', value ->> 'dal', value ->> 'al', value ->> 'sigla', value -> 'gruppi', value -> 'capigita',
