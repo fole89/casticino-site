@@ -57,7 +57,7 @@ async function paginaCerca(c) {
   return pagina(c, "Cerca sostituto", html`
     <h1>Cerca sostituto</h1>
     <p class="lead">Non puoi condurre la gita, o ti serve un co-capogita? Chiedilo agli altri capigita.</p>
-    ${moduloNuova(g, notificheAttive(c.env))}`);
+    ${moduloNuova(g)}`);
 }
 
 // per «Le mie gite»: le sezioni con le ricerche, solo se ce ne sono, e i numeri delle gite per cui la persona sta già cercando
@@ -78,13 +78,12 @@ export async function sezioniSostituti({ env, io }) {
 const testata = (x, stato = "") => html`<h3>${x.titolo}</h3>
         <p class="muted">${quandoGita(x)} · <a href="/gite/${x.gita}">Dettagli della gita</a>${stato}</p>`;
 
-const moduloNuova = (g, app) => html`
+const moduloNuova = (g) => html`
       <form method="post" action="/gite/sostituto"><input type="hidden" name="gita" value="${g.id}">
         <p><strong>${g.titolo}</strong><br><span class="muted">${quandoGita(g)}</span> · <a href="/gite">Un’altra gita</a></p>
         <label>Cosa cerchi <select name="tipo" required>${Object.entries(TIPI).map(([k, [, nome]]) => html`<option value="${k}">${nome}</option>`)}</select></label>
         <label>Cosa è utile sapere (facoltativo) <textarea name="testo" rows="4" maxlength="${MAX_TESTO}"></textarea></label>
-        <p class="muted">Per esempio quanti iscritti ci sono o cosa è già organizzato. Lo leggono tutti i capigita: niente nomi dei partecipanti né motivi di salute.</p>
-        <p class="muted">Gli altri capigita vedono la ricerca in «Da fare» quando entrano nell’area${app ? " e chi ha l’app riceve una notifica" : ""}. Non parte nessuna e-mail: se manca poco alla gita, senti anche tu qualcuno.</p>
+        <p class="muted">Per esempio quanti iscritti ci sono o cosa è già organizzato. Lo leggono tutti i capigita.</p>
         <button class="primario">Cerca</button>
       </form>`;
 

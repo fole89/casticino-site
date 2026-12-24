@@ -129,7 +129,7 @@ export async function salvaDemo(env, { percorso, sha, testo }, Cambiato) {
 
 // ------------------------------------------------------------------ dati di partenza
 
-const TABELLE = ["preparazioni_partecipanti", "preparazioni_immagini", "preparazioni_storia", "preparazioni", "sessioni", "dispositivi", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "no_sostituti", "offerte_sostituti", "sostituti", "idee", "no_proposte", "proposte", "programma_schede", "programma", "storico_gite",
+const TABELLE = ["preparazioni_partecipanti", "preparazioni_immagini", "preparazioni_storia", "preparazioni", "sessioni", "dispositivi", "codici", "accessi", "calendari", "mail_spente", "promemoria", "registro", "riepilogo", "solleciti", "annullamenti", "no_sostituti", "offerte_sostituti", "sostituti", "idee", "no_proposte", "proposte", "programma_schede", "programma", "storico_gite",
   "tasse", "versamenti", "spese", "rimborsi", "corsi", "comande", "annunci", "letture", "documenti", "impostazioni", "posta", "demo_file", "monitori"];
 
 const riga = (env, tabella, o) => env.DB.prepare(`INSERT INTO ${tabella} (${Object.keys(o).join(", ")}) VALUES (${Object.keys(o).map(() => "?").join(", ")})`)
@@ -369,6 +369,9 @@ export async function azzera(env) {
     ricerca(2, 900112, 12, "co", "Siamo in tanti: cerco una seconda persona per le corde.", -1),
     riga(env, "offerte_sostituti", { richiesta: 1, persona: 10, ...chi(10), telefono: "079 000 00 04", nota: "Conosco bene il percorso.", creata: ts(-1) }),
   );
+
+  // una richiesta di annullamento da decidere, per chi gestisce il programma
+  righe.push(riga(env, "annullamenti", { gita: 900111, persona: 9, motivo: "In quei giorni due capanne sono chiuse e non troviamo un’alternativa.", stato: "inviata", creata: ts(-1), aggiornata: ts(-1) }));
 
   // casella delle idee e annunci del mercatino arrivati dal sito
   righe.push(

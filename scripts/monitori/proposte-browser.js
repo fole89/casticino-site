@@ -1,6 +1,6 @@
 // Proposte di gite, nel browser. proposte.js mette la funzione nella pagina così com'è: non può usare niente che stia fuori da lei.
 // - Modulo: la difficoltà mostra solo la scala della tipologia scelta; gli asterischi seguono i campi obbligatori; per un corso nuovo
-//   al posto della data ci sono la giornata di prova e le uscite, una riga alla volta; sotto il titolo gli esempi della tipologia; la data fine
+//   al posto della data ci sono la giornata di prova e le uscite, una riga alla volta; sotto il titolo quanti caratteri ha e gli esempi della tipologia; la data fine
 //   segue la data d'inizio tenendo la durata (una gita di un giorno resta di un giorno; allungata a mano, resta lunga così). Senza JavaScript si vedono tutte le scale e controlla il servizio.
 // - Calendario: i dodici mesi uno sotto l'altro, a tutta larghezza, con le gite come barre su più giorni, come calendario.js di
 //   cas-calendario senza la proiezione (quella resta là). Su schermo stretto (STRETTO) le barre non si leggono più: allora un
@@ -41,6 +41,19 @@ function browser() {
     };
     tipo.addEventListener("change", () => aggiorna(false));
     aggiorna(true);
+    // quanti caratteri ha il titolo; per un corso nuovo meno il posto di quello che si aggiunge da solo (vociCorso() in proposte.js)
+    const titolo = form.elements.titolo, conto = document.getElementById("conta-titolo"), massimo = titolo.maxLength;
+    const conta = () => {
+      const nuovo = tipo.value === "COR" && uscite.length > 0, date = uscite.filter((u) => u.querySelector("input").value).length;
+      const coda = !nuovo ? "" : form.elements.prova.value ? ", giornata di prova" : date > 1 ? ", 1a uscita" : "";
+      const max = massimo - coda.length, n = titolo.value.length;
+      titolo.maxLength = max;
+      conto.hidden = false;
+      conto.className = n > max ? "errore" : "";
+      conto.textContent = `${n} caratteri su ${max}${coda ? ` (gli altri ${coda.length} servono per «${coda}»)` : ""}${n > max ? `: togline ${n - max}` : n === max ? ": limite raggiunto" : ""}`;
+    };
+    form.addEventListener("input", conta);
+    conta();
     const giorno = (x) => Date.parse(`${x}T00:00:00Z`), adIso = (t) => new Date(t).toISOString().slice(0, 10);
     // «giorni»: quanto dura in più finché non si è scelta una fine (le uscite dei corsi sono di solito weekend)
     const segue = (inizio, fine, giorni) => {

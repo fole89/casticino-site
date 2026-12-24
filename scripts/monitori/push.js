@@ -19,6 +19,7 @@ const TESTI = {
   quota: ["Tassa d’iscrizione", "Novità sulla tassa delle tue gite.", "/tassa"],
   spese: ["Spese delle gite", "Novità su una tua richiesta.", "/spese"],
   offerte: ["Cerca sostituto", "C’è una risposta.", "/gite"],
+  annullamenti: ["Annullamento gita", "C’è una risposta.", "/gite"],
   gestione: ["Pratiche da gestire", "C’è qualcosa di nuovo che aspetta te.", "/"],
 };
 // la pagina da aprire è quella del link nell'e-mail, se ce n'è uno dell'area

@@ -8,6 +8,7 @@
 // finché l'inserimento è aperto.
 
 import { chiave } from "./programma.js";
+import { sezioneGestione, decidiAnnullamento } from "./annullamenti.js";
 import { Errore, html, crudo, pagina, modulo, vai, testo, dataCh, dataValida, haRuolo, casuale, politica } from "./comune.js";
 import { salva as salvaImpostazione, ultima } from "./impostazioni.js";
 import { xlsx } from "./xlsx.js";
@@ -54,6 +55,7 @@ const ETICHETTE = {
   guida: "Guida", numero_partecipanti: "Numero partecipanti (capigita esclusi)", descrizione: "Descrizione itinerario e materiale",
   alloggio: "Alloggio, capanna e costi", ritrovo: "Orario e luogo di ritrovo",
 };
+const TITOLO = 50;   // caratteri: Droptour taglia il resto
 const MAX = { titolo: 300, capogita: 100, co_capogita: 100, guida: 100, numero_partecipanti: 4, descrizione: 4000, alloggio: 2000, ritrovo: 300 };
 
 export const accese = (imp) => !!imp.proposte_gite && imp.proposte_gite.valore === "1";
@@ -261,11 +263,12 @@ async function paginaModulo(c, d, id = null, errore = "") {
       ${id ? html`<input type="hidden" name="co_prima" value="${d.co_prima ?? d.co_capogita}">` : ""}
       <label>Tipologia * <select name="tipologia" required><option value="">Scegli…</option>${Object.entries(TIPOLOGIE).map(([k, [nome]]) => html`
         <option value="${k}"${v("tipologia") === k ? crudo(" selected") : ""}>${k} (${nome})</option>`)}</select></label>
-      <label>Titolo * <textarea name="titolo" rows="2" required maxlength="${MAX.titolo}" aria-describedby="aiuto-titolo">${v("titolo")}</textarea></label>
+      <label>Titolo * <textarea name="titolo" rows="2" required maxlength="${TITOLO}" aria-describedby="aiuto-titolo">${v("titolo")}</textarea></label>
       <div class="nota pg-aiuto" id="aiuto-titolo">
-        <p class="non-corso non-evento">Meta, quota, via o versante fra parentesi se serve, poi « - » e la regione (o il cantone, o Italia). Al massimo 50 caratteri: Droptour taglia il resto.</p>
-        <p class="solo-evento">Che cosa e, se serve, « - » e dove. Al massimo 50 caratteri: Droptour taglia il resto.</p>
-        <p class="solo-corso">${nuova ? "Solo il nome del corso, meglio se entro 30 caratteri: «giornata di prova», «1a uscita», «2a uscita»… si aggiungono da soli." : "Il nome del corso e l’uscita, per esempio «Corso base di alpinismo, 2a uscita». Al massimo 50 caratteri: Droptour taglia il resto."}</p>
+        <p id="conta-titolo" hidden></p>
+        <p class="non-corso non-evento">Meta, quota, via o versante fra parentesi se serve, poi « - » e la regione (o il cantone, o Italia). Al massimo ${TITOLO} caratteri.</p>
+        <p class="solo-evento">Che cosa e, se serve, « - » e dove. Al massimo ${TITOLO} caratteri.</p>
+        <p class="solo-corso">${nuova ? "Solo il nome del corso: «giornata di prova», «1a uscita», «2a uscita»… si aggiungono da soli e contano nei 50 caratteri del titolo." : "Il nome del corso e l’uscita, per esempio «Corso base di alpinismo, 2a uscita». Al massimo 50 caratteri."}</p>
         <p id="esempi" data-esempi="${JSON.stringify(ESEMPI)}" hidden></p>
       </div>
       <div class="coppia">
@@ -327,6 +330,12 @@ function vociCorso(d) {
     .map(([data_inizio, data_fine, nome]) => ({ ...d, titolo: `${d.titolo}, ${nome}`, data_inizio, data_fine }));
 }
 
+// il titolo più lungo, con quello che si aggiunge da solo alle voci di un corso
+function titoloLungo(voci) {
+  const t = voci.map((x) => x.titolo).reduce((a, b) => b.length > a.length ? b : a);
+  return t.length > TITOLO ? `Il titolo può avere al massimo ${TITOLO} caratteri: «${t}» ne ha ${t.length}.` : "";
+}
+
 // le stesse regole di incoming() di cas-calendario; un corso nuovo ha più date (leggiDate())
 function leggi(f, nuova) {
   const d = Object.fromEntries(CAMPI.filter((k) => k !== "gruppi").map((k) => [k, testo(f.get(k), MAX[k] || 20, ["descrizione", "alloggio", "titolo"].includes(k))]));
@@ -344,10 +353,10 @@ function leggi(f, nuova) {
   if (d.condizione && !Object.hasOwn(CONDIZIONE, d.condizione)) return { d, errore: "Condizione non valida." };
   if (obbligo) for (const k of ["condizione", "numero_partecipanti", "descrizione"]) if (!d[k]) return { d, errore: `Compila il campo: ${ETICHETTE[k]}.` };
   if (d.numero_partecipanti && !/^[1-9]\d*$/.test(d.numero_partecipanti)) return { d, errore: "Il numero di partecipanti deve essere un numero intero maggiore di zero." };
-  if (corso) return { d, errore: date };
+  if (corso) return { d, errore: date || titoloLungo(vociCorso(d)) };
   if (![d.data_inizio, d.data_fine, ...(riserva ? [d.data_alternativa] : [])].every(dataValida)) return { d, errore: "Inserisci date valide." };
   if (d.data_fine < d.data_inizio) return { d, errore: "Data fine non valida." };
-  return { d, errore: "" };
+  return { d, errore: titoloLungo([d]) };
 }
 
 async function salva(c, id = null) {
@@ -386,6 +395,8 @@ export async function gestioneProgramma(c) {
   if (url.pathname === "/gestione/programma/export.xlsx" && request.method === "GET") return esporta(env);
   if (url.pathname === "/gestione/programma/proiezione" && request.method === "GET") return paginaProiezione(c);
   if (url.pathname === "/gestione/programma/proiezione.json" && request.method === "GET") return giteProiezione(c);
+  const annulla = request.method === "POST" && url.pathname.match(/^\/gestione\/programma\/annullamenti\/(\d{1,9})$/);
+  if (annulla) return decidiAnnullamento(c, Number(annulla[1]));
   if (url.pathname !== "/gestione/programma") throw new Errore("Pagina non trovata.", 404);
   if (request.method === "POST") return salvaProgramma(c);
   return paginaGestione(c);
@@ -399,6 +410,7 @@ async function paginaGestione(c, errore = "", d = null) {
     <h1>Programma gite</h1>
     <p class="lead">Le proposte dei capigita per il prossimo programma: si inseriscono, si correggono e si esportano qui.</p>
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
+    ${await sezioneGestione(env)}
     <section><h2>Proposte</h2>
       <form method="post" action="/gestione/programma">
         <label class="spunta"><input type="checkbox" name="accese" value="1"${v.accese ? crudo(" checked") : ""}> <span>Proposte aperte ai capigita<small>Accesa, i capigita vedono «Proposte programma» nel menu: il calendario e il modulo per proporre le loro gite. Spenta, la voce sparisce; tu la vedi sempre.</small></span></label>

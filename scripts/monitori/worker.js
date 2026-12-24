@@ -26,6 +26,7 @@ import { mandaSolleciti, CONSERVA_SOLLECITI } from "./solleciti.js";
 import { CONSERVA_PROGRAMMA, paginaMieGite, paginaGitaProgramma } from "./programma.js";
 import { preparazione, gestioneSicurezza, CONSERVA_PREPARAZIONI, CONSERVA_PARTECIPANTI } from "./preparazione.js";
 import { sostituti, sostitutiDaFare } from "./sostituti.js";
+import { annullamenti } from "./annullamenti.js";
 import { instradaCapanna } from "./capanna.js";
 import { RUOLI, RUOLI_STATISTICHE, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, mailSospese, biscotto, leggiBiscotto, ricordaPagina, paginaChiesta, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
@@ -105,6 +106,7 @@ export default {
       env.DB.prepare("DELETE FROM registro WHERE tabella = 'redazione' AND quando < datetime('now', ?)").bind(`-${CONSERVA_REDAZIONE} months`),
       env.DB.prepare("DELETE FROM idee WHERE creata < date('now', ?)").bind(`-${CONSERVA_IDEE} months`),
       env.DB.prepare("DELETE FROM sostituti WHERE dal < ?").bind(oggi()),
+      env.DB.prepare("DELETE FROM annullamenti WHERE gita NOT IN (SELECT id FROM programma WHERE dal >= ?)").bind(oggi()),
       conserva(env, "comande", "aggiornata < ?", comandePrima),
       env.DB.prepare("DELETE FROM comande WHERE stato IN ('consegnata', 'annullata') AND aggiornata < ?").bind(comandePrima),
     ]);
@@ -126,7 +128,7 @@ export default {
       env.DB.prepare("DELETE FROM promemoria WHERE scade < ?").bind(oggi()),
     ]);
     await env.DB.prepare(
-      "DELETE FROM registro WHERE (tabella = 'comande' AND riga NOT IN (SELECT id FROM comande)) OR (tabella = 'rimborsi' AND riga NOT IN (SELECT id FROM rimborsi)) OR (tabella = 'corsi' AND riga NOT IN (SELECT id FROM corsi)) OR (tabella = 'tasse' AND riga NOT IN (SELECT id FROM tasse)) OR (tabella = 'versamenti' AND riga NOT IN (SELECT id FROM versamenti)) OR (tabella = 'spese' AND riga NOT IN (SELECT id FROM spese)) OR (tabella = 'sostituti' AND riga NOT IN (SELECT id FROM sostituti))"
+      "DELETE FROM registro WHERE (tabella = 'comande' AND riga NOT IN (SELECT id FROM comande)) OR (tabella = 'rimborsi' AND riga NOT IN (SELECT id FROM rimborsi)) OR (tabella = 'corsi' AND riga NOT IN (SELECT id FROM corsi)) OR (tabella = 'tasse' AND riga NOT IN (SELECT id FROM tasse)) OR (tabella = 'versamenti' AND riga NOT IN (SELECT id FROM versamenti)) OR (tabella = 'spese' AND riga NOT IN (SELECT id FROM spese)) OR (tabella = 'sostituti' AND riga NOT IN (SELECT id FROM sostituti)) OR (tabella = 'annullamenti' AND riga NOT IN (SELECT id FROM annullamenti))"
     ).run();
     const file = [...results.flatMap((r) => [r.attestato, r.ricevuta]), ...diSpese.flatMap((r) => JSON.parse(r.ricevute))].filter(Boolean);
     if (file.length) await env.ARCHIVIO.delete(file);
@@ -243,6 +245,7 @@ async function instrada(c) {
   const prepara = via.match(/^\/gite\/(\d{1,9})\/preparazione(\/anteprima|\/immagine\/(\d{1,9}))?$/);
   if (prepara && (metodo === "GET" || !prepara[2])) return preparazione(c, Number(prepara[1]), !!prepara[2], Number(prepara[3]) || 0);
   if (via === "/gite/sostituto" || via.startsWith("/gite/sostituto/")) return sostituti(c);
+  if (via === "/gite/annullamento" || via.startsWith("/gite/annullamento/")) return annullamenti(c);
   if (via === "/emergenza" || via.startsWith("/emergenza/")) return emergenza(c);
   if (via === "/notifiche" && metodo === "POST") return notifiche(c);
   if (via === "/impostazioni") return preferenze(c);
@@ -343,8 +346,9 @@ async function daElaborare({ env, io }) {
             (SELECT COUNT(*) FROM annunci WHERE stato = 'attesa') AS mercatino,
             (SELECT COUNT(*) FROM corsi WHERE stato IN ('inviata', 'approvata')) AS formazione,
             (SELECT COUNT(*) FROM accessi) AS accessi,
-            (SELECT COUNT(*) FROM idee WHERE letta = 0) AS idee`
-  ).bind(oggi(), haRuolo(io, "cassiere") ? 1 : 0, haRuolo(io, "rimborsi") ? 1 : 0, PROPRIE ? -1 : io.id, haRuolo(io, "rimborsi") ? 1 : 0, haRuolo(io, "cassiere") ? 1 : 0).first();
+            (SELECT COUNT(*) FROM idee WHERE letta = 0) AS idee,
+            (SELECT COUNT(*) FROM annullamenti a JOIN programma p ON p.id = a.gita WHERE a.stato IN ('inviata', 'accettata') AND p.annullata = 0 AND p.dal >= ?) AS annullamenti`
+  ).bind(oggi(), haRuolo(io, "cassiere") ? 1 : 0, haRuolo(io, "rimborsi") ? 1 : 0, PROPRIE ? -1 : io.id, haRuolo(io, "rimborsi") ? 1 : 0, haRuolo(io, "cassiere") ? 1 : 0, oggi()).first();
   return { ...conti, noleggio: await noleggio, magazzino: await magazzino };
 }
 

@@ -4,6 +4,7 @@
 
 import { Errore, haRuolo, RUOLI_STATISTICHE, html, pagina, oggi, piuGiorni, dataCh } from "./comune.js";
 import { sezioniSostituti } from "./sostituti.js";
+import { sezioneAnnullamenti, linkAnnullamento } from "./annullamenti.js";
 import { statiPreparazioni, pulsantePreparazione } from "./preparazione.js";
 import { sezioneLista, STILE as STILE_LISTA } from "./emergenza.js";
 
@@ -107,12 +108,12 @@ const conta = (righe) => { const f = righe.filter((x) => !x.annullata && x.dal <
 
 // «Le mie gite»: quelle guidate come capogita o co-capogita, anno per anno
 export async function paginaMieGite(c) {
-  const { env, io } = c, [programma, { cercate, sezioni, altre, aperte }, schede, lista, stati] = await Promise.all([tutte(env), sezioniSostituti(c), env.DB.prepare("SELECT id FROM programma_schede").all(), sezioneLista(c), statiPreparazioni(env)]);
+  const { env, io } = c, [programma, { cercate, sezioni, altre, aperte }, schede, lista, stati, annulla] = await Promise.all([tutte(env), sezioniSostituti(c), env.DB.prepare("SELECT id FROM programma_schede").all(), sezioneLista(c), statiPreparazioni(env), sezioneAnnullamenti(c)]);
   const dettagli = new Set(schede.results.map((x) => x.id)), mie = programma.filter((x) => guidata(io, x.capigita));
   // in cima quelle in programma, dalla più vicina, poi quelle fatte, anno per anno dalla più recente
   const future = mie.filter((x) => x.dal >= oggi()).reverse(), anni = [...Map.groupBy(mie.filter((x) => x.dal < oggi()), (x) => x.dal.slice(0, 4))];
   const elenco = (righe) => html`<ul class="elenco">${righe.map((x) => html`<li><span class="lungo">${dettagli.has(x.id) ? html`<a href="/gite/${x.id}"><strong>${x.titolo}</strong></a>` : html`<strong>${x.titolo}</strong>`}<br><span class="muted">${quandoGita(x)} · ${giorniTesto(x.giorni)}${
-    x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal >= oggi() ? iscrittiTesto(x) || "in programma" : ""}${x.dal >= oggi() && !x.annullata ? html`<br>${cercate.includes(x.id) ? "ricerca aperta" : html`<a href="/gite/sostituto?gita=${x.id}">Cerca sostituto</a>`}` : ""}</span>${pulsantePreparazione(x, stati)}</li>`)}</ul>`;
+    x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal >= oggi() ? iscrittiTesto(x) || "in programma" : ""}${x.dal >= oggi() && !x.annullata ? html`<br>${cercate.includes(x.id) ? "ricerca aperta" : html`<a href="/gite/sostituto?gita=${x.id}">Cerca sostituto</a>`}<br>${linkAnnullamento(x, annulla.aperte)}` : ""}</span>${pulsantePreparazione(x, stati)}</li>`)}</ul>`;
   return pagina(c, "Le mie gite", html`
     <h1>Le mie gite</h1>
     <p class="lead">Le gite del programma che conduci come capogita o co-capogita, anno per anno.</p>
@@ -122,6 +123,7 @@ export async function paginaMieGite(c) {
     ${aperte ? html`<p><a href="#cercano">${aperte === 1 ? "Un capogita cerca un sostituto o un co-capogita" : `${aperte} capigita cercano un sostituto o un co-capogita`}</a></p>` : ""}
     ${lista.vicina ? lista.sezione : ""}
     ${sezioni}
+    ${annulla.sezione}
     ${future.length ? html`
     <section><h2>In programma</h2>
       ${elenco(future)}
@@ -161,6 +163,7 @@ export async function paginaGitaProgramma(c, id) {
   if (!x) throw new Errore("Gita non trovata.", 404);
   const d = s ? JSON.parse(s.dettagli) : { tipo: x.tipo || x.sigla }, mia = guidata(io, x.capigita), futura = x.dal >= oggi() && !x.annullata;
   const cercata = mia && futura && await env.DB.prepare("SELECT 1 FROM sostituti WHERE gita = ? AND stato IN ('aperta', 'trovata')").bind(id).first();
+  const annulla = mia && futura && (await sezioneAnnullamenti(c)).aperte;
   const prepara = mia ? pulsantePreparazione(x, await statiPreparazioni(env)) : "";
   const iscrizioni = !d.iscrizione ? "" : [d.iscrizione_dal && `dal ${dataCh(d.iscrizione_dal)}`, d.iscrizione_al && `al ${dataCh(d.iscrizione_al)}`].filter(Boolean).join(" ");
   const righe = [["Data", `${quandoGita(x)} · ${x.durata === "Sera" ? "sera" : giorniTesto(x.giorni)}`], ["Tipo", d.tipo], ["Gruppo", x.gruppi.join(", ")], [x.capigita.length > 1 ? "Capigita" : "Capogita", x.capigita.join(", ")],
@@ -172,5 +175,5 @@ export async function paginaGitaProgramma(c, id) {
     <table><tbody>${righe.map(([k, v]) => html`<tr><th scope="row">${k}</th><td class="testo">${v}</td></tr>`)}</tbody></table>
     ${s ? "" : html`<p class="muted">Di questa gita l’area conserva solo i dati essenziali. <a href="${DROPTOUR}${x.id}" rel="noopener">Scheda su Droptour</a></p>`}
     ${x.vecchia ? "" : html`<p class="muted">Dati di Droptour del ${dataCh(x.aggiornata.slice(0, 10))}: si aggiornano una volta al giorno.${mia ? html` Per cambiare la gita o vedere chi è iscritto: <a href="${DROPTOUR_CAPIGITA}" rel="noopener">Droptour</a>.` : ""}</p>`}
-    ${mia ? html`<p><a href="/gite">Torna a «Le mie gite»</a>${futura && !cercata ? html` · <a href="/gite/sostituto?gita=${x.id}">Cerca sostituto</a>` : ""}</p>` : ""}`, 200, { stile: STILE_LISTA });
+    ${mia ? html`<p><a href="/gite">Torna a «Le mie gite»</a>${futura && !cercata ? html` · <a href="/gite/sostituto?gita=${x.id}">Cerca sostituto</a>` : ""}${annulla ? html` · ${linkAnnullamento(x, annulla)}` : ""}</p>` : ""}`, 200, { stile: STILE_LISTA });
 }

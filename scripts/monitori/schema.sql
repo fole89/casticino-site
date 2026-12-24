@@ -392,6 +392,20 @@ CREATE TABLE IF NOT EXISTS no_sostituti (
   PRIMARY KEY (richiesta, persona)
 );
 
+-- richieste di annullare una gita del programma (annullamenti.js): decide chi ha il ruolo «programma», poi la annulla su Droptour.
+-- Titolo, date e capigita sono quelli di «programma». Si cancellano il giorno dopo l'inizio della gita
+CREATE TABLE IF NOT EXISTS annullamenti (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  gita INTEGER NOT NULL,             -- numero Droptour
+  persona INTEGER NOT NULL REFERENCES monitori (id) ON DELETE CASCADE,-- chi lo chiede
+  motivo TEXT NOT NULL,
+  stato TEXT NOT NULL,               -- inviata, accettata, rifiutata, ritirata
+  risposta TEXT NOT NULL DEFAULT '',
+  creata TEXT NOT NULL,
+  aggiornata TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS annullamenti_gita ON annullamenti (gita, stato);
+
 -- dispositivi con le notifiche accese (push.js, notifiche.js). chiave: impronta del cookie «dispositivo»; endpoint, p256dh e auth li dà il browser
 CREATE TABLE IF NOT EXISTS dispositivi (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -15,7 +15,7 @@ export const COSA_FANNO = {
   rimborsi: "Riporta le decisioni del comitato sui rimborsi formazione e approva le spese dei capigita.",
   cassiere: "Conferma le tasse d’iscrizione ricevute e versa i rimborsi formazione e le spese delle gite approvati.",
   redazione: "Pubblica news, avvisi e testi delle capanne, carica i documenti interni e legge le idee mandate dalla casella delle idee.",
-  programma: "Apre e chiude le proposte per il programma gite, imposta anno e chiusura, corregge tutte le gite proposte, esporta il programma e apre la proiezione.",
+  programma: "Decide sulle richieste di annullare una gita, apre e chiude le proposte per il programma gite, imposta anno e chiusura, corregge tutte le gite proposte, esporta il programma e apre la proiezione.",
   sicurezza: "Vede per ogni gita se il modulo di preparazione è stato usato e ne legge i dettagli, senza poterli cambiare.",
 };
 
@@ -55,6 +55,8 @@ const FATTO = {
   preferenze: "Scelta delle e-mail salvata.", calendario: "Calendario pronto: aggiungilo con uno dei pulsanti.", calendario_tolto: "Calendario spento: l’indirizzo non funziona più.",
   ricerca_aperta: "Ricerca aperta: gli altri capigita la vedono in «Da fare».",
   ricerca_no: "Va bene: non te lo ricordiamo più.", ricerca_chiusa: "Ricerca chiusa.", offerta_fatta: "Grazie! La tua offerta è arrivata a chi cerca.", offerta_tolta: "Offerta ritirata.", sostituto_scelto: "Scelto: gli scriviamo subito. Ora aggiorna il nome su Droptour.",
+  annullamento_chiesto: "Richiesta inviata: ti scriviamo appena c’è una risposta.", annullamento_ritirato: "Richiesta ritirata: la gita resta in programma.",
+  annullamento_accettato: "Richiesta accettata: ora annulla la gita su Droptour.", annullamento_rifiutato: "Richiesta non accolta: la gita resta in programma.",
   idea_inviata: "Idea inviata. Grazie!", idea_anonima: "Idea inviata in forma anonima. Grazie!", idea_letta: "Idea aggiornata.", idea_eliminata: "Idea eliminata.",
   programma: "Impostazioni del programma salvate.", emergenza: "Contatti d’emergenza salvati.", preparazione: "Preparazione salvata.",
   co_offerto: "Grazie! Ora sei il co-capogita di questa gita.", co_no: "Va bene: questa gita non è più in «Da fare». Se cambi idea, puoi ancora offrirti.", co_tolto: "Il tuo nome è stato tolto: la gita cerca di nuovo un co-capogita.",
@@ -177,6 +179,7 @@ export const TIPI_MAIL = [
   ["spese", "Spese delle gite", "Ricevuta, decisioni e versamenti delle tue richieste.", "/spese"],
   ["offerte", "Cerca sostituto", "Le offerte per le tue ricerche e le risposte alle tue offerte.", "/gite"],
   ["sostituti", "Cerca sostituto: chi cerca", "Quando un altro capogita cerca un sostituto o un co-capogita. Solo come notifica sul telefono, mai per e-mail.", "/gite"],
+  ["annullamenti", "Annullamento gite", "La risposta alle tue richieste di annullare una gita.", "/gite"],
   ["gestione", "Pratiche da gestire", "Le nuove richieste per i ruoli di cui sei referente e, il lunedì, quelle ferme da tempo. Le trovi comunque in «Da fare».", null],
 ];
 export const tipiMail = (io, imp, notifiche = false) => {
@@ -398,7 +401,7 @@ export const PERSONALI = [
   ["/documenti", "Documenti", "Manuali, moduli e regolamenti da consultare e scaricare."],
   ["/materiale-gite", "Noleggio", "Chiedi corde, caschi e altro materiale della sezione per le tue gite e i tuoi corsi.", "Noleggio materiale", "Materiale"],
   ["/materiale", "Acquisto", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande.", "Acquisto materiale", "Materiale"],
-  ["/gite", "Le mie gite", "Le gite che conduci, come capogita o co-capogita: preparazione, lista dei partecipanti, fine gita, sostituti.", "", "Gite"],
+  ["/gite", "Le mie gite", "Le gite che conduci, come capogita o co-capogita: preparazione, lista dei partecipanti, fine gita, sostituti, annullamento.", "", "Gite"],
   ["/emergenza", "Emergenza", "Chi chiamare e che cosa fare in caso d’incidente.", "In caso d’incidente", "Gite"],
   ["/tassa", "Tassa d’iscrizione", "Dichiara le tasse raccolte nelle tue gite e versale alla sezione.", "", "Gite"],
   ["/spese", "Spese", "Chiedi il rimborso delle spese avute come capogita.", "Spese delle gite", "Gite"],
@@ -429,7 +432,7 @@ const GESTIONE = [
   { tema: "Gite", voci: [
     ["/gestione/tassa", "Tassa d’iscrizione", "Versamenti dei capigita e gite ancora da dichiarare.", "cassiere", "tasse", ["Versamento di tasse d’iscrizione da controllare", "Versamenti di tasse d’iscrizione da controllare"]],
     ["/gestione/spese", "Spese", "Approva e versa le spese dei capigita.", ["rimborsi", "cassiere"], "spese", ["Richiesta di spese gite da elaborare", "Richieste di spese gite da elaborare"]],
-    ["/gestione/programma", "Programma gite", "Apri e chiudi le proposte, anno e chiusura, esporta in Excel e proietta il calendario.", "programma"],
+    ["/gestione/programma", "Programma gite", "Rispondi a chi chiede di annullare una gita, apri e chiudi le proposte, esporta in Excel e proietta il calendario.", "programma", "annullamenti", ["Annullamento di una gita da decidere o da fare su Droptour", "Annullamenti di gite da decidere o da fare su Droptour"]],
     ["/gestione/sicurezza", "Sicurezza", "Quali gite hanno una preparazione, con i dettagli.", "sicurezza"],
     ["/gestione/statistiche", "Statistiche", "Le gite dal 2017: tipologie, andamento per anno, lista in Excel, attività dei capigita.", ["programma", "amministrazione", "formazione", "rimborsi"]],
   ] },

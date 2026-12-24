@@ -30,6 +30,7 @@ const FERME_PER_RUOLO = [
   ["formazione", "SELECT COUNT(*) AS n FROM corsi WHERE stato IN ('inviata', 'approvata') AND aggiornata < ?1", (n) => molti(n, "richiesta di corso da approvare o da iscrivere", "richieste di corso da approvare o da iscrivere"), "/gestione/formazione"],
   ["materiale", "SELECT COUNT(*) AS n FROM comande WHERE stato = 'inviata' AND aggiornata < ?1", (n) => molti(n, "comanda di materiale da accettare", "comande di materiale da accettare"), "/gestione/materiale"],
   ["materiale", "SELECT COUNT(*) AS n FROM annunci WHERE stato = 'attesa' AND creata < ?1", (n) => molti(n, "annuncio del mercatino da approvare", "annunci del mercatino da approvare"), "/gestione/mercatino"],
+  ["programma", "SELECT COUNT(*) AS n FROM annullamenti WHERE stato = 'inviata' AND aggiornata < ?1", (n) => molti(n, "richiesta di annullare una gita", "richieste di annullare una gita"), "/gestione/programma"],
   ["amministrazione", "SELECT COUNT(*) AS n FROM accessi WHERE creata < ?1", (n) => molti(n, "richiesta di accesso da approvare", "richieste di accesso da approvare"), "/gestione/persone"],
 ];
 
