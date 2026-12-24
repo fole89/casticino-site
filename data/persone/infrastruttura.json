@@ -19,8 +19,7 @@
       },
       "ruolo_de": "Verantwortlicher Hütten",
       "ruolo_fr": "Responsable des cabanes",
-      "ruolo_en": "Head of huts",
-      "foto": "assets/img/persone/infrastruttura/richard-knupfer.webp"
+      "ruolo_en": "Head of huts"
     },
     {
       "nome": "Ulisse Corengia",
@@ -56,8 +55,7 @@
       },
       "ruolo_de": "Technischer Verantwortlicher Hütten",
       "ruolo_fr": "Responsable technique des cabanes",
-      "ruolo_en": "Technical manager, huts",
-      "foto": "assets/img/persone/infrastruttura/edgardo-bulloni.webp"
+      "ruolo_en": "Technical manager, huts"
     },
     {
       "nome": "",
@@ -81,8 +79,7 @@
       },
       "ruolo_de": "Hüttenchef Capanna Campo Tencia",
       "ruolo_fr": "Préposé, Capanna Campo Tencia",
-      "ruolo_en": "Hut supervisor, Capanna Campo Tencia",
-      "foto": "assets/img/persone/infrastruttura/edy-galli.webp"
+      "ruolo_en": "Hut supervisor, Capanna Campo Tencia"
     },
     {
       "nome": "Fabio Savoldelli",
@@ -94,8 +91,7 @@
       },
       "ruolo_de": "Hüttenchef Capanna Adula",
       "ruolo_fr": "Préposé, Capanna Adula",
-      "ruolo_en": "Hut supervisor, Capanna Adula",
-      "foto": "assets/img/persone/infrastruttura/fabio-savoldelli.webp"
+      "ruolo_en": "Hut supervisor, Capanna Adula"
     },
     {
       "nome": "Marzio Pagani",
@@ -107,8 +103,7 @@
       },
       "ruolo_de": "Hüttenchef Capanna Cristallina und Baita del Luca",
       "ruolo_fr": "Préposé, Capanna Cristallina et Baita del Luca",
-      "ruolo_en": "Hut supervisor, Capanna Cristallina and Baita del Luca",
-      "foto": "assets/img/persone/infrastruttura/marzio-pagani.webp"
+      "ruolo_en": "Hut supervisor, Capanna Cristallina and Baita del Luca"
     },
     {
       "nome": "Francesco Mattinelli",
@@ -120,8 +115,7 @@
       },
       "ruolo_de": "Hüttenchef Capanna Cristallina",
       "ruolo_fr": "Préposé, Capanna Cristallina",
-      "ruolo_en": "Hut supervisor, Capanna Cristallina",
-      "foto": "assets/img/persone/infrastruttura/francesco-mattinelli.webp"
+      "ruolo_en": "Hut supervisor, Capanna Cristallina"
     },
     {
       "nome": "Erico Fogliada",
@@ -133,8 +127,7 @@
       },
       "ruolo_de": "Hüttenchef Capanna Monte Bar",
       "ruolo_fr": "Préposé, Capanna Monte Bar",
-      "ruolo_en": "Hut supervisor, Capanna Monte Bar",
-      "foto": "assets/img/persone/infrastruttura/erico-fogliada.webp"
+      "ruolo_en": "Hut supervisor, Capanna Monte Bar"
     },
     {
       "nome": "Mauro Scalmanini",
@@ -146,8 +139,7 @@
       },
       "ruolo_de": "Hüttenchef Capanna Monte Bar",
       "ruolo_fr": "Préposé, Capanna Monte Bar",
-      "ruolo_en": "Hut supervisor, Capanna Monte Bar",
-      "foto": "assets/img/persone/infrastruttura/mauro-scalmanini.webp"
+      "ruolo_en": "Hut supervisor, Capanna Monte Bar"
     },
     {
       "nome": "Roberto Grassi",
@@ -159,8 +151,7 @@
       },
       "ruolo_de": "Hüttenchef Capanna Monte Bar",
       "ruolo_fr": "Préposé, Capanna Monte Bar",
-      "ruolo_en": "Hut supervisor, Capanna Monte Bar",
-      "foto": "assets/img/persone/infrastruttura/roberto-grassi.webp"
+      "ruolo_en": "Hut supervisor, Capanna Monte Bar"
     }
   ]
 }

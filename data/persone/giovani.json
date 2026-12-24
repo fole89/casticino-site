@@ -19,13 +19,11 @@
       },
       "ruolo_de": "Koordinator und Kommunikation",
       "ruolo_fr": "Coordinateur et communication",
-      "ruolo_en": "Coordinator and communication",
-      "foto": "assets/img/persone/giovani/diego-romelli.webp"
+      "ruolo_en": "Coordinator and communication"
     },
     {
       "nome": "Claudio Petrini",
       "ruolo": "Coach",
-      "foto": "assets/img/persone/giovani/claudio-petrini.webp",
       "ruolo_de": "Coach",
       "traduzioni": {
         "ruolo_de": "b32c9ad35305:b32c9ad35305",
@@ -45,8 +43,7 @@
       },
       "ruolo_de": "Kassier",
       "ruolo_fr": "Caissier",
-      "ruolo_en": "Treasurer",
-      "foto": "assets/img/persone/giovani/nicola-martinoni.webp"
+      "ruolo_en": "Treasurer"
     },
     {
       "nome": "Giosiana Codoni",
@@ -58,8 +55,7 @@
       },
       "ruolo_de": "Sekretariat, Jüngste und Spider",
       "ruolo_fr": "Secrétariat, plus jeunes et Spider",
-      "ruolo_en": "Secretariat, youngest members and Spider",
-      "foto": "assets/img/persone/giovani/giosiana-codoni.webp"
+      "ruolo_en": "Secretariat, youngest members and Spider"
     },
     {
       "nome": "Deborah Acierno",
@@ -71,8 +67,7 @@
       },
       "ruolo_de": "Mittwochabend und Klettern",
       "ruolo_fr": "Mercredi soir et escalade",
-      "ruolo_en": "Wednesday evenings and climbing",
-      "foto": "assets/img/persone/giovani/deborah-acierno.webp"
+      "ruolo_en": "Wednesday evenings and climbing"
     },
     {
       "nome": "Kilian Knupfer",
@@ -84,8 +79,7 @@
       },
       "ruolo_de": "Sommeraktivitäten",
       "ruolo_fr": "Activités d’été",
-      "ruolo_en": "Summer activities",
-      "foto": "assets/img/persone/giovani/kilian-knupfer.webp"
+      "ruolo_en": "Summer activities"
     },
     {
       "nome": "Jacopo Soldini",
@@ -97,8 +91,7 @@
       },
       "ruolo_de": "Winteraktivitäten",
       "ruolo_fr": "Activités d’hiver",
-      "ruolo_en": "Winter activities",
-      "foto": "assets/img/persone/giovani/jacopo-soldini.webp"
+      "ruolo_en": "Winter activities"
     }
   ]
 }

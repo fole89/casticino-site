@@ -466,7 +466,7 @@ const GESTIONE = [
   ] },
   { tema: "Amministrazione", voci: [
     ["/gestione/persone", "Accesso e ruoli", "Chi può entrare e con quali ruoli.", "amministrazione", "accessi", ["Richiesta di accesso da approvare", "Richieste di accesso da approvare"]],
-    ["/gestione/persone-sito", "Persone sul sito", "Comitato, dicasteri e capigita sulle pagine del sito: chi c’è e con quale ruolo. Foto e presentazione le cambia ognuno nelle sue impostazioni.", "amministrazione"],
+    ["/gestione/persone-sito", "Persone sul sito", "Le persone delle pagine del sito, con foto e presentazione, e chi fa cosa: comitato, dicasteri, capigita.", "amministrazione"],
     ["/gestione/avviso", "Avviso interno", "La barra in cima all’area riservata.", "amministrazione"],
     ["/gestione/emergenza", "Emergenza", "Chi chiamare in caso d’incidente e a chi mandare la lista dei partecipanti.", "amministrazione"],
     ["/gestione/pagamenti", "Pagamenti", "Spese e rimborsi da versare, in un file per l’e-banking.", "cassiere"],
@@ -481,7 +481,7 @@ export const temiGestione = (io, conti = {}) => GESTIONE.map(({ tema, unica, voc
 const dentro = (url, via) => url.pathname === via || url.pathname.startsWith(`${via}/`);
 
 // pagine con un elenco proprio dentro una voce del menu: nel percorso fanno da passo intermedio
-const INTERMEDI = [["/gestione/persone-sito/capigita", "Capigita"], ["/gestione/persone-sito/guardiani", "Contatti delle capanne"]];
+const INTERMEDI = [["/gestione/persone-sito/persone", "Persone"], ["/gestione/persone-sito/capigita", "Capigita"], ["/gestione/persone-sito/guardiani", "Contatti delle capanne"]];
 
 // il percorso in cima alle pagine, come sul sito
 function percorso(url, titolo, gestione, io) {

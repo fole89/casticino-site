@@ -162,7 +162,7 @@ function browser(altVuoto) {
     b.addEventListener("click", () => {
       const nuovo = copia.cloneNode(true);
       b.before(nuovo);
-      nuovo.querySelector("input").focus();
+      nuovo.querySelector("select, input:not([type=hidden])").focus();
     });
     primo.after(b);
   }

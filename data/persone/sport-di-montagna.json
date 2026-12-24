@@ -19,8 +19,7 @@
       },
       "ruolo_de": "Koordinator und Verantwortlicher Aktivitäten",
       "ruolo_fr": "Coordinateur et responsable des activités",
-      "ruolo_en": "Coordinator and head of activities",
-      "foto": "assets/img/persone/comitato/geoffroy-jolly.webp"
+      "ruolo_en": "Coordinator and head of activities"
     },
     {
       "nome": "Enrico Zamboni",
@@ -32,8 +31,7 @@
       },
       "ruolo_de": "Verantwortlicher Ausbildung",
       "ruolo_fr": "Responsable de la formation",
-      "ruolo_en": "Head of training",
-      "foto": "assets/img/persone/sport-di-montagna/enrico-zamboni.webp"
+      "ruolo_en": "Head of training"
     },
     {
       "nome": "David Stracquadanio",
@@ -45,8 +43,7 @@
       },
       "ruolo_de": "Mitglied",
       "ruolo_fr": "Membre",
-      "ruolo_en": "Member",
-      "foto": "assets/img/persone/sport-di-montagna/david-stracquadanio.webp"
+      "ruolo_en": "Member"
     },
     {
       "nome": "Michele Foletti",
@@ -58,8 +55,7 @@
       },
       "ruolo_de": "Materialverantwortlicher",
       "ruolo_fr": "Responsable du matériel",
-      "ruolo_en": "Equipment Manager",
-      "foto": "assets/img/persone/sport-di-montagna/michele-foletti.webp"
+      "ruolo_en": "Equipment Manager"
     },
     {
       "nome": "Valeria Demarta",
@@ -71,8 +67,7 @@
       },
       "ruolo_de": "Administratorin Website",
       "ruolo_fr": "Administratrice du site web",
-      "ruolo_en": "Website administrator",
-      "foto": "assets/img/persone/sport-di-montagna/valeria-demarta.webp"
+      "ruolo_en": "Website administrator"
     },
     {
       "nome": "Sara Della Frera",
@@ -84,8 +79,7 @@
       },
       "ruolo_de": "Mitglied",
       "ruolo_fr": "Membre",
-      "ruolo_en": "Member",
-      "foto": "assets/img/persone/sport-di-montagna/sara-della-frera.webp"
+      "ruolo_en": "Member"
     },
     {
       "nome": "Thomas Arn",
@@ -97,8 +91,7 @@
       },
       "ruolo_de": "Mitglied",
       "ruolo_fr": "Membre",
-      "ruolo_en": "Member",
-      "foto": "assets/img/persone/sport-di-montagna/thomas-arn.webp"
+      "ruolo_en": "Member"
     },
     {
       "nome": "Alessandro Docimo",
@@ -110,8 +103,7 @@
       },
       "ruolo_de": "Mitglied",
       "ruolo_fr": "Membre",
-      "ruolo_en": "Member",
-      "foto": "assets/img/persone/sport-di-montagna/alessandro-docimo.webp"
+      "ruolo_en": "Member"
     }
   ]
 }

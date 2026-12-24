@@ -19,11 +19,10 @@
       },
       "ruolo_de": "Präsident",
       "ruolo_fr": "Président",
-      "ruolo_en": "President",
-      "foto": "assets/img/persone/senior/luca-salzborn.webp"
+      "ruolo_en": "President"
     },
     {
-      "nome": "Cati Eisenhut",
+      "nome": "Caterina Eisenhut",
       "ruolo": "Segretaria",
       "traduzioni": {
         "ruolo_de": "17865a778c23:92695a51cd3c",
@@ -32,8 +31,7 @@
       },
       "ruolo_de": "Sekretärin",
       "ruolo_fr": "Secrétaire",
-      "ruolo_en": "Secretary",
-      "foto": "assets/img/persone/senior/cati-eisenhut.webp"
+      "ruolo_en": "Secretary"
     },
     {
       "nome": "Christoph Rudolf von Rohr",
@@ -45,8 +43,7 @@
       },
       "ruolo_de": "Kassier",
       "ruolo_fr": "Caissier",
-      "ruolo_en": "Treasurer",
-      "foto": "assets/img/persone/senior/christoph-rudolf-von-rohr.webp"
+      "ruolo_en": "Treasurer"
     },
     {
       "nome": "Fausto Cattalini",
@@ -58,8 +55,7 @@
       },
       "ruolo_de": "Tourenkoordinator",
       "ruolo_fr": "Coordinateur des courses",
-      "ruolo_en": "Trip coordinator",
-      "foto": "assets/img/persone/senior/fausto-cattalini.webp"
+      "ruolo_en": "Trip coordinator"
     },
     {
       "nome": "Fabrizio Gastori",
@@ -71,8 +67,7 @@
       },
       "ruolo_de": "Informatik",
       "ruolo_fr": "Informatique",
-      "ruolo_en": "IT",
-      "foto": "assets/img/persone/senior/fabrizio-gastori.webp"
+      "ruolo_en": "IT"
     },
     {
       "nome": "Walter Baumgartner",
@@ -84,8 +79,7 @@
       },
       "ruolo_de": "Mitglied",
       "ruolo_fr": "Membre",
-      "ruolo_en": "Member",
-      "foto": "assets/img/persone/senior/walter-baumgartner.webp"
+      "ruolo_en": "Member"
     }
   ]
 }

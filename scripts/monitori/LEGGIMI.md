@@ -158,7 +158,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   la tabella `mail_spente` tiene solo quelle spente. Le e-mail a una persona partono con `mailA(c, tipo, …)`, che salta quelle spente; codice per entrare e accesso dato
   partono sempre. Le e-mail del noleggio le manda il suo servizio: la scelta va anche là (`silenzia()` di `Gestione`, tabella `senza_mail`). Sotto, il calendario personale:
 - **Il mio profilo sul sito** (`/impostazioni/profilo`, solo chi compare in Comitato, Organizzazione o Capigita; `profilo()` in `redazione.js`): foto e presentazione,
-  scritte in un commit solo in tutti i file in cui c’è la persona, abbinata per nome (`chiave()` in `programma.js`). Chi c’è e con quale ruolo lo decide l’amministrazione.
+  scritte nella sua scheda (`data/persone.json`), abbinata per nome (`chiave()` in `programma.js`). Chi c’è e con quale ruolo lo decide l’amministrazione.
 - **Conto per i rimborsi** (nelle impostazioni; tabella `conti`): IBAN, intestatario e indirizzo, scritti una volta. Se c’è, i moduli di *Rimborsi formazione* e *Spese delle gite* lo mostrano e non lo chiedono più (`sceltaConto()` e `leggiConto()` in `comune.js`); se no si scrive
   nel modulo come prima. Ogni domanda ne tiene una copia, che vede solo il cassiere; il conto salvato si cancella con la persona.
 - **Calendario** (nelle impostazioni; `/calendario` rimanda lì; `calendario.js`): un indirizzo segreto `/calendario/<gettone>.ics` (iCalendar, senza accesso) da abbonare in Google, Apple o Outlook:
@@ -205,7 +205,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   capanne, e le ultime modifiche con il nome di chi le ha fatte. Guida: `REDAZIONE.md`.
 - **Persone sul sito** (`/gestione/persone-sito`, ruolo *Amministratore*; `personeSito()` in `redazione.js`): comitato, dicasteri e capigita delle
   pagine del sito e i contatti delle capanne (`/gestione/persone-sito/guardiani`, raccolta `contatti`: `data/testi/contatti/<capanna>.json`, il riquadro
-  «Senti il guardiano prima di partire»; foto e testo «Chi vi accoglie» e la cucina restano alla redazione, «Testi capanne», `/redazione/capanne`), con gli stessi moduli e la stessa pubblicazione della redazione (`data/persone/*.json`, `data/capigita.json`; foto in
+  «Senti il guardiano prima di partire»; foto e testo «Chi vi accoglie» e la cucina restano alla redazione, «Testi capanne», `/redazione/capanne`), con gli stessi moduli e la stessa pubblicazione della redazione (`data/persone.json` = una scheda per persona con foto e presentazione; `data/persone/*.json` e `data/capigita.json` = solo nome e ruolo, il nome richiama la scheda; foto in
   `assets/img/persone/caricate/`, poi `scripts/prepara_persone.py`). Chi ha questo ruolo, come chi pubblica sul sito, ha sessioni più corte.
 - **Da fare**: nella pagina iniziale le cose che aspettano la persona (comande da pagare o ritirare, corsi finiti, rimborsi da concludere, tasse da dichiarare da una settimana prima della gita) e quelle di gestione; le stesse personali hanno il numero anche sulla loro voce del menu (`mieDaFare()` in `worker.js`).
 - **Menu di gestione**: per temi (`GESTIONE` in `comune.js`): Materiale, Gite, Formazione, Redazione, Amministrazione. Ognuno vede solo le voci dei suoi ruoli. I numeri contano solo quello che aspetta un’azione di chi gestisce. Comande: da accettare o con il

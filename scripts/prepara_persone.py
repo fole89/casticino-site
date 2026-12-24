@@ -1,9 +1,9 @@
 """Prepara i ritratti di comitato, dicasteri e capigita caricati nell'area riservata («Persone sul sito»), prima di generare
 le pagine.
 
-File: data/persone/<gruppo>.json («persone») e data/capigita.json («capigita», gruppo «capigita»). Per ogni persona:
+File: data/persone.json, una scheda per persona. Per ognuna:
   - una foto appena caricata (assets/img/persone/caricate/caricato-….jpg) diventa un ritratto WebP 240×280, ritagliato al
-    centro un po' verso l'alto (il viso), in assets/img/persone/<gruppo>/<nome-cognome>.webp; se quel nome c'è già si
+    centro un po' verso l'alto (il viso), in assets/img/persone/ritratti/<nome-cognome>.webp; se quel nome c'è già si
     aggiunge -2, -3…, così una foto nuova ha un indirizzo nuovo e si vede subito; l'originale viene tolto
   - toglie i ritratti in assets/img/persone/ che nessuno usa più (foto sostituite o tolte, persone uscite)
 Lo esegue il workflow .github/workflows/news.yml; serve Pillow:  pip install pillow
@@ -33,31 +33,26 @@ def ritratto(src, dest):
 
 
 def main():
-    usate, originali = set(), set()
-    elenchi = [(p, os.path.splitext(os.path.basename(p))[0], "persone") for p in sorted(glob.glob(os.path.join(ROOT, "data", "persone", "*.json")))]
-    elenchi.append((os.path.join(ROOT, "data", "capigita.json"), "capigita", "capigita"))
-    for percorso, gruppo, chiave in elenchi:
-        with open(percorso, encoding="utf-8") as f:
-            d = json.load(f)
-        cambiato = False
-        for p in d.get(chiave) or []:
-            src = p.get("foto") or ""
-            if re.fullmatch(CARICATE + r"/caricato-[a-z0-9-]+\.(jpg|png|webp)", src) and os.path.exists(os.path.join(ROOT, src)):
-                base, k = f"{CARTELLA}/{gruppo}/{slug_nome(p.get('nome') or '')}", 1
-                dest = f"{base}.webp"
-                while os.path.exists(os.path.join(ROOT, dest)):
-                    k += 1
-                    dest = f"{base}-{k}.webp"
-                ritratto(src, dest)
-                p["foto"] = dest
-                originali.add(src)
-                cambiato = True
-            if p.get("foto"):
-                usate.add(p["foto"])
-        if cambiato:
-            with open(percorso, "w", encoding="utf-8", newline="\n") as f:
-                json.dump(d, f, ensure_ascii=False, indent=1 if chiave == "capigita" else 2)
-                f.write("\n")
+    percorso, usate, originali = os.path.join(ROOT, "data", "persone.json"), set(), set()
+    with open(percorso, encoding="utf-8") as f:
+        d = json.load(f)
+    for p in d["persone"]:
+        src = p.get("foto") or ""
+        if re.fullmatch(CARICATE + r"/caricato-[a-z0-9-]+\.(jpg|png|webp)", src) and os.path.exists(os.path.join(ROOT, src)):
+            base, k = f"{CARTELLA}/ritratti/{slug_nome(p['nome'])}", 1
+            dest = f"{base}.webp"
+            while os.path.exists(os.path.join(ROOT, dest)):
+                k += 1
+                dest = f"{base}-{k}.webp"
+            ritratto(src, dest)
+            p["foto"] = dest
+            originali.add(src)
+        if p.get("foto"):
+            usate.add(p["foto"])
+    if originali:
+        with open(percorso, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(d, f, ensure_ascii=False, indent=1)
+            f.write("\n")
 
     for f in glob.glob(os.path.join(ROOT, CARTELLA, "*", "*")):
         rel = os.path.relpath(f, ROOT).replace(os.sep, "/")

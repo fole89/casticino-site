@@ -14,7 +14,7 @@ assets/foto.js                  pagina Foto: legge data/foto.json
 assets/logo-cas.webp            stemma
 assets/img/<tema>/              foto del sito in WebP: paesaggi, capanne, attivita, corsi, news, pubblicazioni
 assets/img/originali/           foto originali ad alta risoluzione (non pubblicate, escluse da git)
-assets/img/persone/<gruppo>/    foto profilo (WebP 240×280) di comitato e dicasteri, nome-cognome.webp
+assets/img/persone/             foto profilo (WebP 240×280), nome-cognome.webp; schede in data/persone.json
 assets/sponsor/                 loghi degli sponsor nel footer (originali/ = file ricevuti)
 data/foto.json                  ultime gite con foto (generato in automatico)
 docs/<tema>/                    PDF della sezione per tema (scale-difficolta, promemoria, cartine, moduli, corsi, noleggio,

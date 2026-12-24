@@ -81,7 +81,7 @@ export default {
     } catch (e) {
       const noto = e instanceof Errore;
       if (!noto) console.log("errore", e && e.stack || e);
-      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|magazzino|formazione|rimborsi|tassa|spese|pagamenti|capigita|avviso|emergenza|mercatino|idee|programma)|documenti|materiale-gite|materiale|formazione|rimborsi|tassa|spese|gite|emergenza|impostazioni|proposte|idee|redazione\/(news|avvisi|capanne))/);
+      const indietro = url.pathname.match(/^\/(gestione\/(persone-sito(?:\/persone|\/capigita|\/guardiani)?|persone|documenti|materiale|noleggio|magazzino|formazione|rimborsi|tassa|spese|pagamenti|capigita|avviso|emergenza|mercatino|idee|programma)|documenti|materiale-gite|materiale|formazione|rimborsi|tassa|spese|gite|emergenza|impostazioni|proposte|idee|redazione\/(news|avvisi|capanne))/);
       return protetta(pagina(c, "Qualcosa non va", html`
         <h1>Qualcosa non va</h1>
         <p class="errore" role="alert">${noto ? e.message : "Errore del servizio: riprova tra poco."}</p>

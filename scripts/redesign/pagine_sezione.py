@@ -71,10 +71,18 @@ def introduzione():
 
 
 # Comitato e dicasteri: data/persone/<gruppo>.json, scritti dall'amministrazione nell'area riservata («Persone sul sito»,
-# scripts/monitori/persone-sito.js). Ogni persona: nome, ruolo (+ ruolo_de/_fr/_en, tradotti da scripts/traduci.py) e foto,
-# il ritratto 240×280 in assets/img/persone/<gruppo>/ (lo prepara scripts/prepara_persone.py). Nome vuoto = posto da definire.
+# scripts/monitori/redazione.js). Ogni riga: nome e ruolo (+ ruolo_de/_fr/_en, tradotti da scripts/traduci.py); nome vuoto = posto da definire.
+# Foto (ritratto 240×280, lo prepara scripts/prepara_persone.py) e presentazione stanno una volta sola in data/persone.json, abbinate per nome.
+def con_scheda(righe):
+    """Aggiunge a ogni riga (nome e ruolo) la foto e la presentazione della persona, da data/persone.json."""
+    with open(os.path.join(ROOT, "data", "persone.json"), encoding="utf-8") as f:
+        schede = {p["nome"]: p for p in json.load(f)["persone"]}
+    return [{**schede.get(p["nome"], {}), **p} for p in righe]
+
+
 def persone(gruppo):
-    return json.load(open(os.path.join(ROOT, "data", "persone", f"{gruppo}.json"), encoding="utf-8"))
+    d = json.load(open(os.path.join(ROOT, "data", "persone", f"{gruppo}.json"), encoding="utf-8"))
+    return {**d, "persone": con_scheda(d["persone"])}
 
 
 def ruolo_persona(p):
@@ -358,8 +366,8 @@ CAPIGITA_T = {
 
 def capigita():
     """Capigita da data/capigita.json: l'amministrazione lo cambia nell'area riservata, scripts/capigita.py lo aggiorna
-    dall'export Droptour (senza dati personali) tenendo foto e presentazioni."""
-    capi = json.load(open(os.path.join(ROOT, "data", "capigita.json"), encoding="utf-8"))["capigita"]
+    dall'export Droptour (senza dati personali)."""
+    capi = con_scheda(json.load(open(os.path.join(ROOT, "data", "capigita.json"), encoding="utf-8"))["capigita"])
     tx = CAPIGITA_T[LINGUA["lang"]]
     nomi = {k: tr(n, RUOLI_CAPIGITA_DE[k], RUOLI_CAPIGITA_EN[k], RUOLI_CAPIGITA_FR[k]) for k, n in RUOLI_CAPIGITA}
     # i capigita nuovi (capogita dall'anno in corso) sono segnati in rosso, senza un filtro a parte

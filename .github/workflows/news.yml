@@ -14,6 +14,7 @@ on:
       - "data/avviso.json"
       - "data/avvisi-capanne/**"
       - "data/testi/**"
+      - "data/persone.json"
       - "data/persone/**"
       - "data/capigita.json"
       - "assets/img/persone/**"

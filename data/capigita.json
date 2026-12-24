@@ -5,8 +5,7 @@
    "dal": 2024,
    "ruoli": [
     "arrampicata"
-   ],
-   "foto": "assets/img/persone/giovani/deborah-acierno.webp"
+   ]
   },
   {
    "nome": "Valerio Ariu",
@@ -21,8 +20,7 @@
    "ruoli": [
     "estivo",
     "invernale"
-   ],
-   "foto": "assets/img/persone/sport-di-montagna/thomas-arn.webp"
+   ]
   },
   {
    "nome": "Walter Baumgartner",
@@ -31,8 +29,7 @@
     "seniori",
     "invernale",
     "escursionismo"
-   ],
-   "foto": "assets/img/persone/senior/walter-baumgartner.webp"
+   ]
   },
   {
    "nome": "Franco Bertoni",
@@ -80,8 +77,7 @@
    "ruoli": [
     "estivo",
     "invernale"
-   ],
-   "foto": "assets/img/persone/comitato/nadir-caduff.webp"
+   ]
   },
   {
    "nome": "Milvia Carelli",
@@ -103,8 +99,7 @@
    "dal": 2026,
    "ruoli": [
     "estivo"
-   ],
-   "foto": "assets/img/persone/capigita/joel-casada.webp"
+   ]
   },
   {
    "nome": "Fausto Cattalini",
@@ -112,8 +107,7 @@
    "ruoli": [
     "seniori",
     "escursionismo"
-   ],
-   "foto": "assets/img/persone/senior/fausto-cattalini.webp"
+   ]
   },
   {
    "nome": "Sofia Cereghetti",
@@ -128,8 +122,7 @@
    "ruoli": [
     "estivo",
     "invernale"
-   ],
-   "foto": "assets/img/persone/giovani/giosiana-codoni.webp"
+   ]
   },
   {
    "nome": "Marco Corti",
@@ -137,8 +130,7 @@
    "ruoli": [
     "estivo",
     "invernale"
-   ],
-   "foto": "assets/img/persone/capigita/marco-corti.webp"
+   ]
   },
   {
    "nome": "Pierre Crivelli",
@@ -149,8 +141,7 @@
     "invernale",
     "escursionismo",
     "arrampicata"
-   ],
-   "foto": "assets/img/persone/capigita/pierre-crivelli.webp"
+   ]
   },
   {
    "nome": "Alessandro Docimo",
@@ -158,8 +149,7 @@
    "ruoli": [
     "estivo",
     "invernale"
-   ],
-   "foto": "assets/img/persone/capigita/alessandro-docimo.webp"
+   ]
   },
   {
    "nome": "Alessandro Doninelli",
@@ -177,8 +167,7 @@
    "ruoli": [
     "estivo",
     "arrampicata"
-   ],
-   "foto": "assets/img/persone/capigita/luigi-dosso.webp"
+   ]
   },
   {
    "nome": "Caterina Eisenhut",
@@ -201,17 +190,14 @@
    "ruoli": [
     "estivo",
     "arrampicata"
-   ],
-   "presentazione": "Mi sono avvicinato alla montagna verso i 30 anni, frequentando il corso di alpinismo del CAS Ticino. Da allora mi sono formato come monitore G+S di alpinismo e arrampicata. Sono inoltre membro del dicastero sport di montagna e gestisco il magazzino.",
-   "foto": "assets/img/persone/sport-di-montagna/michele-foletti.webp"
+   ]
   },
   {
    "nome": "Sara Della Frera",
    "dal": 2020,
    "ruoli": [
     "estivo"
-   ],
-   "foto": "assets/img/persone/sport-di-montagna/sara-della-frera.webp"
+   ]
   },
   {
    "nome": "Giovanni Galli",
@@ -219,16 +205,14 @@
    "ruoli": [
     "estivo",
     "invernale"
-   ],
-   "foto": "assets/img/persone/comitato/giovanni-galli.webp"
+   ]
   },
   {
    "nome": "Niccolò Galliani",
    "dal": 2025,
    "ruoli": [
     "estivo"
-   ],
-   "foto": "assets/img/persone/capigita/niccolo-galliani.webp"
+   ]
   },
   {
    "nome": "Fabrizio Gastori",
@@ -236,8 +220,7 @@
    "ruoli": [
     "seniori",
     "escursionismo"
-   ],
-   "foto": "assets/img/persone/senior/fabrizio-gastori.webp"
+   ]
   },
   {
    "nome": "Andrea Ghidotti",
@@ -245,16 +228,14 @@
    "ruoli": [
     "estivo",
     "arrampicata"
-   ],
-   "foto": "assets/img/persone/capigita/andrea-ghidotti.webp"
+   ]
   },
   {
    "nome": "Sarah Holzer",
    "dal": 2025,
    "ruoli": [
     "invernale"
-   ],
-   "foto": "assets/img/persone/capigita/sarah-holzer.webp"
+   ]
   },
   {
    "nome": "Filippo Iocchi",
@@ -268,8 +249,7 @@
    "dal": 2020,
    "ruoli": [
     "estivo"
-   ],
-   "foto": "assets/img/persone/capigita/michel-jaeger.webp"
+   ]
   },
   {
    "nome": "Geoffroy Jolly",
@@ -277,8 +257,7 @@
    "ruoli": [
     "soccorso",
     "invernale"
-   ],
-   "foto": "assets/img/persone/comitato/geoffroy-jolly.webp"
+   ]
   },
   {
    "nome": "James Kennedy",
@@ -294,16 +273,14 @@
    "ruoli": [
     "estivo",
     "invernale"
-   ],
-   "foto": "assets/img/persone/giovani/kilian-knupfer.webp"
+   ]
   },
   {
    "nome": "Richard Knupfer",
    "dal": 2020,
    "ruoli": [
     "invernale"
-   ],
-   "foto": "assets/img/persone/comitato/richard-knupfer.webp"
+   ]
   },
   {
    "nome": "Stephan Kotyczka",
@@ -332,8 +309,7 @@
    "dal": 2026,
    "ruoli": [
     "estivo"
-   ],
-   "foto": "assets/img/persone/capigita/alfio-maestretti.webp"
+   ]
   },
   {
    "nome": "Alessia Mangia",
@@ -347,8 +323,7 @@
    "dal": 2025,
    "ruoli": [
     "estivo"
-   ],
-   "foto": "assets/img/persone/capigita/michael-margagliotti.webp"
+   ]
   },
   {
    "nome": "Nicola Martinoni",
@@ -357,8 +332,7 @@
     "estivo",
     "invernale",
     "arrampicata"
-   ],
-   "foto": "assets/img/persone/giovani/nicola-martinoni.webp"
+   ]
   },
   {
    "nome": "Hamos Meneghelli",
@@ -372,16 +346,14 @@
    "dal": 2023,
    "ruoli": [
     "invernale"
-   ],
-   "foto": "assets/img/persone/capigita/marta-pedrini.webp"
+   ]
   },
   {
    "nome": "Manuel Pellanda",
    "dal": 2017,
    "ruoli": [
     "estivo"
-   ],
-   "foto": "assets/img/persone/capigita/manuel-pellanda.webp"
+   ]
   },
   {
    "nome": "Claudio Petrini",
@@ -389,8 +361,7 @@
    "ruoli": [
     "invernale",
     "arrampicata"
-   ],
-   "foto": "assets/img/persone/giovani/claudio-petrini.webp"
+   ]
   },
   {
    "nome": "Francesco Piattini",
@@ -413,8 +384,7 @@
    "dal": 2022,
    "ruoli": [
     "estivo"
-   ],
-   "foto": "assets/img/persone/capigita/alessandro-piazzoli.webp"
+   ]
   },
   {
    "nome": "Gabriele Ponzio",
@@ -466,16 +436,14 @@
    "dal": 2018,
    "ruoli": [
     "invernale"
-   ],
-   "foto": "assets/img/persone/capigita/alessandro-romelli.webp"
+   ]
   },
   {
    "nome": "Filippo Sala",
    "dal": 2024,
    "ruoli": [
     "estivo"
-   ],
-   "foto": "assets/img/persone/capigita/filippo-sala.webp"
+   ]
   },
   {
    "nome": "Luca Salzborn",
@@ -484,8 +452,7 @@
     "seniori",
     "invernale",
     "escursionismo"
-   ],
-   "foto": "assets/img/persone/senior/luca-salzborn.webp"
+   ]
   },
   {
    "nome": "Simona Salzborn",
@@ -500,8 +467,7 @@
    "ruoli": [
     "estivo",
     "invernale"
-   ],
-   "foto": "assets/img/persone/capigita/andrea-stella.webp"
+   ]
   },
   {
    "nome": "Monica Stoppani",
@@ -517,8 +483,7 @@
    "ruoli": [
     "estivo",
     "invernale"
-   ],
-   "foto": "assets/img/persone/sport-di-montagna/david-stracquadanio.webp"
+   ]
   },
   {
    "nome": "Alessandro Valenti",
@@ -532,8 +497,7 @@
    "dal": 2018,
    "ruoli": [
     "estivo"
-   ],
-   "foto": "assets/img/persone/capigita/alessio-valsangiacomo.webp"
+   ]
   },
   {
    "nome": "Sandra Valsangiacomo-Zanini",
@@ -547,8 +511,7 @@
    "dal": 2025,
    "ruoli": [
     "invernale"
-   ],
-   "foto": "assets/img/persone/capigita/alessandro-vanoni.webp"
+   ]
   },
   {
    "nome": "Hanni Vanossi",
@@ -594,8 +557,7 @@
    "ruoli": [
     "estivo",
     "invernale"
-   ],
-   "foto": "assets/img/persone/sport-di-montagna/enrico-zamboni.webp"
+   ]
   }
  ]
 }

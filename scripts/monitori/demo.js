@@ -399,7 +399,7 @@ export async function azzera(env) {
     [`data/mercatino/${g(-9)}-corda-regalo.json`, { tipo: "Regalo", title: "Corda vecchia per esercizi", date: g(-9), testo: "Non più adatta all’arrampicata, va bene per esercitarsi con i nodi.", nome: "Elena", contatto: "elena@esempio.ch" }],
   ];
   const CAPANNE = ["campotencia", "cristallina", "adula", "motterascio", "montebar", "baitadelluca"];
-  const pubblici = ["data/avviso.json", "data/capigita.json", ...CAPANNE.map((k) => `data/avvisi-capanne/${k}.json`), ...CAPANNE.map((k) => `data/testi/contatti/${k}.json`),
+  const pubblici = ["data/avviso.json", "data/capigita.json", "data/persone.json", ...CAPANNE.map((k) => `data/avvisi-capanne/${k}.json`), ...CAPANNE.map((k) => `data/testi/contatti/${k}.json`),
     ...CAPANNE.filter((k) => k !== "baitadelluca").map((k) => `data/testi/capanne/${k}.json`),
     ...["comitato", "infrastruttura", "sport-di-montagna", "giovani", "senior", "comunicazione"].map((k) => `data/persone/${k}.json`)];
   const letti = await Promise.all(pubblici.map((p) => fetch(env.SITO + p).then((r) => r.ok ? r.text() : null).catch(() => null)));
@@ -407,6 +407,7 @@ export async function azzera(env) {
     if (!letti[i]) return;
     // la capogita di prova è anche sul sito, così vede «Il mio profilo sul sito»
     if (p === "data/capigita.json") { const d = JSON.parse(letti[i]); d.capigita.push({ nome: P[1].nome, dal: anno - 4, ruoli: ["estivo", "invernale"] }); file.push([p, d]); }
+    else if (p === "data/persone.json") { const d = JSON.parse(letti[i]); d.persone.push({ nome: P[1].nome }); file.push([p, d]); }
     else file.push([p, letti[i]]);
   });
   for (const [percorso, dati] of file) righe.push(env.DB.prepare("INSERT INTO demo_file (percorso, sha, testo) VALUES (?, ?, ?)")

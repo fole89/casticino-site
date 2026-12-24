@@ -1,0 +1,353 @@
+{
+ "persone": [
+  {
+   "nome": "Deborah Acierno",
+   "foto": "assets/img/persone/giovani/deborah-acierno.webp"
+  },
+  {
+   "nome": "Tiziano Allevi"
+  },
+  {
+   "nome": "Valerio Ariu"
+  },
+  {
+   "nome": "Thomas Arn",
+   "foto": "assets/img/persone/sport-di-montagna/thomas-arn.webp"
+  },
+  {
+   "nome": "Walter Baumgartner",
+   "foto": "assets/img/persone/senior/walter-baumgartner.webp"
+  },
+  {
+   "nome": "Melanie Becchi",
+   "foto": "assets/img/persone/comitato/melanie-becchi.webp"
+  },
+  {
+   "nome": "Franco Bertoni"
+  },
+  {
+   "nome": "Enrica Bianchi"
+  },
+  {
+   "nome": "Pier Carlo Bocchi"
+  },
+  {
+   "nome": "Elisa Bossi"
+  },
+  {
+   "nome": "Marco Buck"
+  },
+  {
+   "nome": "Edgardo Bulloni",
+   "foto": "assets/img/persone/infrastruttura/edgardo-bulloni.webp"
+  },
+  {
+   "nome": "Nadir Caduff",
+   "foto": "assets/img/persone/comitato/nadir-caduff.webp"
+  },
+  {
+   "nome": "Milvia Carelli"
+  },
+  {
+   "nome": "Loris Carpineti"
+  },
+  {
+   "nome": "Joel Casada",
+   "foto": "assets/img/persone/capigita/joel-casada.webp"
+  },
+  {
+   "nome": "Costantino Castelli",
+   "foto": "assets/img/persone/comitato/costantino-castelli.webp"
+  },
+  {
+   "nome": "Fausto Cattalini",
+   "foto": "assets/img/persone/senior/fausto-cattalini.webp"
+  },
+  {
+   "nome": "Sofia Cereghetti"
+  },
+  {
+   "nome": "Giosiana Codoni",
+   "foto": "assets/img/persone/giovani/giosiana-codoni.webp"
+  },
+  {
+   "nome": "Ulisse Corengia"
+  },
+  {
+   "nome": "Marco Corti",
+   "foto": "assets/img/persone/capigita/marco-corti.webp"
+  },
+  {
+   "nome": "Pierre Crivelli",
+   "foto": "assets/img/persone/capigita/pierre-crivelli.webp"
+  },
+  {
+   "nome": "Valeria Demarta",
+   "foto": "assets/img/persone/sport-di-montagna/valeria-demarta.webp"
+  },
+  {
+   "nome": "Alessandro Docimo",
+   "foto": "assets/img/persone/sport-di-montagna/alessandro-docimo.webp"
+  },
+  {
+   "nome": "Alessandro Doninelli"
+  },
+  {
+   "nome": "Luigi Dosso",
+   "foto": "assets/img/persone/capigita/luigi-dosso.webp"
+  },
+  {
+   "nome": "Caterina Eisenhut",
+   "foto": "assets/img/persone/senior/cati-eisenhut.webp"
+  },
+  {
+   "nome": "Daniele Eisenhut"
+  },
+  {
+   "nome": "Erico Fogliada",
+   "foto": "assets/img/persone/infrastruttura/erico-fogliada.webp"
+  },
+  {
+   "nome": "Michele Foletti",
+   "foto": "assets/img/persone/sport-di-montagna/michele-foletti.webp",
+   "presentazione": "Mi sono avvicinato alla montagna verso i 30 anni, frequentando il corso di alpinismo del CAS Ticino. Da allora mi sono formato come monitore G+S di alpinismo e arrampicata. Sono inoltre membro del dicastero sport di montagna e gestisco il magazzino."
+  },
+  {
+   "nome": "Sara Della Frera",
+   "foto": "assets/img/persone/sport-di-montagna/sara-della-frera.webp"
+  },
+  {
+   "nome": "Edy Galli",
+   "foto": "assets/img/persone/infrastruttura/edy-galli.webp"
+  },
+  {
+   "nome": "Giovanni Galli",
+   "foto": "assets/img/persone/comitato/giovanni-galli.webp"
+  },
+  {
+   "nome": "Niccolò Galliani",
+   "foto": "assets/img/persone/capigita/niccolo-galliani.webp"
+  },
+  {
+   "nome": "Fabrizio Gastori",
+   "foto": "assets/img/persone/senior/fabrizio-gastori.webp"
+  },
+  {
+   "nome": "Andrea Ghidotti",
+   "foto": "assets/img/persone/capigita/andrea-ghidotti.webp"
+  },
+  {
+   "nome": "Roberto Grassi",
+   "foto": "assets/img/persone/infrastruttura/roberto-grassi.webp"
+  },
+  {
+   "nome": "Roberto Grizzi",
+   "foto": "assets/img/persone/comunicazione/roberto-grizzi.webp"
+  },
+  {
+   "nome": "Sarah Holzer",
+   "foto": "assets/img/persone/capigita/sarah-holzer.webp"
+  },
+  {
+   "nome": "Filippo Iocchi"
+  },
+  {
+   "nome": "Michel Jaeger",
+   "foto": "assets/img/persone/capigita/michel-jaeger.webp"
+  },
+  {
+   "nome": "Maria Jannuzzi"
+  },
+  {
+   "nome": "Geoffroy Jolly",
+   "foto": "assets/img/persone/comitato/geoffroy-jolly.webp"
+  },
+  {
+   "nome": "James Kennedy"
+  },
+  {
+   "nome": "Kilian Knupfer",
+   "foto": "assets/img/persone/giovani/kilian-knupfer.webp"
+  },
+  {
+   "nome": "Richard Knupfer",
+   "foto": "assets/img/persone/comitato/richard-knupfer.webp"
+  },
+  {
+   "nome": "Stephan Kotyczka"
+  },
+  {
+   "nome": "Dario Lanfranconi",
+   "foto": "assets/img/persone/comunicazione/dario-lanfranconi.webp"
+  },
+  {
+   "nome": "Anna Lazzarinetti"
+  },
+  {
+   "nome": "Christian Lorenzetti"
+  },
+  {
+   "nome": "Alfio Maestretti",
+   "foto": "assets/img/persone/capigita/alfio-maestretti.webp"
+  },
+  {
+   "nome": "Alessia Mangia"
+  },
+  {
+   "nome": "Michael Margagliotti",
+   "foto": "assets/img/persone/capigita/michael-margagliotti.webp"
+  },
+  {
+   "nome": "Nicola Martinoni",
+   "foto": "assets/img/persone/giovani/nicola-martinoni.webp"
+  },
+  {
+   "nome": "Francesco Mattinelli",
+   "foto": "assets/img/persone/infrastruttura/francesco-mattinelli.webp"
+  },
+  {
+   "nome": "Hamos Meneghelli"
+  },
+  {
+   "nome": "Stefano Olgiati"
+  },
+  {
+   "nome": "Marzio Pagani",
+   "foto": "assets/img/persone/infrastruttura/marzio-pagani.webp"
+  },
+  {
+   "nome": "Katia Papa",
+   "foto": "assets/img/persone/comunicazione/katia-papa.webp"
+  },
+  {
+   "nome": "Marta Pedrini",
+   "foto": "assets/img/persone/capigita/marta-pedrini.webp"
+  },
+  {
+   "nome": "Manuel Pellanda",
+   "foto": "assets/img/persone/capigita/manuel-pellanda.webp"
+  },
+  {
+   "nome": "Claudio Petrini",
+   "foto": "assets/img/persone/giovani/claudio-petrini.webp"
+  },
+  {
+   "nome": "Francesco Piattini"
+  },
+  {
+   "nome": "Rico Piazzalunga"
+  },
+  {
+   "nome": "Alessandro Piazzoli",
+   "foto": "assets/img/persone/capigita/alessandro-piazzoli.webp"
+  },
+  {
+   "nome": "Gabriele Ponzio"
+  },
+  {
+   "nome": "Jessica Poretti"
+  },
+  {
+   "nome": "Nicolò Poretti"
+  },
+  {
+   "nome": "Nicola Rampa"
+  },
+  {
+   "nome": "Cinzia Rezzonico"
+  },
+  {
+   "nome": "Patrik Rivaroli"
+  },
+  {
+   "nome": "Christoph Rudolf von Rohr",
+   "foto": "assets/img/persone/senior/christoph-rudolf-von-rohr.webp"
+  },
+  {
+   "nome": "Alessandro Romelli",
+   "foto": "assets/img/persone/comunicazione/alessandro-romelli.webp"
+  },
+  {
+   "nome": "Diego Romelli",
+   "foto": "assets/img/persone/giovani/diego-romelli.webp"
+  },
+  {
+   "nome": "Claudio Roncoroni",
+   "foto": "assets/img/persone/comitato/claudio-roncoroni.webp"
+  },
+  {
+   "nome": "Filippo Sala",
+   "foto": "assets/img/persone/capigita/filippo-sala.webp"
+  },
+  {
+   "nome": "Luca Salzborn",
+   "foto": "assets/img/persone/senior/luca-salzborn.webp"
+  },
+  {
+   "nome": "Simona Salzborn"
+  },
+  {
+   "nome": "Zita Sartori"
+  },
+  {
+   "nome": "Fabio Savoldelli",
+   "foto": "assets/img/persone/infrastruttura/fabio-savoldelli.webp"
+  },
+  {
+   "nome": "Mauro Scalmanini",
+   "foto": "assets/img/persone/infrastruttura/mauro-scalmanini.webp"
+  },
+  {
+   "nome": "Jacopo Soldini",
+   "foto": "assets/img/persone/giovani/jacopo-soldini.webp"
+  },
+  {
+   "nome": "Flavia Spinelli",
+   "foto": "assets/img/persone/comitato/flavia-spinelli.webp"
+  },
+  {
+   "nome": "Andrea Stella",
+   "foto": "assets/img/persone/capigita/andrea-stella.webp"
+  },
+  {
+   "nome": "Monica Stoppani"
+  },
+  {
+   "nome": "David Stracquadanio",
+   "foto": "assets/img/persone/sport-di-montagna/david-stracquadanio.webp"
+  },
+  {
+   "nome": "Alessandro Valenti"
+  },
+  {
+   "nome": "Alessio Valsangiacomo",
+   "foto": "assets/img/persone/capigita/alessio-valsangiacomo.webp"
+  },
+  {
+   "nome": "Sandra Valsangiacomo-Zanini"
+  },
+  {
+   "nome": "Alessandro Vanoni",
+   "foto": "assets/img/persone/capigita/alessandro-vanoni.webp"
+  },
+  {
+   "nome": "Hanni Vanossi"
+  },
+  {
+   "nome": "Piergiorgio Gin Vassalli"
+  },
+  {
+   "nome": "Ivan Vicenzi"
+  },
+  {
+   "nome": "Saskia Willemse"
+  },
+  {
+   "nome": "Martin Wägli"
+  },
+  {
+   "nome": "Enrico Zamboni",
+   "foto": "assets/img/persone/sport-di-montagna/enrico-zamboni.webp"
+  }
+ ]
+}

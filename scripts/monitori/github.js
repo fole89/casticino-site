@@ -10,7 +10,7 @@ const PERCORSI = [
   /^data\/(news|mercatino)\/[a-z0-9-]+\.json$/,
   /^data\/avviso\.json$/,
   /^data\/(avvisi-capanne|testi\/capanne)\/[a-z]+\.json$/,
-  /^data\/persone\/[a-z-]+\.json$/,
+  /^data\/persone(\/[a-z-]+)?\.json$/,
   /^data\/testi\/contatti\/[a-z]+\.json$/,
   /^data\/capigita\.json$/,
 ];
