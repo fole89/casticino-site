@@ -21,8 +21,8 @@ const ultime = async (env) => (await env.DB.prepare(`SELECT ${CAMPI} WHERE p.dal
 // ------------------------------------------------------------------ capogita
 
 // accanto a una propria gita futura: il link per chiederlo, o a che punto è la richiesta. aperte: numero della gita → stato
-export const linkAnnullamento = (x, aperte) => ({ inviata: "annullamento chiesto", accettata: "annullamento accettato" })[aperte.get(x.id)]
-  || html`<a href="/gite/annullamento?gita=${x.id}">Chiedi di annullarla</a>`;
+export const linkAnnullamento = (x, aperte, classe = "") => ({ inviata: "annullamento chiesto", accettata: "annullamento accettato" })[aperte.get(x.id)]
+  || html`<a class="${classe}" href="/gite/annullamento?gita=${x.id}">Chiedi di annullarla</a>`;
 
 // per «Le mie gite»: le richieste per le gite che la persona conduce. Il motivo lo rilegge solo chi l'ha scritto, non l'altro capogita
 export async function sezioneAnnullamenti({ env, io }) {

@@ -2,11 +2,11 @@
 // quindi ogni notte copiaProgramma() le conserva qui, con i nomi dei capigita. Serve per proporre al capogita le sue gite: attività dei
 // rimborsi (rimborsi.js), spese (spese.js); la tassa d'iscrizione (tasse.js) ne usa una parte. Si cancellano dopo CONSERVA_PROGRAMMA mesi.
 
-import { Errore, haRuolo, RUOLI_STATISTICHE, html, pagina, oggi, piuGiorni, dataCh } from "./comune.js";
+import { Errore, haRuolo, RUOLI_STATISTICHE, html, crudo, pagina, oggi, piuGiorni, dataCh } from "./comune.js";
 import { sezioniSostituti } from "./sostituti.js";
 import { sezioneAnnullamenti, linkAnnullamento } from "./annullamenti.js";
 import { statiPreparazioni, pulsantePreparazione } from "./preparazione.js";
-import { sezioneLista, STILE as STILE_LISTA } from "./emergenza.js";
+import { listePerGita, STILE as STILE_LISTA } from "./emergenza.js";
 
 export const CONSERVA_PROGRAMMA = 30;   // mesi: più dei 24 dei rimborsi e delle spese che le citano
 
@@ -129,36 +129,41 @@ main>section .comanda{padding:0;border:0;border-radius:0}
 main>section .comanda>h3:first-child{margin-top:0}
 main>section .comanda+.comanda{padding-top:20px;border-top:1px solid var(--line)}
 main>section .comanda:last-child{margin-bottom:0}
-.mg-azioni{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;width:100%;margin-top:10px;font-size:15px}
-.mg-azioni a:not(.bottone){font-weight:450}
-@media (max-width:600px){.mg-azioni .bottone{width:100%}}
+.mg-azioni{display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:100%;margin-top:10px;font-size:15px}
+.mg-lista{width:100%;margin-top:10px}.mg-lista p{margin:0 0 10px}
+@media (max-width:600px){.mg-azioni{gap:8px}.mg-azioni .bottone{flex:1 1 auto;padding:0 10px;font-size:14px}li>.mg-azioni>.bottone:first-child{flex-basis:100%}}
 `;
 
 // «Le mie gite»: quelle guidate come capogita o co-capogita, anno per anno
 export async function paginaMieGite(c) {
-  const { env, io } = c, [programma, { cercate, sezioni, altre, aperte }, schede, lista, stati, annulla] = await Promise.all([tutte(env), sezioniSostituti(c), env.DB.prepare("SELECT id FROM programma_schede").all(), sezioneLista(c), statiPreparazioni(env), sezioneAnnullamenti(c)]);
+  const { env, io } = c, [programma, { cercate, sezioni, altre, aperte }, schede, liste, stati, annulla] = await Promise.all([tutte(env), sezioniSostituti(c), env.DB.prepare("SELECT id FROM programma_schede").all(), listePerGita(c), statiPreparazioni(env), sezioneAnnullamenti(c)]);
   const dettagli = new Set(schede.results.map((x) => x.id)), mie = programma.filter((x) => guidata(io, x.capigita));
   // in cima quelle in programma, dalla più vicina, poi quelle fatte, anno per anno dalla più recente
-  const future = mie.filter((x) => x.dal >= oggi()).reverse(), anni = [...Map.groupBy(mie.filter((x) => x.dal < oggi()), (x) => x.dal.slice(0, 4))];
+  // quelle già cominciate restano in cima finché c'è il fine gita da comunicare
+  const attuale = (x) => x.dal >= oggi() || liste.has(x.id);
+  const future = mie.filter(attuale).reverse(), anni = [...Map.groupBy(mie.filter((x) => !attuale(x)), (x) => x.dal.slice(0, 4))];
+  const prima = future.find((x) => liste.get(x.id));   // il punto a cui porta «Da fare»
   const con = (x) => x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : "";
   const elenco = (righe) => html`<ul class="elenco">${righe.map((x) => { const futura = x.dal >= oggi(), iscritti = futura && !x.annullata && iscrittiTesto(x);
-    return html`<li><span class="lungo">${dettagli.has(x.id) ? html`<a href="/gite/${x.id}"><strong>${x.titolo}</strong></a>` : html`<strong>${x.titolo}</strong>`}<br><span class="muted">${quandoGita(x)} · ${giorniTesto(x.giorni)}${con(x)}${iscritti ? ` · ${iscritti}` : ""}${x.annullata ? " · annullata" : ""}</span></span>
-      ${futura && !x.annullata ? html`<span class="mg-azioni">${pulsantePreparazione(x, stati)} ${cercate.includes(x.id) ? html`<span class="muted">ricerca aperta</span>` : html`<a href="/gite/sostituto?gita=${x.id}">Cerca sostituto</a>`} ${linkAnnullamento(x, annulla.aperte)}</span>` : pulsantePreparazione(x, stati)}</li>`; })}</ul>`;
+    return html`<li${x === prima ? crudo(' id="gita"') : ""}><span class="lungo">${dettagli.has(x.id) ? html`<a href="/gite/${x.id}"><strong>${x.titolo}</strong></a>` : html`<strong>${x.titolo}</strong>`}<br><span class="muted">${quandoGita(x)} · ${giorniTesto(x.giorni)}${con(x)}${iscritti ? ` · ${iscritti}` : ""}${x.annullata ? " · annullata" : ""}</span></span>
+      ${liste.get(x.id) || ""}
+      ${futura && !x.annullata ? html`<span class="mg-azioni">${pulsantePreparazione(x, stati)} ${cercate.includes(x.id) ? html`<span class="muted">ricerca aperta</span>` : html`<a class="bottone bottone--chiaro" href="/gite/sostituto?gita=${x.id}">Cerca sostituto</a>`} ${linkAnnullamento(x, annulla.aperte, "bottone bottone--chiaro")}</span>` : pulsantePreparazione(x, stati)}</li>`; })}</ul>`;
+  // con una gita oggi o domani passano in cima, se no prima le richieste aperte
+  const programmate = future.length ? html`
+    <section><h2>In programma</h2>
+      ${elenco(future)}
+      <p><a href="/impostazioni#calendario">Mettile nel calendario del telefono</a></p>
+    </section>` : "";
   return pagina(c, "Le mie gite", html`
     <h1>Le mie gite</h1>
     <p><a class="bottone" href="${DROPTOUR_CAPIGITA}" rel="noopener">Gestisci le tue gite su Droptour</a></p>
     <p class="muted">Iscritti, comunicazioni e resoconto.</p>
     ${aperte && future.length > 3 ? html`<p><a href="#cercano">${aperte === 1 ? "Un capogita cerca un sostituto o un co-capogita" : `${aperte} capigita cercano un sostituto o un co-capogita`}</a></p>` : ""}
-    ${lista.vicina ? lista.sezione : ""}
+    ${prima ? programmate : ""}
     ${sezioni}
     ${annulla.sezione}
-    ${future.length ? html`
-    <section><h2>In programma</h2>
-      ${elenco(future)}
-      <p><a href="/impostazioni#calendario">Mettile nel calendario del telefono</a></p>
-    </section>` : ""}
+    ${prima ? "" : programmate}
     ${altre}
-    ${lista.vicina || !future.length ? "" : lista.sezione}
     ${anni.length ? html`
     <section><h2>Gite passate</h2><div>${anni.map(([anno, righe]) => {
       const n = conta(righe);

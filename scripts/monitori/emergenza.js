@@ -1,5 +1,5 @@
 // Area riservata: «Emergenza» (/emergenza, tutti tranne le capanne): chi chiamare, che cosa fare e non fare.
-// Dagli stessi contatti viene «Prima e dopo ogni gita» in «Le mie gite»: a chi mandare la lista dei partecipanti e il fine gita. I nomi e i numeri stanno solo in D1 (impostazioni, «emergenza»), mai nel codice, che è pubblico:
+// Dagli stessi contatti viene, in «Le mie gite» sotto la gita di oggi o domani, a chi mandare la lista dei partecipanti e il fine gita. I nomi e i numeri stanno solo in D1 (impostazioni, «emergenza»), mai nel codice, che è pubblico:
 // li cambia chi ha il ruolo «amministrazione» in Gestione › Amministrazione › Emergenza (/gestione/emergenza). Dal giorno prima della gita è in «Da fare».
 
 import { Errore, haRuolo, html, pagina, modulo, vai, testo, oggi, piuGiorni } from "./comune.js";
@@ -13,8 +13,8 @@ const SENZA_LISTA = ["EVE", "SOC", "CUL"];
 const GRUPPI = [
   ["maggiore", "Evento maggiore", "Il comitato di crisi, nell’ordine in cui i capigita devono chiamare.", 3],
   ["lieve", "Evento lieve", "Chi si informa a fine gita.", 2],
-  ["inverno", "Prima e dopo ogni gita: gite invernali", "A chi si mandano la lista dei partecipanti e il fine gita.", 1],
-  ["estate", "Prima e dopo ogni gita: gite estive", "A chi si mandano la lista dei partecipanti e il fine gita.", 1],
+  ["inverno", "Lista e fine gita: gite invernali", "A chi si mandano la lista dei partecipanti e il fine gita.", 1],
+  ["estate", "Lista e fine gita: gite estive", "A chi si mandano la lista dei partecipanti e il fine gita.", 1],
 ];
 const VUOTI = Object.fromEntries(GRUPPI.map(([k]) => [k, []]));
 export const contatti = (imp) => ({ ...VUOTI, ...(imp.emergenza && JSON.parse(imp.emergenza.valore)) });
@@ -44,29 +44,27 @@ export async function emergenza(c) {
   throw new Errore("Pagina non trovata.", 404);
 }
 
-const whatsapp = (p, messaggio, nome) => html`<a class="bottone bottone--chiaro" href="https://wa.me/${internazionale(p.telefono).slice(1)}?text=${encodeURIComponent(messaggio)}" rel="noopener">${nome}</a>`;
+const whatsapp = (p, messaggio, nome, classe) => html`<a class="bottone${classe}" href="https://wa.me/${internazionale(p.telefono).slice(1)}?text=${encodeURIComponent(messaggio)}" rel="noopener">${nome}</a>`;
 // il messaggio con la lista caricata nella preparazione della gita; senza lista solo la prima riga, i nomi li aggiunge il capogita
 const testoLista = (x, persone) => `Lista partecipanti «${x.titolo}», ${quandoGita(x)}${persone.length ? ` (${persone.length === 1 ? "1 persona" : `${persone.length} persone`})` : ""}:\n${persone.map((p, i) =>
   `\n${i + 1}. ${p.nome}${guidata({ nome: p.nome }, x.capigita) ? " (capogita)" : ""}${p.telefono ? `, ${p.telefono}` : ""}\nEmergenza: ${p.emergenza || "manca"}`).join("\n")}`;
-// i pulsanti solo se c'è una gita (x) oggi o domani; il fine gita da quando è cominciata fino al mattino dopo
-const messaggi = (p, x, persone) => { const gita = x && ` «${x.titolo}», ${quandoGita(x)}`; return html`<p><strong>${p.nome}</strong> · <a href="tel:${internazionale(p.telefono)}">${p.telefono}</a></p>
-      ${x ? html`<p class="em-tasti">${finita(x) ? "" : whatsapp(p, testoLista(x, persone), "Manda la lista")} ${x.dal <= oggi() ? whatsapp(p, `Fine gita${gita}.`, "Comunica il fine gita") : ""}</p>` : ""}`; };
-
-// in «Le mie gite» (programma.js): a chi mandare la lista e il fine gita; in cima dal giorno prima della gita (`vicina`), se no più sotto e senza pulsanti
-export async function sezioneLista({ env, io, imp }) {
-  const mie = await giteVicine(env, io), tutti = contatti(imp);
-  const referenti = (x) => x && !INCERTE.includes(x.sigla) ? [INVERNALI.includes(x.sigla) ? "inverno" : "estate"] : ["inverno", "estate"];
-  const liste = new Map(await Promise.all(mie.map(async (x) => [x.id, (await leggiLista(env, x.id)).lista])));
-  const lista = (x) => referenti(x).map((k, i, tutte) => html`${tutte.length > 1 ? html`<h3>${k === "inverno" ? "Gite invernali" : "Gite estive"}</h3>` : ""}
-      ${tutti[k].map((p) => messaggi(p, x, x && liste.get(x.id)))}`);
-  const contenuto = (x) => finita(x) ? "" : liste.get(x.id).length ? html`<details class="em-testo"><summary>Leggi il messaggio con la lista</summary><p class="testo">${testoLista(x, liste.get(x.id))}</p></details>`
-    : html`<p class="nota">Non hai ancora caricato la lista dei partecipanti: <a href="/gite/${x.id}/preparazione#lista">caricala nella preparazione</a> e il messaggio si compila da solo.</p>`;
-  return { vicina: mie.length > 0, sezione: !tutti.inverno.length && !tutti.estate.length ? "" : html`
-    <section id="gita"><h2>Prima e dopo ogni gita</h2>
-      <p><strong>La sera prima o al mattino</strong> manda la lista dei partecipanti e l’eventuale cambio di meta. Se cambia qualcosa, mandala di nuovo. <strong>A fine gita</strong> comunica che è finita.</p>
-      ${mie.length ? mie.map((x) => html`<div class="em-gita"><p>${x.dal > oggi() ? "Domani" : finita(x) ? "Ieri" : "Oggi"}: <a href="/gite/${x.id}">${x.titolo}</a></p>${contenuto(x)}${lista(x)}</div>`) : lista(null)}
-      ${mie.length ? html`<p class="muted">Si apre WhatsApp con il messaggio pronto: controllalo e invialo.</p>` : ""}
-    </section>` };
+// in «Le mie gite» (programma.js), sotto la gita di oggi o domani e, fino a mezzogiorno, di quella finita ieri: numero della gita → a chi mandare la
+// lista e il fine gita, con i pulsanti per WhatsApp. Vuoto se i contatti non ci sono ancora
+export async function listePerGita({ env, io, imp }) {
+  const tutti = contatti(imp), gite = await giteVicine(env, io);
+  return new Map(await Promise.all(gite.map(async (x) => {
+    const stagioni = INCERTE.includes(x.sigla) ? ["inverno", "estate"] : [INVERNALI.includes(x.sigla) ? "inverno" : "estate"];
+    const chi = [...new Map(stagioni.flatMap((k) => tutti[k]).map((p) => [internazionale(p.telefono), p])).values()];
+    if (!chi.length) return [x.id, ""];
+    const { lista } = await leggiLista(env, x.id), fine = finita(x), a = (p) => chi.length > 1 ? ` a ${p.nome}` : "";
+    return [x.id, html`<div class="mg-lista">
+        <p><strong>${x.dal > oggi() ? "Domani" : fine ? "Finita ieri" : "Oggi"}.</strong> ${fine ? "Se non l’hai già fatto, comunica il fine gita." : "Manda la lista dei partecipanti prima di partire, e di nuovo se cambia qualcosa o la meta. Al rientro comunica il fine gita."}</p>
+        ${fine || lista.length ? "" : html`<p class="nota">Non hai ancora caricato la lista dei partecipanti: <a href="/gite/${x.id}/preparazione#lista">caricala nella preparazione</a> e il messaggio si compila da solo.</p>`}
+        <p class="mg-azioni">${chi.map((p) => html`${fine ? "" : whatsapp(p, testoLista(x, lista), `Manda la lista${a(p)}`, "")} ${
+          x.dal <= oggi() ? whatsapp(p, `Fine gita «${x.titolo}», ${quandoGita(x)}.`, `Comunica il fine gita${a(p)}`, fine ? "" : " bottone--chiaro") : ""} `)}</p>
+        <p class="muted">Si apre WhatsApp con il messaggio pronto per ${chi.map((p, i) => html`${i ? " o " : ""}${p.nome} (<a href="tel:${internazionale(p.telefono)}">${p.telefono}</a>)`)}: controllalo e invialo.</p>
+      </div>`];
+  })));
 }
 
 async function paginaEmergenza(c) {
@@ -148,6 +146,5 @@ export const STILE = `
 .em-ordine{display:grid;gap:10px}
 .bottone--chiaro{background:transparent;border-color:var(--line-strong);color:var(--ink)}
 .bottone--chiaro:hover{background:transparent;border-color:var(--ink);color:var(--ink)}
-.em-testo{margin:0 0 16px}.em-testo summary{cursor:pointer;font-weight:600}.em-testo .testo{margin:10px 0 0;padding:14px 16px;background:var(--surface);border-radius:var(--r)}
-.em-gita+.em-gita{margin-top:28px}.em-riga{width:100%}.em-riga .coppia{margin-bottom:12px}
+.em-riga{width:100%}.em-riga .coppia{margin-bottom:12px}
 `;
