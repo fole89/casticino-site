@@ -85,7 +85,7 @@ export async function tasse(c) {
   throw new Errore("Pagina non trovata.", 404);
 }
 
-const avvisoProva = () => PROVA ? html`<p class="errore">In prova: la tassa non è ancora in vigore. Non incassare e non versare niente.</p>` : "";
+const avvisoProva = (io) => PROVA && !io.prove ? html`<p class="errore">In prova: la tassa non è ancora in vigore. Non incassare e non versare niente.</p>` : "";
 
 function moduloGita(x) {
   const gia = x.stato === "dichiarata";
@@ -108,7 +108,7 @@ async function paginaTasse(c) {
   const scadenza = pronte.filter((x) => x.importo).map(termine).sort()[0];
   return pagina(c, "Tassa d’iscrizione", html`
     <h1>Tassa d’iscrizione</h1>
-    ${avvisoProva()}
+    ${avvisoProva(c.io)}
     <p class="lead">${franchi(TARIFFA)} a persona e giorno, anche per chi si è disiscritto o non è venuto. Capogita, co-capogita e giovani non pagano.</p>
     <section><h2>Gite da dichiarare</h2>
       ${attesa.length ? attesa.map((x) => html`
@@ -177,7 +177,7 @@ async function paginaVersamento(c, id) {
   const righe = await gite(env, "versamento = ?", id), rf = riferimento(v);
   return pagina(c, `Versamento n. ${id}`, html`
     <h1>Versamento n. ${id}</h1>
-    ${avvisoProva()}
+    ${avvisoProva(c.io)}
     <section><h2>${franchi(v.importo)}</h2>
       <p>${etichetta(v)}</p>
       ${v.stato === "aperto" ? html`
@@ -235,7 +235,7 @@ async function paginaGestione(c) {
     ${elencoGite(sue.get(v.id) || [])}${storia(v, passi.get(v.id), "Preparato")}`;
   return pagina(c, "Tassa d’iscrizione", html`
     <h1>Tassa d’iscrizione</h1>
-    ${avvisoProva()}
+    ${avvisoProva(c.io)}
     <section><h2>Stagioni</h2>
       ${stagioni.length ? html`
       <div class="scorre stretta" tabindex="0" role="region" aria-label="Stagioni"><table class="totali"><thead><tr><th scope="col">Da versare entro</th><th scope="col">Gite</th><th scope="col">Dichiarato</th><th scope="col">Ricevuto</th></tr></thead><tbody>${stagioni.map(([entro, x]) => html`

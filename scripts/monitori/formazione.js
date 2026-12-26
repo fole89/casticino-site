@@ -16,7 +16,7 @@ import { DISCIPLINE, NOMI_DISCIPLINE, CORSI_GS, CONTINUA } from "./corsi-gs.js";
 // niente scadenze in «Da fare» e nel calendario. Per toglierla dalla prova: PROVA = false
 const PROVA = true;
 export const vedeFormazione = (io) => !PROVA || io.prove || haRuolo(io, "formazione");
-const avvisoProva = () => PROVA ? html`<p class="errore">In prova: da validare con il comitato. Le richieste fatte qui non valgono ancora come iscrizioni.</p>` : "";
+const avvisoProva = (io) => PROVA && !io.prove ? html`<p class="errore">In prova: da validare con il comitato. Le richieste fatte qui non valgono ancora come iscrizioni.</p>` : "";
 
 // le scadenze si calcolano quando servono, quindi cambiando qui cambiano anche per i corsi già inseriti. Vedi scadenze()
 const VALIDITA_ANNI = 2;         // G+S, e i corsi sanitari senza una data di scadenza scritta
@@ -303,7 +303,7 @@ async function paginaMia(c, { d = {}, quale = "", errore = "" } = {}) {
   const dati = (q) => quale === q ? d : {}, apri = (q) => quale === q ? crudo(" open") : "", errato = (q) => quale === q ? html`<p class="errore" role="alert">${errore}</p>` : "";
   return pagina(c, "La mia formazione", html`
     <h1>La mia formazione</h1>
-    ${avvisoProva()}
+    ${avvisoProva(c.io)}
     <p class="lead">All’iscrizione ai corsi pensa il coach: tu mandagli la richiesta da qui.</p>
     <p>I tuoi corsi passati: <a href="https://www.nds.baspo.admin.ch/#/startpage/dashboard" target="_blank" rel="noopener noreferrer">banca dati G+S</a> · <a href="https://portal.sac-cas.ch/it/" target="_blank" rel="noopener noreferrer">portale del CAS</a></p>
     <details class="apri"${apri("richiesta")}><summary>Chiedi un’iscrizione</summary>
@@ -445,7 +445,7 @@ async function mostra(c, vista, opzioni = {}) {
   if (!Object.hasOwn(VISTE, vista)) throw new Errore("Pagina non trovata.", 404);
   return pagina(c, "Corsi", html`
     <h1>Corsi</h1>
-    ${avvisoProva()}
+    ${avvisoProva(c.io)}
     <nav class="sezioni" aria-label="Formazione">${Object.entries(VISTE).map(([k, [nome]]) => html`
       <a href="/gestione/formazione${k ? `?vista=${k}` : ""}"${k === vista ? crudo(' aria-current="page"') : ""}>${nome}</a>`)}</nav>
     ${await VISTE[vista][1](c, opzioni)}`, opzioni.errore ? 400 : 200);
