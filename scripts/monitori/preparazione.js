@@ -119,7 +119,7 @@ export const statiPreparazioni = async (env) => new Map((await env.DB.prepare("S
 export function pulsantePreparazione(x, stati) {
   const c = stati.has(x.id), chiusa = finita(x) || x.annullata;
   if (chiusa ? !c : SENZA_PREPARAZIONE.includes(x.sigla)) return "";
-  return html`<a class="bottone bottone--chiaro" href="${base(x)}${chiusa ? "/anteprima" : ""}">${chiusa ? "Preparazione" : !c ? "Prepara la gita" : stati.get(x.id) ? "Preparazione pronta" : "Continua la preparazione"}</a>`;
+  return html`<a class="bottone${c ? " bottone--chiaro" : ""}" href="${base(x)}${chiusa ? "/anteprima" : ""}">${chiusa ? "Preparazione" : !c ? "Prepara la gita" : stati.get(x.id) ? "Preparazione pronta" : "Continua la preparazione"}</a>`;
 }
 
 const leggi = async (env, id) => {

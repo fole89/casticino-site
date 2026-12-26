@@ -121,14 +121,7 @@ const tutte = async (env) => (await env.DB.prepare("SELECT * FROM programma ORDE
 // contano le gite fatte (iniziate entro oggi) e non annullate
 const conta = (righe) => { const f = righe.filter((x) => !x.annullata && x.dal <= oggi()); return { gite: f.length, giorni: f.reduce((s, x) => s + x.giorni, 0) }; };
 
-// ogni sezione in un riquadro, con il bordo delle schede .comanda, che qui dentro lo perdono: le sezioni sono tante e molto diverse
 const STILE_MIE = `
-main>section{padding:clamp(20px,2.4vw,32px);border:1px solid var(--line-strong);border-radius:var(--r-l)}
-main>section+section{margin-top:12px}
-main>section .comanda{padding:0;border:0;border-radius:0}
-main>section .comanda>h3:first-child{margin-top:0}
-main>section .comanda+.comanda{padding-top:20px;border-top:1px solid var(--line)}
-main>section .comanda:last-child{margin-bottom:0}
 .mg-azioni{display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:100%;margin-top:10px;font-size:15px}
 .mg-lista{width:100%;margin-top:10px}.mg-lista p{margin:0 0 10px}
 @media (max-width:600px){.mg-azioni{gap:8px}.mg-azioni .bottone{flex:1 1 auto;padding:0 10px;font-size:14px}li>.mg-azioni>.bottone:first-child{flex-basis:100%}}
@@ -157,7 +150,6 @@ export async function paginaMieGite(c) {
   return pagina(c, "Le mie gite", html`
     <h1>Le mie gite</h1>
     <p><a class="bottone" href="${DROPTOUR_CAPIGITA}" rel="noopener">Gestisci le tue gite su Droptour</a></p>
-    <p class="muted">Iscritti, comunicazioni e resoconto.</p>
     ${aperte && future.length > 3 ? html`<p><a href="#cercano">${aperte === 1 ? "Un capogita cerca un sostituto o un co-capogita" : `${aperte} capigita cercano un sostituto o un co-capogita`}</a></p>` : ""}
     ${prima ? programmate : ""}
     ${sezioni}
