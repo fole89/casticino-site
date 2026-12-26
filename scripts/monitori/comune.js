@@ -398,6 +398,8 @@ export async function leggiConto(env, io, f) {
   const d = !f.has("iban") && await contoSalvato(env, io) || { iban: testo(f.get("iban"), 42).replace(/\s/g, "").toUpperCase(), conto: testo(f.get("conto"), 300, true) };
   return { ...d, errore: controllaIban(d.iban) || (d.conto ? "" : "Serve l’intestatario del conto, con l’indirizzo.") };
 }
+// una pagina di gestione senza niente in sospeso: le fasi vuote non si mostrano
+export const NIENTE = html`<p class="muted">Nessuna pratica aperta.</p>`;
 export const franchi = (c) => `Fr.\u00a0${(c / 100).toFixed(2)}`;   // spazio unificatore: l’importo non va a capo da solo
 
 // ------------------------------------------------------------------ pagina
@@ -419,7 +421,7 @@ export const PERSONALI = [
   ["/materiale-gite", "Noleggio", "Chiedi corde, caschi e altro materiale della sezione per le tue gite e i tuoi corsi.", "Noleggio materiale", "Materiale"],
   ["/materiale", "Acquisto", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande.", "Acquisto materiale", "Materiale"],
   ["/gite", "Le mie gite", "Preparazione, lista dei partecipanti, fine gita, sostituti e annullamento.", "", "Gite"],
-  ["/emergenza", "Emergenza", "Chi chiamare e che cosa fare in caso d’incidente.", "In caso d’incidente", "Gite"],
+  ["/emergenza", "Emergenza", "Chi chiamare e che cosa fare in caso d’incidente.", "", "Gite"],
   ["/tassa", "Tassa d’iscrizione", "Dichiara le tasse raccolte nelle tue gite e versale alla sezione.", "", "Gite"],
   ["/spese", "Spese", "Chiedi il rimborso delle spese avute come capogita.", "Spese delle gite", "Gite"],
   ["/proposte", "Proposte programma", "Il calendario del prossimo programma: vedi cosa c’è già e proponi le tue gite.", "", "Gite"],
@@ -490,14 +492,17 @@ export const temiGestione = (io, conti = {}) => GESTIONE.map(({ tema, unica, voc
 export const dentro = (url, via) => url.pathname === via || url.pathname.startsWith(`${via}/`);
 
 // pagine con un elenco proprio dentro una voce del menu: nel percorso fanno da passo intermedio
-const INTERMEDI = [["/gestione/persone-sito/persone", "Persone"], ["/gestione/persone-sito/capigita", "Capigita"], ["/gestione/persone-sito/guardiani", "Contatti delle capanne"]];
+const INTERMEDI = [["/gestione/persone-sito/persone", "Persone"], ["/gestione/persone-sito/capigita", "Capigita"], ["/gestione/persone-sito/guardiani", "Guardiani"]];
+// pagine fuori dal menu, con il percorso lo stesso
+const FUORI_MENU = ["/cerca", "/gestione/riepilogo", "/redazione/modifiche"];
 
 // il percorso in cima alle pagine, come sul sito
 function percorso(url, titolo, gestione, io) {
   const mia = (io.capanna ? vociCapanna(io.capanna) : PERSONALI).find(([via]) => dentro(url, via)), tema = !mia && gestione.find((t) => t.voci.some((v) => dentro(url, v.via)));
-  if (!mia && !tema) return "";
+  const fuori = !mia && !tema;
+  if (fuori && !FUORI_MENU.includes(url.pathname)) return "";
   const sua = tema && tema.voci.find((v) => dentro(url, v.via));
-  const passi = [["/", "Area riservata"], ...(mia ? [...(mia[4] ? [["", mia[4]]] : []), [mia[0], mia[1]]] : tema.unica ? [[sua.via, tema.tema]] : [["", tema.tema], [sua.via, sua.nome]])];
+  const passi = [["/", "Area riservata"], ...(fuori ? [] : mia ? [...(mia[4] ? [["", mia[4]]] : []), [mia[0], mia[1]]] : tema.unica ? [[sua.via, tema.tema]] : [["", tema.tema], [sua.via, sua.nome]])];
   if (!io.capanna) for (const [via, nome] of INTERMEDI) if (url.pathname.startsWith(`${via}/`) && !passi.some(([v]) => v === via)) passi.push([via, nome]);
   const fondo = passi.at(-1)[0];
   if (url.pathname !== fondo) passi.push(["", titolo]);

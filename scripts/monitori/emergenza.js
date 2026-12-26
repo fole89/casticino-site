@@ -1,4 +1,4 @@
-// Area riservata: «In caso d'incidente» (/emergenza, tutti tranne le capanne): chi chiamare, che cosa fare e non fare.
+// Area riservata: «Emergenza» (/emergenza, tutti tranne le capanne): chi chiamare, che cosa fare e non fare.
 // Dagli stessi contatti viene «Prima e dopo ogni gita» in «Le mie gite»: a chi mandare la lista dei partecipanti e il fine gita. I nomi e i numeri stanno solo in D1 (impostazioni, «emergenza»), mai nel codice, che è pubblico:
 // li cambia chi ha il ruolo «amministrazione» in Gestione › Amministrazione › Emergenza (/gestione/emergenza). Dal giorno prima della gita è in «Da fare».
 
@@ -71,8 +71,8 @@ export async function sezioneLista({ env, io, imp }) {
 
 async function paginaEmergenza(c) {
   const { io, imp } = c, tutti = contatti(imp);
-  return pagina(c, "In caso d’incidente", html`
-    <h1>In caso d’incidente</h1>
+  return pagina(c, "Emergenza", html`
+    <h1>Emergenza</h1>
     ${tutti.maggiore.length ? "" : html`<p class="errore">I contatti della sezione non sono ancora stati inseriti.</p>`}
     <section><h2>Soccorso</h2>
       <p class="em-tasti"><a class="bottone" href="tel:1414">1414 · Rega</a> <a class="bottone" href="tel:144">144 · Ambulanza</a> <a class="bottone" href="tel:112">112 · Emergenza europeo</a></p>
@@ -129,7 +129,7 @@ export async function gestioneEmergenza(c) {
 function paginaContatti(c, d, errore = "") {
   return pagina(c, "Emergenza", html`
     <h1>Emergenza</h1>
-    <p class="lead">Si vedono in <a href="/emergenza">In caso d’incidente</a> e in <a href="/gite">Le mie gite</a>.</p>
+    <p class="lead">Si vedono in <a href="/emergenza">Gite › Emergenza</a> e in <a href="/gite">Le mie gite</a>.</p>
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
     <form method="post" action="/gestione/emergenza">
       ${GRUPPI.map(([k, titolo, spiega, n]) => html`<fieldset class="scegli em-riga"><legend>${titolo}</legend>

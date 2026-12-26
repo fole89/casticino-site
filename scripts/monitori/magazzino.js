@@ -61,8 +61,8 @@ async function paginaQuantita(c, errore = "") {
   const campo = (nome, valore, di) => html`<input type="number" name="${nome}" required min="0" max="999" inputmode="numeric" value="${valore}" aria-label="${di}">`;
   const righe = (a) => {
     const prezzo = html`<td>${a.prezzo === null ? "" : campo(`p ${a.id}`, a.prezzo, `Franchi al giorno: ${a.nome}`)}</td>`;
-    if (!a.pezzi.length) return html`<tr><th scope="row">${a.nome}</th><td colspan="4" class="muted">Usa i pezzi singoli</td>${prezzo}</tr>`;
-    const conTaglie = a.pezzi.length > 1, numeri = (p) => html`<td>${p.nostri || ""}</td><td${p.fuori ? crudo(' class="rotti"') : ""}>${p.fuori || ""}</td><td><strong>${p.tutti}</strong></td>`;
+    if (!a.pezzi.length) return html`<tr><th scope="row">${a.nome}</th><td colspan="2" class="muted">Pezzi singoli</td><td class="nostri"></td><td class="fuori"></td>${prezzo}</tr>`;
+    const conTaglie = a.pezzi.length > 1, numeri = (p) => html`<td class="nostri">${p.nostri || ""}</td><td class="fuori${p.fuori ? " rotti" : ""}">${p.fuori || ""}</td><td><strong>${p.tutti}</strong></td>`;
     const pezzi = a.pezzi.map((p) => {
       const nome = a.nome + (p.taglia ? `, ${p.taglia}` : "");
       return html`<tr${conTaglie ? crudo(' class="taglia"') : ""}><th scope="row">${nome}</th><td>${campo(`q ${p.chiave}`, p.gs, `Pezzi G+S: ${nome}`)}</td>${numeri(p)}${conTaglie ? html`<td></td>` : prezzo}</tr>`;
@@ -84,8 +84,8 @@ async function paginaQuantita(c, errore = "") {
     <form method="post" action="/gestione/magazzino" class="a-passi">
       ${gruppi.map(([gruppo, voci]) => html`
       <section class="piena"><h2>${gruppo}</h2>
-        <div class="scorre inventario" tabindex="0" role="region" aria-label="${gruppo}"><table>
-          <thead><tr><th scope="col">Articolo</th><th scope="col">G+S</th><th scope="col">Nostri</th><th scope="col">Fuori uso</th><th scope="col">Utilizzabili</th><th scope="col">Fr. al giorno</th></tr></thead>
+        <div class="scorre inventario quantita" tabindex="0" role="region" aria-label="${gruppo}"><table>
+          <thead><tr><th scope="col">Articolo</th><th scope="col">G+S</th><th scope="col" class="nostri">Nostri</th><th scope="col" class="fuori">Fuori uso</th><th scope="col">Utilizzabili</th><th scope="col">Fr. al giorno</th></tr></thead>
           ${voci.map((a) => html`<tbody>${righe(a)}</tbody>`)}</table></div>
       </section>`)}
       <section class="piena"><p class="muted">Utilizzabili = G+S + nostri − fuori uso. Nostri e fuori uso si cambiano in <a href="/gestione/magazzino/materiale">Controlli e guasti</a>.</p><button class="primario">Salva</button></section>
@@ -114,7 +114,11 @@ const STILE = `
 .azioni>details[open]{flex:1 1 100%;order:1;margin:6px 0 10px}
 @media (max-width:820px){.lotti .voce>summary>strong{flex-basis:100%}.lotti .voce>summary>span:nth-of-type(n){flex:none}}
 .inventario .taglia th[scope=row]{padding-left:18px;font-weight:450}
-.inventario .apri-taglie input{width:1px;min-height:0}`;
+.inventario .apri-taglie input{width:1px;min-height:0}
+/* telefono: restano G+S, utilizzabili e prezzo; nostri e fuori uso si cambiano comunque in «Controlli e guasti» */
+@media (max-width:600px){.quantita table{min-width:0}.quantita :is(td,th):is(.nostri,.fuori){display:none}
+.quantita :is(td,thead th:nth-child(n+2)){width:68px;padding-inline:4px}.quantita thead th:nth-child(n+2){font-size:12px}.quantita tr>th:first-child{min-width:0}.quantita input{width:60px}}
+@media (max-width:360px){.quantita th[scope=row]{hyphens:auto}.quantita :is(td,thead th:nth-child(n+2)){width:56px;padding-inline:2px}.quantita thead th:nth-child(n+2){font-size:11px}.quantita input{width:52px}}`;
 
 async function salvaQuantita(c) {
   const f = await modulo(c), nuove = {}, prezzi = {};

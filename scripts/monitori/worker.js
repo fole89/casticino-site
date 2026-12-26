@@ -339,20 +339,20 @@ async function chiSono({ request, env }) {
 }
 
 // numeri nel menu di gestione: solo quello che aspetta un'azione di chi gestisce
-// (comande da accettare o col pagamento scaduto; noleggi da confermare; materiale da controllare; corsi da approvare o da iscrivere; annunci e accessi da approvare; domande da decidere, o da versare per il cassiere, esclusa la propria; spese da approvare, o da versare per il cassiere)
+// (comande da accettare o col pagamento scaduto; noleggi da confermare; materiale da controllare; corsi da approvare o da iscrivere; annunci e accessi da approvare; domande da decidere, o da versare per il cassiere, esclusa la propria; spese da approvare, o da versare per il cassiere, escluse le proprie)
 async function daElaborare({ env, io }) {
   const noleggio = haRuolo(io, "materiale") ? noleggiDaConfermare(env) : 0, magazzino = haRuolo(io, "materiale") ? materialeDaControllare(env) : 0;
   const conti = await env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM comande WHERE stato = 'inviata' OR (stato = 'da_pagare' AND paga_entro < ?)) AS materiale,
             (SELECT COUNT(*) FROM rimborsi WHERE ((stato = 'da_versare' AND ?) OR (stato IN ('inviata', 'verifica') AND ?)) AND persona IS NOT ?) AS rimborsi,
             (SELECT COUNT(*) FROM versamenti WHERE stato = 'aperto') AS tasse,
-            (SELECT COUNT(*) FROM spese WHERE (stato = 'inviata' AND ?) OR (stato = 'approvata' AND ?)) AS spese,
+            (SELECT COUNT(*) FROM spese WHERE ((stato = 'inviata' AND ?) OR (stato = 'approvata' AND ?)) AND persona IS NOT ?) AS spese,
             (SELECT COUNT(*) FROM annunci WHERE stato = 'attesa') AS mercatino,
             (SELECT COUNT(*) FROM corsi WHERE stato IN ('inviata', 'approvata')) AS formazione,
             (SELECT COUNT(*) FROM accessi) AS accessi,
             (SELECT COUNT(*) FROM idee WHERE letta = 0) AS idee,
             (SELECT COUNT(*) FROM annullamenti a JOIN programma p ON p.id = a.gita WHERE a.stato IN ('inviata', 'accettata') AND p.annullata = 0 AND p.dal >= ?) AS annullamenti`
-  ).bind(oggi(), haRuolo(io, "cassiere") ? 1 : 0, haRuolo(io, "rimborsi") ? 1 : 0, PROPRIE ? -1 : io.id, haRuolo(io, "rimborsi") ? 1 : 0, haRuolo(io, "cassiere") ? 1 : 0, oggi()).first();
+  ).bind(oggi(), haRuolo(io, "cassiere") ? 1 : 0, haRuolo(io, "rimborsi") ? 1 : 0, PROPRIE ? -1 : io.id, haRuolo(io, "rimborsi") ? 1 : 0, haRuolo(io, "cassiere") ? 1 : 0, io.id, oggi()).first();
   return { ...conti, noleggio: await noleggio, magazzino: await magazzino };
 }
 

@@ -4,15 +4,14 @@
 //
 //   inviata → (approva, con l'importo riconosciuto) → approvata → (versa) → versata; rifiutata: con un motivo, prima dell'approvazione; ritirata: dal capogita
 
-import {
+import { NIENTE,
   haRuolo, Errore, html, crudo, pagina, modulo, vai, testo, mailA, oggi, piuGiorni, dataCh, dataValida, franchi, centesimi, contoSalvato, sceltaConto, leggiConto, giorno,
   responsabili, passa, registro, storia, archivia, invia,
 } from "./comune.js";
 import { totali } from "./riepilogo.js";
 import { mieGite, gitaProgramma } from "./programma.js";
 
-// In prova la vedono tutti, e si possono gestire anche le proprie spese. Come toglierla dalla prova: LEGGIMI.md
-const PROVA = true;
+// In prova finché mancano le regole del comitato: come metterla in vigore è in LEGGIMI.md
 const MAX_FILE = 10 * 1024 * 1024, MAX_RICEVUTE = 5;
 const TIPI_FILE = ["pdf", "jpg", "png"];
 export const CONSERVA_SPESE = 24;    // mesi
@@ -26,7 +25,7 @@ export const STATI = { inviata: "Da approvare", approvata: "Da versare", versata
 
 const approva = (io) => haRuolo(io, "rimborsi");
 const versa = (io) => haRuolo(io, "cassiere");
-const propria = (io, x) => !PROVA && x.persona === io.id;   // nessuno approva o versa a sé stesso
+const propria = (io, x) => x.persona === io.id;   // nessuno approva o versa a sé stesso
 const altri = (x) => `È la tua richiesta: la deve gestire un’altra persona con il ruolo «${x.stato === "approvata" ? "Cassiere" : "Rimborsi e spese"}».`;
 
 const SCELTA = `SELECT s.*, COALESCE(m.nome, s.nome) AS nome, COALESCE(m.email, s.email) AS email
@@ -221,9 +220,9 @@ async function paginaGestione(c) {
           <p>Da versare: <strong>${franchi(x.versato)}</strong></p>
           <button name="azione" value="versa" class="primario">Versato: avvisa</button>
         </form>`;
-  const gruppo = (titolo, righe, azioni) => html`
+  const gruppo = (titolo, righe, azioni) => !righe.length ? "" : html`
     <section><h2>${titolo} (${righe.length})</h2><div>
-      ${righe.length ? righe.map((x) => scheda(x, azioni(x))) : html`<p class="muted">Nessuna.</p>`}</div>
+      ${righe.map((x) => scheda(x, azioni(x)))}</div>
     </section>`;
   const fasi = [gruppo("Da approvare", inviate, daApprovare), gruppo("Approvate, da versare", approvate, daVersare)];
   return pagina(c, "Spese", html`
@@ -233,6 +232,7 @@ async function paginaGestione(c) {
         <tr><th scope="row">${a}</th><td>${franchi(quote.get(a) || 0)}</td><td>${franchi(versate.get(a)?.totale || 0)}</td></tr>`)}</tbody></table></div>
     </section>
     ${approva(io) ? fasi : fasi.reverse()}
+    ${inviate.length || approvate.length ? "" : NIENTE}
     ${concluse.length ? html`
     <section><h2>Ultime concluse</h2><div>${concluse.map((x) => html`
       <details class="voce" id="n${x.id}"><summary><strong>n. ${x.id} · ${x.nome}</strong> <span class="muted">${STATI[x.stato]} · ${franchi(x.versato ?? x.totale)}</span></summary><p><strong>${x.gita}</strong></p>${corpo(x)}${storia(x, passi.get(x.id))}</details>`)}</div>

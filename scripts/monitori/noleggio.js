@@ -3,12 +3,12 @@
 // soci stanno nel servizio del noleggio (scripts/noleggio/worker.js, classe Gestione): qui solo le pagine. I due servizi
 // si parlano con un collegamento interno di Cloudflare ([[services]] in wrangler.toml), che da fuori non si raggiunge.
 
-import { Errore, html, crudo, pagina, modulo, vai, testo, leggiEmail, dataCh, dataValida, oggi, piuGiorni, ora, elimina } from "./comune.js";
+import { NIENTE, Errore, html, crudo, pagina, modulo, vai, testo, leggiEmail, dataCh, dataValida, oggi, piuGiorni, ora, elimina } from "./comune.js";
 import { SCRIPT } from "./noleggio-browser.js";
 import { codiceEsterno } from "./magazzino.js";
 import { mieGite, gitaProgramma, quandoGita } from "./programma.js";
 
-const STATI = {
+export const STATI = {
   attesa: ["Da confermare", "da_pagare"], confermata: ["Confermata", "confermata"], ritirata: ["Ritirata", "arrivata"],
   riconsegnata: ["Riconsegnata", ""], rifiutata: ["Rifiutata", ""], annullata: ["Annullata", ""], scaduta: ["Scaduta", ""],
 };
@@ -43,7 +43,7 @@ export async function gestioneNoleggio(c) {
 // come Gestione comande, rimborsi e corsi: le richieste aperte divise per stato, le concluse in fondo, richiuse
 async function paginaNoleggio(c) {
   const [attesa, corso, concluse] = await Promise.all(["attesa", "corso", "concluse"].map((v) => c.env.NOLEGGIO.elenco(v).then((x) => x.richieste)));
-  const gruppo = (titolo, elenco) => html`<section><h2>${titolo} (${elenco.length})</h2>${elenco.length ? "" : html`<p class="muted">Nessuna.</p>`}${elenco.map((r) => scheda(r))}</section>`;
+  const gruppo = (titolo, elenco) => !elenco.length ? "" : html`<section><h2>${titolo} (${elenco.length})</h2>${elenco.map((r) => scheda(r))}</section>`;
   const ultime = concluse.slice(0, 50);
   return pagina(c, "Noleggio", html`
     <h1>Noleggio</h1>
@@ -52,6 +52,7 @@ async function paginaNoleggio(c) {
     ${gruppo("Da confermare", attesa)}
     ${gruppo("Confermate, da ritirare", corso.filter((r) => r.stato === "confermata"))}
     ${gruppo("Fuori, da riconsegnare", corso.filter((r) => r.stato === "ritirata"))}
+    ${attesa.length || corso.length ? "" : NIENTE}
     ${ultime.length ? html`<section><h2>Ultime concluse</h2>${ultime.map((r) => html`<details class="voce" id="n${r.id}"><summary><strong>n. ${r.id} · ${r.nome}</strong> <span class="muted">${STATI[r.stato][0]} · ${dataCh(r.dal)}</span></summary>${scheda(r, true)}</details>`)}</section>` : ""}`);
 }
 

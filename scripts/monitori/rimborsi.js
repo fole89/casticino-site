@@ -7,7 +7,7 @@
 //     → (convalida, ruolo «rimborsi») → da_versare → (versa, cassiere) → versata; dalla verifica si può rimandare ad approvata con un messaggio
 //   inviata → lista (budget dell'anno esaurito) → approvata; rifiutata: con un motivo; ritirata: dal capogita
 
-import {
+import { NIENTE,
   haRuolo, crudo,
   Errore, html, pagina, modulo, vai, testo, mailA, oggi, piuGiorni, dataCh, dataValida, franchi, centesimi, contoSalvato, sceltaConto, leggiConto, giorno,
   responsabili, passa, registro, storia, archivia, invia,
@@ -325,14 +325,15 @@ async function paginaGestione(c) {
   const aperte = await domande(env, "r.stato IN ('approvata', 'verifica', 'da_versare') ORDER BY r.id");
   const concluse = await domande(env, `r.stato IN (${tutto ? "'versata', 'rifiutata', 'ritirata'" : "'versata'"}) ORDER BY r.aggiornata DESC LIMIT 50`);
   const passi = await registro(env, "rimborsi", [...decidere, ...aperte, ...concluse]);
-  const gruppo = (titolo, elenco, sotto = "") => html`<section><h2>${titolo} (${elenco.length})</h2>${elenco.length ? sotto : html`<p class="muted">Nessuna.</p>`}${elenco.map((x) => scheda(x, io, passi.get(x.id)))}</section>`;
+  const gruppo = (titolo, elenco, sotto = "") => !elenco.length ? "" : html`<section><h2>${titolo} (${elenco.length})</h2>${sotto}${elenco.map((x) => scheda(x, io, passi.get(x.id)))}</section>`;
   return pagina(c, "Rimborsi", html`
     <h1>Rimborsi</h1>
     <section><h2>Budget</h2>${await budget(env)}</section>
-    ${tutto ? gruppo("Da approvare", decidere, decidere.length ? html`<p><a href="/gestione/rimborsi/comitato">Elenco per la seduta</a>, senza IBAN</p>` : "") : ""}
+    ${tutto ? gruppo("Da approvare", decidere, html`<p><a href="/gestione/rimborsi/comitato">Elenco per la seduta</a>, senza IBAN</p>`) : ""}
     ${tutto ? gruppo("Da verificare", aperte.filter((x) => x.stato === "verifica")) : ""}
     ${gruppo("Da versare", aperte.filter((x) => x.stato === "da_versare"))}
     ${tutto ? gruppo("Approvate", aperte.filter((x) => x.stato === "approvata")) : ""}
+    ${decidere.length || aperte.some((x) => tutto || x.stato === "da_versare") ? "" : NIENTE}
     ${concluse.length ? html`<section><h2>Ultime concluse</h2>${concluse.map((x) => html`<details class="voce" id="n${x.id}"><summary><strong>n. ${x.id} · ${x.nome}</strong> <span class="muted">${STATI[x.stato]}</span></summary>${corpo(x, true)}${storia(x, passi.get(x.id))}</details>`)}</section>` : ""}`);
 }
 

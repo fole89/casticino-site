@@ -332,7 +332,7 @@ function campiNews(c, d) {
     ${campo("Descrizione della foto", "alt", d.alt, { aiuto: "Cosa si vede, per chi non può vederla (es. «Scialpinisti in salita verso il Pizzo Rotondo»)." })}
     ${d.html && !d.testo ? html`<p class="nota">Questa news viene dal vecchio sito: il suo testo resta com’è e <a href="${c.env.SITO}${d.file}" target="_blank" rel="noopener">si vede sulla sua pagina</a>. Se scrivi qui sotto, il tuo testo lo sostituisce.</p>` : ""}
     ${area("Testo", "testo", d.testo, { righe: 16, max: 50000, barra: "grassetto corsivo titolo elenco numeri citazione link foto", aiuto: "Una riga vuota separa i paragrafi. Con «Anteprima» vedi come apparirà sul sito." })}
-    <input type="file" name="foto_testo" multiple hidden>
+    <input type="file" name="foto_testo" multiple hidden aria-label="Foto nel testo">
     ${area("Riassunto (facoltativo)", "excerpt", d.excerpt, { righe: 2, max: 400, aiuto: "Due righe per le schede in home e nell’elenco. Vuoto: si usa l’inizio del testo." })}
     <fieldset class="gruppo"><legend>Allegati PDF</legend>
       ${(d.allegati || []).map((a) => html`
@@ -410,12 +410,12 @@ async function elencoMercatino(c) {
   return pagina(c, "Mercatino", html`
     <h1>Mercatino</h1>
     <p><a class="bottone" href="/gestione/mercatino/nuova">Aggiungi un annuncio</a></p>
-    <section><h2>Da approvare (${nuovi.length})</h2>${nuovi.length ? "" : html`<p class="muted">Nessuno.</p>`}${nuovi.map((x) => html`
+    ${!nuovi.length ? "" : html`<section><h2>Da approvare (${nuovi.length})</h2>${nuovi.map((x) => html`
       <article class="comanda">
         <p class="testa"><strong>n. ${x.id} · ${x.titolo}</strong> <span class="stato stato--da_pagare">Da approvare</span></p>
         <p class="muted">${x.tipo} · mandato da ${x.nome} il ${ora(x.creata)}</p>
         <p><a class="bottone" href="/gestione/mercatino/ricevuti/${x.id}">Controlla e approva</a></p>
-      </article>`)}</section>
+      </article>`)}</section>`}
     <section><h2>Sul sito</h2>
     ${voci.length ? html`<ul class="elenco">${voci.map(({ voce, d }) => {
       const [stato, classe] = statoAnnuncio(d);
@@ -671,7 +671,7 @@ function controllaGuardiani(d) {
 async function caricaGuardiani(f, d) {
   const caricati = [], aggiungi = async (file) => { const p = await prepara(file, DOVE_GUARDIANI, FOTO); caricati.push(p); return p.percorso; };
   const [principale] = scelti(f, "foto");
-  if (principale) d = { foto: "", ...d, foto: await aggiungi(principale) };
+  if (principale) d = { ...d, foto: await aggiungi(principale) };
   for (const [i, p] of personeScritte(f).entries()) {
     if (p.file) d.persone[i].foto = await aggiungi(p.file);
     if (!d.persone[i].foto) throw new Errore(`Manca la foto di «${p.nome}».`);
@@ -1035,8 +1035,8 @@ const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i, TELEFONO = /^\+?[0-9 ().\/-
 
 async function elencoContatti(c) {
   const chiavi = Object.keys(CAPANNE), file = await leggiFile(c.env, chiavi.map((k) => `data/testi/contatti/${k}.json`));
-  return pagina(c, "Contatti delle capanne", html`
-    <h1>Contatti delle capanne</h1>
+  return pagina(c, "Guardiani", html`
+    <h1>Guardiani</h1>
     <p class="lead">Il riquadro «Senti il guardiano prima di partire» di ogni capanna.</p>
     <ul class="elenco">${chiavi.map((k, i) => html`
       <li><a href="/gestione/persone-sito/guardiani/${k}">${CAPANNE[k]}</a> <span class="muted">${file[i] ? file[i].dati.nomi.join(", ") : "manca il file"}</span></li>`)}</ul>`);

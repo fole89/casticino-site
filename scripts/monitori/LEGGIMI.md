@@ -115,8 +115,7 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   per meno del richiesto e con un messaggio, o non la accoglie; il cassiere vede l’IBAN, versa l’importo approvato e conferma. Il capogita riceve un’e-mail a ogni passaggio. In cima alla gestione si confrontano le tasse ricevute e le spese versate. Dopo 24 mesi le richieste concluse si cancellano con le
   ricevute, restano i totali. Oggi la sezione non rimborsa queste spese: mancano le regole del comitato (importi massimi, termine, chi approva).
 
-  Finché `PROVA` è `true` la vedono tutti e chi ha uno dei due ruoli può gestire anche le proprie. **Per attivarla**: `PROVA = false` in `spese.js` (nessuno
-  approva o versa più a sé stesso: servono due persone per ruolo); svuota la tabella `spese`; aggiungi spese, ricevute e IBAN ai
+  Nessuno approva o versa le proprie: servono due persone per ruolo. **Per metterla in vigore**: svuota la tabella `spese`; aggiungi spese, ricevute e IBAN ai
   quattro testi sulla privacy.
 - **Pagamenti** (`/gestione/pagamenti`, nel menu sotto Amministrazione ma con il ruolo *Cassiere*; `pagamenti.js`): le spese gite approvate e i rimborsi formazione da versare, insieme. Il cassiere sceglie
   quali e scarica un file pain.001 (ISO 20022, SPS 2022) da caricare nell’e-banking della sezione: dal conto `CONTO` di `tasse.js`, banca presa dall’IBAN, intestatario = prima riga

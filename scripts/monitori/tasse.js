@@ -104,25 +104,26 @@ async function paginaTasse(c) {
   return pagina(c, "Tassa d’iscrizione", html`
     <h1>Tassa d’iscrizione</h1>
     <p class="lead">${franchi(TARIFFA)} a persona e giorno, anche per chi si è disiscritto o non è venuto. Capogita, co-capogita e giovani non pagano.</p>
-    <section><h2>Gite da dichiarare</h2>
-      ${attesa.length ? attesa.map((x) => html`
+    ${attesa.length || altre.length ? html`<section><h2>Gite da dichiarare</h2>
+      ${attesa.map((x) => html`
       <article class="comanda">
         <p class="testa"><strong>${x.titolo}</strong></p>
         <p class="muted">${quando(x)} · ${quantiGiorni(giorni(x))} · ${franchi(TARIFFA * giorni(x))} a persona</p>
         ${moduloGita(x)}
-      </article>`) : html`<p class="muted">Nessuna.</p>`}
+      </article>`)}
       ${altre.length ? html`
       <details class="apri apri--secondo"><summary>Non trovi la tua gita?</summary>
         <form method="get" action="/tassa"><label>Gita <select name="gita">${altre.map((x) => html`<option value="${x.id}">${dataCh(x.dal)} · ${x.titolo}</option>`)}</select></label><button>Mostra</button></form>
       </details>` : ""}
-    </section>
-    <section><h2>Da versare</h2>
+    </section>` : ""}
+    ${pronte.length ? html`<section><h2>Da versare</h2>
       ${pronte.map((x) => html`
       <details class="voce"><summary><strong>${x.titolo}</strong> <span class="muted">${quando(x)} · ${x.importo ? `${dettaglio(x)} = ${franchi(x.importo)}` : "niente da versare"}</span></summary>${moduloGita(x)}</details>`)}
       ${scadenza ? html`
       <p class="data">Totale: <strong>${franchi(somma(pronte))}</strong>, da versare entro il <strong>${dataCh(scadenza)}</strong>.</p>
-      <form method="post" action="/tassa/versa"><button class="primario">Prepara il versamento</button></form>` : html`<p class="muted">Niente da versare.</p>`}
-    </section>
+      <form method="post" action="/tassa/versa"><button class="primario">Prepara il versamento</button></form>` : ""}
+    </section>` : ""}
+    ${mie.length || versamenti.length || attesa.length ? "" : html`<p class="muted">Per ora non hai gite con la tassa.</p>`}
     ${versamenti.length ? html`
     <section><h2>Versamenti</h2>
       <ul class="elenco">${versamenti.map((v) => html`<li><a href="/tassa/${v.id}">n. ${v.id}, ${franchi(v.importo)}</a> <span class="muted">${giorno(v.creata)}</span> ${etichetta(v)}</li>`)}</ul>
@@ -233,8 +234,8 @@ async function paginaGestione(c) {
       <div class="scorre stretta" tabindex="0" role="region" aria-label="Stagioni"><table class="totali"><thead><tr><th scope="col">Da versare entro</th><th scope="col">Gite</th><th scope="col">Dichiarato</th><th scope="col">Ricevuto</th></tr></thead><tbody>${stagioni.map(([entro, x]) => html`
         <tr><th scope="row">${dataCh(entro)}</th><td>${x.length}</td><td>${franchi(somma(x))}</td><td>${franchi(somma(x.filter((y) => ricevuti.has(y.versamento))))}</td></tr>`)}</tbody></table></div>` : html`<p class="muted">Ancora nessuna gita.</p>`}
     </section>
-    <section><h2>Versamenti da controllare (${aperti.length})</h2>
-      ${aperti.length ? aperti.map((v) => html`
+    ${aperti.length ? html`<section><h2>Versamenti da controllare (${aperti.length})</h2>
+      ${aperti.map((v) => html`
       <article class="comanda" id="n${v.id}">
         <p class="testa"><strong>n. ${v.id} · ${v.nome}</strong><span>${franchi(v.importo)}</span></p>
         ${corpo(v)}
@@ -242,11 +243,11 @@ async function paginaGestione(c) {
         <details class="elimina"><summary>Annulla…</summary>
           <form method="post" action="/gestione/tassa/${v.id}"><p>Solo se i soldi non sono arrivati: le gite tornano da versare e il capogita riceve un’e-mail.</p><button name="azione" value="annulla">Sì, annulla</button></form>
         </details>
-      </article>`) : html`<p class="muted">Nessuno.</p>`}
-    </section>
-    <section><h2>Gite non ancora dichiarate (${attesa.length})</h2>
-      ${attesa.length ? html`<ul class="elenco">${attesa.map((x) => html`<li><span class="lungo"><strong>${x.titolo}</strong><br><span class="muted">${quando(x)} · ${x.capigita.join(", ")}</span></span> <span class="muted">${x.iscritti === 1 ? "1 iscritto" : `${x.iscritti} iscritti`}</span></li>`)}</ul>` : html`<p class="muted">Nessuna.</p>`}
-    </section>
+      </article>`)}
+    </section>` : ""}
+    ${attesa.length ? html`<section><h2>Gite non ancora dichiarate (${attesa.length})</h2>
+      <ul class="elenco">${attesa.map((x) => html`<li><span class="lungo"><strong>${x.titolo}</strong><br><span class="muted">${quando(x)} · ${x.capigita.join(", ")}</span></span> <span class="muted">${x.iscritti === 1 ? "1 iscritto" : `${x.iscritti} iscritti`}</span></li>`)}</ul>
+    </section>` : ""}
     ${versati.length ? html`<section><h2>Ricevuti</h2>${versati.slice(0, 50).map((v) => html`<details class="voce" id="n${v.id}"><summary><strong>n. ${v.id} · ${v.nome}</strong> <span class="muted">${franchi(v.importo)}</span></summary>${corpo(v)}</details>`)}</section>` : ""}`);
 }
 

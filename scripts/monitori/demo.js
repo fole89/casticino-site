@@ -206,7 +206,7 @@ export async function azzera(env) {
 
   // corsi: Laura ha un G+S che scade a fine anno e un CAS ancora valido; gli altri chiedono di essere iscritti
   const corso = (persona, ambito, disciplina, nome, dal, al, stato, origine, agg = 0) => riga(env, "corsi", {
-    persona, ambito, disciplina, aggiornamento: agg, corso: nome, ente: "", dal: g(dal), al: g(al), note: "", stato, origine, creata: ts(dal - 30), aggiornata: ts(Math.min(al, -1)) });
+    persona, ambito, disciplina, aggiornamento: agg, corso: nome, ente: "", dal: g(dal), al: g(al), note: "", stato, origine, creata: ts(Math.min(dal - 30, -3)), aggiornata: ts(Math.min(al, -1)) });
   righe.push(
     corso(1, "gs", "sci", "Monitore G+S sci-escursionismo", -1060, -1055, "concluso", "dichiarata"),
     corso(1, "cas", "alpinismo", "Capogita estivo CAS", -1500, -1494, "concluso", "dichiarata"),

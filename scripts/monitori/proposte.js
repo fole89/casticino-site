@@ -128,8 +128,8 @@ async function paginaProgramma(c) {
     gite: righe.map((r) => ({ id: r.id, nome: r.titolo, capogita: r.capogita, co: co(r), dal: r.data_inizio, fine: dopo(r.data_fine), tipo: r.tipologia, url: `/proposte/${r.id}` })) };
   const delAnno = righe.filter((r) => r.data_inizio.startsWith(String(s.anno))), cercano = delAnno.filter((r) => r.cerca_co === 1 && !guida(io, r));
   const no = await rifiutate(env, io);
-  return pagina(c, `Programma gite ${s.anno}`, html`
-    <h1>Programma gite ${s.anno}</h1>
+  return pagina(c, `Proposte programma ${s.anno}`, html`
+    <h1>Proposte programma ${s.anno}</h1>
     ${s.aperto ? "" : html`<p class="muted">L’inserimento delle proposte è chiuso${gestisce(io) ? ": tu puoi ancora inserire e correggere" : ""}.</p>`}
     ${s.aperto || gestisce(io) ? html`<p><a class="bottone" href="/proposte/nuova">Proponi una gita</a></p>` : ""}
     ${gestisce(io) ? html`<p class="muted">Anno, chiusura, esportazione in Excel e proiezione: <a href="/gestione/programma">Gestione › Programma gite</a>.</p>` : ""}

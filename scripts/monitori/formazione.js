@@ -6,7 +6,7 @@
 //   rifiutata: con un motivo; annullata: ritirata dal capogita o tolta dal responsabile
 //   un corso già fatto, o inserito dal responsabile, entra direttamente come concluso o iscritto
 
-import {
+import { NIENTE,
   attiva, haRuolo, Errore, html, crudo, pagina, modulo, vai, testo, mailA, oggi, dataCh, dataValida, giorno, piuGiorni,
   responsabili, passa, registro, storia, archivia, invia, elimina,
 } from "./comune.js";
@@ -445,12 +445,12 @@ async function mostra(c, vista, opzioni = {}) {
 
 async function iscrizioni(c) {
   const aperti = await corsi(c.env, "c.stato IN ('inviata', 'approvata', 'iscritto') ORDER BY c.dal, c.id"), passi = await registro(c.env, "corsi", aperti);
-  const gruppo = (titolo, elenco, vuoto = "") => elenco.length || vuoto ? html`
-    <section><h2>${titolo} (${elenco.length})</h2><div>${elenco.length ? elenco.map((x) => scheda(x, passi.get(x.id))) : html`<p class="muted">${vuoto}</p>`}</div></section>` : "";
-  return [
-    gruppo("Da approvare", aperti.filter((x) => x.stato === "inviata"), "Nessuna richiesta."),
+  const gruppo = (titolo, elenco) => elenco.length ? html`
+    <section><h2>${titolo} (${elenco.length})</h2><div>${elenco.map((x) => scheda(x, passi.get(x.id)))}</div></section>` : "";
+  return !aperti.length ? NIENTE : [
+    gruppo("Da approvare", aperti.filter((x) => x.stato === "inviata")),
     gruppo("Da iscrivere", aperti.filter((x) => x.stato === "approvata")),
-    gruppo("Iscritti e in corso", aperti.filter((x) => x.stato === "iscritto" && !finito(x)), "Nessuno."),
+    gruppo("Iscritti e in corso", aperti.filter((x) => x.stato === "iscritto" && !finito(x))),
     gruppo("Finiti, da concludere", aperti.filter(finito)),
   ];
 }
@@ -460,7 +460,7 @@ function scheda(x, passi = [], conNome = true) {
   const bottone = (azione, nome, classe = "primario") => html`<button name="azione" value="${azione}" class="${classe}">${nome}</button>`;
   const nuova = x.stato === "inviata", aperto = APERTI.includes(x.stato);
   return html`
-    <article class="comanda" id="n${x.id}">
+    <article class="comanda"${conNome ? html` id="n${x.id}"` : ""}>
       ${conNome ? html`
       <p class="testa"><strong>${x.nome}</strong><span class="stato stato--${x.stato}">${stato(x)}</span></p>` : ""}
       <p class="muted"><a href="mailto:${x.email}">${x.email}</a> · ${{ richiesta: "richiesta del", dichiarata: "aggiunto dal capogita il", responsabile: "inserito il" }[x.origine]} ${giorno(x.creata)}</p>
@@ -484,11 +484,11 @@ async function vistaScadenze(c) {
   const elenco = await corsi(c.env, "m.attivo = 1"), tutte = scadenze(elenco), incompleti = senzaBase(elenco);
   const gruppo = (titolo, come) => {
     const suoi = tutte.filter((x) => x.come === come);
-    return html`
-    <section><h2>${titolo} (${suoi.length})</h2>${suoi.length ? html`<ul class="elenco">${suoi.map((x) => html`
-      <li><span class="lungo"><a href="/gestione/formazione?vista=elenco&persona=${x.persona}">${x.nome}</a> · ${qualifica(x)}<br><span class="muted">${x.corso}, ${dataCh(x.al)}${rinnovo(x)}</span></span> ${segnoScadenza(x)}</li>`)}</ul>` : html`<p class="muted">Nessuno.</p>`}</section>`;
+    return !suoi.length ? "" : html`
+    <section><h2>${titolo} (${suoi.length})</h2><ul class="elenco">${suoi.map((x) => html`
+      <li><span class="lungo"><a href="/gestione/formazione?vista=elenco&persona=${x.persona}">${x.nome}</a> · ${qualifica(x)}<br><span class="muted">${x.corso}, ${dataCh(x.al)}${rinnovo(x)}</span></span> ${segnoScadenza(x)}</li>`)}</ul></section>`;
   };
-  return html`${regola}${incompleti.length ? html`<p class="nota">Hanno solo aggiornamenti, manca il corso di base: ${incompleti.map(([id, nome], i) => html`${i ? ", " : ""}<a href="/gestione/formazione?vista=elenco&persona=${id}">${nome}</a>`)}.</p>` : ""}${gruppo("Scaduti", "scaduto")}${gruppo("Scadono entro 6 mesi", "presto")}${gruppo("Validi", "valido")}`;
+  return html`${regola}${incompleti.length ? html`<p class="nota">Hanno solo aggiornamenti, manca il corso di base: ${incompleti.map(([id, nome], i) => html`${i ? ", " : ""}<a href="/gestione/formazione?vista=elenco&persona=${id}">${nome}</a>`)}.</p>` : ""}${gruppo("Scaduti", "scaduto")}${gruppo("Scadono entro 6 mesi", "presto")}${gruppo("Validi", "valido")}${tutte.length ? "" : html`<p class="muted">Ancora nessuna qualifica.</p>`}`;
 }
 
 const persone = async (env) => (await env.DB.prepare("SELECT id, nome FROM monitori WHERE attivo = 1 AND capanna = '' ORDER BY nome COLLATE NOCASE").all()).results.map((p) => [p.id, p.nome]);

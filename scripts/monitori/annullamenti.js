@@ -93,7 +93,7 @@ export async function sezioneGestione(env) {
         <p class="testo">${x.motivo}</p>
         <form method="post" action="/gestione/programma/annullamenti/${x.id}">
           <label>Risposta (obbligatoria se rifiuti) <textarea name="risposta" rows="3" required maxlength="${MAX_TESTO}"></textarea></label>
-          <button name="azione" value="accetta" class="primario" formnovalidate>Accetta</button> <button name="azione" value="rifiuta">Rifiuta</button>
+          <div class="risposte"><button name="azione" value="accetta" class="primario" formnovalidate>Accetta</button> <button name="azione" value="rifiuta">Rifiuta</button></div>
         </form></article>`)}
       ${accettate.length ? html`<h3>Accettate, da annullare su Droptour</h3>
       <p class="muted">Annullale su <a href="${DROPTOUR_CAPIGITA}" rel="noopener">Droptour</a>: qui spariscono dal giorno dopo.</p>

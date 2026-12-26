@@ -5,7 +5,7 @@
 //   inviata → (accetta: totale, pagamento, termine) → da_pagare → (pagata) → confermata → (arrivata) → arrivata → (consegnata) → consegnata
 //   annullata: dal responsabile fino a «confermata», dal capogita solo finché è «inviata»
 
-import { Errore, html, crudo, pagina, modulo, vai, testo, mailA, oggi, piuGiorni, dataCh, dataValida, franchi, centesimi, responsabili, passa, registro, storia } from "./comune.js";
+import { NIENTE, Errore, html, crudo, pagina, modulo, vai, testo, mailA, oggi, piuGiorni, dataCh, dataValida, franchi, centesimi, responsabili, passa, registro, storia } from "./comune.js";
 import { codiceEsterno } from "./magazzino.js";
 
 const DATE = ["01-31", "04-30", "07-31", "10-31"];   // giorni in cui parte l'ordine, mese-giorno
@@ -185,7 +185,7 @@ async function paginaGestione(c) {
   const ultimo = await env.DB.prepare("SELECT pagamento FROM comande WHERE pagamento <> '' ORDER BY aggiornata DESC LIMIT 1").first();
   const gruppo = (stato, titolo) => {
     const x = aperte.filter((y) => y.stato === stato);
-    return html`<section><h2>${titolo} (${x.length})</h2>${x.length ? "" : html`<p class="muted">Nessuna.</p>`}${x.map((y) => scheda(y, ultimo ? ultimo.pagamento : "", passi.get(y.id)))}</section>`;
+    return !x.length ? "" : html`<section><h2>${titolo} (${x.length})</h2>${x.map((y) => scheda(y, ultimo ? ultimo.pagamento : "", passi.get(y.id)))}</section>`;
   };
   return pagina(c, "Comande", html`
     <h1>Comande</h1>
@@ -193,6 +193,7 @@ async function paginaGestione(c) {
     ${gruppo("da_pagare", "In attesa del pagamento")}
     ${gruppo("confermata", "Pagate e confermate")}
     ${gruppo("arrivata", "Da consegnare")}
+    ${aperte.length ? "" : NIENTE}
     <section>
       <h2>Date degli ordini</h2>
       <p class="muted">Le comande nuove vanno alla prima data che dista almeno ${CHIUDE_GIORNI} giorni.</p>

@@ -265,7 +265,7 @@ const VISTE = { "": ["Panoramica", panoramica], anni: ["Andamento", andamento], 
 
 const STILE = `
 .cifre{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px;margin:0 0 clamp(28px,3vw,44px);padding:0;list-style:none}
-.cifre li{display:grid;gap:2px;padding:16px 18px;background:var(--surface)}
+.cifre li{display:grid;align-content:start;gap:2px;margin:0;padding:16px 18px;background:var(--surface)}
 .cifre strong{font-size:30px;font-weight:650;line-height:1.1;font-variant-numeric:tabular-nums}
 .cifre span{font-size:15px;color:var(--ink-2)}.cifre small{font-size:13px;color:var(--muted)}
 .grafici{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:clamp(24px,3vw,40px);margin-bottom:clamp(28px,3vw,44px)}
@@ -280,7 +280,7 @@ table.gite{min-width:1000px;font-size:14px}table.gite td{padding-right:14px}
 main>.scorre.larga{max-width:none}
 .capi{font-size:15px}.capi :is(td,th):nth-child(n+2){padding-left:12px}.capi th[scope=row]{font-size:15px;white-space:nowrap}
 tr.annullata td{color:var(--muted);text-decoration:line-through}tr.annullata td:last-child{text-decoration:none}
-.totali :is(td,th).testo{width:auto;min-width:9em;text-align:left;font-size:14px;color:var(--ink-2)}`;
+.totali :is(td,th).testo{width:auto;min-width:9em;text-align:left;font-size:14px}.totali td.testo{color:var(--ink-2)}.capi td:nth-child(3){white-space:nowrap}`;
 
 // l'unico JavaScript della pagina: i filtri si applicano appena cambiano (senza JavaScript resta il pulsante «Mostra»)
 const SCRIPT = `for (const f of document.querySelectorAll("form.filtri")) {

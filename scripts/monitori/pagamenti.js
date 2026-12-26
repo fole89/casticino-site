@@ -48,6 +48,14 @@ export async function pagamenti(c) {
   return vai(`/gestione/pagamenti?ok=${fatti === sue.length ? "pagamenti" : "pagamenti_parte"}`);
 }
 
+// il totale segue le spunte, come il file (senza JavaScript resta quello di tutti); stesso formato di franchi()
+const SCRIPT = `const totale = document.getElementById("totale");
+if (totale) {
+  const conta = () => { totale.textContent = "Fr.\\u00a0" + ([...document.querySelectorAll("[data-centesimi]:checked")].reduce((s, x) => s + Number(x.dataset.centesimi), 0) / 100).toFixed(2); };
+  document.addEventListener("change", conta);
+  window.addEventListener("pageshow", conta);
+}`;
+
 async function paginaPagamenti(c) {
   const tutte = await righe(c), totale = tutte.filter((r) => svizzero(r.x.iban)).reduce((s, r) => s + r.importo, 0);
   return pagina(c, "Pagamenti", html`
@@ -59,14 +67,14 @@ async function paginaPagamenti(c) {
       <li>Torna qui e <strong>segna come versati</strong> gli stessi pagamenti: ogni capogita riceve la sua e-mail.</li>
     </ol>
     ${tutte.length ? html`
-    <form method="post" action="/gestione/pagamenti">
+    <form method="post" action="/gestione/pagamenti" class="a-passi">
       <section><h2>Da versare (${tutte.length})</h2>
         <fieldset class="scegli"><legend>Pagamenti</legend>
         ${tutte.map((r) => {
           const gia = r.passi.filter((p) => p.fatto.startsWith(NEL_FILE)).at(-1);
           return html`
           <article class="comanda">
-            <label class="spunta"><input type="checkbox" name="scelta" value="${r.chiave}"${svizzero(r.x.iban) ? crudo(" checked") : ""}> <span><strong>${r.x.nome}: ${franchi(r.importo)}</strong><small>${r.cosa}</small></span></label>
+            <label class="spunta"><input type="checkbox" name="scelta" value="${r.chiave}"${svizzero(r.x.iban) ? html` data-centesimi="${r.importo}" checked` : ""}> <span><strong>${r.x.nome}: ${franchi(r.importo)}</strong><small>${r.cosa}</small></span></label>
             <p class="testo nota">IBAN: ${iban4(r.x.iban)}\n${r.x.conto}</p>
             ${!svizzero(r.x.iban) ? html`<p class="errore">Conto estero: non va nel file, pagalo a mano.</p>` : ""}
             ${gia ? html`<p class="muted">Già in un file: ${dataCh(gia.quando.slice(0, 10))}, ${gia.chi}. Controlla nell’e-banking prima di pagarlo di nuovo.</p>` : ""}
@@ -74,12 +82,12 @@ async function paginaPagamenti(c) {
           </article>`;
         })}
         </fieldset>
-        <p class="data">Totale nel file, solo conti svizzeri: <strong>${franchi(totale)}</strong>. Dal conto ${CONTO.iban}.</p>
+        <p class="data">Totale nel file, solo conti svizzeri: <strong id="totale" aria-live="polite">${franchi(totale)}</strong>. Dal conto ${CONTO.iban}.</p>
       </section>
-      <section><h2>1. File per l’e-banking</h2>
+      <section><h2>1. File per l’e-banking</h2><div class="file">
         <label>Data di esecuzione <input type="date" name="data" required min="${oggi()}" value="${piuGiorni(oggi(), 1)}"></label>
         <button name="azione" value="file" class="primario">Scarica il file</button>
-        <p class="muted">Formato pain.001. Scaricarlo non cambia niente: le pratiche restano da versare.</p>
+        <p class="muted">Formato pain.001. Scaricarlo non cambia niente: le pratiche restano da versare.</p></div>
       </section>
       <section><h2>2. Dopo il pagamento</h2>
         <details class="elimina"><summary>Segna come versati i pagamenti scelti…</summary>
@@ -87,7 +95,7 @@ async function paginaPagamenti(c) {
           <button name="azione" value="versati">Sì, sono versati: avvisa</button>
         </details>
       </section>
-    </form>` : html`<p class="muted">Niente da versare.</p>`}`);
+    </form>` : html`<p class="muted">Niente da versare.</p>`}`, 200, { script: SCRIPT, stile: ".file{display:grid;gap:18px;justify-items:start}.file p{margin:0}" });
 }
 
 // ------------------------------------------------------------------ file pain.001

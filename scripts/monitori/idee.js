@@ -3,7 +3,7 @@
 // In forma anonima non si salva niente che porti alla persona: né il numero, né il nome, né l'e-mail, e la data è solo il giorno;
 // nemmeno il registro ne tiene traccia. Si cancellano CONSERVA_IDEE mesi dopo l'invio (scheduled() in worker.js).
 
-import { Errore, html, crudo, pagina, modulo, vai, testo, oggi, dataCh, responsabili, mailA } from "./comune.js";
+import { Errore, html, pagina, modulo, vai, testo, oggi, dataCh, responsabili, mailA } from "./comune.js";
 
 export const CONSERVA_IDEE = 24;   // mesi
 const MAX = 4000;
