@@ -11,7 +11,7 @@ import {
 import { totali } from "./riepilogo.js";
 import { mieGite, gitaProgramma } from "./programma.js";
 
-// In prova la vede solo chi ha il ruolo «Rimborsi e spese» o «Cassiere», e si possono gestire anche le proprie spese. Come toglierla dalla prova: LEGGIMI.md
+// In prova la vedono tutti, e si possono gestire anche le proprie spese. Come toglierla dalla prova: LEGGIMI.md
 const PROVA = true;
 const MAX_FILE = 10 * 1024 * 1024, MAX_RICEVUTE = 5;
 const TIPI_FILE = ["pdf", "jpg", "png"];
@@ -26,7 +26,6 @@ export const STATI = { inviata: "Da approvare", approvata: "Da versare", versata
 
 const approva = (io) => haRuolo(io, "rimborsi");
 const versa = (io) => haRuolo(io, "cassiere");
-const vede = (io) => !PROVA || io.prove || approva(io) || versa(io);
 const propria = (io, x) => !PROVA && x.persona === io.id;   // nessuno approva o versa a sé stesso
 const altri = (x) => `È la tua richiesta: la deve gestire un’altra persona con il ruolo «${x.stato === "approvata" ? "Cassiere" : "Rimborsi e spese"}».`;
 
@@ -44,7 +43,6 @@ const riassunto = (x) => `${x.gita}\nData: ${quando(x)}\n${voci(x).join("\n")}\n
 
 export async function spese(c) {
   const { request, url, env, io } = c, via = url.pathname, post = request.method === "POST";
-  if (!vede(io)) throw new Errore("Pagina non trovata.", 404);
   if (via === "/spese") return post ? chiedi(c) : paginaSpese(c);
   const m = via.match(/^\/spese\/(\d{1,9})(?:\/ricevuta\/(\d))?$/);
   if (!m || post === !!m[2]) throw new Errore("Pagina non trovata.", 404);

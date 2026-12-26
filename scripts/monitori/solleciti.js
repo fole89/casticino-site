@@ -4,8 +4,8 @@
 //   - al capogita: le gite con la tassa d'iscrizione da dichiarare o da versare, QUOTA giorni prima del termine della stagione;
 //   - al referente di ogni ruolo, il lunedì: le pratiche che aspettano un suo passo da più di FERME giorni.
 
-import { responsabili, mailA, oggi, piuGiorni, dataCh, franchi } from "./comune.js";
-import { gite, fatta, termine, mia, vede as vedeQuota } from "./tasse.js";
+import { haRuolo, responsabili, mailA, oggi, piuGiorni, dataCh, franchi } from "./comune.js";
+import { gite, fatta, termine, mia, PROVA } from "./tasse.js";
 import { quandoGita } from "./programma.js";
 
 const ATTESTATO = [14, 60];
@@ -57,7 +57,8 @@ export async function mandaSolleciti(env) {
   // tassa d'iscrizione: gite da dichiarare o dichiarate e non ancora versate, con il termine vicino
   const aperte = (await gite(env, "stato = 'attesa' OR (stato = 'dichiarata' AND versamento IS NULL AND importo > 0)"))
     .filter((x) => fatta(x) && termine(x) >= adesso && termine(x) <= piuGiorni(adesso, QUOTA));
-  for (const p of persone.filter(vedeQuota)) {
+  // finché la tassa non è in vigore (PROVA) solo al cassiere: i capigita non devono versarla
+  for (const p of persone.filter((x) => !PROVA || haRuolo(x, "cassiere"))) {
     const sue = aperte.filter((x) => x.stato === "attesa" ? mia(p, x) : x.persona === p.id);
     if (!sue.length) continue;
     const entro = sue.map(termine).sort()[0];

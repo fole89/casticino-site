@@ -6,7 +6,7 @@
 
 import { Errore, html, vai, oggi, piuGiorni, casuale } from "./comune.js";
 import { gitePersona, chiave } from "./programma.js";
-import { gite, fatta, termine, mia, vede as vedeQuota } from "./tasse.js";
+import { gite, fatta, termine, mia } from "./tasse.js";
 import { mieScadenze } from "./formazione.js";
 
 const PASSATO = 365;   // giorni: quanto indietro si mostrano le gite
@@ -55,7 +55,6 @@ export async function sezioneCalendario(c) {
 export async function calendarioIcs({ env }, gettone) {
   const p = await env.DB.prepare("SELECT m.id, m.nome, m.ruoli FROM calendari k JOIN monitori m ON m.id = k.persona WHERE k.gettone = ? AND m.attivo = 1").bind(gettone).first();
   if (!p) return new Response("Calendario non trovato.", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
-  p.prove = env.DEMO === "1";   // come chiSono() in worker.js
   const adesso = oggi(), eventi = [];
 
   for (const g of await gitePersona(env, p, piuGiorni(adesso, -PASSATO))) {
@@ -63,13 +62,11 @@ export async function calendarioIcs({ env }, gettone) {
     eventi.push({ uid: `gita-${g.id}`, dal: g.dal, al: g.al || g.dal, titolo: g.titolo, annullato: !!g.annullata,
       testo: altri.length ? `Con ${altri.join(", ")}` : "", url: new URL(`/gite/${g.id}`, env.AREA).href });
   }
-  if (vedeQuota(p)) {
-    const aperte = (await gite(env, "stato = 'attesa' OR (stato = 'dichiarata' AND versamento IS NULL AND importo > 0)"))
-      .filter((x) => fatta(x) && (x.stato === "attesa" ? mia(p, x) : x.persona === p.id));
-    for (const [entro, sue] of Map.groupBy(aperte, termine)) {
-      eventi.push({ uid: `quota-${p.id}-${entro}`, dal: entro, al: entro, titolo: "Tassa d’iscrizione: termine per dichiarare e versare",
-        testo: sue.map((x) => `- ${x.titolo}`).join("\n"), url: new URL("/tassa", env.AREA).href });
-    }
+  const aperte = (await gite(env, "stato = 'attesa' OR (stato = 'dichiarata' AND versamento IS NULL AND importo > 0)"))
+    .filter((x) => fatta(x) && (x.stato === "attesa" ? mia(p, x) : x.persona === p.id));
+  for (const [entro, sue] of Map.groupBy(aperte, termine)) {
+    eventi.push({ uid: `quota-${p.id}-${entro}`, dal: entro, al: entro, titolo: "Tassa d’iscrizione: termine per dichiarare e versare",
+      testo: sue.map((x) => `- ${x.titolo}`).join("\n"), url: new URL("/tassa", env.AREA).href });
   }
   for (const x of await mieScadenze(env, p)) {
     eventi.push({ uid: `scadenza-${p.id}-${chiave(x.titolo).replace(/ /g, "-")}-${x.scade}`, dal: x.scade, al: x.scade, titolo: `Scade: ${x.titolo}`,

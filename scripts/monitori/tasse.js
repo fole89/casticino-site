@@ -7,12 +7,12 @@
 //
 // Le gite vengono da data/gite.json del sito (Droptour), attraverso l'archivio del programma (programma.js): copiaGite() copia qui ogni notte quelle soggette.
 
-import { Errore, haRuolo, html, pagina, modulo, vai, testo, mailA, oggi, piuGiorni, dataCh, franchi, giorno, passa, registro, storia } from "./comune.js";
+import { Errore, html, pagina, modulo, vai, testo, mailA, oggi, piuGiorni, dataCh, franchi, giorno, passa, registro, storia } from "./comune.js";
 import { svgQr, testoQrFattura, riferimentoRf } from "./qr.js";
 import { copiaProgramma, annullateTardi, guidata } from "./programma.js";
 
-// In prova la vede solo chi ha il ruolo «cassiere» e si possono dichiarare anche gite future. Come toglierla dalla prova: LEGGIMI.md
-const PROVA = true;
+// In prova la vedono tutti e si possono dichiarare anche gite future. Come toglierla dalla prova: LEGGIMI.md
+export const PROVA = true;
 const DAL = "2026-01-01";            // prima gita con la tassa
 const TARIFFA = 500;                 // centesimi per persona e giorno
 const GRUPPI = ["Attivi", "Seniori", "Tutti"];  // basta uno di questi: le gite solo Giovani sono escluse; in quelle miste i giovani li toglie il capogita dal numero
@@ -23,8 +23,6 @@ export const CONSERVA_TASSE = 24;    // mesi
 // il conto della sezione (IBAN in scripts/redesign/comune.py) e il recapito postale
 export const CONTO = { iban: "CH09 0076 4128 9526 1200 6", nome: "Club Alpino Svizzero Sezione Ticino", via: "Casella postale", numero: "112", cap: "6998", luogo: "Monteggio 2" };
 export const STATI = { aperto: "Da versare", versato: "Ricevuto", annullato: "Annullato" };
-
-export const vede = (io) => !PROVA || io.prove || haRuolo(io, "cassiere");
 
 const giorni = (x) => Math.round((Date.parse(x.al || x.dal) - Date.parse(x.dal)) / 864e5) + 1;
 export const fatta = (x) => PROVA || (x.al || x.dal) <= oggi();
@@ -71,12 +69,11 @@ export async function copiaGite(env) {
 // per «Da fare»: gite ancora da dichiarare, al più presto AVVISO giorni prima della partenza
 const AVVISO = 7;
 export async function tasseDaFare(env, io) {
-  return vede(io) ? (await gite(env, "stato = 'attesa'")).filter((x) => fatta(x) && x.dal <= piuGiorni(oggi(), AVVISO) && mia(io, x)).length : 0;
+  return (await gite(env, "stato = 'attesa'")).filter((x) => fatta(x) && x.dal <= piuGiorni(oggi(), AVVISO) && mia(io, x)).length;
 }
 
 export async function tasse(c) {
   const { request, url, io } = c, via = url.pathname.slice("/tassa".length), post = request.method === "POST";
-  if (!vede(io)) throw new Errore("Pagina non trovata.", 404);
   let m;
   if (!via && !post) return paginaTasse(c);
   if (via === "/versa" && post) return versa(c);
@@ -84,7 +81,6 @@ export async function tasse(c) {
   if ((m = via.match(/^\/(\d+)$/))) return post ? ritira(c, Number(m[1])) : paginaVersamento(c, Number(m[1]));
   throw new Errore("Pagina non trovata.", 404);
 }
-
 
 function moduloGita(x) {
   const gia = x.stato === "dichiarata";

@@ -12,10 +12,8 @@ import {
 } from "./comune.js";
 import { DISCIPLINE, NOMI_DISCIPLINE, CORSI_GS, CONTINUA } from "./corsi-gs.js";
 
-// In prova finché il comitato non approva le regole: «La mia formazione» la vede solo chi ha il ruolo «formazione», niente promemoria,
-// niente scadenze in «Da fare» e nel calendario. Per toglierla dalla prova: PROVA = false
+// In prova finché il comitato non approva le regole: la vedono tutti, ma niente promemoria. Per toglierla dalla prova: PROVA = false
 const PROVA = true;
-export const vedeFormazione = (io) => !PROVA || io.prove || haRuolo(io, "formazione");
 
 // le scadenze si calcolano quando servono, quindi cambiando qui cambiano anche per i corsi già inseriti. Vedi scadenze()
 const VALIDITA_ANNI = 2;         // G+S, e i corsi sanitari senza una data di scadenza scritta
@@ -110,14 +108,12 @@ function senzaBase(elenco) {
 
 // per «Da fare» della pagina iniziale: corsi finiti da concludere e scadenze vicine o passate senza un nuovo corso in vista
 export async function formazioneDaFare(env, io) {
-  if (!vedeFormazione(io)) return { concludere: 0, scadenze: 0 };
   const miei = await corsi(env, "c.persona = ?", io.id);
   return { concludere: miei.filter(finito).length, scadenze: scadenze(miei).filter((x) => x.come !== "valido" && !x.rinnovo).length };
 }
 
 // per il calendario personale (calendario.js): le qualifiche con la data in cui scadono
 export async function mieScadenze(env, io) {
-  if (!vedeFormazione(io)) return [];
   return scadenze(await corsi(env, "c.persona = ?", io.id)).map((x) => ({ titolo: qualifica(x), scade: x.scade, rinnovo: !!x.rinnovo }));
 }
 
@@ -279,7 +275,6 @@ async function cancella({ env }, x) {
 
 export async function formazione(c) {
   const { request, url, env, io } = c, via = url.pathname, post = request.method === "POST";
-  if (!vedeFormazione(io)) throw new Errore("Pagina non trovata.", 404);
   if (via === "/formazione") return post ? chiedi(c) : paginaMia(c);
   const m = via.match(/^\/formazione\/(\d{1,9})(\/attestato)?$/);
   if (!m || post === !!m[2]) throw new Errore("Pagina non trovata.", 404);

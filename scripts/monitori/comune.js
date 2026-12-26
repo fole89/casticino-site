@@ -112,7 +112,7 @@ export const DEMO_PERSONE = [
 
 function barraDemo(io) {
   return html`<div class="avviso avviso--demo" role="note" aria-label="Area di prova"><div class="largo demo-riga">
-    <p><strong>Area di prova</strong>: dati inventati, le e-mail non partono (<a href="/demo/posta">Posta inviata</a>), ogni notte si riparte da capo.</p>
+    <p><strong>Area di prova</strong>: le e-mail non partono (<a href="/demo/posta">Posta inviata</a>).</p>
     ${io ? html`<form method="post" action="/demo/entra"><label><span>Sei</span> <select name="persona">${DEMO_PERSONE.map((p) => html`<option value="${p.id}"${p.id === io.id ? crudo(" selected") : ""}>${p.nome} · ${p.breve}</option>`)}</select></label> <button>Cambia</button></form>
     ${haRuolo(io, "amministrazione") ? html`<form method="post" action="/demo/azzera"><button>Riparti da capo</button></form>` : ""}` : ""}
   </div></div>`;
@@ -428,12 +428,11 @@ export const PERSONALI = [
   ["/idee", "Idee", "Manda alla sezione un’idea o un suggerimento, con il tuo nome o in forma anonima.", "Idee e suggerimenti"],
   ["/impostazioni", "Impostazioni", "Profilo sul sito, notifiche, conto per i rimborsi e calendario.", "Le mie impostazioni"],
 ];
-// le voci che la persona vede: «Tassa d’iscrizione», «Spese» e «Corsi» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js, spese.js e formazione.js) e, nell'area di prova, per tutti (`prove`)
+// le voci che la persona vede: tutte, tranne
 // «Proposte programma» solo con la spunta accesa in Gestione › Programma gite, o per chi ha il ruolo «programma» (proposte.js)
 // l'accesso di una capanna ha solo le sue voci (capanna.js)
 export const personali = (io, imp = {}) => io.capanna ? vociCapanna(io.capanna) : PERSONALI.filter(([via]) =>
-  io.prove && ["/tassa", "/formazione", "/spese"].includes(via) ? true : via === "/tassa" ? haRuolo(io, "cassiere") : via === "/formazione" ? haRuolo(io, "formazione") : via === "/spese" ? ["rimborsi", "cassiere"].some((r) => haRuolo(io, r))
-    : via === "/proposte" ? haRuolo(io, "programma") || !!imp.proposte_gite && imp.proposte_gite.valore === "1" : true);
+  via !== "/proposte" || haRuolo(io, "programma") || !!imp.proposte_gite && imp.proposte_gite.valore === "1");
 const vociCapanna = (k) => [
   [`/redazione/avvisi/${k}`, "Avviso", "L’avviso sulla pagina della capanna."],
   ...Object.entries(partiCapanna(k)).map(([p, [nome, spiega]]) => [`/redazione/capanne/${k}/${p}`, nome, spiega]),

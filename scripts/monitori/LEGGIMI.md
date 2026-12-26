@@ -107,16 +107,16 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   3. Quando vuole, di solito a fine stagione (31.5 e 30.11), versa tutto insieme con una QR-fattura sul conto della sezione.
   4. Il cassiere cerca il riferimento `RF… GITE…` sul conto e conferma. Dopo 24 mesi i dati si cancellano.
 
-  Finché `PROVA` è `true` la vede solo chi ha il ruolo e si possono dichiarare anche gite future. **Per attivarla**: `PROVA = false` e `DAL` al primo
-  giorno in `tasse.js`; togli `/tassa` dal filtro di `personali()` in `comune.js`; svuota le tabelle `tasse` e `versamenti`; aggiungi la tassa ai quattro testi sulla
+  Finché `PROVA` è `true` la vedono tutti e si possono dichiarare anche gite future. **Per attivarla**: `PROVA = false` e `DAL` al primo
+  giorno in `tasse.js`; svuota le tabelle `tasse` e `versamenti`; aggiungi la tassa ai quattro testi sulla
   privacy; fai confermare al cassiere intestatario e indirizzo del conto (`CONTO`).
 - **Spese delle gite** (`/spese` e `/gestione/spese`, ruoli *Rimborsi e spese* e *Cassiere*; `spese.js`), **in prova**: il capogita sceglie la gita tra le sue dell’ultimo anno nel programma (o ne scrive una fuori programma; chi gestisce vede anche la tassa d’iscrizione di quella gita) e scrive i chilometri in auto (15 centesimi l’uno, calcolati sull’auto piena,
   `TARIFFA_KM`), mezzi pubblici, pernottamento e pasti, altro, con le ricevute (facoltative solo per l’auto) e l’IBAN. Chi ha il ruolo *Rimborsi e spese* la approva, anche
   per meno del richiesto e con un messaggio, o non la accoglie; il cassiere vede l’IBAN, versa l’importo approvato e conferma. Il capogita riceve un’e-mail a ogni passaggio. In cima alla gestione si confrontano le tasse ricevute e le spese versate. Dopo 24 mesi le richieste concluse si cancellano con le
   ricevute, restano i totali. Oggi la sezione non rimborsa queste spese: mancano le regole del comitato (importi massimi, termine, chi approva).
 
-  Finché `PROVA` è `true` la vede solo chi ha uno dei due ruoli, che può gestire anche le proprie. **Per attivarla**: `PROVA = false` in `spese.js` (nessuno
-  approva o versa più a sé stesso: servono due persone per ruolo); togli `/spese` dal filtro di `personali()` in `comune.js`; svuota la tabella `spese`; aggiungi spese, ricevute e IBAN ai
+  Finché `PROVA` è `true` la vedono tutti e chi ha uno dei due ruoli può gestire anche le proprie. **Per attivarla**: `PROVA = false` in `spese.js` (nessuno
+  approva o versa più a sé stesso: servono due persone per ruolo); svuota la tabella `spese`; aggiungi spese, ricevute e IBAN ai
   quattro testi sulla privacy.
 - **Pagamenti** (`/gestione/pagamenti`, nel menu sotto Amministrazione ma con il ruolo *Cassiere*; `pagamenti.js`): le spese gite approvate e i rimborsi formazione da versare, insieme. Il cassiere sceglie
   quali e scarica un file pain.001 (ISO 20022, SPS 2022) da caricare nell’e-banking della sezione: dal conto `CONTO` di `tasse.js`, banca presa dall’IBAN, intestatario = prima riga

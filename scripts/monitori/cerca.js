@@ -7,7 +7,7 @@ import { STATI as STATI_COMANDE } from "./materiale.js";
 import { STATI as STATI_RIMBORSI } from "./rimborsi.js";
 import { STATI as STATI_SPESE } from "./spese.js";
 import { STATI as STATI_QUOTA } from "./tasse.js";
-import { STATI as STATI_CORSI, vedeFormazione } from "./formazione.js";
+import { STATI as STATI_CORSI } from "./formazione.js";
 
 const MAX = 20;
 const periodo = (dal, al) => al && al !== dal ? `${dataCh(dal)} – ${dataCh(al)}` : dataCh(dal);
@@ -27,11 +27,11 @@ const FONTI = [
   ["Proposte programma", ["programma"], ["titolo"], "id, titolo, data_inizio FROM proposte", (x) => [x.titolo, dataCh(x.data_inizio), `/proposte/${x.id}`]],
 ];
 
-const vede = (io, ruoli, nome) => (!ruoli.length || ruoli.some((r) => haRuolo(io, r))) && (nome !== "Corsi" || vedeFormazione(io));
+const vede = (io, ruoli) => !ruoli.length || ruoli.some((r) => haRuolo(io, r));
 
 async function cerca(env, io, q) {
   const n = /^\d{1,9}$/.test(q) ? Number(q) : -1, simile = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
-  const mie = FONTI.filter(([nome, ruoli]) => vede(io, ruoli, nome));
+  const mie = FONTI.filter(([, ruoli]) => vede(io, ruoli));
   const db = mie.map(([, , campi, da, , ordine = "id", filtro]) => {
     const solo = filtro ? filtro(io) : "";
     const id = da.startsWith("c.") ? "c.id" : "id";
