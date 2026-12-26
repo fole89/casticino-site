@@ -61,7 +61,7 @@ async function paginaChiedi(c) {
   if (!g) return vai("/gite");
   return pagina(c, "Chiedi di annullare la gita", html`
     <h1>Chiedi di annullare la gita</h1>
-    <p class="lead">Decide chi gestisce il programma gite, che poi la annulla su Droptour. Fino ad allora la gita resta in programma.</p>
+    <p class="lead">Decide chi gestisce il programma: fino ad allora la gita resta valida.</p>
     <form method="post" action="/gite/annullamento"><input type="hidden" name="gita" value="${g.id}">
       <p><strong>${g.titolo}</strong><br><span class="muted">${quandoGita(g)}</span> · <a href="/gite">Un’altra gita</a></p>
       <label>Motivo <textarea name="motivo" rows="4" required maxlength="${MAX_TESTO}"></textarea></label>

@@ -131,9 +131,8 @@ export async function paginaMieGite(c) {
     x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal >= oggi() ? iscrittiTesto(x) || "in programma" : ""}${x.dal >= oggi() && !x.annullata ? html`<br>${cercate.includes(x.id) ? "ricerca aperta" : html`<a href="/gite/sostituto?gita=${x.id}">Cerca sostituto</a>`}<br>${linkAnnullamento(x, annulla.aperte)}` : ""}</span>${pulsantePreparazione(x, stati)}</li>`)}</ul>`;
   return pagina(c, "Le mie gite", html`
     <h1>Le mie gite</h1>
-    <p class="lead">Le gite del programma che conduci come capogita o co-capogita, anno per anno.</p>
     <p><a class="bottone" href="${DROPTOUR_CAPIGITA}" rel="noopener">Gestisci le tue gite su Droptour</a></p>
-    <p class="muted">Iscritti, comunicazioni ai partecipanti e resoconto si gestiscono su Droptour, con il tuo accesso da capogita.</p>
+    <p class="muted">Iscritti, comunicazioni e resoconto.</p>
     ${aperte && future.length > 3 ? html`<p><a href="#cercano">${aperte === 1 ? "Un capogita cerca un sostituto o un co-capogita" : `${aperte} capigita cercano un sostituto o un co-capogita`}</a></p>` : ""}
     ${lista.vicina ? lista.sezione : ""}
     ${sezioni}

@@ -130,7 +130,6 @@ async function paginaProgramma(c) {
   const no = await rifiutate(env, io);
   return pagina(c, `Programma gite ${s.anno}`, html`
     <h1>Programma gite ${s.anno}</h1>
-    <p class="lead">Le gite proposte per il programma ${s.anno}: vedi dove sono già previsti corsi e altre gite, poi proponi le tue.</p>
     ${s.aperto ? "" : html`<p class="muted">L’inserimento delle proposte è chiuso${gestisce(io) ? ": tu puoi ancora inserire e correggere" : ""}.</p>`}
     ${s.aperto || gestisce(io) ? html`<p><a class="bottone" href="/proposte/nuova">Proponi una gita</a></p>` : ""}
     ${gestisce(io) ? html`<p class="muted">Anno, chiusura, esportazione in Excel e proiezione: <a href="/gestione/programma">Gestione › Programma gite</a>.</p>` : ""}
@@ -190,7 +189,7 @@ async function sezioneCo({ env, io }, g, s) {
   const no = (await rifiutate(env, io)).has(g.id), m = /^area:(\d+)$/.exec(g.autore || ""), p = m && await env.DB.prepare("SELECT nome, email FROM monitori WHERE id = ? AND attivo = 1").bind(Number(m[1])).first();
   return html`<div class="nota cerca-co"><p><strong>${g.capogita} cerca un co-capogita.</strong>${p ? html` Per parlarne prima: <a href="mailto:${p.email}">${p.email}</a>` : ""}</p>
       ${aperto ? html`<form method="post" class="risposte" action="/proposte/${g.id}/co"><button name="azione" value="offri" class="primario">Mi offro</button>${no ? "" : html` <button name="azione" value="no">Non posso</button>`}</form>` : ""}
-      ${no ? html`<p class="muted">Hai risposto che non puoi: non è più in «Da fare». Se cambi idea, puoi ancora offrirti.</p>` : ""}</div>`;
+      ${no ? html`<p class="muted">Hai risposto che non puoi. Se cambi idea, puoi ancora offrirti.</p>` : ""}</div>`;
 }
 
 async function cambiaCo(c, id) {
@@ -259,7 +258,7 @@ async function paginaModulo(c, d, id = null, errore = "") {
   const obbl = (testo, k) => html`<span>${testo}<span data-obbligo="${k}"> *</span></span>`;
   return pagina(c, id ? "Modifica la gita" : "Proponi una gita", html`
     <h1>${id ? "Modifica la gita" : "Proponi una gita"}</h1>
-    <p class="muted">I campi con * sono obbligatori.${gestisce(io) ? "" : " Finché l’inserimento è aperto puoi correggere o eliminare la gita da «Le mie proposte»."}</p>
+    <p class="muted">* obbligatorio.${gestisce(io) ? "" : " Potrai correggerla finché l’inserimento è aperto."}</p>
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
     <form method="post" action="${id ? `/proposte/${id}/modifica` : "/proposte/nuova"}" id="proposta">
       ${id ? html`<input type="hidden" name="co_prima" value="${d.co_prima ?? d.co_capogita}">` : ""}
@@ -268,19 +267,19 @@ async function paginaModulo(c, d, id = null, errore = "") {
       <label>Titolo * <textarea name="titolo" rows="2" required maxlength="${TITOLO}" aria-describedby="aiuto-titolo">${v("titolo")}</textarea></label>
       <div class="nota pg-aiuto" id="aiuto-titolo">
         <p id="conta-titolo" hidden></p>
-        <p class="non-corso non-evento">Meta, quota, via o versante fra parentesi se serve, poi « - » e la regione (o il cantone, o Italia). Al massimo ${TITOLO} caratteri.</p>
-        <p class="solo-evento">Che cosa e, se serve, « - » e dove. Al massimo ${TITOLO} caratteri.</p>
-        <p class="solo-corso">${nuova ? "Solo il nome del corso: «giornata di prova», «1a uscita», «2a uscita»… si aggiungono da soli e contano nei 50 caratteri del titolo." : "Il nome del corso e l’uscita, per esempio «Corso base di alpinismo, 2a uscita». Al massimo 50 caratteri."}</p>
+        <p class="non-corso non-evento">Meta, quota, via o versante fra parentesi, poi « - » e la regione.</p>
+        <p class="solo-evento">Che cosa e, se serve, « - » e dove.</p>
+        <p class="solo-corso">${nuova ? "Solo il nome del corso: «1a uscita», «2a uscita»… si aggiungono da soli." : "Il nome del corso e l’uscita, per esempio «Corso base di alpinismo, 2a uscita». Al massimo 50 caratteri."}</p>
         <p id="esempi" data-esempi="${JSON.stringify(ESEMPI)}" hidden></p>
       </div>
       <div class="coppia">
         <label>Capogita * <input name="capogita" required maxlength="100" list="capigita" autocomplete="off" value="${v("capogita")}"></label>
         <label>Co-capogita <input name="co_capogita" maxlength="100" list="capigita" autocomplete="off" value="${v("co_capogita")}"></label>
       </div>
-      <label class="spunta"><input type="checkbox" name="cerca_co" value="1"${d.cerca_co === 1 ? crudo(" checked") : ""}> <span>Cerco un co-capogita<small>Se non sai ancora con chi farla: lo vedono tutti i capigita e chi vuole si aggiunge. Se scrivi un nome qui sopra, vale il nome.</small></span></label>
+      <label class="spunta"><input type="checkbox" name="cerca_co" value="1"${d.cerca_co === 1 ? crudo(" checked") : ""}> <span>Cerco un co-capogita<small>Lo vedono tutti i capigita e chi vuole si aggiunge.</small></span></label>
       <datalist id="capigita">${(await nomiCapigita(env)).map((n) => html`<option value="${n}"></option>`)}</datalist>
       ${nuova ? html`<fieldset class="scegli solo-corso pg-uscite"><legend>Date del corso *</legend>
-        <p class="muted">Ogni data diventa una voce del programma, con gli altri dati uguali per tutte; poi le puoi correggere una per una.</p>
+        <p class="muted">Ogni data diventa una voce del programma, che poi puoi correggere.</p>
         <label>Giornata di prova (se c’è) <input type="date" name="prova"${limiti} value="${v("prova")}"></label>
         ${Array.from({ length: USCITE }, (_, i) => html`<div class="coppia" data-uscita>
           <label>${i + 1}a uscita, dal${i ? "" : " *"} <input type="date" name="uscita_dal"${limiti} value="${d.uscite?.[i]?.[0] || ""}"></label>

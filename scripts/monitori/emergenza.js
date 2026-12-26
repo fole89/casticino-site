@@ -63,9 +63,9 @@ export async function sezioneLista({ env, io, imp }) {
     : html`<p class="nota">Non hai ancora caricato la lista dei partecipanti: <a href="/gite/${x.id}/preparazione#lista">caricala nella preparazione</a> e il messaggio si compila da solo.</p>`;
   return { vicina: mie.length > 0, sezione: !tutti.inverno.length && !tutti.estate.length ? "" : html`
     <section id="gita"><h2>Prima e dopo ogni gita</h2>
-      <p><strong>La sera prima o al mattino</strong> manda la lista dei partecipanti e l’eventuale cambio di meta, per telefono o WhatsApp. Se alla partenza cambia qualcosa, mandala di nuovo. <strong>A fine gita</strong> comunica che è finita.</p>
+      <p><strong>La sera prima o al mattino</strong> manda la lista dei partecipanti e l’eventuale cambio di meta. Se cambia qualcosa, mandala di nuovo. <strong>A fine gita</strong> comunica che è finita.</p>
       ${mie.length ? mie.map((x) => html`<div class="em-gita"><p>${x.dal > oggi() ? "Domani" : finita(x) ? "Ieri" : "Oggi"}: <a href="/gite/${x.id}">${x.titolo}</a></p>${contenuto(x)}${lista(x)}</div>`) : lista(null)}
-      ${mie.length ? html`<p class="muted">I pulsanti aprono WhatsApp con il messaggio già scritto, con i partecipanti e i contatti d’emergenza se hai caricato la lista nel modulo di preparazione della gita: controllalo e invialo tu.</p>` : ""}
+      ${mie.length ? html`<p class="muted">Si apre WhatsApp con il messaggio pronto: controllalo e invialo.</p>` : ""}
     </section>` };
 }
 
@@ -92,7 +92,7 @@ async function paginaEmergenza(c) {
       <p class="errore"><strong>Nessuna comunicazione con i media o con esterni, in nessun caso.</strong> L’unica comunicazione ammessa è quella ai familiari sulla propria situazione personale.</p>
     </section>
     ${tutti.maggiore.length ? html`<section><h2>Senza rete</h2>
-      <p>In montagna questa pagina potrebbe non aprirsi: salva adesso i numeri nella rubrica del telefono.</p>
+      <p>Salva adesso i numeri nel telefono: senza rete questa pagina non si apre.</p>
       <p><a class="bottone" href="/emergenza/contatti.vcf">Salva i contatti</a></p>
     </section>` : ""}
     ${haRuolo(io, "amministrazione") ? html`<p><a href="/gestione/emergenza">Modifica i contatti</a></p>` : ""}`, 200, { stile: STILE });

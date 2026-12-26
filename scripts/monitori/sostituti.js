@@ -56,7 +56,6 @@ async function paginaCerca(c) {
   if (!g || g.annullata || g.dal < oggi() || !guidata(c.io, g.capigita)) return vai("/gite");
   return pagina(c, "Cerca sostituto", html`
     <h1>Cerca sostituto</h1>
-    <p class="lead">Non puoi condurre la gita, o ti serve un co-capogita? Chiedilo agli altri capigita.</p>
     ${moduloNuova(g)}`);
 }
 
@@ -83,7 +82,7 @@ const moduloNuova = (g) => html`
         <p><strong>${g.titolo}</strong><br><span class="muted">${quandoGita(g)}</span> · <a href="/gite">Un’altra gita</a></p>
         <label>Cosa cerchi <select name="tipo" required>${Object.entries(TIPI).map(([k, [, nome]]) => html`<option value="${k}">${nome}</option>`)}</select></label>
         <label>Cosa è utile sapere (facoltativo) <textarea name="testo" rows="4" maxlength="${MAX_TESTO}"></textarea></label>
-        <p class="muted">Per esempio quanti iscritti ci sono o cosa è già organizzato. Lo leggono tutti i capigita.</p>
+        <p class="muted">Lo leggono tutti i capigita.</p>
         <button class="primario">Cerca</button>
       </form>`;
 
@@ -126,7 +125,7 @@ const altra = (x, o, no) => html`<details class="voce" id="n${x.id}"><summary><s
             <button name="azione" value="offri" class="primario">Mi offro</button>
           </form>
         </details>
-        ${no ? html`<p class="muted">Hai risposto che non puoi: non è più in «Da fare». Se cambi idea, puoi ancora offrirti.</p>`
+        ${no ? html`<p class="muted">Hai risposto che non puoi. Se cambi idea, puoi ancora offrirti.</p>`
           : html`<form method="post" action="/gite/sostituto/${x.id}"><button name="azione" value="no">Non posso</button></form>`}</div>`}
       </details>`;
 
