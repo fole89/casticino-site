@@ -328,11 +328,10 @@ async function paginaGite(c, { d = daIndirizzo(c), errore = "" } = {}) {
     </form>` : html`
     ${prossime.length ? html`
     <section><h2>Per una tua gita in programma</h2><div>
-      <p>Date e nome sono già pronti: ti resta da scegliere il materiale.</p>
       <ul class="elenco">${[...prossime].reverse().map((g) => html`<li><span class="lungo"><strong>${g.titolo}</strong><br><span class="muted">${quandoGita(g)}</span></span> <a href="${via}?gita=${g.id}">Scegli il materiale</a></li>`)}</ul>
     </div></section>` : ""}
     <section><h2>${prossime.length ? "Per un’altra gita o un corso" : "Nuova richiesta"}</h2>
-      <p>${prossime.length ? "Per tutto quello che non è nell’elenco qui sopra: scegli" : "Scegli"} la tipologia e le date, dal ritiro alla riconsegna, da una settimana a tre mesi prima: vedi subito cosa è libero.</p>
+      <p>Date dal ritiro alla riconsegna, da una settimana a tre mesi prima.</p>
       ${passoDate(via, d, TIPI_GITE, piuGiorni(oggi(), 7))}
       <p class="muted">Il ritiro è al magazzino di Manno.</p>
     </section>`;
@@ -356,7 +355,6 @@ async function paginaGite(c, { d = daIndirizzo(c), errore = "" } = {}) {
   const aperte = mie.some((r) => ["attesa", "confermata", "ritirata"].includes(r.stato));
   return pagina(c, "Noleggio materiale", html`
     <h1>Noleggio materiale</h1>
-    <p class="lead">Il materiale della sezione per le gite e i corsi che organizzi.</p>
     ${avviso ? html`<p class="errore" role="alert">${avviso}</p>` : ""}
     ${p.liberi ? nuova : aperte && !avviso ? [elenco, nuova] : [nuova, elenco]}`, avviso ? 400 : 200, { script: SCRIPT });
 }

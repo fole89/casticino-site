@@ -57,9 +57,9 @@ async function paginaMateriale(c, { righe = [{}, {}, {}], note = "", errore = ""
     <section>
       <h2>Nuova comanda</h2>
       ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
-      <p>Puoi ordinare in ogni momento dal catalogo <a href="https://www.petzl.com" target="_blank" rel="noopener noreferrer">Petzl</a>, a prezzo scontato. La sezione raccoglie le comande e le manda tutte insieme quattro volte all’anno: a fine gennaio, aprile, luglio e ottobre.</p>
+      <p>Scegli dal <a href="https://www.petzl.com" target="_blank" rel="noopener noreferrer">catalogo Petzl</a>, a prezzo scontato.</p>
       <p class="data">Se ordini oggi, la tua comanda parte il <strong>${dataCh(data)}</strong>.</p>
-      <p>Ti scriviamo il totale e come pagare. La comanda è confermata solo quando riceviamo il pagamento.</p>
+      <p>Ti scriviamo il totale: la comanda parte solo se è pagata.</p>
       <form method="post" action="/materiale">
         ${righe.map((r, i) => html`
         <fieldset class="riga">
@@ -90,7 +90,6 @@ async function paginaMateriale(c, { righe = [{}, {}, {}], note = "", errore = ""
   // prima le comande in corso, se ce ne sono: si torna qui per vedere a che punto sono
   return pagina(c, "Acquisto materiale", html`
     <h1>Acquisto materiale</h1>
-    <p class="lead">Materiale Petzl per te a prezzo scontato: ordinalo qui e segui le tue comande fino alla consegna.</p>
     ${mie.some((x) => !["consegnata", "annullata"].includes(x.stato)) ? [elenco, nuova] : [nuova, elenco]}`, errore ? 400 : 200);
 }
 
