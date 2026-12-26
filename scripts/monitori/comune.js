@@ -418,7 +418,7 @@ export const PERSONALI = [
   ["/documenti", "Documenti", "Manuali, moduli e regolamenti da consultare e scaricare."],
   ["/materiale-gite", "Noleggio", "Chiedi corde, caschi e altro materiale della sezione per le tue gite e i tuoi corsi.", "Noleggio materiale", "Materiale"],
   ["/materiale", "Acquisto", "Ordina per te materiale Petzl a prezzo scontato e segui le tue comande.", "Acquisto materiale", "Materiale"],
-  ["/gite", "Le mie gite", "Le gite che conduci, come capogita o co-capogita: preparazione, lista dei partecipanti, fine gita, sostituti, annullamento.", "", "Gite"],
+  ["/gite", "Le mie gite", "Preparazione, lista dei partecipanti, fine gita, sostituti e annullamento.", "", "Gite"],
   ["/emergenza", "Emergenza", "Chi chiamare e che cosa fare in caso d’incidente.", "In caso d’incidente", "Gite"],
   ["/tassa", "Tassa d’iscrizione", "Dichiara le tasse raccolte nelle tue gite e versale alla sezione.", "", "Gite"],
   ["/spese", "Spese", "Chiedi il rimborso delle spese avute come capogita.", "Spese delle gite", "Gite"],
@@ -426,7 +426,7 @@ export const PERSONALI = [
   ["/formazione", "Corsi", "Tieni traccia dei tuoi corsi e delle scadenze, chiedi l’iscrizione a un corso.", "La mia formazione", "Formazione"],
   ["/rimborsi", "Rimborsi", "Chiedi un contributo per un corso e segui le tue domande.", "Rimborsi formazione", "Formazione"],
   ["/idee", "Idee", "Manda alla sezione un’idea o un suggerimento, con il tuo nome o in forma anonima.", "Idee e suggerimenti"],
-  ["/impostazioni", "Impostazioni", "Cambia la tua foto e la presentazione sul sito, scegli quali e-mail ricevere, salva il conto per i rimborsi e metti le tue gite e scadenze nel calendario del telefono.", "Le mie impostazioni"],
+  ["/impostazioni", "Impostazioni", "Profilo sul sito, notifiche, conto per i rimborsi e calendario.", "Le mie impostazioni"],
 ];
 // le voci che la persona vede: «Tassa d’iscrizione», «Spese» e «Corsi» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js, spese.js e formazione.js)
 // «Proposte programma» solo con la spunta accesa in Gestione › Programma gite, o per chi ha il ruolo «programma» (proposte.js)
@@ -750,6 +750,7 @@ section.richiamo{margin-block:8px clamp(16px,2vw,28px);padding:clamp(20px,2.4vw,
 .richiamo p:last-child{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-bottom:0}
 section.piena>h2{margin-bottom:16px}
 .schede{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin:0;padding:0;list-style:none}
+@media (min-width:900px){.schede.per-te{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .schede li{display:grid;margin:0}
 .schede a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;gap:4px 12px;padding:16px 18px;background:var(--surface);text-decoration:none;transition:background-color .2s var(--ease)}
 .schede a:hover{background:var(--surface-2);color:var(--ink)}
@@ -757,7 +758,7 @@ section.piena>h2{margin-bottom:16px}
 .schede span{grid-column:1/-1;font-size:15px;line-height:1.4;color:var(--ink-2)}
 .schede a::after{content:"→";grid-area:1/2;line-height:1.3;font-weight:600;transition:transform .25s var(--ease)}
 .schede form{display:grid;margin:0}
-/* pagina iniziale sul telefono: icone (icone.js) al posto delle schede con la spiegazione; «Per te» in una griglia sola, senza i temi */
+/* pagina iniziale sul telefono: icone (icone.js) al posto delle schede con la spiegazione */
 .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .ico path+path{stroke:var(--accent)}
 .icone :is(.ico,.breve,.numero),.mostra-tutto{display:none}
@@ -768,9 +769,8 @@ section.piena>h2{margin-bottom:16px}
   .mostra-tutto input{width:1px;min-height:0;margin:0}
   .mostra-tutto:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
   .mostra-tutto :checked+span,.mostra-tutto :not(:checked)+span+span{display:none}
-  .icone .schede,.temi.icone--unite{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .icone--unite :is(div,.schede){display:contents}
-  .icone--unite h3,.icone .schede :is(span,.intero),.icone a::after{display:none}
+  .icone .schede{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .icone .schede :is(span,.intero),.icone a::after{display:none}
   .icone .schede a{position:relative;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px;min-height:92px;padding:14px 4px 10px;text-align:center}
   .icone :is(.ico,.breve){display:block}
   .icone .schede strong{font-size:13px;font-weight:600;line-height:1.2;letter-spacing:-.01em;hyphens:auto}

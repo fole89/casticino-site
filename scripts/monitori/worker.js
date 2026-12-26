@@ -515,15 +515,18 @@ async function mieDaFare({ env, io }) {
   ].filter(([, n]) => n);
 }
 
+// «Per te» in una griglia sola, per uso e non per tema come nel menu: a righe di tre. Una voce che manca qui finisce in fondo
+const ORDINE = ["/gite", "/emergenza", "/proposte", "/materiale-gite", "/materiale", "/formazione", "/rimborsi", "/tassa", "/spese", "/documenti", "/idee", "/impostazioni"];
+const posto = ([via]) => ORDINE.includes(via) ? ORDINE.indexOf(via) : ORDINE.length;
+
 async function paginaIniziale(c) {
   const { io, conti } = c, gestione = temiGestione(io, conti), voci = gestione.flatMap((t) => t.voci);
   const fare = [...c.fare, ...voci.map((v) => [v.via, v.n, v.attesa])].filter(([, n]) => n);
   // qui, non nel menu, gite e formazione stanno in una colonna sola: così i temi sono al massimo quattro
   const insieme = ["Gite", "Formazione"], uniti = insieme.every((x) => gestione.some((t) => t.tema === x));
   const colonne = [...Map.groupBy(gestione, (t) => uniti && insieme.includes(t.tema) ? "Gite e formazione" : t.tema)].map(([tema, g]) => ({ tema, voci: g.flatMap((t) => t.voci) }));
-  // «Per te» per temi come la gestione (il tema è il quinto campo di PERSONALI); le voci senza tema in fondo, sotto «Altro»
-  const per = [...Map.groupBy(personali(io, c.imp), (v) => v[4] || "Altro")].sort(([a], [b]) => (a === "Altro") - (b === "Altro"));
-  // sul telefono le schede diventano icone con il nome breve e il numero di cose che aspettano; spiegazione, titolo intero e temi di «Per te» si vedono solo sullo schermo largo («.icone» in comune.js)
+  const per = personali(io, c.imp).sort((a, b) => posto(a) - posto(b));
+  // sul telefono le schede diventano icone con il nome breve e il numero di cose che aspettano; spiegazione e titolo intero si vedono solo sullo schermo largo («.icone» in comune.js)
   const mieN = (via) => c.fare.reduce((s, [v, n]) => s + (v.split("#")[0] === via ? n : 0), 0);
   const scheda = (via, nome, spiega, titolo, n) => html`<li><a href="${via}">${icona(via)}${titolo ? html`<strong class="intero">${titolo}</strong><strong class="breve">${nome}</strong>` : html`<strong>${nome}</strong>`}<span>${spiega}</span>${n ? html`<b class="numero">${n}<i class="nascosto"> da elaborare</i></b>` : ""}</a></li>`;
   const richiamo = await richiamoProposte(c.env, c.imp);
@@ -536,7 +539,7 @@ async function paginaIniziale(c) {
       ${fare.length > 5 ? html`<label class="mostra-tutto"><input type="checkbox" class="nascosto"><span>Mostra tutto (${fare.length})</span><span>Mostra meno</span></label>` : ""}
     </section>` : !richiamo && voci.some((v) => v.attesa) ? html`<p class="lead">Niente in attesa: è tutto fatto.</p>` : ""}
     <section class="piena"><h2>Per te</h2>
-      <div class="temi icone icone--unite">${per.map(([tema, v]) => html`<div><h3>${tema}</h3><ul class="schede">${v.map(([via, nome, spiega, titolo]) => scheda(via, nome, spiega, titolo, mieN(via)))}</ul></div>`)}</div>
+      <div class="icone"><ul class="schede per-te">${per.map(([via, nome, spiega, titolo]) => scheda(via, nome, spiega, titolo, mieN(via)))}</ul></div>
     </section>
     ${gestione.length ? html`
     <section class="piena"><h2>Gestione</h2>
