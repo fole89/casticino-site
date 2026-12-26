@@ -21,6 +21,7 @@ import { TIPI, MAX_FOTO, daApprovare, prenota, approvato, rifiutato } from "./an
 import { cartella, leggiFile, salva, base64, Cambiato } from "./github.js";
 import { markdown } from "./markdown.js";
 import { chiave } from "./programma.js";
+import { chiaviCapigita } from "./proposte.js";
 import { SCRIPT, STILE, ALT_VUOTO } from "./redazione-browser.js";
 
 const PER_PAGINA = 30;
@@ -741,7 +742,10 @@ async function leggiSito(c) {
 const doveCompare = (c, nome) => c.sito.gruppi.filter((g) => g.righe.some((p) => p.nome === nome));
 
 async function elencoPersone(c) {
-  const capanne = Object.keys(CAPANNE), [{ schede, gruppi }, contatti] = await Promise.all([leggiSito(c), leggiFile(c.env, capanne.map((k) => `data/testi/contatti/${k}.json`))]);
+  const capanne = Object.keys(CAPANNE), [{ schede, gruppi }, contatti, capigita, { results }] = await Promise.all([leggiSito(c), leggiFile(c.env, capanne.map((k) => `data/testi/contatti/${k}.json`)),
+    chiaviCapigita(c.env), c.env.DB.prepare("SELECT nome FROM monitori WHERE attivo = 1 AND capanna = '' ORDER BY nome COLLATE NOCASE").all()]);
+  // chi entra nell'area ma non conta come capogita (SOLO_CAPIGITA in comune.js): qui si vede se ne manca uno
+  const altri = capigita ? results.filter((p) => !capigita.has(chiave(p.nome))) : [];
   const guardiani = contatti.reduce((n, f) => n + (f?.dati.nomi.length || 0), 0), quante = (n) => n === 1 ? "1 persona" : `${n} persone`;
   return pagina(c, "Persone sul sito", html`
     <h1>Persone sul sito</h1>
@@ -755,7 +759,13 @@ async function elencoPersone(c) {
     </section>
     <section><h2>Capanne</h2>
       <ul class="elenco"><li><a href="/gestione/persone-sito/guardiani">Guardiani</a> <span class="muted">${guardiani === 1 ? "1 guardiano" : `${guardiani} guardiani`}</span></li></ul>
-    </section>`);
+    </section>
+    ${altri.length ? html`<section id="non-capigita"><h2>Non capigita</h2>
+      <div><p>Hanno accesso all’area, ma non vedono gite, tasse, spese e proposte: non sono in Capigita e non conducono gite del programma. Se qualcuno lo è, aggiungilo in <a href="/gestione/persone-sito/capigita">Capigita</a>: vale circa un’ora dopo.</p>
+      <details class="voce"><summary><strong>Mostra l’elenco</strong> <span class="muted">${quante(altri.length)}</span></summary>
+        <ul class="elenco">${altri.map((p) => { const dove = gruppi.filter((g) => g.righe.some((x) => x.nome && chiave(x.nome) === chiave(p.nome))); return html`<li>${p.nome}${dove.length ? html` <span class="muted">${dove.map((g) => g.nome).join(" · ")}</span>` : ""}</li>`; })}</ul>
+      </details></div>
+    </section>` : ""}`);
 }
 
 // ---------------- le schede: nome, foto e presentazione di ognuno
