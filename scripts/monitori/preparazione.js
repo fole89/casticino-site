@@ -379,6 +379,7 @@ async function paginaAnteprima(c, x, p, altrui = false) {
 // una funzione: i file si importano a vicenda e lo stile dei contatti può non essere ancora pronto
 const STILE = () => `${STILE_CONTATTI}${STILE_FOGLIO}
 #preparazione:has([name=stagione][value=estiva]:checked) .solo-invernale,#preparazione:has([name=stagione][value=invernale]:checked) .solo-estiva{display:none!important}
+.pr-schermo .spunta{margin-top:14px}.pr-schermo .spunta+p{margin-top:20px}
 .pr-stagione{margin:0}.pr-stagione .spunta{display:inline-flex;width:auto;margin:0 24px 0 0}#preparazione .sezioni{margin:0}
 .pr-tappa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px;padding:14px 16px;background:var(--surface);border-radius:var(--r)}.pr-tappa[hidden],#altra-tappa[hidden]{display:none}
 .pr-tappa label{align-content:end;font-size:14px}.pr-tappa label:first-of-type,.pr-tappa label:nth-of-type(6),.pr-tappa output{grid-column:1/-1}.pr-tappa output{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}.pr-tappa output:empty{display:none}
