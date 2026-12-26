@@ -714,7 +714,6 @@ async function paginaPersone(c) {
   const daScegliere = Object.keys(RUOLI).some((k) => conRuolo(k).length > 1);
   return pagina(c, "Accesso e ruoli", html`
     <h1>Accesso e ruoli</h1>
-    <p class="lead">Chi può entrare nell’area riservata e con quali ruoli.</p>
     ${sospese(c.imp) ? html`<p class="nota">Le e-mail sono sospese: partono solo verso gli amministratori, codice per entrare compreso. Gli altri per ora non possono entrare e non ricevono avvisi, anche dove una pagina dice «abbiamo avvisato». Si cambia in <a href="/impostazioni#area">Impostazioni › Per tutta l’area</a>.</p>` : ""}
     <details class="apri"><summary>Aggiungi una persona</summary>
       <form method="post" action="/gestione/persone">

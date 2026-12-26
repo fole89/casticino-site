@@ -158,7 +158,6 @@ async function paginaModifiche(c) {
   const { results } = await c.env.DB.prepare("SELECT quando, chi, fatto FROM registro WHERE tabella = 'redazione' ORDER BY id DESC LIMIT 60").all();
   return pagina(c, "Ultime modifiche", html`
     <h1>Ultime modifiche</h1>
-    <p class="lead">Chi ha cambiato cosa sul sito dalla Redazione, dalla modifica più recente.</p>
     ${results.length ? html`<ul class="elenco">${results.map((r) => html`
       <li><span>${r.fatto}</span> <span class="muted">${r.chi} · ${ora(r.quando)}</span></li>`)}</ul>` : html`<p class="muted">Ancora nessuna.</p>`}`);
 }
@@ -313,7 +312,6 @@ async function elencoNews(c) {
   const { voci, pagine } = await paginaDiElenco(c, "news");
   return pagina(c, "News", html`
     <h1>News</h1>
-    <p class="lead">Le news del sito, dalla più recente: scrivine una nuova o correggi quelle che ci sono.</p>
     <p><a class="bottone" href="/redazione/news/nuova">Scrivi una news</a></p>
     <ul class="elenco">${voci.map(({ voce, d }) => html`
       <li><a href="/redazione/news/${voce}">${d.title}</a> <span class="muted">${dataCh(d.date.slice(0, 10))}${d.category ? ` · ${d.category}` : ""}</span></li>`)}</ul>
@@ -543,7 +541,6 @@ async function elencoAvvisi(c) {
   const chiavi = ["sito", ...Object.keys(CAPANNE)], letti = await leggiFile(c.env, chiavi.map(RACCOLTE.avvisi.percorso));
   return pagina(c, "Avvisi", html`
     <h1>Avvisi</h1>
-    <p class="lead">Uno per tutto il sito, in cima alle pagine, e uno per capanna, sotto la sua foto.</p>
     <ul class="elenco">${chiavi.map((k, i) => {
       const d = letti[i] ? letti[i].dati : {}, t = (d.testo || "").trim(), fino = (d.scadenza || "").slice(0, 10), scaduto = fino && fino < oggi();
       return html`<li><span class="lungo"><a href="/redazione/avvisi/${k}">${nomeAvviso(k)}</a>${t ? html`<br>${t.length > 100 ? `${t.slice(0, 100)}…` : t}` : ""}</span> ${
@@ -589,7 +586,7 @@ const DOVE_GUARDIANI = "assets/img/guardiani", MAX_PERSONE = 6;
 function elencoCapanne(c) {
   return pagina(c, "Testi capanne", html`
     <h1>Testi capanne</h1>
-    <p class="lead">I testi sulla pagina di ogni capanna, una parte alla volta. Si scrive in italiano: il resto si traduce da solo.</p>
+    <p class="lead">Si scrive in italiano: il resto si traduce da solo.</p>
     ${Object.entries(CAPANNE).filter(([k]) => Object.keys(partiCapanna(k)).length).map(([k, nome]) => html`
     <section><h2>${nome}</h2>
       <ul class="elenco">${Object.entries(partiCapanna(k)).map(([p, [parte, spiega]]) => html`
@@ -748,7 +745,7 @@ async function elencoPersone(c) {
   const guardiani = contatti.reduce((n, f) => n + (f?.dati.nomi.length || 0), 0), quante = (n) => n === 1 ? "1 persona" : `${n} persone`;
   return pagina(c, "Persone sul sito", html`
     <h1>Persone sul sito</h1>
-    <p class="lead">In «Persone» c’è una scheda per ognuno, con foto e presentazione. Nei gruppi si sceglie chi ha quale ruolo. Ogni modifica è sul sito in pochi minuti; i ruoli si traducono da soli.</p>
+    <p class="lead">Foto e presentazione sono in «Persone», i ruoli nei gruppi.</p>
     <section><h2>Persone</h2>
       <ul class="elenco"><li><a href="/gestione/persone-sito/persone">Tutte le persone</a> <span class="muted">${quante(schede.length)}</span></li></ul>
     </section>
@@ -771,7 +768,7 @@ async function elencoSchede(c) {
   const senza = c.env.DEMO === "1" ? [] : schede.filter((p) => !conAccesso.has(chiave(p.nome)) && doveCompare(c, p.nome).length).map((p) => p.nome);
   return pagina(c, "Persone", html`
     <h1>Persone</h1>
-    <p class="lead">Una scheda per persona, in ordine di cognome. Foto e presentazione le cambia anche ognuno da sé, in «Impostazioni».</p>
+    <p class="lead">Foto e presentazione le può cambiare anche ognuno da sé, in «Impostazioni».</p>
     ${senza.length ? html`<p class="nota">Non trovano il loro profilo in «Impostazioni», perché nessun accesso all’area ha il loro nome: ${senza.join(", ")}. Si aggiungono o si correggono in <a href="/gestione/persone">Accesso e ruoli</a>, con il nome scritto come qui.</p>` : ""}
     <p><a class="bottone primario" href="/gestione/persone-sito/persone/nuova">Aggiungi una persona</a></p>
     <ul class="elenco">${schede.map((p) => html`
@@ -932,7 +929,7 @@ async function elencoCapigita(c) {
   const capi = c.sito.gruppi.at(-1).righe, nomi = Object.fromEntries(RUOLI_CAPIGITA);
   return pagina(c, "Capigita", html`
     <h1>Capigita</h1>
-    <p class="lead">${capi.length} capigita sulla pagina del sito, con l’anno e i ruoli. Foto e presentazione sono nella scheda di ognuno, in <a href="/gestione/persone-sito/persone">Persone</a>.</p>
+    <p class="lead">${capi.length} capigita. Foto e presentazione sono in <a href="/gestione/persone-sito/persone">Persone</a>.</p>
     <p><a class="bottone primario" href="/gestione/persone-sito/capigita/nuova">Aggiungi un capogita</a></p>
     <ul class="elenco">${capi.map((p) => html`
       <li><span class="lungo"><a href="/gestione/persone-sito/capigita/${slugNome(p.nome)}">${p.nome}</a><br><span class="muted">${
@@ -1040,7 +1037,7 @@ async function elencoContatti(c) {
   const chiavi = Object.keys(CAPANNE), file = await leggiFile(c.env, chiavi.map((k) => `data/testi/contatti/${k}.json`));
   return pagina(c, "Contatti delle capanne", html`
     <h1>Contatti delle capanne</h1>
-    <p class="lead">Il riquadro «Senti il guardiano prima di partire» sulla pagina di ogni capanna: chi sono, telefoni ed e-mail. Foto e testo «Chi vi accoglie» li cura la redazione.</p>
+    <p class="lead">Il riquadro «Senti il guardiano prima di partire» di ogni capanna.</p>
     <ul class="elenco">${chiavi.map((k, i) => html`
       <li><a href="/gestione/persone-sito/guardiani/${k}">${CAPANNE[k]}</a> <span class="muted">${file[i] ? file[i].dati.nomi.join(", ") : "manca il file"}</span></li>`)}</ul>`);
 }

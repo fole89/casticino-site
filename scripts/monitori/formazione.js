@@ -445,7 +445,6 @@ async function mostra(c, vista, opzioni = {}) {
   if (!Object.hasOwn(VISTE, vista)) throw new Errore("Pagina non trovata.", 404);
   return pagina(c, "Corsi", html`
     <h1>Corsi</h1>
-    <p class="lead">Le richieste di corso dei capigita: approvale, iscrivi chi parte e segui le scadenze delle qualifiche.</p>
     ${avvisoProva()}
     <nav class="sezioni" aria-label="Formazione">${Object.entries(VISTE).map(([k, [nome]]) => html`
       <a href="/gestione/formazione${k ? `?vista=${k}` : ""}"${k === vista ? crudo(' aria-current="page"') : ""}>${nome}</a>`)}</nav>

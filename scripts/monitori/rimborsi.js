@@ -328,7 +328,6 @@ async function paginaGestione(c) {
   const gruppo = (titolo, elenco, sotto = "") => html`<section><h2>${titolo} (${elenco.length})</h2>${elenco.length ? sotto : html`<p class="muted">Nessuna.</p>`}${elenco.map((x) => scheda(x, io, passi.get(x.id)))}</section>`;
   return pagina(c, "Rimborsi", html`
     <h1>Rimborsi</h1>
-    <p class="lead">Le domande di rimborso per la formazione: corsi e attività sostenuti dal fondo della sezione.</p>
     <section><h2>Budget</h2>${await budget(env)}</section>
     ${tutto ? gruppo("Da approvare", decidere, decidere.length ? html`<p><a href="/gestione/rimborsi/comitato">Elenco per la seduta</a>, senza IBAN</p>` : "") : ""}
     ${tutto ? gruppo("Da verificare", aperte.filter((x) => x.stato === "verifica")) : ""}

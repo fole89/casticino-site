@@ -52,7 +52,7 @@ async function paginaPagamenti(c) {
   const tutte = await righe(c), totale = tutte.filter((r) => svizzero(r.x.iban)).reduce((s, r) => s + r.importo, 0);
   return pagina(c, "Pagamenti", html`
     <h1>Pagamenti</h1>
-    <p class="lead">Le spese gite approvate e i rimborsi formazione verificati, tutti insieme: un file da caricare nell’e-banking, un ordine solo.</p>
+    <p class="lead">Spese approvate e rimborsi verificati, in un solo file per l’e-banking.</p>
     <ol>
       <li><strong>Scarica il file</strong> con i pagamenti scelti e caricalo nell’e-banking della sezione (di solito «Importa pagamenti» o «Carica file»).</li>
       <li>Controlla e <strong>conferma l’ordine</strong> nell’e-banking.</li>
@@ -79,7 +79,7 @@ async function paginaPagamenti(c) {
       <section><h2>1. File per l’e-banking</h2>
         <label>Data di esecuzione <input type="date" name="data" required min="${oggi()}" value="${piuGiorni(oggi(), 1)}"></label>
         <button name="azione" value="file" class="primario">Scarica il file</button>
-        <p class="muted">Formato pain.001 (ISO 20022), quello delle banche svizzere. Il file non cambia niente qui: le pratiche restano da versare.</p>
+        <p class="muted">Formato pain.001. Scaricarlo non cambia niente: le pratiche restano da versare.</p>
       </section>
       <section><h2>2. Dopo il pagamento</h2>
         <details class="elimina"><summary>Segna come versati i pagamenti scelti…</summary>

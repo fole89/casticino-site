@@ -99,7 +99,7 @@ function paginaAvviso(c, a) {
   const attivo = avvisoAttivo(c.imp);
   return pagina(c, "Avviso interno", html`
     <h1>Avviso interno</h1>
-    <p class="lead">Compare in cima a tutte le pagine dell’area riservata, solo per chi è entrato. Non parte nessuna e-mail.</p>
+    <p class="lead">Compare in cima a tutte le pagine dell’area. Non parte nessuna e-mail.</p>
     <p class="data">${attivo ? `Adesso si vede, fino al ${dataCh(a.scadenza)} compreso.` : a.testo ? `Non si vede più: è scaduto il ${dataCh(a.scadenza)}.` : "Adesso non c’è nessun avviso."}</p>
     <form method="post" action="/gestione/avviso">
       <label>Testo <textarea name="testo" rows="4" required maxlength="${MAX_AVVISO}">${a.testo}</textarea></label>

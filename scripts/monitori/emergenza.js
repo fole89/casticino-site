@@ -129,7 +129,7 @@ export async function gestioneEmergenza(c) {
 function paginaContatti(c, d, errore = "") {
   return pagina(c, "Emergenza", html`
     <h1>Emergenza</h1>
-    <p class="lead">I contatti che i capigita trovano in <a href="/emergenza">In caso d’incidente</a> e in <a href="/gite">Le mie gite</a>. Li vede solo chi entra nell’area.</p>
+    <p class="lead">Si vedono in <a href="/emergenza">In caso d’incidente</a> e in <a href="/gite">Le mie gite</a>.</p>
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
     <form method="post" action="/gestione/emergenza">
       ${GRUPPI.map(([k, titolo, spiega, n]) => html`<fieldset class="scegli em-riga"><legend>${titolo}</legend>
