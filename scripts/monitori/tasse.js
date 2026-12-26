@@ -109,7 +109,7 @@ async function paginaTasse(c) {
   return pagina(c, "Tassa d’iscrizione", html`
     <h1>Tassa d’iscrizione</h1>
     ${avvisoProva()}
-    <p class="lead">Ogni partecipante paga ${franchi(TARIFFA)} al giorno di gita: li incassi tu e li versi alla sezione una volta per stagione. Capogita, co-capogita e giovani non pagano. Conta anche chi si è iscritto e poi si è disiscritto o non è venuto.</p>
+    <p class="lead">${franchi(TARIFFA)} a persona e giorno, anche per chi si è disiscritto o non è venuto. Capogita, co-capogita e giovani non pagano.</p>
     <section><h2>Gite da dichiarare</h2>
       ${attesa.length ? attesa.map((x) => html`
       <article class="comanda">
@@ -126,7 +126,7 @@ async function paginaTasse(c) {
       ${pronte.map((x) => html`
       <details class="voce"><summary><strong>${x.titolo}</strong> <span class="muted">${quando(x)} · ${x.importo ? `${dettaglio(x)} = ${franchi(x.importo)}` : "niente da versare"}</span></summary>${moduloGita(x)}</details>`)}
       ${scadenza ? html`
-      <p class="data">Totale: <strong>${franchi(somma(pronte))}</strong>, da versare entro il <strong>${dataCh(scadenza)}</strong>. Puoi aspettare la fine della stagione e versare tutto insieme.</p>
+      <p class="data">Totale: <strong>${franchi(somma(pronte))}</strong>, da versare entro il <strong>${dataCh(scadenza)}</strong>.</p>
       <form method="post" action="/tassa/versa"><button class="primario">Prepara il versamento</button></form>` : html`<p class="muted">Niente da versare.</p>`}
     </section>
     ${versamenti.length ? html`
@@ -181,7 +181,7 @@ async function paginaVersamento(c, id) {
     <section><h2>${franchi(v.importo)}</h2>
       <p>${etichetta(v)}</p>
       ${v.stato === "aperto" ? html`
-      <p>Inquadra il codice con l’app della tua banca: importo e riferimento sono già compilati. Se sei sul telefono, copia i dati qui sotto.</p>
+      <p>Inquadra il codice con l’app della banca o copia i dati qui sotto.</p>
       <div>${svgQr(testoQrFattura(CONTO, v.importo, rf, `Tassa d'iscrizione gite, versamento ${id}`))}</div>
       <table><tbody>
         <tr><th scope="row">IBAN</th><td>${CONTO.iban}</td></tr>
@@ -189,7 +189,7 @@ async function paginaVersamento(c, id) {
         <tr><th scope="row">Importo</th><td>${franchi(v.importo)}</td></tr>
         <tr><th scope="row">Riferimento</th><td>${rf.match(/.{1,4}/g).join(" ")}</td></tr>
       </tbody></table>
-      <p class="muted">Quando il cassiere vede il versamento sul conto, qui diventa «${STATI.versato}» e ricevi un’e-mail.</p>` : ""}
+      <p class="muted">Ti avvisiamo quando il versamento è arrivato.</p>` : ""}
     </section>
     <section><h2>Gite comprese</h2>${righe.length ? elencoGite(righe) : html`<p class="muted">Nessuna.</p>`}</section>
     ${v.stato === "aperto" ? html`

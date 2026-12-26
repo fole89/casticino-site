@@ -154,8 +154,7 @@ const tipo = (x) => AMBITI[x.ambito] + (x.disciplina ? ` · ${DISCIPLINE[x.disci
 const qualifica = (x) => x.ambito === "sanitario" ? `${AMBITI.sanitario} · ${x.corso}` : tipo(x);
 const rinnovo = (x) => html`${x.gsScaduto ? html`<br>Il G+S non è più valido (scaduto il ${dataCh(x.gsScaduto)}), ma la qualifica è riconosciuta a livello CAS. Con un aggiornamento G+S torna valido anche il G+S.` : ""}${x.ambito === "cas" ? html`<br>Per il prossimo rinnovo: ${Math.min(x.fatti, CAS_GIORNI)} giorni su ${CAS_GIORNI}` : ""}${x.rinnovo ? html`<br>Nuovo corso: ${x.rinnovo.corso}, ${periodo(x.rinnovo)} (${stato(x.rinnovo).toLowerCase()})` : ""}`;
 const regola = html`<p class="muted"><strong>G+S:</strong> serve 1 giorno di aggiornamento ogni ${VALIDITA_ANNI} anni, che rinnova tutte le discipline.<br>
-  <strong>CAS:</strong> servono ${CAS_GIORNI} giorni di aggiornamento ogni ${CAS_ANNI} anni, anche separati.<br>
-  <strong>G+S scaduto:</strong> chi continua ad aggiornarsi con il CAS resta riconosciuto a livello CAS; il G+S torna valido con un aggiornamento G+S.</p>`;
+  <strong>CAS:</strong> servono ${CAS_GIORNI} giorni di aggiornamento ogni ${CAS_ANNI} anni, anche separati.</p>`;
 
 // ------------------------------------------------------------------ moduli
 
@@ -305,8 +304,8 @@ async function paginaMia(c, { d = {}, quale = "", errore = "" } = {}) {
   return pagina(c, "La mia formazione", html`
     <h1>La mia formazione</h1>
     ${avvisoProva()}
-    <p class="lead">Tieni traccia dei tuoi corsi e delle scadenze. Per i corsi a cui ci si iscrive tramite la sezione usa il modulo apposito: dell’iscrizione si occupa il coach.</p>
-    <p>I corsi che hai già fatto li puoi consultare, con il tuo accesso personale, nella <a href="https://www.nds.baspo.admin.ch/#/startpage/dashboard" target="_blank" rel="noopener noreferrer">banca dati G+S</a> e nel <a href="https://portal.sac-cas.ch/it/" target="_blank" rel="noopener noreferrer">portale del CAS</a>.</p>
+    <p class="lead">All’iscrizione ai corsi pensa il coach: tu mandagli la richiesta da qui.</p>
+    <p>I tuoi corsi passati: <a href="https://www.nds.baspo.admin.ch/#/startpage/dashboard" target="_blank" rel="noopener noreferrer">banca dati G+S</a> · <a href="https://portal.sac-cas.ch/it/" target="_blank" rel="noopener noreferrer">portale del CAS</a></p>
     <details class="apri"${apri("richiesta")}><summary>Chiedi un’iscrizione</summary>
       <form method="post" action="/formazione">
         ${errato("richiesta")}
@@ -328,7 +327,7 @@ async function paginaMia(c, { d = {}, quale = "", errore = "" } = {}) {
       <ul class="elenco">${valide.map((x) => html`<li><span class="lungo"><strong>${qualifica(x)}</strong><br><span class="muted">Ultimo corso: ${x.corso}, ${dataCh(x.al)}${rinnovo(x)}</span></span> ${segnoScadenza(x)}</li>`)}</ul>
       ${regola}
     </div></section>` : ""}
-    ${senzaBase(miei).length ? html`<p class="nota">Hai inserito degli aggiornamenti, ma non il corso con cui sei diventato capogita: aggiungilo tra quelli già fatti e vedrai fino a quando sei in regola.</p>` : ""}
+    ${senzaBase(miei).length ? html`<p class="nota">Manca il corso con cui sei diventato capogita: aggiungilo per vedere le scadenze.</p>` : ""}
     ${aperti.length ? html`
     <section><h2>Richieste e iscrizioni</h2><div>${aperti.map((x) => html`
       <article class="comanda">

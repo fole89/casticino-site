@@ -31,14 +31,14 @@ const SEZIONI = [
     ["misure", "Difficoltà e impegno", "", 2],
     ["carta", "Carte, guide e ricognizione", "Fogli della carta nazionale, relazioni, link; ricognizione fatta, quando e da chi", 3],
   ]],
-  ["marcia", "Tabella di marcia", "Un punto per riga, dalla partenza al rientro: i passaggi chiave, le soste, la cima. Con quota e distanza il tempo si calcola da solo; se lo scrivi tu, vale il tuo.", []],
-  ["immagini", "Cartina e foto", "Per esempio uno screenshot della carta con l’itinerario, lo schizzo della via o una foto con il tracciato. Fino a quattro immagini JPG o PNG; si stampano grandi, dopo la tabella di marcia.", []],
+  ["marcia", "Tabella di marcia", "Un punto per riga. Con quota e distanza il tempo si calcola da solo; se lo scrivi tu, vale il tuo.", []],
+  ["immagini", "Cartina e foto", "Carta con l’itinerario, schizzo della via o foto: fino a quattro immagini.", []],
   ["alternative", "Alternative", "", [
     ["alternative", "Percorsi alternativi e altre mete", "Che cosa si fa se le condizioni non sono quelle previste", 4],
     ["rinuncia", "Quando si rinuncia", "Punti di decisione, ora limite, condizioni che fanno tornare indietro", 3],
     ["fuga", "Vie di fuga e ripari", "Punti di rientro, capanne, bivacchi", 3],
   ]],
-  ["condizioni", "Meteo e condizioni", "Aggiungi una nota ogni volta che controlli: resta con data, ora e nome, così si vede come è cambiata la situazione.", []],
+  ["condizioni", "Meteo e condizioni", "Aggiungi una nota ogni volta che controlli: resta con data, ora e nome.", []],
   ["3x3", "3×3", "La prima riga si prepara a casa. Nelle altre due scrivi che cosa controllare sul posto e nei punti critici.", []],
   ["riskbox", "Riskbox", "Valuta ogni punto da «facile, ottimale» a «limite personale, cattivo, incerto». Se non hai una risposta sicura, lascialo vuoto: conta come sfavorevole.", [
     ["risk_note", "Osservazioni", "", 3],
@@ -53,7 +53,7 @@ const SEZIONI = [
   ["organizzazione", "Organizzazione", "", [
     ["logistica", "Ritrovo, trasporti e pernottamento", "Orari, mezzi pubblici o auto, capanna, prenotazioni", 4],
   ]],
-  ["emergenza", "In caso d’emergenza", "I numeri di soccorso, il comitato di crisi e il foglio con i primi passi si aggiungono da soli nella stampa.", [
+  ["emergenza", "In caso d’emergenza", "Numeri di soccorso e foglio d’emergenza si aggiungono da soli nella stampa.", [
     ["soccorso", "Informazioni per i soccorsi", "Dove c’è campo, punti raggiungibili, cavi, capanne vicine", 3],
   ]],
   ["decisione", "Controllo e decisione", "Una gita è pianificata bene se puoi spuntare tutti e sei i punti.", [
@@ -171,7 +171,7 @@ async function paginaModulo(c, x, p, d, conflitti = {}, nuove = {}, avvisi = [])
   const dentro = {
     marcia: () => html`<div class="coppia"><label>Ora di partenza <input type="time" name="partenza" value="${v("partenza")}"></label>
         <label>Fattore velocità (km-sforzo all’ora) <input name="fattore" inputmode="decimal" maxlength="4" placeholder="4" value="${v("fattore")}"></label></div>
-      <p class="muted">Un km-sforzo è 1 km in piano, 100 m di salita o 150 m di discesa ripida. Fattore: 2–4 per un gruppo grande o poco allenato con bagaglio, 3–5 senza bagaglio; 3–5 per un gruppo piccolo e allenato con bagaglio, 4–6 senza. Per sci in discesa e arrampicata scrivi tu la durata.</p>
+      <details class="voce"><summary>Come scegliere il fattore</summary><p class="muted">Un km-sforzo è 1 km in piano, 100 m di salita o 150 m di discesa ripida. Fattore: 2–4 per un gruppo grande o poco allenato con bagaglio, 3–5 senza bagaglio; 3–5 per un gruppo piccolo e allenato con bagaglio, 4–6 senza. Per sci in discesa e arrampicata scrivi tu la durata.</p></details>
       ${Array.from({ length: TAPPE }, (_, i) => { const t = tappe[i] || []; return html`<div class="pr-tappa" data-tappa>
         ${[["Luogo o punto chiave", 80, "text"], ["Quota m", 6, "numeric"], ["Km dal punto prima", 5, "decimal"], ["Durata min", 4, "numeric"], ["Sosta min", 4, "numeric"], ["Difficoltà, note", 120, "text"]].map(([nome, max, tipo], n) => html`<label>${n || i ? nome : "Partenza"} <input name="tappa${n}" maxlength="${max}" inputmode="${tipo}" value="${t[n] || ""}"></label>`)}
         <output>${riassunto(calcolo.punti[i])}</output></div>`; })}
@@ -194,7 +194,7 @@ async function paginaModulo(c, x, p, d, conflitti = {}, nuove = {}, avvisi = [])
     "3x3": () => FILTRI.map(([f, nome, domanda, aiuti]) => html`<fieldset class="scegli pr-filtro"><legend>${nome} <span class="muted">${domanda}</span></legend><div class="pr-tre">${FATTORI.map(([k, t], i) => campo([tre(f, k), t, { estate: aiuti.estate[i], inverno: aiuti.inverno[i] }, 5]))}</div>
       <label class="pr-luce">Valutazione <select name="luce_${f}"><option value="">—</option>${Object.entries(LUCI).map(([k, t]) => html`<option value="${k}"${v(`luce_${f}`) === k ? crudo(" selected") : ""}>${t}</option>`)}</select>${intanto(`luce_${f}`)}</label></fieldset>`),
     gruppo: () => html`<div id="lista" class="pr-lista" data-dal="${x.dal}"><h3>Partecipanti e contatti d’emergenza</h3>
-      <p class="muted">Scarica l’Excel degli iscritti da Droptour (<a href="${DROPTOUR_ISCRITTI}${x.id}" rel="noopener" target="_blank">iscritti di questa gita</a>, <a href="${DROPTOUR_CAPIGITA}" rel="noopener" target="_blank">le tue gite</a>) e sceglilo qui: restano solo nome, telefono e contatto d’emergenza. Se lo carichi di nuovo, sostituisce la lista; i contatti che hai scritto a mano restano. La vedono i capigita della gita e i responsabili della sicurezza; si cancella ${CONSERVA_PARTECIPANTI} giorni dopo la gita.</p>
+      <p class="muted">Scarica l’Excel da Droptour (<a href="${DROPTOUR_ISCRITTI}${x.id}" rel="noopener" target="_blank">iscritti di questa gita</a>, <a href="${DROPTOUR_CAPIGITA}" rel="noopener" target="_blank">le tue gite</a>) e sceglilo qui: teniamo solo nome, telefono e contatto d’emergenza, fino a ${CONSERVA_PARTECIPANTI} giorni dopo la gita.</p>
       ${c.env.DEMO === "1" ? html`<p class="nota">Area di prova: non caricare una lista vera, qui la può vedere chiunque. Usa l’<a href="/demo/iscrizioni.xlsx?gita=${x.id}">Excel d’esempio</a>.</p>` : ""}
       <label>Excel degli iscritti <input type="file" id="excel" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
       <p role="status" class="pr-esito"></p>
@@ -210,7 +210,7 @@ async function paginaModulo(c, x, p, d, conflitti = {}, nuove = {}, avvisi = [])
   return pagina(c, "Prepara la gita", html`
     <h1>Prepara la gita</h1>
     <p class="lead"><a href="/gite/${x.id}">${x.titolo}</a>, ${quandoGita(x)}</p>
-    <p class="muted">${p.versione ? `Ultimo salvataggio: ${ora(p.aggiornata)}, ${p.chi}. ` : ""}${x.capigita.length > 1 ? `Lo stesso modulo lo aprono tutti i capigita: ${x.capigita.join(", ")}. ` : ""}Compila quello che serve, anche in più giorni; fino alla fine della gita puoi riprendere e aggiornare. La leggono anche i responsabili della sicurezza.</p>
+    <p class="muted">${p.versione ? `Ultimo salvataggio: ${ora(p.aggiornata)}, ${p.chi}. ` : ""}Compila quello che serve, anche in più giorni. La vedono i capigita della gita e i responsabili della sicurezza.</p>
     ${ha ? html`<p class="errore" role="alert">Mentre scrivevi, ${p.chi} ha salvato e ha cambiato gli stessi campi. Il resto è salvato: controlla i campi segnati, tieni quello che serve e salva di nuovo.</p>` : ""}
     ${avvisi.map((t) => html`<p class="errore" role="alert">${t}</p>`)}
     <form method="post" enctype="multipart/form-data" action="${base(x)}" id="preparazione"${ha ? crudo(' data-aperta="1"') : ""}>

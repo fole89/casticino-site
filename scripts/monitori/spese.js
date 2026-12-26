@@ -66,14 +66,12 @@ async function paginaSpese(c, { d = null, errore = "" } = {}) {
   return pagina(c, "Spese delle gite", html`
     <h1>Spese delle gite</h1>
     ${avvisoProva()}
-    <p class="lead">Hai avuto spese come capogita? Scrivile qui con le ricevute: il responsabile le controlla e le approva, poi il cassiere versa sul tuo conto.</p>
     <details class="apri"${errore || !mie.length ? html` open` : ""}><summary>Nuova richiesta</summary>
       <form method="post" action="/spese" enctype="multipart/form-data">
         ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
         ${programma.length ? html`
         <label>Gita <select name="gita_id"><option value="">Altra gita o attività, non nel programma</option>${programma.map((g) => html`
-          <option value="${g.id}"${String(d.gita_id ?? programma[0].id) === String(g.id) ? crudo(" selected") : ""}>${dataCh(g.dal)} · ${g.titolo}</option>`)}</select></label>
-        <p class="muted">Le tue gite dell’ultimo anno nel programma di Droptour. Se non c’è, scegli «Altra gita o attività»: compaiono i campi per scriverla.</p>` : ""}
+          <option value="${g.id}"${String(d.gita_id ?? programma[0].id) === String(g.id) ? crudo(" selected") : ""}>${dataCh(g.dal)} · ${g.titolo}</option>`)}</select></label>` : ""}
         <div class="campi altra-gita">
           <label>Nome della gita o dell’attività <input name="gita" maxlength="200" value="${d.gita}"></label>
           <div class="coppia">
