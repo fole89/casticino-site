@@ -88,7 +88,7 @@ export async function richiamoProposte(env, imp) {
     </section>`;
 }
 
-// per «Da fare»: le gite proposte da altri che cercano un co-capogita, finché proposte e inserimento sono aperti
+// per il numero sulla voce del menu: le gite proposte da altri che cercano un co-capogita, finché proposte e inserimento sono aperti
 export async function proposteDaFare(env, io) {
   const [{ results }, acceso, s] = await Promise.all([env.DB.prepare(`SELECT titolo, capogita, autore, data_inizio, data_fine FROM proposte WHERE cerca_co = 1
     AND NOT EXISTS (SELECT 1 FROM no_proposte n WHERE n.proposta = proposte.id AND n.persona = ?) ORDER BY data_inizio, id`).bind(io.id).all(),
@@ -208,7 +208,7 @@ async function cambiaCo(c, id) {
     return vai("/proposte?ok=co_no");
   }
   if (azione !== "togli" || g.cerca_co !== 2 || chiave(g.co_capogita) !== chiave(io.nome)) throw new Errore("Azione non valida.", 403);
-  // chi si ritira non se la ritrova in «Da fare»
+  // chi si ritira non se la ritrova contata nel menu
   await env.DB.batch([env.DB.prepare("UPDATE proposte SET co_capogita = '', cerca_co = 1, modificata_il = ? WHERE id = ? AND cerca_co = 2 AND co_capogita = ?").bind(utc(), id, g.co_capogita), rifiuta(env, io, id)]);
   return vai(`/proposte/${id}?ok=co_tolto`);
 }
@@ -229,9 +229,16 @@ const quando = (t) => { const p = locale(t); return `${p.day}.${p.month}.${p.yea
 // i capigita della pagina Capigita del sito (data/capigita.json): { nome, dal, ruoli, … }; anche per le statistiche (statistiche.js)
 export async function capigitaSito(env) {
   try {
-    const r = await fetch(`${env.SITO}data/capigita.json`, { cf: { cacheTtl: 3600 } });
+    const r = await fetch(`${env.SITO}data/capigita.json`, { signal: AbortSignal.timeout(5000), cf: { cacheTtl: 3600 } });
     return r.ok ? (await r.json()).capigita : [];
   } catch (e) { console.log("capigita.json", e.message); return []; }
+}
+
+// chi conta come capogita: chi è nella pagina Capigita del sito o conduce una gita del programma, per nome (chiave()). null se il sito non
+// risponde: allora si mostra tutto a tutti, così nessun capogita perde un avviso
+export async function chiaviCapigita(env) {
+  const [elenco, { results }] = await Promise.all([capigitaSito(env), env.DB.prepare("SELECT DISTINCT j.value AS nome FROM programma, json_each(programma.capigita) j").all()]);
+  return elenco.length ? new Set([...elenco, ...results].map((p) => chiave(p.nome))) : null;
 }
 
 // i suggerimenti: i capigita del sito, chi è nell'area e i nomi già usati

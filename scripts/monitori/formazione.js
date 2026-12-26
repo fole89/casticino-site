@@ -106,7 +106,7 @@ function senzaBase(elenco) {
   return [...new Map(fatti.filter((x) => !con.has(x.persona)).map((x) => [x.persona, x.nome]))];
 }
 
-// per «Da fare» della pagina iniziale: corsi finiti da concludere e scadenze vicine o passate senza un nuovo corso in vista
+// per il numero su «Corsi e qualifiche»: corsi finiti da concludere e scadenze vicine o passate senza un nuovo corso in vista
 export async function formazioneDaFare(env, io) {
   const miei = await corsi(env, "c.persona = ?", io.id);
   return { concludere: miei.filter(finito).length, scadenze: scadenze(miei).filter((x) => x.come !== "valido" && !x.rinnovo).length };

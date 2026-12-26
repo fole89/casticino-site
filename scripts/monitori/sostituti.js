@@ -4,13 +4,14 @@
 //
 //   aperta → (scegli) → trovata; ritirata: da chi ha cercato, o quando cerca di nuovo per la stessa gita
 //
-// Quando uno cerca non parte nessuna e-mail, per non consumare quelle del giorno: gli altri lo vedono in «Da fare» quando entrano, e chi
+// Quando uno cerca non parte nessuna e-mail, per non consumare quelle del giorno: gli altri capigita lo vedono dal numero su «Le mie gite» quando entrano, e chi
 // ha le notifiche sul telefono (push.js) ne riceve una.
 // Si scrive solo a una persona per volta: a chi cerca quando qualcuno si offre, a chi si è offerto quando è deciso.
 // Il giorno dopo l'inizio della gita ricerca e offerte, con i telefoni, si cancellano (scheduled() in worker.js).
 
 import { Errore, html, pagina, modulo, vai, testo, oggi, giorno, mailA, passa } from "./comune.js";
 import { notificheAttive, notificaMolti } from "./push.js";
+import { chiaviCapigita } from "./proposte.js";
 import { chiave, guidata, gitaProgramma, quandoGita, DROPTOUR_CAPIGITA } from "./programma.js";
 
 const MAX_TESTO = 1000, MAX_NOTA = 500, MAX_TELEFONO = 40;
@@ -27,7 +28,7 @@ const offerte = async (env, righe) => Map.groupBy((await env.DB.prepare("SELECT 
 // su Droptour c'è già chi è stato scelto (e, se è un sostituto, non c'è più chi ha cercato)
 const sistemata = (x) => x.guide.some((n) => chiave(n) === chiave(x.scelto)) && (x.tipo === "co" || !guidata({ nome: x.nome }, x.guide));
 
-// per «Da fare»: ricerche mie con offerte da guardare, nomi da cambiare su Droptour, e ricerche degli altri a cui non ho ancora risposto
+// per il numero su «Le mie gite»: ricerche mie con offerte da guardare, nomi da cambiare su Droptour, e ricerche degli altri a cui non ho ancora risposto
 export async function sostitutiDaFare(env, io) {
   const [{ results }, altri] = await env.DB.batch([env.DB.prepare(`SELECT ${CAMPI.replace(" FROM", ", (SELECT COUNT(*) FROM offerte_sostituti o WHERE o.richiesta = s.id) AS offerte FROM")}
     WHERE s.persona = ? AND s.stato IN ('aperta', 'trovata') AND s.dal >= ? AND coalesce(p.annullata, 0) = 0`).bind(io.id, oggi()),
@@ -156,7 +157,8 @@ async function avvisaAltri(env, io, g, tipo) {
   if ((await env.DB.prepare("SELECT COUNT(*) AS n FROM sostituti WHERE gita = ? AND persona = ? AND creata > ?").bind(g.id, io.id, ieri).first()).n > 1) return;
   const { results } = await env.DB.prepare(`SELECT DISTINCT m.id, m.nome FROM monitori m JOIN dispositivi d ON d.persona = m.id WHERE m.attivo = 1 AND m.capanna = '' AND m.id <> ?
     AND NOT EXISTS (SELECT 1 FROM mail_spente s WHERE s.persona = m.id AND s.tipo = 'sostituti')`).bind(io.id).all();
-  await notificaMolti(env, results.filter((p) => !guidata(p, g.capigita)).map((p) => p.id),
+  const capigita = await chiaviCapigita(env);
+  await notificaMolti(env, results.filter((p) => !guidata(p, g.capigita) && (!capigita || capigita.has(chiave(p.nome)))).map((p) => p.id),
     { titolo: tipo === "co" ? "Si cerca un co-capogita" : "Si cerca un sostituto", testo: `${g.titolo}, ${quandoGita(g)}`, via: "/gite#cercano" });
 }
 
@@ -181,7 +183,7 @@ async function cambia(c, id) {
     return vai("/gite?ok=offerta_fatta");
   }
   if (azione === "no" && !mio) {
-    // lo sa solo l'area, per toglierla da «Da fare»: a chi cerca non si dice
+    // lo sa solo l'area, per non contarla più nel menu: a chi cerca non si dice
     await env.DB.prepare("INSERT INTO no_sostituti (richiesta, persona) VALUES (?, ?) ON CONFLICT DO NOTHING").bind(id, io.id).run();
     return vai("/gite?ok=ricerca_no");
   }

@@ -59,7 +59,7 @@ export async function salvaFunzioni(c, f) {
 const sezioneFunzioni = (imp) => html`
     <section id="funzioni"><h2>Funzioni dell’area</h2>
       <form method="post" action="/impostazioni">
-        <p>Togli la spunta a quelle che i capigita non devono vedere: spariscono da menu, «Da fare», calendario e promemoria. I dati restano, e chi le gestisce le vede comunque.</p>
+        <p>Togli la spunta a quelle che i capigita non devono vedere: spariscono da menu, pagina iniziale, calendario e promemoria. I dati restano, e chi le gestisce le vede comunque.</p>
         ${PERSONALI.filter(([via]) => FUNZIONI[via]).map(([via, nome, , titolo]) => html`
         <label class="spunta"><input type="checkbox" name="funzione" value="${via}"${spente(imp).includes(via) ? "" : crudo(" checked")}> <span>${titolo || nome}<small>Da spenta la vede solo: ${FUNZIONI[via].map((r) => RUOLI[r]).join(", ")}</small></span></label>`)}
         <p class="muted">«Proposte programma» si apre e si chiude in Gestione › Programma gite.</p>

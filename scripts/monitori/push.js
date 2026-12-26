@@ -8,7 +8,7 @@ export const notificheAttive = (env) => !!(env.CODA && env.VAPID_PRIVATA);
 
 const MAX_DISPOSITIVI = 10;   // per persona: oltre, si toglie il più vecchio
 const A_GRUPPO = 10;          // dispositivi per messaggio della coda, ognuno un’esecuzione a sé: circa 0,7 ms di calcolo l’uno, nel piano gratuito il limite è 10 ms
-const DURATA = 24 * 3600;     // secondi: se il telefono resta spento più a lungo la notifica si perde, «Da fare» no
+const DURATA = 24 * 3600;     // secondi: se il telefono resta spento più a lungo la notifica si perde, il numero nel menu no
 
 // tipo di e-mail (TIPI_MAIL in comune.js) → cosa dice la notifica e che pagina apre
 const TESTI = {

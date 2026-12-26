@@ -23,12 +23,12 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { tasse, gestioneTasse, tasseDaFare, copiaGite, CONSERVA_TASSE } from "./tasse.js";
 import { mandaSolleciti, CONSERVA_SOLLECITI } from "./solleciti.js";
-import { CONSERVA_PROGRAMMA, paginaMieGite, paginaGitaProgramma } from "./programma.js";
+import { chiave, CONSERVA_PROGRAMMA, paginaMieGite, paginaGitaProgramma } from "./programma.js";
 import { preparazione, gestioneSicurezza, CONSERVA_PREPARAZIONI, CONSERVA_PARTECIPANTI } from "./preparazione.js";
 import { sostituti, sostitutiDaFare } from "./sostituti.js";
 import { annullamenti } from "./annullamenti.js";
 import { instradaCapanna } from "./capanna.js";
-import { FUNZIONI, attiva, spente, dentro, RUOLI, RUOLI_STATISTICHE, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, mailSospese, biscotto, leggiBiscotto, ricordaPagina, paginaChiesta, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
+import { FUNZIONI, attiva, perLui, spente, dentro, RUOLI, RUOLI_STATISTICHE, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, mailSospese, biscotto, leggiBiscotto, ricordaPagina, paginaChiesta, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { icona } from "./icone.js";
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
 import { pagamenti } from "./pagamenti.js";
@@ -36,7 +36,7 @@ import { calendarioIcs } from "./calendario.js";
 import { filePubblici, notifiche, dimentica } from "./notifiche.js";
 import { daCoda, notifica, notificheAttive } from "./push.js";
 import { preferenze } from "./preferenze.js";
-import { proposte, gestioneProgramma, richiamoProposte, proposteDaFare } from "./proposte.js";
+import { proposte, gestioneProgramma, richiamoProposte, proposteDaFare, chiaviCapigita } from "./proposte.js";
 import { statistiche } from "./statistiche.js";
 import { paginaCerca } from "./cerca.js";
 import { emergenza, gestioneEmergenza, emergenzaDaFare } from "./emergenza.js";
@@ -196,9 +196,11 @@ async function instrada(c) {
   if (c.io.capanna) return env.DEMO === "1" && via === "/demo/posta" && metodo === "GET" ? paginaPosta(c) : instradaCapanna(c);
 
   // da qui in poi c'è una persona collegata e con l'accesso attivo
-  [c.imp, c.conti, c.fare] = await Promise.all([leggiImpostazioni(env), c.io.ruoli ? daElaborare(c) : {}, mieDaFare(c)]);
+  let capigita;
+  [c.imp, c.conti, c.fare, capigita] = await Promise.all([leggiImpostazioni(env), c.io.ruoli ? daElaborare(c) : {}, mieDaFare(c), chiaviCapigita(env)]);
+  c.io.capogita = !capigita || capigita.has(chiave(c.io.nome));
   c.avviso = avvisoAttivo(c.imp);
-  c.fare = c.fare.filter(([v]) => attiva(c.io, c.imp, v.split("#")[0]));
+  c.fare = c.fare.filter(([v]) => attiva(c.io, c.imp, v.split("#")[0]) && perLui(c.io, v.split("#")[0]));
   if (Object.keys(FUNZIONI).some((v) => dentro(c.url, v) && !attiva(c.io, c.imp, v))) throw new Errore("Questa funzione per ora non è attiva.", 403);
   if (env.DEMO === "1" && via === "/demo/posta" && metodo === "GET") return paginaPosta(c);
   if (via === "/" && metodo === "GET") return paginaIniziale(c);
@@ -493,7 +495,8 @@ async function chiediAccesso(c) {
 
 // ------------------------------------------------------------------ pagina iniziale
 
-// le cose che aspettano la persona stessa: [voce del menu, quante, [testo per una, per più]]. Per «Da fare» e per i numeri sulle voci personali del menu
+// le cose che aspettano la persona stessa: [voce del menu, quante, [testo per una, per più]]. Per i numeri sulle voci personali, nel menu e
+// nella pagina iniziale; scritte per intero in «Da fare» solo quelle di IN_EVIDENZA
 async function mieDaFare({ env, io }) {
   const [mie, corsi, quote, cerco, co, guida] = await Promise.all([env.DB.prepare(
     `SELECT (SELECT COUNT(*) FROM comande WHERE monitore = ?1 AND stato = 'da_pagare') AS pagare,
@@ -517,35 +520,40 @@ async function mieDaFare({ env, io }) {
   ].filter(([, n]) => n);
 }
 
+// un numero non basta: la gita di oggi o domani (lista dei partecipanti, fine gita) e i documenti da confermare
+const IN_EVIDENZA = ["/gite#gita", "/documenti"];
+
 // «Per te» in una griglia sola, per uso e non per tema come nel menu: a righe di tre. Una voce che manca qui finisce in fondo
 const ORDINE = ["/gite", "/emergenza", "/proposte", "/materiale-gite", "/materiale", "/formazione", "/rimborsi", "/tassa", "/spese", "/documenti", "/idee", "/impostazioni"];
 const posto = ([via]) => ORDINE.includes(via) ? ORDINE.indexOf(via) : ORDINE.length;
 
 async function paginaIniziale(c) {
   const { io, conti } = c, gestione = temiGestione(io, conti), voci = gestione.flatMap((t) => t.voci);
-  const fare = [...c.fare, ...voci.map((v) => [v.via, v.n, v.attesa])].filter(([, n]) => n);
+  const fare = c.fare.filter(([via]) => IN_EVIDENZA.includes(via));
   // qui, non nel menu, gite e formazione stanno in una colonna sola: così i temi sono al massimo quattro
   const insieme = ["Gite", "Formazione"], uniti = insieme.every((x) => gestione.some((t) => t.tema === x));
   const colonne = [...Map.groupBy(gestione, (t) => uniti && insieme.includes(t.tema) ? "Gite e formazione" : t.tema)].map(([tema, g]) => ({ tema, voci: g.flatMap((t) => t.voci) }));
   const per = personali(io, c.imp).sort((a, b) => posto(a) - posto(b));
   // sul telefono le schede diventano icone con il nome breve e il numero di cose che aspettano; spiegazione e titolo intero si vedono solo sullo schermo largo («.icone» in comune.js)
-  const mieN = (via) => c.fare.reduce((s, [v, n]) => s + (v.split("#")[0] === via ? n : 0), 0);
-  const scheda = (via, nome, spiega, titolo, n) => html`<li><a href="${via}">${icona(via)}${titolo ? html`<strong class="intero">${titolo}</strong><strong class="breve">${nome}</strong>` : html`<strong>${nome}</strong>`}<span>${spiega}</span>${n ? html`<b class="numero">${n}<i class="nascosto"> da elaborare</i></b>` : ""}</a></li>`;
-  const richiamo = await richiamoProposte(c.env, c.imp);
+  // cose: [indirizzo, quante, [testo per una, per più]]; i testi stanno nel numero, per chi ci passa sopra con il mouse o usa un lettore di schermo
+  const scheda = (via, nome, spiega, titolo, cose) => {
+    const n = cose.reduce((s, x) => s + x[1], 0), cosa = cose.map(([, k, [uno, molti]]) => k === 1 ? uno : molti).join(" · ");
+    return html`<li><a href="${via}">${icona(via)}${titolo ? html`<strong class="intero">${titolo}</strong><strong class="breve">${nome}</strong>` : html`<strong>${nome}</strong>`}<span>${spiega}</span>${n ? html`<b class="numero" title="${cosa}">${n}<i class="nascosto"> ${cosa}</i></b>` : ""}</a></li>`;
+  };
+  const richiamo = c.io.capogita || haRuolo(io, "programma") ? await richiamoProposte(c.env, c.imp) : "";
   return pagina(c, "Inizio", html`
     <h1>Ciao ${io.nome.split(" ")[0]}</h1>
     ${richiamo}
     ${fare.length ? html`
     <section class="piena"><h2>Da fare</h2>
       <ul class="elenco da-fare">${fare.map(([via, n, [uno, molti]]) => html`<li><a href="${via}"><span><span class="numero">${n}</span>${n === 1 ? uno : molti}</span></a></li>`)}</ul>
-      ${fare.length > 5 ? html`<label class="mostra-tutto"><input type="checkbox" class="nascosto"><span>Mostra tutto (${fare.length})</span><span>Mostra meno</span></label>` : ""}
-    </section>` : !richiamo && voci.some((v) => v.attesa) ? html`<p class="lead">Niente in attesa: è tutto fatto.</p>` : ""}
+    </section>` : !richiamo && !c.fare.length && voci.some((v) => v.attesa) && !voci.some((v) => v.n) ? html`<p class="lead">Niente in attesa: è tutto fatto.</p>` : ""}
     <section class="piena"><h2>Per te</h2>
-      <div class="icone"><ul class="schede per-te">${per.map(([via, nome, spiega, titolo]) => scheda(via, nome, spiega, titolo, mieN(via)))}</ul></div>
+      <div class="icone"><ul class="schede per-te">${per.map(([via, nome, spiega, titolo]) => scheda(via, nome, spiega, titolo, c.fare.filter(([v]) => v.split("#")[0] === via)))}</ul></div>
     </section>
     ${gestione.length ? html`
     <section class="piena"><h2>Gestione</h2>
-      <div class="temi icone">${colonne.map((t) => html`<div><h3>${t.tema}</h3><ul class="schede">${t.voci.map((v) => scheda(v.via, v.nome, v.spiega, "", v.n))}</ul></div>`)}</div>
+      <div class="temi icone">${colonne.map((t) => html`<div><h3>${t.tema}</h3><ul class="schede">${t.voci.map((v) => scheda(v.via, v.nome, v.spiega, "", v.n ? [[v.via, v.n, v.attesa]] : []))}</ul></div>`)}</div>
     </section>` : ""}`);
 }
 
@@ -745,7 +753,7 @@ async function paginaPersone(c) {
     <section>
       <h2>Chi ha un ruolo</h2>
       ${pocheDue(results).map((nome) => html`<p class="errore">«${nome}»: serve almeno una seconda persona. Nessuno approva le proprie spese o i propri rimborsi, quindi quelli di chi ha questo ruolo resterebbero bloccati.</p>`)}
-      <p>Tutti quelli che hanno un ruolo possono fare le stesse cose. Le e-mail di servizio arrivano solo al referente; gli altri trovano le pratiche in «Da fare».</p>
+      <p>Tutti quelli che hanno un ruolo possono fare le stesse cose. Le e-mail di servizio arrivano solo al referente; gli altri vedono il numero delle pratiche in Gestione.</p>
       <form method="post" action="/gestione/persone/referenti"><ul class="elenco referenti">${Object.entries(RUOLI).map(([k, nome]) => {
         const chi = conRuolo(k);
         const p = referenti[k];

@@ -54,13 +54,13 @@ const FATTO = {
   pagamenti: "Segnati come versati: ogni capogita riceve la sua e-mail.", pagamenti_parte: "Alcuni pagamenti erano già cambiati nel frattempo: controlla l’elenco.",
   conto: "Conto salvato: da ora i moduli usano questo.", conto_tolto: "Conto tolto: i moduli te lo chiedono di nuovo.", profilo: "Profilo salvato: sul sito si vede in pochi minuti.",
   preferenze: "Scelta delle e-mail salvata.", calendario: "Calendario pronto: aggiungilo con uno dei pulsanti.", calendario_tolto: "Calendario spento: l’indirizzo non funziona più.",
-  ricerca_aperta: "Ricerca aperta: gli altri capigita la vedono in «Da fare».",
+  ricerca_aperta: "Ricerca aperta: gli altri capigita la vedono in «Le mie gite».",
   ricerca_no: "Va bene: non te lo ricordiamo più.", ricerca_chiusa: "Ricerca chiusa.", offerta_fatta: "Grazie! La tua offerta è arrivata a chi cerca.", offerta_tolta: "Offerta ritirata.", sostituto_scelto: "Scelto: gli scriviamo subito. Ora aggiorna il nome su Droptour.",
   annullamento_chiesto: "Richiesta inviata: ti scriviamo appena c’è una risposta.", annullamento_ritirato: "Richiesta ritirata: la gita resta in programma.",
   annullamento_accettato: "Richiesta accettata: ora annulla la gita su Droptour.", annullamento_rifiutato: "Richiesta non accolta: la gita resta in programma.",
   idea_inviata: "Idea inviata. Grazie!", idea_anonima: "Idea inviata in forma anonima. Grazie!", idea_letta: "Idea aggiornata.", idea_eliminata: "Idea eliminata.",
   programma: "Impostazioni del programma salvate.", emergenza: "Contatti d’emergenza salvati.", preparazione: "Preparazione salvata.",
-  co_offerto: "Grazie! Ora sei il co-capogita di questa gita.", co_no: "Va bene: questa gita non è più in «Da fare». Se cambi idea, puoi ancora offrirti.", co_tolto: "Il tuo nome è stato tolto: la gita cerca di nuovo un co-capogita.",
+  co_offerto: "Grazie! Ora sei il co-capogita di questa gita.", co_no: "Va bene: questa gita non è più tra quelle che ti aspettano. Se cambi idea, puoi ancora offrirti.", co_tolto: "Il tuo nome è stato tolto: la gita cerca di nuovo un co-capogita.",
   proposta_inviata: "Gita inserita nel programma. Grazie!", corso_inviato: "Corso inserito nel programma, una voce per ogni data. Grazie!", proposta_salvata: "Modifiche salvate.", proposta_eliminata: "Gita eliminata dal programma.",
   impostazioni: "Impostazioni salvate.", funzioni: "Funzioni salvate: vale da subito.", avviso: "Avviso pubblicato: si vede da subito.", avviso_tolto: "Avviso tolto.",
   gita_dichiarata: "Gita dichiarata.", versamento_annullato: "Versamento annullato: le gite sono di nuovo da versare.", versamento_ricevuto: "Versamento confermato: ora è in «Ricevuti».", versamento_annulla: "Versamento annullato: le gite sono di nuovo da versare.",
@@ -181,7 +181,7 @@ export const TIPI_MAIL = [
   ["offerte", "Cerca sostituto", "Le offerte per le tue ricerche e le risposte alle tue offerte.", "/gite"],
   ["sostituti", "Cerca sostituto: chi cerca", "Quando un altro capogita cerca un sostituto o un co-capogita. Solo come notifica sul telefono, mai per e-mail.", "/gite"],
   ["annullamenti", "Annullamento gite", "La risposta alle tue richieste di annullare una gita.", "/gite"],
-  ["gestione", "Pratiche da gestire", "Le nuove richieste per i ruoli di cui sei referente e, il lunedì, quelle ferme da tempo. Le trovi comunque in «Da fare».", null],
+  ["gestione", "Pratiche da gestire", "Le nuove richieste per i ruoli di cui sei referente e, il lunedì, quelle ferme da tempo. Le trovi comunque in Gestione.", null],
 ];
 export const tipiMail = (io, imp, notifiche = false) => {
   const vie = personali(io, imp).map(([via]) => via), gestisce = temiGestione(io).length > 0;
@@ -442,9 +442,12 @@ export const spente = (imp) => imp.funzioni_spente ? JSON.parse(imp.funzioni_spe
 export const attiva = (io, imp, via) => !spente(imp).includes(via) || FUNZIONI[via].some((r) => haRuolo(io, r));
 // le voci che la persona vede: quelle attive;
 // «Proposte programma» solo con la spunta accesa in Gestione › Programma gite, o per chi ha il ruolo «programma» (proposte.js)
+// quelle di SOLO_CAPIGITA non le vede chi non è capogita (chiaviCapigita() in proposte.js); le pagine si aprono lo stesso, se un nome non è riconosciuto;
 // l'accesso di una capanna ha solo le sue voci (capanna.js)
+const SOLO_CAPIGITA = ["/gite", "/tassa", "/spese", "/proposte"];
+export const perLui = (io, via) => io.capogita !== false || !SOLO_CAPIGITA.includes(via);
 export const personali = (io, imp = {}) => io.capanna ? vociCapanna(io.capanna) : PERSONALI.filter(([via]) =>
-  via === "/proposte" ? haRuolo(io, "programma") || !!imp.proposte_gite && imp.proposte_gite.valore === "1" : attiva(io, imp, via));
+  via === "/proposte" ? haRuolo(io, "programma") || !!imp.proposte_gite && imp.proposte_gite.valore === "1" && perLui(io, via) : attiva(io, imp, via) && perLui(io, via));
 const vociCapanna = (k) => [
   [`/redazione/avvisi/${k}`, "Avviso", "L’avviso sulla pagina della capanna."],
   ...Object.entries(partiCapanna(k)).map(([p, [nome, spiega]]) => [`/redazione/capanne/${k}/${p}`, nome, spiega]),
@@ -770,19 +773,14 @@ section.piena>h2{margin-bottom:16px}
 .schede a:hover{background:var(--surface-2);color:var(--ink)}
 .schede strong{font-size:18px;font-weight:650;line-height:1.25;letter-spacing:-.02em}
 .schede span{grid-column:1/-1;font-size:15px;line-height:1.4;color:var(--ink-2)}
-.schede a::after{content:"→";grid-area:1/2;line-height:1.3;font-weight:600;transition:transform .25s var(--ease)}
+.schede a::after{content:"→";grid-area:1/2;justify-self:end;line-height:1.3;font-weight:600;transition:transform .25s var(--ease)}
 .schede form{display:grid;margin:0}
 /* pagina iniziale sul telefono: icone (icone.js) al posto delle schede con la spiegazione */
 .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .ico path+path{stroke:var(--accent)}
-.icone :is(.ico,.breve,.numero),.mostra-tutto{display:none}
+.icone :is(.ico,.breve){display:none}
+.icone .numero{grid-area:1/2;justify-self:end;align-self:start;margin:0 26px 0 0}
 @media (max-width:600px){
-  /* «Da fare»: con più di cinque righe se ne vedono quattro, le altre con «Mostra tutto» (una casella, senza JavaScript) */
-  .da-fare:has(+.mostra-tutto>input:not(:checked))>li:nth-child(n+5){display:none}
-  .mostra-tutto{display:flex;align-items:center;position:relative;width:fit-content;min-height:48px;margin-top:8px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-  .mostra-tutto input{width:1px;min-height:0;margin:0}
-  .mostra-tutto:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
-  .mostra-tutto :checked+span,.mostra-tutto :not(:checked)+span+span{display:none}
   .icone .schede{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .icone .schede :is(span,.intero),.icone a::after{display:none}
   .icone .schede a{position:relative;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px;min-height:92px;padding:14px 4px 10px;text-align:center}

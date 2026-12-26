@@ -3,7 +3,7 @@
 //
 //   inviata → accettata (poi chi gestisce la annulla a mano su Droptour) o rifiutata (con un motivo); ritirata: da chi l'ha mandata
 //
-// Fa stato Droptour: finché la gita là non risulta annullata, «Da fare» lo ricorda a chi gestisce il programma.
+// Fa stato Droptour: finché la gita là non risulta annullata, il numero su «Programma gite» lo ricorda a chi gestisce il programma.
 // Le richieste si cancellano il giorno dopo l'inizio della gita (scheduled() in worker.js).
 
 import { Errore, html, pagina, modulo, vai, testo, oggi, giorno, mailA, passa, responsabili } from "./comune.js";
