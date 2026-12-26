@@ -757,6 +757,25 @@ section.piena>h2{margin-bottom:16px}
 .schede span{grid-column:1/-1;font-size:15px;line-height:1.4;color:var(--ink-2)}
 .schede a::after{content:"→";grid-area:1/2;line-height:1.3;font-weight:600;transition:transform .25s var(--ease)}
 .schede form{display:grid;margin:0}
+/* pagina iniziale sul telefono: icone (icone.js) al posto delle schede con la spiegazione; «Per te» in una griglia sola, senza i temi */
+.ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ico path+path{stroke:var(--accent)}
+.icone :is(.ico,.breve,.numero),.mostra-tutto{display:none}
+@media (max-width:600px){
+  /* «Da fare»: con più di cinque righe se ne vedono quattro, le altre con «Mostra tutto» (una casella, senza JavaScript) */
+  .da-fare:has(+.mostra-tutto>input:not(:checked))>li:nth-child(n+5){display:none}
+  .mostra-tutto{display:flex;align-items:center;position:relative;width:fit-content;min-height:48px;margin-top:8px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .mostra-tutto input{width:1px;min-height:0;margin:0}
+  .mostra-tutto:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+  .mostra-tutto :checked+span,.mostra-tutto :not(:checked)+span+span{display:none}
+  .icone .schede,.temi.icone--unite{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .icone--unite :is(div,.schede){display:contents}
+  .icone--unite h3,.icone .schede :is(span,.intero),.icone a::after{display:none}
+  .icone .schede a{position:relative;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px;min-height:92px;padding:14px 4px 10px;text-align:center}
+  .icone :is(.ico,.breve){display:block}
+  .icone .schede strong{font-size:13px;font-weight:600;line-height:1.2;letter-spacing:-.01em;hyphens:auto}
+  .icone .numero{display:block;position:absolute;top:6px;right:6px;margin:0}
+}
 .scheda-demo{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-content:start;gap:4px;min-height:0;height:100%;padding:16px 18px;border:0;background:var(--surface);color:var(--ink);text-align:left;font-weight:400}
 .scheda-demo:hover{background:var(--surface-2)}
 .avviso--demo{background:#FFE27A;color:var(--ink);font-weight:450}
