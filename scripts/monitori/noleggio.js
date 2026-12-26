@@ -47,7 +47,6 @@ async function paginaNoleggio(c) {
   const ultime = concluse.slice(0, 50);
   return pagina(c, "Noleggio", html`
     <h1>Noleggio</h1>
-    <p class="lead">Le richieste di noleggio del materiale della sezione: dei soci dal sito, dei capigita per le gite e quelle inserite da te.</p>
     ${sezioni("richieste")}
     <p><a class="bottone" href="/gestione/noleggio/nuova">Inserisci una richiesta</a></p>
     ${gruppo("Da confermare", attesa)}
@@ -161,7 +160,6 @@ async function paginaCalendario(c) {
   const freccia = (n, segno) => { const m = meseTra(mese, n); return html`<a href="?mese=${m}${tutti ? "&tutti=1" : ""}" aria-label="${nomeMese(m)}">${segno}</a>`; };
   return pagina(c, "Calendario", html`
     <h1>Calendario</h1>
-    <p class="lead">I pezzi occupati giorno per giorno e le richieste che li tengono.</p>
     ${sezioni("calendario")}
     <div class="mese">${freccia(-1, "←")} <h2>${nomeMese(mese)}</h2> ${freccia(1, "→")}</div>
     ${ritardi.length ? html`<div class="errore"><p>Non ancora tornati:</p><ul>${ritardi.map((r) => html`<li>${chi(r)}, entro il ${dataCh(r.al)}</li>`)}</ul></div>` : ""}
@@ -170,7 +168,7 @@ async function paginaCalendario(c) {
       <thead><tr><th scope="col">Articolo</th>${giorni.map((g, i) => html`<th scope="col" class="${classe(i)}">${Number(g.slice(8))}</th>`)}</tr></thead>
       ${gruppi.map((g) => html`<tbody>${righe(g)}</tbody>`)}
     </table></div>
-    <p class="muted">Pezzi occupati ogni giorno, comprese le richieste da confermare; accanto al nome, quanti ne abbiamo. In rosso: tutti occupati; con la riga rossa sotto: occupate tutte quelle di almeno una taglia.</p>` : html`<p class="muted">In questo mese non c’è niente di prenotato.</p>`}
+    <p class="muted">Comprese le richieste da confermare. Rosso: tutti occupati; riga rossa: una taglia esaurita.</p>` : html`<p class="muted">In questo mese non c’è niente di prenotato.</p>`}
     <p><a href="?mese=${mese}${tutti ? "" : "&tutti=1"}">${tutti ? "Mostra solo gli articoli occupati" : "Mostra tutti gli articoli"}</a></p>
     <section><h2>Ritiri e riconsegne</h2>
       ${movimenti.length ? html`<ul class="elenco">${movimenti.map(([cosa, g, r]) => html`<li><span class="lungo">${chi(r)}</span> <span>${cosa} <strong>${dataCh(g)}</strong></span></li>`)}</ul>` : html`<p class="muted">Nessuno in questo mese.</p>`}

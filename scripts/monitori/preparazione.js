@@ -438,7 +438,6 @@ export async function gestioneSicurezza(c) {
   const via = (v, k) => `/gestione/sicurezza?${new URLSearchParams({ ...(v && { vista: "passate" }), ...(k && { stato: k }) })}`, attuale = (si) => si ? crudo(' aria-current="page"') : "";
   return pagina(c, "Sicurezza", html`
     <h1>Preparazione delle gite</h1>
-    <p class="lead">Per ogni gita si vede se i capigita hanno usato il modulo di preparazione; aprila per leggere i dettagli.</p>
     <nav class="sezioni" aria-label="Periodo"><a href="${via(false, "")}"${attuale(!passate)}>Prossime</a><a href="${via(true, "")}"${attuale(passate)}>Passate</a></nav>
     <p class="pr-link"><a href="${via(passate, "")}"${attuale(!filtro)}>Tutte (${righe.length})</a>${Object.entries(STATI).map(([k, t]) => html`<a href="${via(passate, k)}"${attuale(filtro === k)}>${t} (${quante(k)})</a>`)}</p>
     ${mostrate.length ? html`<ul class="elenco">${mostrate.map(({ x, p, stato }) => html`<li><span class="lungo"><a href="/gite/${x.id}"><strong>${x.titolo}</strong></a><br><span class="muted">${quandoGita(x)} · ${x.capigita.join(", ")}${p ? ` · salvata il ${ora(p.aggiornata)} da ${p.chi}` : ""}</span></span>

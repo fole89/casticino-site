@@ -225,7 +225,6 @@ async function vistaCapigita(c, righe, f) {
       <label>Ordine ${sel("ordine", [["", "Più attività"], ["nome", "Alfabetico"]], perNome ? "nome" : "")}</label>
       <label>Ruolo ${sel("ruolo", Object.entries(RUOLI), ruolo, ["", "Tutti"])}</label>
       <label>Stato ${sel("stato", STATI_CAPOGITA.map((s) => [s, s]), stato, ["", "Tutti"])}</label>` })}
-    <p class="lead">Per ogni anno, le attività condotte come capogita o co-capogita, senza le annullate.</p>
     <p>${persone.length === 1 ? "1 persona" : `${persone.length} persone`}.</p>
     <div class="scorre larga" tabindex="0" role="region" aria-label="Capigita"><table class="totali capi">
       <thead><tr><th scope="col">Capogita</th><th scope="col" class="testo">Ruoli</th><th scope="col" class="testo">Stato</th>${anni.map((a) => html`<th scope="col">${a}</th>`)}<th scope="col">Totale</th><th scope="col">Ultima</th></tr></thead>

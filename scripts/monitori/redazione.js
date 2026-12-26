@@ -411,7 +411,6 @@ async function elencoMercatino(c) {
   const [{ voci, pagine }, nuovi] = await Promise.all([paginaDiElenco(c, "mercatino"), daApprovare(c.env)]);
   return pagina(c, "Mercatino", html`
     <h1>Mercatino</h1>
-    <p class="lead">Gli annunci di materiale tra privati sulla pagina Mercatino del sito: quelli mandati con il modulo aspettano la tua approvazione.</p>
     <p><a class="bottone" href="/gestione/mercatino/nuova">Aggiungi un annuncio</a></p>
     <section><h2>Da approvare (${nuovi.length})</h2>${nuovi.length ? "" : html`<p class="muted">Nessuno.</p>`}${nuovi.map((x) => html`
       <article class="comanda">

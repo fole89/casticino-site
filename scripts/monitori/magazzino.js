@@ -75,7 +75,7 @@ async function paginaQuantita(c, errore = "") {
   };
   return pagina(c, "Magazzino", html`
     <h1>Magazzino</h1>
-    <p class="lead">Quanti pezzi ci sono, G+S e nostri, e quanto costano al giorno. Quello che cambi vale subito, anche sul sito.</p>
+    <p class="lead">Quello che cambi vale subito, anche sul sito.</p>
     ${sezioni("")}
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
     ${scaduti.length ? html`<div class="errore"><p>Da controllare o sostituire:</p><ul>${scaduti.slice(0, 5).map((x) => html`<li><a href="/gestione/magazzino/materiale?apri=${x.id}#m${x.id}">${x.articolo}${x.nome ? ` · ${x.nome}` : ""}</a></li>`)}${scaduti.length > 5 ? html`<li><a href="/gestione/magazzino/materiale">e altri ${scaduti.length - 5}</a></li>` : ""}</ul></div>` : ""}
@@ -88,7 +88,7 @@ async function paginaQuantita(c, errore = "") {
           <thead><tr><th scope="col">Articolo</th><th scope="col">G+S</th><th scope="col">Nostri</th><th scope="col">Fuori uso</th><th scope="col">Utilizzabili</th><th scope="col">Fr. al giorno</th></tr></thead>
           ${voci.map((a) => html`<tbody>${righe(a)}</tbody>`)}</table></div>
       </section>`)}
-      <section class="piena"><p class="muted">Utilizzabili = G+S + nostri − fuori uso. I pezzi nostri e quelli fuori uso si cambiano in <a href="/gestione/magazzino/materiale">Controlli e guasti</a>. Senza pezzi un articolo non si può chiedere.</p><button class="primario">Salva</button></section>
+      <section class="piena"><p class="muted">Utilizzabili = G+S + nostri − fuori uso. Nostri e fuori uso si cambiano in <a href="/gestione/magazzino/materiale">Controlli e guasti</a>.</p><button class="primario">Salva</button></section>
     </form>`, errore ? 400 : 200, { stile: STILE });
 }
 
@@ -140,7 +140,7 @@ function paginaCodici(c, d = null, errore = "") {
   const riga = c.imp.codici_magazzino, codici = d || (riga ? JSON.parse(riga.valore) : {});
   return pagina(c, "Codici della porta", html`
     <h1>Codici della porta</h1>
-    <p class="lead">I codici per entrare in magazzino. Li vede solo chi ha il ruolo «Materiale». Quando cambiano sulla porta, aggiornali anche qui. Chi ha già ricevuto il codice esterno per e-mail ha quello vecchio: se deve ancora ritirare, avvisalo.</p>
+    <p class="lead">Se cambi il codice esterno, avvisa chi deve ancora ritirare: nell’e-mail ha quello vecchio.</p>
     ${sezioni("/codici")}
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
     <form method="post" action="/gestione/magazzino/codici">
@@ -179,7 +179,7 @@ async function paginaMagazzino(c, { d = null, errore = "" } = {}) {
   const altri = lotti.filter((x) => !scaduti.includes(x) && !presto.includes(x));
   return pagina(c, "Controlli e guasti", html`
     <h1>Controlli e guasti</h1>
-    <p class="lead">Il materiale nostro con i suoi controlli, e i pezzi fuori uso, nostri e G+S: quelli non si possono noleggiare finché non tornano a posto.</p>
+    <p class="lead">I pezzi fuori uso non si possono noleggiare.</p>
     ${sezioni("/materiale")}
     ${moduloNuovo(voci, d, errore)}
     ${scaduti.length ? html`<section class="piena"><h2>Da controllare o sostituire (${scaduti.length})</h2>${righe(scaduti)}</section>` : ""}
@@ -187,7 +187,7 @@ async function paginaMagazzino(c, { d = null, errore = "" } = {}) {
     ${lotti.length ? "" : html`<section class="piena"><h2>Materiale nostro</h2><p>Per ora tutti i pezzi del noleggio sono contati come G+S. Aggiungi qui quelli nostri, un acquisto alla volta.</p></section>`}
     ${altri.length ? html`<section class="piena"><h2>${scaduti.length || presto.length ? "Altro materiale nostro" : "Materiale nostro"} (${altri.length})</h2>${righe(altri)}</section>` : ""}
     <section id="gs"><h2>Materiale G+S</h2>
-      <p>Viene sostituito il 1° giugno e il 1° dicembre, quindi non ha bisogno dei nostri controlli. Se un pezzo si rompe segnalo qui: resta fuori uso fino al cambio.${ultimoCambio ? html` Ultimo cambio registrato: <strong>${giorno(ultimoCambio)}</strong>.` : ""}</p>
+      <p>Segna qui i pezzi rotti: restano fuori uso fino al cambio (1° giugno e 1° dicembre).${ultimoCambio ? html` Ultimo cambio registrato: <strong>${giorno(ultimoCambio)}</strong>.` : ""}</p>
       ${avvisoCambio(cambio)}
       ${fuori.length ? html`<ul class="elenco">${fuori.map((x) => html`<li><span class="lungo"><strong>${x.nome}: ${x.pezzi} fuori uso</strong><br><span class="muted">Dal ${dataCh(x.dal)}${x.motivo ? ` · ${x.motivo}` : ""}</span></span>
         <form method="post" action="/gestione/magazzino/materiale/gs"><input type="hidden" name="chiave" value="${x.chiave}"><button name="azione" value="uso" aria-label="${x.nome}: di nuovo in uso">Di nuovo in uso</button></form></li>`)}</ul>` : html`<p class="muted">Niente fuori uso.</p>`}

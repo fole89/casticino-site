@@ -189,14 +189,13 @@ async function paginaGestione(c) {
   };
   return pagina(c, "Comande", html`
     <h1>Comande</h1>
-    <p class="lead">Le comande di materiale personale a prezzo scontato dei capigita: partono verso il fornitore nelle date degli ordini, in fondo alla pagina.</p>
     ${gruppo("inviata", "Da accettare")}
     ${gruppo("da_pagare", "In attesa del pagamento")}
     ${gruppo("confermata", "Pagate e confermate")}
     ${gruppo("arrivata", "Da consegnare")}
     <section>
       <h2>Date degli ordini</h2>
-      <p class="muted">Le comande nuove vanno alla prima data che dista almeno ${CHIUDE_GIORNI} giorni, così c’è il tempo per pagare.</p>
+      <p class="muted">Le comande nuove vanno alla prima data che dista almeno ${CHIUDE_GIORNI} giorni.</p>
       <ul class="elenco">${date.map((g) => { const x = aperte.filter((y) => y.giorno === g); return html`
         <li><a href="/gestione/materiale/ordine/${g}">${dataCh(g)}</a> <span class="muted">comande aperte: ${x.length} · confermate: ${x.filter((y) => y.stato === "confermata").length}</span></li>`; })}</ul>
     </section>

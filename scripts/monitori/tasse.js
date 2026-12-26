@@ -235,13 +235,11 @@ async function paginaGestione(c) {
     ${elencoGite(sue.get(v.id) || [])}${storia(v, passi.get(v.id), "Preparato")}`;
   return pagina(c, "Tassa d’iscrizione", html`
     <h1>Tassa d’iscrizione</h1>
-    <p class="lead">Le tasse raccolte dai capigita nelle gite: controlla i versamenti e le gite ancora da dichiarare.</p>
     ${avvisoProva()}
     <section><h2>Stagioni</h2>
       ${stagioni.length ? html`
       <div class="scorre stretta" tabindex="0" role="region" aria-label="Stagioni"><table class="totali"><thead><tr><th scope="col">Da versare entro</th><th scope="col">Gite</th><th scope="col">Dichiarato</th><th scope="col">Ricevuto</th></tr></thead><tbody>${stagioni.map(([entro, x]) => html`
         <tr><th scope="row">${dataCh(entro)}</th><td>${x.length}</td><td>${franchi(somma(x))}</td><td>${franchi(somma(x.filter((y) => ricevuti.has(y.versamento))))}</td></tr>`)}</tbody></table></div>` : html`<p class="muted">Ancora nessuna gita.</p>`}
-      <p class="muted">Le gite si aggiornano da sole ogni notte e ogni mattina.</p>
     </section>
     <section><h2>Versamenti da controllare (${aperti.length})</h2>
       ${aperti.length ? aperti.map((v) => html`

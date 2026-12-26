@@ -232,7 +232,6 @@ async function paginaGestione(c) {
   const fasi = [gruppo("Da approvare", inviate, daApprovare), gruppo("Approvate, da versare", approvate, daVersare)];
   return pagina(c, "Spese", html`
     <h1>Spese</h1>
-    <p class="lead">Le spese dei capigita per le gite: approvale, poi versale.</p>
     ${avvisoProva()}
     <section><h2>Tasse e spese</h2>
       <div class="scorre stretta" tabindex="0" role="region" aria-label="Tasse e spese"><table class="totali"><thead><tr><th scope="col">Anno della gita</th><th scope="col">Tasse ricevute</th><th scope="col">Spese versate</th></tr></thead><tbody>${[anno, anno - 1].map((a) => html`

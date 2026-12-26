@@ -409,27 +409,26 @@ async function paginaGestione(c, errore = "", d = null) {
   const v = d || { anno: s.anno, chiusura: s.chiusura, accese: accese(imp) };
   return pagina(c, "Programma gite", html`
     <h1>Programma gite</h1>
-    <p class="lead">Le proposte dei capigita per il prossimo programma: si inseriscono, si correggono e si esportano qui.</p>
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
     ${await sezioneGestione(env)}
     <section><h2>Proposte</h2>
       <form method="post" action="/gestione/programma">
-        <label class="spunta"><input type="checkbox" name="accese" value="1"${v.accese ? crudo(" checked") : ""}> <span>Proposte aperte ai capigita<small>Accesa, i capigita vedono «Proposte programma» nel menu: il calendario e il modulo per proporre le loro gite. Spenta, la voce sparisce; tu la vedi sempre.</small></span></label>
+        <label class="spunta"><input type="checkbox" name="accese" value="1"${v.accese ? crudo(" checked") : ""}> <span>Proposte aperte ai capigita<small>I capigita vedono «Proposte programma» nel menu.</small></span></label>
         ${ultima(imp.proposte_gite)}
         <div class="coppia">
           <label>Anno del programma <input type="number" name="anno" min="2000" max="2100" required value="${v.anno}"></label>
           <label>Chiusura dell’inserimento <input type="datetime-local" name="chiusura" value="${v.chiusura}"></label>
         </div>
-        <p class="nota">Dopo la chiusura i capigita vedono ancora il calendario ma non possono più proporre né correggere le loro gite; tu sì.</p>
+        <p class="nota">Dopo la chiusura solo tu puoi inserire e correggere.</p>
         <p><button class="primario">Salva</button></p>
       </form>
     </section>
     <section><h2>Programma ${s.anno}</h2>
       <p>${n === 1 ? "1 gita proposta" : `${n} gite proposte`} per il ${s.anno}. ${s.aperto ? (s.chiusura ? `Inserimento aperto fino al ${dataCh(s.chiusura.slice(0, 10))} alle ${s.chiusura.slice(11)}.` : "Inserimento aperto.") : "Inserimento chiuso."}</p>
       <ul class="elenco">
-        <li><a href="/proposte">Calendario e gite</a> <span class="muted">Apri una gita per correggerla o eliminarla.</span></li>
-        <li><a href="/gestione/programma/export.xlsx">Esporta in Excel</a> <span class="muted">Le gite del ${s.anno}, una riga per gita.</span></li>
-        <li><a href="/gestione/programma/proiezione" target="_blank">Proiezione a schermo intero</a> <span class="muted">Per la serata capigita: i mesi scorrono da soli e le gite appena inserite lampeggiano. Spazio per fermare, frecce per andare avanti e indietro, Esc per uscire.</span></li>
+        <li><a href="/proposte">Calendario e gite</a></li>
+        <li><a href="/gestione/programma/export.xlsx">Esporta in Excel</a></li>
+        <li><a href="/gestione/programma/proiezione" target="_blank">Proiezione a schermo intero</a> <span class="muted">Spazio per fermare, frecce per muoversi, Esc per uscire.</span></li>
       </ul>
     </section>`, errore ? 400 : 200);
 }
