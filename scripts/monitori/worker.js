@@ -333,7 +333,7 @@ async function chiSono({ request, env }) {
   // la visita rinnova l'accesso, fino a SESSIONE_MASSIMA giorni dal codice; si scrive al massimo due volte al giorno. Nell'area di prova no: dura poche ore
   const { scade, creata, ...persona } = r, nuova = Math.min(Date.now() + durata(r), creata + SESSIONE_MASSIMA * 24 * ORA);
   if (env.DEMO !== "1" && nuova - scade > 12 * ORA) await env.DB.prepare("UPDATE sessioni SET scade = ? WHERE id = ?").bind(nuova, id).run();
-  return { ...persona, sessione: id, prove: env.DEMO === "1" };   // prove: nell'area di prova tutti vedono anche le funzioni in prova (PROVA), senza l'avviso «In prova»
+  return { ...persona, sessione: id, prove: env.DEMO === "1" };   // prove: nell'area di prova tutti vedono anche le funzioni in prova (PROVA)
 }
 
 // numeri nel menu di gestione: solo quello che aspetta un'azione di chi gestisce

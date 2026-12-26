@@ -39,7 +39,6 @@ const quando = (x) => dataCh(x.dal) + (x.al === x.dal ? "" : ` – ${dataCh(x.al
 const voci = (x) => [...(x.km ? [`Auto: ${x.km} km × ${franchi(x.auto / x.km)} = ${franchi(x.auto)}`] : []), ...Object.entries(VOCI).filter(([k]) => x[k]).map(([k, nome]) => `${nome}: ${franchi(x[k])}`)];
 const riassunto = (x) => `${x.gita}\nData: ${quando(x)}\n${voci(x).join("\n")}\nTotale: ${franchi(x.totale)}`;
 
-const avvisoProva = (io) => PROVA && !io.prove ? html`<p class="errore">In prova: per ora la sezione non rimborsa le spese delle gite.</p>` : "";
 
 // ------------------------------------------------------------------ capogita
 
@@ -65,7 +64,6 @@ async function paginaSpese(c, { d = null, errore = "" } = {}) {
   d ??= mie.length ? { iban: mie[0].iban, conto: mie[0].conto } : {};
   return pagina(c, "Spese delle gite", html`
     <h1>Spese delle gite</h1>
-    ${avvisoProva(c.io)}
     <details class="apri"${errore || !mie.length ? html` open` : ""}><summary>Nuova richiesta</summary>
       <form method="post" action="/spese" enctype="multipart/form-data">
         ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
@@ -232,7 +230,6 @@ async function paginaGestione(c) {
   const fasi = [gruppo("Da approvare", inviate, daApprovare), gruppo("Approvate, da versare", approvate, daVersare)];
   return pagina(c, "Spese", html`
     <h1>Spese</h1>
-    ${avvisoProva(c.io)}
     <section><h2>Tasse e spese</h2>
       <div class="scorre stretta" tabindex="0" role="region" aria-label="Tasse e spese"><table class="totali"><thead><tr><th scope="col">Anno della gita</th><th scope="col">Tasse ricevute</th><th scope="col">Spese versate</th></tr></thead><tbody>${[anno, anno - 1].map((a) => html`
         <tr><th scope="row">${a}</th><td>${franchi(quote.get(a) || 0)}</td><td>${franchi(versate.get(a)?.totale || 0)}</td></tr>`)}</tbody></table></div>
