@@ -121,11 +121,13 @@ const tutte = async (env) => (await env.DB.prepare("SELECT * FROM programma ORDE
 // contano le gite fatte (iniziate entro oggi) e non annullate
 const conta = (righe) => { const f = righe.filter((x) => !x.annullata && x.dal <= oggi()); return { gite: f.length, giorni: f.reduce((s, x) => s + x.giorni, 0) }; };
 
-// fasce a tutta larghezza, una grigia e una bianca come nel sito: qui le sezioni sono tante e molto diverse
+// ogni sezione in un riquadro, come le schede della pagina iniziale: qui sono tante e molto diverse
 const STILE_MIE = `
-main>section{padding-block:clamp(32px,3.6vw,52px)}
-main>section:nth-of-type(odd){background:var(--surface);box-shadow:0 0 0 100vmax var(--surface);clip-path:inset(0 -100vmax)}
-main>section:nth-of-type(odd) :is(.comanda,.em-testo .testo){background:var(--bg)}
+main>section{padding:clamp(20px,2.4vw,32px);background:var(--surface);border-radius:var(--r-l)}
+main>section+section{margin-top:12px}
+main>section :is(.comanda,.em-testo .testo){background:var(--bg)}
+main>section .comanda{border:0}
+main>section .comanda:last-child{margin-bottom:0}
 .mg-azioni{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;width:100%;margin-top:10px;font-size:15px}
 .mg-azioni a:not(.bottone){font-weight:450}
 @media (max-width:600px){.mg-azioni .bottone{width:100%}}
