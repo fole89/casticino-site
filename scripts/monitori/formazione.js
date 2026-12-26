@@ -295,8 +295,8 @@ async function paginaMia(c, { d = {}, quale = "", errore = "" } = {}) {
   const aperti = miei.filter((x) => APERTI.includes(x.stato)), fatti = miei.filter((x) => x.stato === "concluso");
   const altri = miei.filter((x) => ["rifiutata", "annullata"].includes(x.stato));
   const dati = (q) => quale === q ? d : {}, apri = (q) => quale === q ? crudo(" open") : "", errato = (q) => quale === q ? html`<p class="errore" role="alert">${errore}</p>` : "";
-  return pagina(c, "La mia formazione", html`
-    <h1>La mia formazione</h1>
+  return pagina(c, "Corsi e qualifiche", html`
+    <h1>Corsi e qualifiche</h1>
     <p class="lead">All’iscrizione ai corsi pensa il coach: tu mandagli la richiesta da qui.</p>
     <p>I tuoi corsi passati: <a href="https://www.nds.baspo.admin.ch/#/startpage/dashboard" target="_blank" rel="noopener noreferrer">banca dati G+S</a> · <a href="https://portal.sac-cas.ch/it/" target="_blank" rel="noopener noreferrer">portale del CAS</a></p>
     <details class="apri"${apri("richiesta")}><summary>Chiedi un’iscrizione</summary>
@@ -436,8 +436,8 @@ export async function gestioneFormazione(c) {
 
 async function mostra(c, vista, opzioni = {}) {
   if (!Object.hasOwn(VISTE, vista)) throw new Errore("Pagina non trovata.", 404);
-  return pagina(c, "Corsi", html`
-    <h1>Corsi</h1>
+  return pagina(c, "Corsi e qualifiche", html`
+    <h1>Corsi e qualifiche</h1>
     <nav class="sezioni" aria-label="Formazione">${Object.entries(VISTE).map(([k, [nome]]) => html`
       <a href="/gestione/formazione${k ? `?vista=${k}` : ""}"${k === vista ? crudo(' aria-current="page"') : ""}>${nome}</a>`)}</nav>
     ${await VISTE[vista][1](c, opzioni)}`, opzioni.errore ? 400 : 200);

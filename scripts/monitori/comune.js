@@ -173,7 +173,7 @@ export async function mail({ env, url }, a, nome, oggetto, corpo, rispondiA, da 
 export const TIPI_MAIL = [
   ["comande", "Acquisto materiale", "Ricevuta e ogni passo delle tue comande.", "/materiale"],
   ["noleggio", "Noleggio materiale", "Ricevuta, conferma e cambi delle tue richieste di materiale per gite e corsi.", "/materiale-gite"],
-  ["formazione", "Corsi", "Risposte alle tue richieste di corso e iscrizioni fatte per te.", "/formazione"],
+  ["formazione", "Corsi e qualifiche", "Risposte alle tue richieste di corso e iscrizioni fatte per te.", "/formazione"],
   ["scadenze", "Scadenze delle qualifiche", "Promemoria quando una tua qualifica sta per scadere.", "/formazione"],
   ["rimborsi", "Rimborsi formazione", "Ricevuta, decisioni e versamenti delle tue domande, promemoria per l’attestato.", "/rimborsi"],
   ["quota", "Tassa d’iscrizione", "Versamenti ricevuti o annullati, promemoria quando il termine si avvicina.", "/tassa"],
@@ -423,7 +423,7 @@ export const PERSONALI = [
   ["/tassa", "Tassa d’iscrizione", "Dichiara le tasse raccolte nelle tue gite e versale alla sezione.", "", "Gite"],
   ["/spese", "Spese", "Chiedi il rimborso delle spese avute come capogita.", "Spese delle gite", "Gite"],
   ["/proposte", "Proposte programma", "Il calendario del prossimo programma: vedi cosa c’è già e proponi le tue gite.", "", "Gite"],
-  ["/formazione", "Corsi", "Tieni traccia dei tuoi corsi e delle scadenze, chiedi l’iscrizione a un corso.", "La mia formazione", "Formazione"],
+  ["/formazione", "Corsi e qualifiche", "Tieni traccia dei tuoi corsi e delle scadenze, chiedi l’iscrizione a un corso.", "", "Formazione"],
   ["/rimborsi", "Rimborsi", "Chiedi un contributo per un corso e segui le tue domande.", "Rimborsi formazione", "Formazione"],
   ["/idee", "Idee", "Manda alla sezione un’idea o un suggerimento, con il tuo nome o in forma anonima.", "Idee e suggerimenti"],
   ["/impostazioni", "Impostazioni", "Profilo sul sito, notifiche, conto per i rimborsi e calendario.", "Le mie impostazioni"],
@@ -463,7 +463,7 @@ const GESTIONE = [
     ["/gestione/statistiche", "Statistiche", "Le gite dal 2017: tipologie, andamento per anno, lista in Excel, attività dei capigita.", ["programma", "amministrazione", "formazione", "rimborsi"]],
   ] },
   { tema: "Formazione", voci: [
-    ["/gestione/formazione", "Corsi", "Approva le richieste, iscrivi i capigita e segui le scadenze.", "formazione", "formazione", ["Richiesta di corso da elaborare", "Richieste di corso da elaborare"]],
+    ["/gestione/formazione", "Corsi e qualifiche", "Approva le richieste, iscrivi i capigita e segui le scadenze.", "formazione", "formazione", ["Richiesta di corso da elaborare", "Richieste di corso da elaborare"]],
     ["/gestione/rimborsi", "Rimborsi", "Budget, decisioni del comitato e versamenti.", ["rimborsi", "cassiere"], "rimborsi", ["Domanda di rimborso da elaborare", "Domande di rimborso da elaborare"]],
   ] },
   { tema: "Redazione", voci: [

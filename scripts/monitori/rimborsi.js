@@ -75,7 +75,7 @@ async function paginaRimborsi(c, { d = {}, errore = "" } = {}) {
   // le gite del programma da proporre, dal primo anno di un corso approvato
   const anni = mie.filter((x) => x.stato === "approvata").map((x) => x.dal.slice(0, 4)).sort();
   const programma = anni.length ? await mieGite(c.env, c.io, `${anni[0]}-01-01`) : [];
-  // da «La mia formazione»: i dati del corso sono già scritti
+  // da «Corsi e qualifiche»: i dati del corso sono già scritti
   const dalCorso = c.url.searchParams.get("corso");
   if (!errore && /^\d{1,9}$/.test(dalCorso || "")) {
     d = await c.env.DB.prepare("SELECT disciplina, corso, dal, al FROM corsi WHERE id = ? AND persona = ?").bind(Number(dalCorso), c.io.id).first() || {};
