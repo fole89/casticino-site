@@ -33,12 +33,12 @@ export async function idee(c) {
     <p class="lead">Un’idea per una gita, un corso, la sezione o le capanne? Scrivila qui!</p>
     <form method="post" action="/idee">
       <label>La tua idea <textarea name="testo" rows="7" maxlength="${MAX}" required></textarea></label>
-      <label class="spunta"><input type="checkbox" name="anonima" value="1"> <span>Mandala in forma anonima<small>Non salviamo né il tuo nome né la tua e-mail: nessuno, nemmeno chi gestisce l’area, può sapere chi l’ha scritta. Così però non ti possiamo rispondere.</small></span></label>
+      <label class="spunta"><input type="checkbox" name="anonima" value="1"> <span>Mandala in forma anonima<small>Non salviamo né nome né e-mail, quindi non possiamo risponderti.</small></span></label>
       <p><button class="primario">Invia</button></p>
     </form>
     <section><h2>Le tue idee</h2>
       ${mie.length ? html`<ul class="elenco idee">${mie.map((x) => html`<li><span class="lungo"><span class="muted">${dataCh(x.creata)}${x.letta ? " · letta" : ""}</span><br><span class="testo">${x.testo}</span></span></li>`)}</ul>`
-        : html`<p class="muted">Non hai ancora mandato idee con il tuo nome. Quelle anonime non compaiono qui.</p>`}
+        : html`<p class="muted">Nessuna. Quelle anonime non compaiono qui.</p>`}
     </section>`, 200, { stile: STILE });
 }
 

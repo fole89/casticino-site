@@ -557,11 +557,9 @@ async function paginaDocumenti(c) {
   const letto = (d) => d.conferma && mie.get(d.id) >= d.conferma, leggere = documenti.filter((d) => d.conferma && !letto(d));
   return pagina(c, "Documenti", html`
     <h1>Documenti</h1>
-    <p class="lead">Manuali, moduli e regolamenti della sezione, da consultare e scaricare.</p>
     ${leggere.length ? html`
       <section>
         <h2>Da leggere</h2>
-        <p>Apri il documento, leggilo e poi conferma.</p>
         ${leggere.map((d) => html`
         <article class="comanda">
           <p><strong><a href="/documenti/${d.id}" target="_blank" rel="noopener">${d.titolo}</a></strong> <span class="muted">PDF, ${peso(d.dimensione)} · ${giorno(d.aggiornato)}</span></p>

@@ -49,13 +49,11 @@ export async function preferenze(c) {
   const spente = await mailSpente(env, io.id), conto = await contoSalvato(env, io), mioProfilo = await sezioneProfilo(c);
   return pagina(c, "Le mie impostazioni", html`
     <h1>Le mie impostazioni</h1>
-    <p class="lead">${app ? "App sul telefono, notifiche, e-mail, conto per i rimborsi e calendario." : "Quali e-mail ricevere, il conto per i rimborsi e il calendario da mettere sul telefono."}</p>
     ${mioProfilo}
     ${await sezioneApp(c)}
     <section id="email"><h2>${app ? "Cosa ricevere" : "E-mail"}</h2>
       <form method="post" action="/impostazioni">
-        <p>Scegli ${app ? "quali notifiche o e-mail" : "quali e-mail"} ricevere. Quelle spente non arrivano più, ma tutto resta da vedere qui nell’area riservata.
-          Il codice per entrare arriva sempre.</p>
+        <p>Quello che spegni lo trovi comunque qui nell’area.</p>
         <fieldset class="scegli"><legend class="nascosto">E-mail da ricevere</legend>${tipi.map(([tipo, nome, spiega]) => html`
           <label class="spunta"><input type="checkbox" name="${tipo}" value="1"${spente.has(tipo) ? "" : crudo(" checked")}> <span>${nome}<small>${spiega}</small></span></label>`)}
         </fieldset>
@@ -63,7 +61,7 @@ export async function preferenze(c) {
       </form>
     </section>
     <section id="conto"><h2>Conto per i rimborsi</h2>
-      <p>Lo scrivi una volta e vale per tutte le tue prossime domande. Quelle già mandate restano sul conto di allora.</p>
+      <p>Vale per le prossime domande, non per quelle già mandate.</p>
       <form method="post" action="/impostazioni">${campiConto(conto || {})}
         <p class="muted">Lo vede solo il cassiere, nelle domande che mandi.</p>
         <button name="azione" value="conto" class="primario">Salva</button>

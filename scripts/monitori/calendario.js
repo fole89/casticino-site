@@ -4,7 +4,7 @@
 // solo per chi la vede) e le scadenze delle qualifiche (formazione.js). Il gettone resta in chiaro nel database perché la pagina
 // possa mostrare di nuovo l'indirizzo: apre solo date di gite e di corsi.
 
-import { Errore, html, vai, oggi, piuGiorni, casuale, dataCh } from "./comune.js";
+import { Errore, html, vai, oggi, piuGiorni, casuale } from "./comune.js";
 import { gitePersona, chiave } from "./programma.js";
 import { gite, fatta, termine, mia, vede as vedeQuota } from "./tasse.js";
 import { mieScadenze } from "./formazione.js";
@@ -26,17 +26,16 @@ export async function cambiaCalendario({ env, io }, azione) {
 
 export async function sezioneCalendario(c) {
   const { env, io } = c;
-  const r = await env.DB.prepare("SELECT gettone, creato FROM calendari WHERE persona = ?").bind(io.id).first();
+  const r = await env.DB.prepare("SELECT gettone FROM calendari WHERE persona = ?").bind(io.id).first();
   const link = r && indirizzo(c, r.gettone), webcal = link && link.replace(/^https:/, "webcal:");
-  const spiega = html`<p>Le tue gite del programma, i termini della tassa d’iscrizione e le scadenze delle tue qualifiche, nel calendario del telefono o del computer. Si aggiorna da solo.</p>`;
+  const spiega = html`<p>Le tue gite e scadenze nel calendario del telefono. Si aggiorna da solo.</p>`;
   return r ? html`
     <section id="calendario"><h2>Calendario</h2>
       ${spiega}
       <label>Indirizzo del calendario <input readonly value="${link}"></label>
       <p class="risposte"><a class="bottone" href="${webcal}">Calendario iPhone</a> <a class="bottone" href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}">Google Calendar</a></p>
-      <p class="muted">«Calendario iPhone» va bene anche per Mac e Outlook. Con Google Calendar si aggiunge dal computer e poi compare anche sul telefono.
-        Altrimenti copia l’indirizzo e aggiungilo come «calendario da internet» o «abbonamento». I calendari lo rileggono da soli, di solito qualche volta al giorno.</p>
-      <p class="muted">Creato il ${dataCh(r.creato.slice(0, 10))}. L’indirizzo è segreto: chi lo conosce vede il calendario senza entrare nell’area.</p>
+      <p class="muted">«Calendario iPhone» va bene anche per Mac e Outlook; Google Calendar si aggiunge dal computer. Per altri calendari copia l’indirizzo.</p>
+      <p class="muted">L’indirizzo è segreto: chi lo conosce vede il tuo calendario.</p>
     </section>
     <section><h2>Cambia o spegni il calendario</h2>
       <form method="post" action="/impostazioni"><button name="azione" value="crea">Crea un indirizzo nuovo</button></form>

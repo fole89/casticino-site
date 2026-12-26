@@ -86,9 +86,9 @@ async function paginaRimborsi(c, { d = {}, errore = "" } = {}) {
       <h2>Come funziona</h2>
       <ol>
         <li><strong>Fai domanda</strong> prima del corso, entro il 30 gennaio dell’anno in cui si svolge.</li>
-        <li><strong>Il comitato decide</strong>, in ordine di arrivo. Se il budget dell’anno è esaurito entri in lista d’attesa, con la precedenza per l’anno dopo.</li>
+        <li><strong>Il comitato decide</strong>, in ordine di arrivo e secondo il budget.</li>
         <li><strong>Carichi l’attestato</strong> appena finito il corso.</li>
-        <li><strong>Dai una mano alla Sezione</strong>: spunti nel programma le gite che conduci, come capogita o co-capogita, dall’anno del corso in poi e, raggiunte almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni in totale, chiedi il versamento: il responsabile verifica, poi il cassiere ti versa il contributo.</li>
+        <li><strong>Conduci almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni</strong> dall’anno del corso in poi, spuntale qui e chiedi il versamento.</li>
       </ol>
       <details class="voce"><summary><strong>Quanto paga il fondo</strong></summary>
         <table><tbody>
@@ -113,7 +113,6 @@ async function paginaRimborsi(c, { d = {}, errore = "" } = {}) {
     </section>`;
   return pagina(c, "Rimborsi formazione", html`
     <h1>Rimborsi formazione</h1>
-    <p class="lead">Il fondo sostiene la formazione avanzata di capigita e monitori.</p>
     <p><a class="bottone" href="#nuova">Fai domanda</a></p>
     ${mie.length ? [elenco, come] : [come, elenco]}
     <section id="nuova">
@@ -160,14 +159,14 @@ function concludi(x, programma) {
     </div>
     <div class="passo">
       <h3>2. Attività per la Sezione</h3>
-      <p>Servono almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni in totale: finora <strong>${gite} gite, ${giorni} giorni</strong>. Spunta le gite man mano, durante l’anno.</p>
+      <p>Servono almeno ${MIN_GITE} gite e ${MIN_GIORNI} giorni: finora <strong>${gite} gite, ${giorni} giorni</strong>.</p>
       <form method="post" action="/rimborsi/${x.id}">
         <fieldset class="scegli"><legend>Le tue gite nel programma, dal 1.1.${x.dal.slice(0, 4)} a oggi</legend>
           ${proposte.length ? proposte.map((g) => html`
           <label class="spunta"><input type="checkbox" name="gita" value="${g.id}"${scelte.has(g.id) ? crudo(" checked") : ""}> <span>${g.titolo}<small>${quandoGita(g)} · ${g.giorni === 1 ? "1 giorno" : `${g.giorni} giorni`}</small></span></label>`)
           : html`<p class="muted">Nel programma non c’è ancora nessuna gita fatta dal 1.1.${x.dal.slice(0, 4)} con il tuo nome come capogita o co-capogita.</p>`}
         </fieldset>
-        <p class="muted">Contano solo le gite del programma di Droptour dall’anno del corso in poi, come capogita o co-capogita. Se ne manca una, controlla su Droptour che ci sia il tuo nome.</p>
+        <p class="muted">Se ne manca una, controlla che su Droptour ci sia il tuo nome.</p>
         <button name="azione" value="attivita"${x.attestato ? "" : html` class="primario"`}>Salva</button>
         ${x.attestato ? html`<button name="azione" value="concludi" class="primario">Salva e chiedi il versamento</button>` : ""}
       </form>

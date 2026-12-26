@@ -979,7 +979,7 @@ export async function sezioneProfilo(c) {
   if (!mia) return "";
   const manca = [mia.scheda.foto ? "" : "la foto", mia.scheda.presentazione ? "" : "la presentazione"].filter(Boolean);
   return html`<section id="profilo"><h2>Il mio profilo sul sito</h2>
-      <p>La foto e la presentazione che si vedono sul sito pubblico. Appari in: ${mia.dove}.${manca.length ? ` Per ora ${manca.length > 1 ? "mancano" : "manca"} ${manca.join(" e ")}.` : ""}</p>
+      <p>Appari in: ${mia.dove}.${manca.length ? ` Per ora ${manca.length > 1 ? "mancano" : "manca"} ${manca.join(" e ")}.` : ""}</p>
       <p><a class="bottone" href="/impostazioni/profilo">Cambia foto e presentazione</a></p>
     </section>`;
 }
@@ -1019,7 +1019,7 @@ async function salvaProfilo(c, mia, f) {
 function mostraProfilo(c, { scheda, dove }, presentazione, errore = "", stato = 200) {
   return pagina(c, "Il mio profilo sul sito", html`
     <h1>Il mio profilo sul sito</h1>
-    <p class="lead">Compari sul sito pubblico in: ${dove}. Foto e presentazione sono le stesse dappertutto e si vedono in pochi minuti.</p>
+    <p class="lead">Appari in: ${dove}. Le modifiche si vedono in pochi minuti.</p>
     ${errore ? html`<p class="errore" role="alert">${errore}</p>` : ""}
     <form class="redazione" method="post" enctype="multipart/form-data"${errore ? crudo(" data-cambiato") : ""}>
       ${(scheda.foto || "").includes("/caricate/") ? html`<p class="nota">La tua foto nuova è in preparazione: sul sito arriva tra un paio di minuti.</p>` : ""}
