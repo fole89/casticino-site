@@ -534,7 +534,7 @@ async function paginaIniziale(c) {
     <section class="piena"><h2>Da fare</h2>
       <ul class="elenco da-fare">${fare.map(([via, n, [uno, molti]]) => html`<li><a href="${via}"><span><span class="numero">${n}</span>${n === 1 ? uno : molti}</span></a></li>`)}</ul>
       ${fare.length > 5 ? html`<label class="mostra-tutto"><input type="checkbox" class="nascosto"><span>Mostra tutto (${fare.length})</span><span>Mostra meno</span></label>` : ""}
-    </section>` : voci.some((v) => v.attesa) ? html`<p class="lead">Niente in attesa: è tutto fatto.</p>` : ""}
+    </section>` : !richiamo && voci.some((v) => v.attesa) ? html`<p class="lead">Niente in attesa: è tutto fatto.</p>` : ""}
     <section class="piena"><h2>Per te</h2>
       <div class="temi icone icone--unite">${per.map(([tema, v]) => html`<div><h3>${tema}</h3><ul class="schede">${v.map(([via, nome, spiega, titolo]) => scheda(via, nome, spiega, titolo, mieN(via)))}</ul></div>`)}</div>
     </section>
