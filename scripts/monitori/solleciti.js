@@ -4,7 +4,7 @@
 //   - al capogita: le gite con la tassa d'iscrizione da dichiarare o da versare, QUOTA giorni prima del termine della stagione;
 //   - al referente di ogni ruolo, il lunedì: le pratiche che aspettano un suo passo da più di FERME giorni.
 
-import { haRuolo, responsabili, mailA, oggi, piuGiorni, dataCh, franchi } from "./comune.js";
+import { attiva, haRuolo, responsabili, mailA, oggi, piuGiorni, dataCh, franchi } from "./comune.js";
 import { gite, fatta, termine, mia, PROVA } from "./tasse.js";
 import { quandoGita } from "./programma.js";
 
@@ -34,7 +34,7 @@ const FERME_PER_RUOLO = [
   ["amministrazione", "SELECT COUNT(*) AS n FROM accessi WHERE creata < ?1", (n) => molti(n, "richiesta di accesso da approvare", "richieste di accesso da approvare"), "/gestione/persone"],
 ];
 
-export async function mandaSolleciti(env) {
+export async function mandaSolleciti(env, imp) {
   const c = { env, url: new URL(env.AREA) }, area = c.url.origin, adesso = oggi();
   const persone = (await env.DB.prepare("SELECT id, nome, email, ruoli FROM monitori WHERE attivo = 1 AND capanna = ''").all()).results;
   const gia = new Set((await env.DB.prepare("SELECT chiave FROM solleciti").all()).results.map((r) => r.chiave));
@@ -50,7 +50,7 @@ export async function mandaSolleciti(env) {
     .bind(piuGiorni(adesso, -ATTESTATO[0])).all();
   for (const x of corsi) {
     const p = persone.find((y) => y.id === x.persona), tappa = [...ATTESTATO].reverse().find((n) => x.al <= piuGiorni(adesso, -n));
-    if (p) await manda("rimborsi", `attestato/${x.id}/${tappa}`, p, "Rimborso formazione: carica l’attestato",
+    if (p && attiva(p, imp, "/rimborsi")) await manda("rimborsi", `attestato/${x.id}/${tappa}`, p, "Rimborso formazione: carica l’attestato",
       `il corso «${x.corso}» è finito il ${dataCh(x.al)}: carica l’attestato per il rimborso. Le attività per la Sezione le puoi aggiungere dopo, durante l’anno.\n\n${area}/rimborsi`);
   }
 
@@ -58,7 +58,7 @@ export async function mandaSolleciti(env) {
   const aperte = (await gite(env, "stato = 'attesa' OR (stato = 'dichiarata' AND versamento IS NULL AND importo > 0)"))
     .filter((x) => fatta(x) && termine(x) >= adesso && termine(x) <= piuGiorni(adesso, QUOTA));
   // finché la tassa non è in vigore (PROVA) solo al cassiere: i capigita non devono versarla
-  for (const p of persone.filter((x) => !PROVA || haRuolo(x, "cassiere"))) {
+  for (const p of persone.filter((x) => attiva(x, imp, "/tassa") && (!PROVA || haRuolo(x, "cassiere")))) {
     const sue = aperte.filter((x) => x.stato === "attesa" ? mia(p, x) : x.persona === p.id);
     if (!sue.length) continue;
     const entro = sue.map(termine).sort()[0];

@@ -3,7 +3,7 @@
 // `mail_spente` tiene solo quelle spente), il conto per rimborsi e spese (tabella `conti`, lo usano rimborsi.js e spese.js), il profilo sul sito (/impostazioni/profilo, profilo() in redazione.js) e il calendario personale (calendario.js).
 
 import { Errore, html, crudo, pagina, modulo, vai, tipiMail, mailSpente, haRuolo, aggiornaNoleggio, contoSalvato, campiConto, leggiConto } from "./comune.js";
-import { salvaArea, sezioneArea } from "./impostazioni.js";
+import { salvaArea, salvaFunzioni, sezioneArea } from "./impostazioni.js";
 import { sezioneApp } from "./notifiche.js";
 import { SCRIPT } from "./notifiche-browser.js";
 import { notificheAttive } from "./push.js";
@@ -15,9 +15,9 @@ export async function preferenze(c) {
   const admin = haRuolo(io, "amministrazione");
   if (request.method === "POST") {
     const f = await modulo(c), azione = f.get("azione");
-    if (azione === "area") {
+    if (azione === "area" || azione === "funzioni") {
       if (!admin) throw new Errore("Le impostazioni dell’area sono riservate all’amministrazione.", 403);
-      return salvaArea(c, f);
+      return azione === "area" ? salvaArea(c, f) : salvaFunzioni(c, f);
     }
     if (azione === "conto") {
       const d = await leggiConto(env, io, f);

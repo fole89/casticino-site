@@ -4,10 +4,11 @@
 // solo per chi la vede) e le scadenze delle qualifiche (formazione.js). Il gettone resta in chiaro nel database perché la pagina
 // possa mostrare di nuovo l'indirizzo: apre solo date di gite e di corsi.
 
-import { Errore, html, vai, oggi, piuGiorni, casuale } from "./comune.js";
+import { Errore, html, vai, oggi, piuGiorni, casuale, attiva } from "./comune.js";
 import { gitePersona, chiave } from "./programma.js";
 import { gite, fatta, termine, mia } from "./tasse.js";
 import { mieScadenze } from "./formazione.js";
+import { leggiImpostazioni } from "./impostazioni.js";
 
 const PASSATO = 365;   // giorni: quanto indietro si mostrano le gite
 
@@ -55,20 +56,20 @@ export async function sezioneCalendario(c) {
 export async function calendarioIcs({ env }, gettone) {
   const p = await env.DB.prepare("SELECT m.id, m.nome, m.ruoli FROM calendari k JOIN monitori m ON m.id = k.persona WHERE k.gettone = ? AND m.attivo = 1").bind(gettone).first();
   if (!p) return new Response("Calendario non trovato.", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
-  const adesso = oggi(), eventi = [];
+  const adesso = oggi(), eventi = [], imp = await leggiImpostazioni(env), se = (via, righe) => attiva(p, imp, via) ? righe : [];
 
-  for (const g of await gitePersona(env, p, piuGiorni(adesso, -PASSATO))) {
+  for (const g of se("/gite", await gitePersona(env, p, piuGiorni(adesso, -PASSATO)))) {
     const altri = g.capigita.filter((n) => chiave(n) !== chiave(p.nome));
     eventi.push({ uid: `gita-${g.id}`, dal: g.dal, al: g.al || g.dal, titolo: g.titolo, annullato: !!g.annullata,
       testo: altri.length ? `Con ${altri.join(", ")}` : "", url: new URL(`/gite/${g.id}`, env.AREA).href });
   }
   const aperte = (await gite(env, "stato = 'attesa' OR (stato = 'dichiarata' AND versamento IS NULL AND importo > 0)"))
     .filter((x) => fatta(x) && (x.stato === "attesa" ? mia(p, x) : x.persona === p.id));
-  for (const [entro, sue] of Map.groupBy(aperte, termine)) {
+  for (const [entro, sue] of Map.groupBy(se("/tassa", aperte), termine)) {
     eventi.push({ uid: `quota-${p.id}-${entro}`, dal: entro, al: entro, titolo: "Tassa d’iscrizione: termine per dichiarare e versare",
       testo: sue.map((x) => `- ${x.titolo}`).join("\n"), url: new URL("/tassa", env.AREA).href });
   }
-  for (const x of await mieScadenze(env, p)) {
+  for (const x of se("/formazione", await mieScadenze(env, p))) {
     eventi.push({ uid: `scadenza-${p.id}-${chiave(x.titolo).replace(/ /g, "-")}-${x.scade}`, dal: x.scade, al: x.scade, titolo: `Scade: ${x.titolo}`,
       testo: x.rinnovo ? "Hai già chiesto un corso che la rinnova." : "Serve un aggiornamento.", url: new URL("/formazione", env.AREA).href });
   }

@@ -2,7 +2,7 @@
 // ognuno trova solo quello che già vede con i suoi ruoli (FONTI: chi = ruoli, vuoto = tutti). Si cerca per numero o per testo
 // (nome, e-mail, titolo…), senza distinguere maiuscole; ogni fonte dà al massimo MAX risultati, i più recenti, con un link alla sua pagina.
 
-import { Errore, html, crudo, pagina, testo, haRuolo, RUOLI_STATISTICHE, dataCh, giorno, franchi as chf } from "./comune.js";
+import { Errore, html, crudo, pagina, testo, attiva, haRuolo, RUOLI_STATISTICHE, dataCh, giorno, franchi as chf } from "./comune.js";
 import { STATI as STATI_COMANDE } from "./materiale.js";
 import { STATI as STATI_RIMBORSI } from "./rimborsi.js";
 import { STATI as STATI_SPESE } from "./spese.js";
@@ -29,9 +29,9 @@ const FONTI = [
 
 const vede = (io, ruoli) => !ruoli.length || ruoli.some((r) => haRuolo(io, r));
 
-async function cerca(env, io, q) {
+async function cerca({ env, io, imp }, q) {
   const n = /^\d{1,9}$/.test(q) ? Number(q) : -1, simile = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
-  const mie = FONTI.filter(([, ruoli]) => vede(io, ruoli));
+  const mie = FONTI.filter(([nome, ruoli]) => vede(io, ruoli) && (nome !== "Documenti" || attiva(io, imp, "/documenti")));
   const db = mie.map(([, , campi, da, , ordine = "id", filtro]) => {
     const solo = filtro ? filtro(io) : "";
     const id = da.startsWith("c.") ? "c.id" : "id";
@@ -49,7 +49,7 @@ async function cerca(env, io, q) {
 export async function paginaCerca(c) {
   if (c.request.method !== "GET") throw new Errore("Richiesta non prevista.", 405);
   const q = testo(c.url.searchParams.get("q"), 60).trim();
-  const trovati = q.length >= 2 || /^\d+$/.test(q) ? await cerca(c.env, c.io, q) : null;
+  const trovati = q.length >= 2 || /^\d+$/.test(q) ? await cerca(c, q) : null;
   const totale = trovati ? trovati.reduce((s, [, r]) => s + r.length, 0) : 0;
   return pagina(c, "Cerca", html`
     <h1>Cerca</h1>

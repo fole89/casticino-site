@@ -196,6 +196,9 @@ stanno solo su Cloudflare, mai nel repository: il repository e il sito sono pubb
   parte una volta sola (tabella `solleciti`), al massimo 40 a notte. La prima spunta è per i
   promemoria di formazione. Accesa, di notte parte un’e-mail circa 6 mesi e 2 mesi prima che una qualifica scada (`PROMEMORIA` in `formazione.js`), se
   la persona non ha già chiesto un corso che la rinnova; al massimo 20 per notte. La pagina dice quante persone la riceverebbero.
+- **Funzioni dell’area** (`/impostazioni#funzioni`, stesso ruolo): quali funzioni vedono i capigita (`FUNZIONI` in `comune.js`, spente nella riga `funzioni_spente` di `impostazioni`; all’inizio tutte
+  accese). Una funzione spenta sparisce da menu, pagina iniziale, «Da fare», ricerca, calendario e promemoria e la sua pagina non si apre; la vede solo chi la gestisce. La gestione e i dati restano.
+  Per tassa e spese non basta: prima di metterle in vigore vanno fatti anche i passi scritti sopra (`PROVA`).
 - **Avviso interno** (`/gestione/avviso`, ruolo *Amministratore*; `impostazioni.js`): una barra in cima a tutte le pagine dell’area, fino all’ultimo giorno scelto. Nessuna e-mail.
 - **Mercatino** (`/gestione/mercatino`, ruolo *Materiale*): gli annunci mandati con il modulo del sito (`annunci.js`) restano
   nel database e nell’archivio finché il responsabile del materiale li approva; poi diventano un file del sito. Rifiutati e tolti si cancellano dopo 30

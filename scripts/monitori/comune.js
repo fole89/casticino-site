@@ -62,7 +62,7 @@ const FATTO = {
   programma: "Impostazioni del programma salvate.", emergenza: "Contatti d’emergenza salvati.", preparazione: "Preparazione salvata.",
   co_offerto: "Grazie! Ora sei il co-capogita di questa gita.", co_no: "Va bene: questa gita non è più in «Da fare». Se cambi idea, puoi ancora offrirti.", co_tolto: "Il tuo nome è stato tolto: la gita cerca di nuovo un co-capogita.",
   proposta_inviata: "Gita inserita nel programma. Grazie!", corso_inviato: "Corso inserito nel programma, una voce per ogni data. Grazie!", proposta_salvata: "Modifiche salvate.", proposta_eliminata: "Gita eliminata dal programma.",
-  impostazioni: "Impostazioni salvate.", avviso: "Avviso pubblicato: si vede da subito.", avviso_tolto: "Avviso tolto.",
+  impostazioni: "Impostazioni salvate.", funzioni: "Funzioni salvate: vale da subito.", avviso: "Avviso pubblicato: si vede da subito.", avviso_tolto: "Avviso tolto.",
   gita_dichiarata: "Gita dichiarata.", versamento_annullato: "Versamento annullato: le gite sono di nuovo da versare.", versamento_ricevuto: "Versamento confermato: ora è in «Ricevuti».", versamento_annulla: "Versamento annullato: le gite sono di nuovo da versare.",
   iscrizione_chiesta: "Richiesta inviata: ti scriviamo appena c’è una risposta.", iscrizione_ritirata: "Richiesta ritirata.",
   corso_aggiunto: "Corso aggiunto.", corso_concluso: "Corso concluso.", corso_salvato: "Salvato.", corso_tolto: "Corso eliminato.", corso_inserito: "Corso inserito.",
@@ -428,11 +428,21 @@ export const PERSONALI = [
   ["/idee", "Idee", "Manda alla sezione un’idea o un suggerimento, con il tuo nome o in forma anonima.", "Idee e suggerimenti"],
   ["/impostazioni", "Impostazioni", "Profilo sul sito, notifiche, conto per i rimborsi e calendario.", "Le mie impostazioni"],
 ];
-// le voci che la persona vede: tutte, tranne
+// le funzioni che l'amministrazione può spegnere (Impostazioni › Funzioni dell'area, impostazioni.js) e i ruoli che le vedono anche da spente, perché le gestiscono.
+// «Proposte programma» non c'è: ha la sua spunta in Gestione › Programma gite
+export const FUNZIONI = {
+  "/gite": ["programma", "sicurezza"], "/emergenza": ["amministrazione"], "/materiale-gite": ["materiale"], "/materiale": ["materiale"],
+  "/tassa": ["cassiere"], "/spese": ["rimborsi", "cassiere"], "/formazione": ["formazione"], "/rimborsi": ["rimborsi", "cassiere"],
+  "/documenti": ["redazione"], "/idee": ["redazione"],
+};
+// si salvano quelle spente: una funzione nuova parte accesa
+export const spente = (imp) => imp.funzioni_spente ? JSON.parse(imp.funzioni_spente.valore) : [];
+export const attiva = (io, imp, via) => !spente(imp).includes(via) || FUNZIONI[via].some((r) => haRuolo(io, r));
+// le voci che la persona vede: quelle attive;
 // «Proposte programma» solo con la spunta accesa in Gestione › Programma gite, o per chi ha il ruolo «programma» (proposte.js)
 // l'accesso di una capanna ha solo le sue voci (capanna.js)
 export const personali = (io, imp = {}) => io.capanna ? vociCapanna(io.capanna) : PERSONALI.filter(([via]) =>
-  via !== "/proposte" || haRuolo(io, "programma") || !!imp.proposte_gite && imp.proposte_gite.valore === "1");
+  via === "/proposte" ? haRuolo(io, "programma") || !!imp.proposte_gite && imp.proposte_gite.valore === "1" : attiva(io, imp, via));
 const vociCapanna = (k) => [
   [`/redazione/avvisi/${k}`, "Avviso", "L’avviso sulla pagina della capanna."],
   ...Object.entries(partiCapanna(k)).map(([p, [nome, spiega]]) => [`/redazione/capanne/${k}/${p}`, nome, spiega]),
@@ -477,7 +487,7 @@ export const temiGestione = (io, conti = {}) => GESTIONE.map(({ tema, unica, voc
   return { tema, unica, voci: sue, n: sue.reduce((s, v) => s + v.n, 0) };
 }).filter((t) => t.voci.length);
 
-const dentro = (url, via) => url.pathname === via || url.pathname.startsWith(`${via}/`);
+export const dentro = (url, via) => url.pathname === via || url.pathname.startsWith(`${via}/`);
 
 // pagine con un elenco proprio dentro una voce del menu: nel percorso fanno da passo intermedio
 const INTERMEDI = [["/gestione/persone-sito/persone", "Persone"], ["/gestione/persone-sito/capigita", "Capigita"], ["/gestione/persone-sito/guardiani", "Contatti delle capanne"]];

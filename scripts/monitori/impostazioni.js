@@ -1,7 +1,7 @@
 // Area riservata: impostazioni dell'area (nella pagina «Impostazioni», preferenze.js) e avviso interno, la barra in cima a tutte le pagine (ruolo «amministrazione»).
 // Stanno tutti e due nella tabella «impostazioni», una riga per nome: si leggono a ogni pagina con leggiImpostazioni().
 
-import { Errore, html, crudo, pagina, modulo, vai, testo, oggi, piuGiorni, dataCh, dataValida, giorno, amministratori, mandaNoleggio } from "./comune.js";
+import { Errore, html, crudo, pagina, modulo, vai, testo, oggi, piuGiorni, dataCh, dataValida, giorno, amministratori, mandaNoleggio, PERSONALI, FUNZIONI, RUOLI, spente } from "./comune.js";
 import { daRicordare, REGOLA_PROMEMORIA } from "./formazione.js";
 import { REGOLA_SOLLECITI } from "./solleciti.js";
 
@@ -49,11 +49,30 @@ export async function salvaArea(c, f) {
   return vai("/impostazioni?ok=impostazioni#area");
 }
 
+// quali funzioni vedono i capigita (FUNZIONI e attiva() in comune.js)
+export async function salvaFunzioni(c, f) {
+  const via = Object.keys(FUNZIONI).filter((v) => !f.getAll("funzione").includes(v));
+  await salva(c, "funzioni_spente", JSON.stringify(via));
+  return vai("/impostazioni?ok=funzioni#funzioni");
+}
+
+const sezioneFunzioni = (imp) => html`
+    <section id="funzioni"><h2>Funzioni dell’area</h2>
+      <form method="post" action="/impostazioni">
+        <p>Togli la spunta a quelle che i capigita non devono vedere: spariscono da menu, «Da fare», calendario e promemoria. I dati restano, e chi le gestisce le vede comunque.</p>
+        ${PERSONALI.filter(([via]) => FUNZIONI[via]).map(([via, nome, , titolo]) => html`
+        <label class="spunta"><input type="checkbox" name="funzione" value="${via}"${spente(imp).includes(via) ? "" : crudo(" checked")}> <span>${titolo || nome}<small>Da spenta la vede solo: ${FUNZIONI[via].map((r) => RUOLI[r]).join(", ")}</small></span></label>`)}
+        <p class="muted">«Proposte programma» si apre e si chiude in Gestione › Programma gite.</p>
+        ${ultima(imp.funzioni_spente)}
+        <p><button name="azione" value="funzioni" class="primario">Salva</button></p>
+      </form>
+    </section>`;
+
 export async function sezioneArea(c) {
   const { env, imp } = c, si = acceso(imp, NOME), n = (await daRicordare(env)).length, admin = await amministratori(env);
   const quanti = n === 1 ? "1 persona" : `${n} persone`;
   // la spunta delle proposte del programma sta in Gestione › Programma gite (ruolo «programma», proposte.js)
-  return html`
+  return html`${sezioneFunzioni(imp)}
     <section id="area"><h2>Per tutta l’area</h2>
       <form method="post" action="/impostazioni">
         <input type="hidden" name="email_vista" value="1">

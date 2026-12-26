@@ -7,7 +7,7 @@
 //   un corso già fatto, o inserito dal responsabile, entra direttamente come concluso o iscritto
 
 import {
-  haRuolo, Errore, html, crudo, pagina, modulo, vai, testo, mailA, oggi, dataCh, dataValida, giorno, piuGiorni,
+  attiva, haRuolo, Errore, html, crudo, pagina, modulo, vai, testo, mailA, oggi, dataCh, dataValida, giorno, piuGiorni,
   responsabili, passa, registro, storia, archivia, invia, elimina,
 } from "./comune.js";
 import { DISCIPLINE, NOMI_DISCIPLINE, CORSI_GS, CONTINUA } from "./corsi-gs.js";
@@ -326,7 +326,7 @@ async function paginaMia(c, { d = {}, quale = "", errore = "" } = {}) {
       <article class="comanda">
         <p class="testa"><strong>${x.corso}</strong><span class="stato stato--${x.stato}">${stato(x)}</span></p>
         ${dettagli(x)}
-        <p><a href="/rimborsi?corso=${x.id}#nuova">Chiedi il rimborso</a></p>
+        ${attiva(c.io, c.imp, "/rimborsi") ? html`<p><a href="/rimborsi?corso=${x.id}#nuova">Chiedi il rimborso</a></p>` : ""}
         ${x.stato === "iscritto" && x.al <= oggi() ? html`
         <form method="post" action="/formazione/${x.id}" enctype="multipart/form-data">
           ${x.ambito === "sanitario" ? campoScadenza(x.scadenza) : ""}

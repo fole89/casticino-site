@@ -3,7 +3,7 @@
 // salvato, i campi si uniscono e solo quelli cambiati da tutti e due si chiedono di nuovo. In caso d'incidente deve poter mostrare come ci si è
 // preparati: ogni salvataggio resta in «preparazioni_storia» con data, ora e nome, meteo e neve sono note datate, e dopo la gita si può solo leggere e stampare.
 
-import { Errore, haRuolo, html, crudo, pagina, modulo, vai, testo, oggi, dataCh, piuGiorni, archivia, invia } from "./comune.js";
+import { Errore, attiva, haRuolo, html, crudo, pagina, modulo, vai, testo, oggi, dataCh, piuGiorni, archivia, invia } from "./comune.js";
 import { SCRIPT, marcia, riassunto, totale, durata } from "./preparazione-browser.js";
 import { FOGLIO, STILE_FOGLIO, logo, icona } from "./foglio-emergenza.js";
 import { gitaProgramma, gitaStorico, guidata, giteTra, quandoGita, DROPTOUR_CAPIGITA } from "./programma.js";
@@ -203,7 +203,7 @@ async function paginaModulo(c, x, p, d, conflitti = {}, nuove = {}, avvisi = [])
       <button type="button" id="altra-persona">Aggiungi una persona</button>
       <input type="hidden" name="lista_quando" value="${part.quando}"><input type="hidden" name="lista_cambiata" value=""></div>`,
     materiale: () => html`<fieldset class="scegli"><legend class="nascosto">Materiale previsto</legend>${listaMateriale(x).map((m) => html`<label class="spunta${m === VALANGHE ? solo(INVERNO) : ""}"><input type="checkbox" name="materiale" value="${m}"${spunte.includes(m) ? crudo(" checked") : ""}> <span>${m}</span></label>`)}${intanto("materiale")}</fieldset>
-      <p><a href="/materiale-gite${x.dal >= piuGiorni(oggi(), 7) ? `?gita=${x.id}` : ""}" target="_blank">Chiedi materiale della sezione</a></p>`,
+      ${attiva(c.io, c.imp, "/materiale-gite") ? html`<p><a href="/materiale-gite${x.dal >= piuGiorni(oggi(), 7) ? `?gita=${x.id}` : ""}" target="_blank">Chiedi materiale della sezione</a></p>` : ""}`,
     decisione: () => html`<fieldset class="scegli"><legend>Controllo della pianificazione</legend>${CONTROLLO.map((t, i) => html`<label class="spunta"><input type="checkbox" name="controllo" value="${i}"${fatti.includes(String(i)) ? crudo(" checked") : ""}> <span>${t}</span></label>`)}${intanto("controllo")}</fieldset>
       <label>Decisione<small>La sera prima o la mattina della gita</small> <select name="decisione"><option value="">Ancora da prendere</option>${DECISIONI.map((t) => html`<option${v("decisione") === t ? crudo(" selected") : ""}>${t}</option>`)}</select>${intanto("decisione")}${intanto("stagione")}</label>`,
   };

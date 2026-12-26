@@ -28,7 +28,7 @@ import { preparazione, gestioneSicurezza, CONSERVA_PREPARAZIONI, CONSERVA_PARTEC
 import { sostituti, sostitutiDaFare } from "./sostituti.js";
 import { annullamenti } from "./annullamenti.js";
 import { instradaCapanna } from "./capanna.js";
-import { RUOLI, RUOLI_STATISTICHE, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, mailSospese, biscotto, leggiBiscotto, ricordaPagina, paginaChiesta, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
+import { FUNZIONI, attiva, spente, dentro, RUOLI, RUOLI_STATISTICHE, COSA_FANNO, Errore, haRuolo, pubblicaSulSito, eSuper, mail, mailA, responsabili, aggiornaNoleggio, crudo, html, modulo, vai, mailSospese, biscotto, leggiBiscotto, ricordaPagina, paginaChiesta, casuale, impronta, uguali, testo, leggiEmail, oggi, archivia, invia, peso, giorno, elimina, pagina, temiGestione, personali, protetta } from "./comune.js";
 import { icona } from "./icone.js";
 import { spese, gestioneSpese, CONSERVA_SPESE } from "./spese.js";
 import { pagamenti } from "./pagamenti.js";
@@ -142,8 +142,8 @@ export default {
     await env.DB.prepare("DELETE FROM preparazioni_partecipanti WHERE COALESCE((SELECT COALESCE(NULLIF(p.al, ''), p.dal) FROM programma p WHERE p.id = gita), fine) < date('now', ?)").bind(`-${CONSERVA_PARTECIPANTI} days`).run();
     if (figure.length) await env.ARCHIVIO.delete(figure.map((r) => r.chiave));
     const imp = await leggiImpostazioni(env);
-    if (acceso(imp, "promemoria_formazione")) await mandaPromemoria({ env, url: new URL(env.AREA) });
-    if (acceso(imp, "promemoria_pratiche")) await mandaSolleciti(env).catch((e) => console.log("solleciti", e.message));
+    if (acceso(imp, "promemoria_formazione") && !spente(imp).includes("/formazione")) await mandaPromemoria({ env, url: new URL(env.AREA) });
+    if (acceso(imp, "promemoria_pratiche")) await mandaSolleciti(env, imp).catch((e) => console.log("solleciti", e.message));
   },
 };
 
@@ -198,6 +198,8 @@ async function instrada(c) {
   // da qui in poi c'è una persona collegata e con l'accesso attivo
   [c.imp, c.conti, c.fare] = await Promise.all([leggiImpostazioni(env), c.io.ruoli ? daElaborare(c) : {}, mieDaFare(c)]);
   c.avviso = avvisoAttivo(c.imp);
+  c.fare = c.fare.filter(([v]) => attiva(c.io, c.imp, v.split("#")[0]));
+  if (Object.keys(FUNZIONI).some((v) => dentro(c.url, v) && !attiva(c.io, c.imp, v))) throw new Errore("Questa funzione per ora non è attiva.", 403);
   if (env.DEMO === "1" && via === "/demo/posta" && metodo === "GET") return paginaPosta(c);
   if (via === "/" && metodo === "GET") return paginaIniziale(c);
   if (via === "/documenti" && metodo === "GET") return paginaDocumenti(c);
