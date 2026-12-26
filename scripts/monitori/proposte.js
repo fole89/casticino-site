@@ -16,7 +16,7 @@ import { SCRIPT } from "./proposte-browser.js";
 import { PROIEZIONE } from "./proiezione-browser.js";
 
 // ---- liste del programma (erano in config.py di cas-calendario) ----
-const GRUPPI = ["Attivi", "Giovani", "Senior", "Monitori", "Capigita", "Soccorso", "Tutti"];
+const GRUPPI = ["Attivi", "Giovani", "Senior", "Capigita", "Soccorso", "Tutti"];
 const TIPOLOGIE = {
   ALP: ["Alpinismo", "#355b94"], ARR: ["Arrampicata", "#cf6b42"], SA: ["Scialpinismo", "#4f84bd"], RA: ["Racchette", "#83a966"],
   ESC: ["Escursionismo", "#359074"], COR: ["Corso", "#8359a2"], CASC: ["Cascate", "#45abc6"], EVE: ["Evento", "#c88f37"],
@@ -47,6 +47,8 @@ const CONDIZIONE = {
 const FUSO = "Europe/Zurich";
 // ---- fine della copia ----
 
+// «Tutti» comprende già gli altri gruppi: da solo
+const soloTutti = (gruppi) => gruppi.includes("Tutti") ? ["Tutti"] : gruppi;
 const CAMPI = ["titolo", "capogita", "co_capogita", "data_inizio", "data_fine", "data_alternativa", "gruppi", "tipologia", "difficolta", "condizione",
   "guida", "numero_partecipanti", "descrizione", "alloggio", "ritrovo"];   // FIELDS in db.py
 const ETICHETTE = {
@@ -253,7 +255,7 @@ async function paginaModulo(c, d, id = null, errore = "") {
   // una gita nuova parte dal 1° gennaio dell'anno del programma, di un giorno solo, e comincia dentro quell'anno
   const nuova = !id, primo = `${s.anno}-01-01`, limiti = nuova ? html` min="${primo}" max="${s.anno}-12-31"` : "";
   const v = (k) => d[k] ?? (!nuova ? "" : k === "capogita" ? io.nome : k === "data_inizio" || k === "data_fine" ? primo : "");
-  const gruppi = d.gruppi || [];
+  const gruppi = soloTutti(d.gruppi || []);
   const obbl = (testo, k) => html`<span>${testo}<span data-obbligo="${k}"> *</span></span>`;
   return pagina(c, id ? "Modifica la gita" : "Proponi una gita", html`
     <h1>${id ? "Modifica la gita" : "Proponi una gita"}</h1>
@@ -339,7 +341,7 @@ function titoloLungo(voci) {
 // le stesse regole di incoming() di cas-calendario; un corso nuovo ha più date (leggiDate())
 function leggi(f, nuova) {
   const d = Object.fromEntries(CAMPI.filter((k) => k !== "gruppi").map((k) => [k, testo(f.get(k), MAX[k] || 20, ["descrizione", "alloggio", "titolo"].includes(k))]));
-  d.gruppi = [...new Set(f.getAll("gruppi"))];
+  d.gruppi = soloTutti([...new Set(f.getAll("gruppi"))]);
   d.cerca_co = !d.co_capogita && f.get("cerca_co") === "1" ? 1 : 0;
   d.co_prima = testo(f.get("co_prima"), MAX.co_capogita);
   const riserva = !SENZA_RISERVA.includes(d.tipologia), corso = nuova && d.tipologia === "COR", date = corso ? leggiDate(f, d) : "";

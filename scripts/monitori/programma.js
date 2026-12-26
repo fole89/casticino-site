@@ -141,6 +141,7 @@ export async function paginaMieGite(c) {
     ${future.length ? html`
     <section><h2>In programma</h2>
       ${elenco(future)}
+      <p><a href="/impostazioni#calendario">Mettile nel calendario del telefono</a></p>
     </section>` : ""}
     ${altre}
     ${lista.vicina || !future.length ? "" : lista.sezione}
@@ -151,8 +152,7 @@ export async function paginaMieGite(c) {
       ${elenco(righe)}
     </section>`;
     })}
-    ${mie.length ? "" : html`<p class="muted">Nel programma non c’è nessuna gita con il tuo nome come capogita o co-capogita.</p>`}
-    <p><a href="/impostazioni#calendario">Mettile nel calendario del telefono</a></p>`, 200, { stile: STILE_LISTA });
+    ${mie.length ? "" : html`<p class="muted">Nel programma non c’è nessuna gita con il tuo nome come capogita o co-capogita.</p>`}`, 200, { stile: STILE_LISTA });
 }
 
 // un valore della scheda (update_gite.py): testo già reso sicuro per l'HTML, con dentro solo <a href="…" rel="noopener">…</a>. Si riscrive qui da capo:

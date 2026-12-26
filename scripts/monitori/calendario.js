@@ -33,8 +33,8 @@ export async function sezioneCalendario(c) {
     <section id="calendario"><h2>Calendario</h2>
       ${spiega}
       <label>Indirizzo del calendario <input readonly value="${link}"></label>
-      <p><a class="bottone" href="${webcal}">Aggiungi al calendario</a> <a class="bottone" href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}">Google Calendar</a></p>
-      <p class="muted">«Aggiungi al calendario» apre il calendario di iPhone, Mac o Outlook. Con Google Calendar si aggiunge dal computer e poi compare anche sul telefono.
+      <p class="risposte"><a class="bottone" href="${webcal}">Calendario</a> <a class="bottone" href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}">Google Calendar</a></p>
+      <p class="muted">«Calendario» apre il calendario di iPhone, Mac o Outlook. Con Google Calendar si aggiunge dal computer e poi compare anche sul telefono.
         Altrimenti copia l’indirizzo e aggiungilo come «calendario da internet» o «abbonamento». I calendari lo rileggono da soli, di solito qualche volta al giorno.</p>
       <p class="muted">Creato il ${dataCh(r.creato.slice(0, 10))}. L’indirizzo è segreto: chi lo conosce vede il calendario senza entrare nell’area.</p>
     </section>

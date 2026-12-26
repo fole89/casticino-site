@@ -1,5 +1,5 @@
 // Proposte di gite, nel browser. proposte.js mette la funzione nella pagina così com'è: non può usare niente che stia fuori da lei.
-// - Modulo: la difficoltà mostra solo la scala della tipologia scelta; gli asterischi seguono i campi obbligatori; per un corso nuovo
+// - Modulo: la difficoltà mostra solo la scala della tipologia scelta; gli asterischi seguono i campi obbligatori; il gruppo «Tutti» toglie gli altri; per un corso nuovo
 //   al posto della data ci sono la giornata di prova e le uscite, una riga alla volta; sotto il titolo quanti caratteri ha e gli esempi della tipologia; la data fine
 //   segue la data d'inizio tenendo la durata (una gita di un giorno resta di un giorno; allungata a mano, resta lunga così). Senza JavaScript si vedono tutte le scale e controlla il servizio.
 // - Calendario: i dodici mesi uno sotto l'altro, a tutta larghezza, con le gite come barre su più giorni, come calendario.js di
@@ -41,6 +41,11 @@ function browser() {
     };
     tipo.addEventListener("change", () => aggiorna(false));
     aggiorna(true);
+    // «Tutti» esclude gli altri gruppi, e viceversa (soloTutti() in proposte.js)
+    const gruppi = [...form.querySelectorAll('[name="gruppi"]')];
+    gruppi.forEach((x) => x.addEventListener("change", () => {
+      if (x.checked) gruppi.forEach((y) => { if ((x.value === "Tutti") !== (y.value === "Tutti")) y.checked = false; });
+    }));
     // quanti caratteri ha il titolo; per un corso nuovo meno il posto di quello che si aggiunge da solo (vociCorso() in proposte.js)
     const titolo = form.elements.titolo, conto = document.getElementById("conta-titolo"), massimo = titolo.maxLength;
     const conta = () => {
