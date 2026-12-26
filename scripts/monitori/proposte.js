@@ -136,7 +136,7 @@ async function paginaProgramma(c) {
     ${gestisce(io) ? html`<p class="muted">Anno, chiusura, esportazione in Excel e proiezione: <a href="/gestione/programma">Gestione › Programma gite</a>.</p>` : ""}
     ${cercano.length ? html`<section id="cercano"><h2>Cercano un co-capogita</h2>
       <ul class="elenco">${cercano.map((r) => html`<li><span class="lungo"><a href="/proposte/${r.id}"><strong>${r.titolo}</strong></a><br>
-        <span class="muted">${periodo(r)} · ${TIPOLOGIE[r.tipologia]?.[0] || r.tipologia} · con ${r.capogita}${no.has(r.id) ? " · hai risposto che non puoi" : ""}</span></span> <a href="/proposte/${r.id}">Guarda</a></li>`)}</ul>
+        <span class="muted">${periodo(r)} · ${TIPOLOGIE[r.tipologia]?.[0] || r.tipologia} · con ${r.capogita}${no.has(r.id) ? " · hai risposto che non puoi" : ""}</span></span></li>`)}</ul>
     </section>` : ""}
     <section><h2>Le mie proposte</h2>
       ${mie.length ? html`<ul class="elenco">${mie.map((r) => html`<li><span class="lungo"><a href="/proposte/${r.id}"><strong>${r.titolo}</strong></a><br>
