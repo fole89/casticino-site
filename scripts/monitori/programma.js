@@ -121,14 +121,26 @@ const tutte = async (env) => (await env.DB.prepare("SELECT * FROM programma ORDE
 // contano le gite fatte (iniziate entro oggi) e non annullate
 const conta = (righe) => { const f = righe.filter((x) => !x.annullata && x.dal <= oggi()); return { gite: f.length, giorni: f.reduce((s, x) => s + x.giorni, 0) }; };
 
+// fasce a tutta larghezza, una grigia e una bianca come nel sito: qui le sezioni sono tante e molto diverse
+const STILE_MIE = `
+main>section{padding-block:clamp(32px,3.6vw,52px)}
+main>section:nth-of-type(odd){background:var(--surface);box-shadow:0 0 0 100vmax var(--surface);clip-path:inset(0 -100vmax)}
+main>section:nth-of-type(odd) :is(.comanda,.em-testo .testo){background:var(--bg)}
+.mg-azioni{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;width:100%;margin-top:10px;font-size:15px}
+.mg-azioni a:not(.bottone){font-weight:450}
+@media (max-width:600px){.mg-azioni .bottone{width:100%}}
+`;
+
 // «Le mie gite»: quelle guidate come capogita o co-capogita, anno per anno
 export async function paginaMieGite(c) {
   const { env, io } = c, [programma, { cercate, sezioni, altre, aperte }, schede, lista, stati, annulla] = await Promise.all([tutte(env), sezioniSostituti(c), env.DB.prepare("SELECT id FROM programma_schede").all(), sezioneLista(c), statiPreparazioni(env), sezioneAnnullamenti(c)]);
   const dettagli = new Set(schede.results.map((x) => x.id)), mie = programma.filter((x) => guidata(io, x.capigita));
   // in cima quelle in programma, dalla più vicina, poi quelle fatte, anno per anno dalla più recente
   const future = mie.filter((x) => x.dal >= oggi()).reverse(), anni = [...Map.groupBy(mie.filter((x) => x.dal < oggi()), (x) => x.dal.slice(0, 4))];
-  const elenco = (righe) => html`<ul class="elenco">${righe.map((x) => html`<li><span class="lungo">${dettagli.has(x.id) ? html`<a href="/gite/${x.id}"><strong>${x.titolo}</strong></a>` : html`<strong>${x.titolo}</strong>`}<br><span class="muted">${quandoGita(x)} · ${giorniTesto(x.giorni)}${
-    x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : ""}</span></span> <span class="muted">${x.annullata ? "annullata" : x.dal >= oggi() ? iscrittiTesto(x) || "in programma" : ""}${x.dal >= oggi() && !x.annullata ? html`<br>${cercate.includes(x.id) ? "ricerca aperta" : html`<a href="/gite/sostituto?gita=${x.id}">Cerca sostituto</a>`}<br>${linkAnnullamento(x, annulla.aperte)}` : ""}</span>${pulsantePreparazione(x, stati)}</li>`)}</ul>`;
+  const con = (x) => x.capigita.length > 1 ? ` · con ${x.capigita.filter((n) => chiave(n) !== chiave(io.nome)).join(", ")}` : "";
+  const elenco = (righe) => html`<ul class="elenco">${righe.map((x) => { const futura = x.dal >= oggi(), iscritti = futura && !x.annullata && iscrittiTesto(x);
+    return html`<li><span class="lungo">${dettagli.has(x.id) ? html`<a href="/gite/${x.id}"><strong>${x.titolo}</strong></a>` : html`<strong>${x.titolo}</strong>`}<br><span class="muted">${quandoGita(x)} · ${giorniTesto(x.giorni)}${con(x)}${iscritti ? ` · ${iscritti}` : ""}${x.annullata ? " · annullata" : ""}</span></span>
+      ${futura && !x.annullata ? html`<span class="mg-azioni">${pulsantePreparazione(x, stati)} ${cercate.includes(x.id) ? html`<span class="muted">ricerca aperta</span>` : html`<a href="/gite/sostituto?gita=${x.id}">Cerca sostituto</a>`} ${linkAnnullamento(x, annulla.aperte)}</span>` : pulsantePreparazione(x, stati)}</li>`; })}</ul>`;
   return pagina(c, "Le mie gite", html`
     <h1>Le mie gite</h1>
     <p><a class="bottone" href="${DROPTOUR_CAPIGITA}" rel="noopener">Gestisci le tue gite su Droptour</a></p>
@@ -144,14 +156,12 @@ export async function paginaMieGite(c) {
     </section>` : ""}
     ${altre}
     ${lista.vicina || !future.length ? "" : lista.sezione}
-    ${anni.map(([anno, righe]) => {
+    ${anni.length ? html`
+    <section><h2>Gite passate</h2><div>${anni.map(([anno, righe]) => {
       const n = conta(righe);
-      return html`
-    <section><h2>${anno} <span class="muted">· ${giteTesto(n.gite)}, ${giorniTesto(n.giorni)}</span></h2>
-      ${elenco(righe)}
-    </section>`;
-    })}
-    ${mie.length ? "" : html`<p class="muted">Nel programma non c’è nessuna gita con il tuo nome come capogita o co-capogita.</p>`}`, 200, { stile: STILE_LISTA });
+      return html`<details class="voce"><summary><strong>${anno}</strong> <span class="muted">${giteTesto(n.gite)}, ${giorniTesto(n.giorni)}</span></summary>${elenco(righe)}</details>`;
+    })}</div></section>` : ""}
+    ${mie.length ? "" : html`<p class="muted">Nel programma non c’è nessuna gita con il tuo nome come capogita o co-capogita.</p>`}`, 200, { stile: STILE_LISTA + STILE_MIE });
 }
 
 // un valore della scheda (update_gite.py): testo già reso sicuro per l'HTML, con dentro solo <a href="…" rel="noopener">…</a>. Si riscrive qui da capo:

@@ -57,7 +57,7 @@ export async function sezioneLista({ env, io, imp }) {
   const mie = await giteVicine(env, io), tutti = contatti(imp);
   const referenti = (x) => x && !INCERTE.includes(x.sigla) ? [INVERNALI.includes(x.sigla) ? "inverno" : "estate"] : ["inverno", "estate"];
   const liste = new Map(await Promise.all(mie.map(async (x) => [x.id, (await leggiLista(env, x.id)).lista])));
-  const lista = (x) => referenti(x).map((k) => html`<h3>${k === "inverno" ? "Gite invernali" : "Gite estive"}</h3>
+  const lista = (x) => referenti(x).map((k, i, tutte) => html`${tutte.length > 1 ? html`<h3>${k === "inverno" ? "Gite invernali" : "Gite estive"}</h3>` : ""}
       ${tutti[k].map((p) => messaggi(p, x, x && liste.get(x.id)))}`);
   const contenuto = (x) => finita(x) ? "" : liste.get(x.id).length ? html`<details class="em-testo"><summary>Leggi il messaggio con la lista</summary><p class="testo">${testoLista(x, liste.get(x.id))}</p></details>`
     : html`<p class="nota">Non hai ancora caricato la lista dei partecipanti: <a href="/gite/${x.id}/preparazione#lista">caricala nella preparazione</a> e il messaggio si compila da solo.</p>`;
