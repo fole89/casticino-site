@@ -979,7 +979,7 @@ export async function sezioneProfilo(c) {
   if (!mia) return "";
   const manca = [mia.scheda.foto ? "" : "la foto", mia.scheda.presentazione ? "" : "la presentazione"].filter(Boolean);
   return html`<section id="profilo"><h2>Il mio profilo sul sito</h2>
-      <p>La foto e la presentazione che si vedono sul sito pubblico, in: ${mia.dove}.${manca.length ? ` Per ora ${manca.length > 1 ? "mancano" : "manca"} ${manca.join(" e ")}.` : ""}</p>
+      <p>La foto e la presentazione che si vedono sul sito pubblico. Appari in: ${mia.dove}.${manca.length ? ` Per ora ${manca.length > 1 ? "mancano" : "manca"} ${manca.join(" e ")}.` : ""}</p>
       <p><a class="bottone" href="/impostazioni/profilo">Cambia foto e presentazione</a></p>
     </section>`;
 }
