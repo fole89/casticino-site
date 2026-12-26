@@ -26,7 +26,7 @@ export const STATI = { inviata: "Da approvare", approvata: "Da versare", versata
 
 const approva = (io) => haRuolo(io, "rimborsi");
 const versa = (io) => haRuolo(io, "cassiere");
-const vede = (io) => !PROVA || approva(io) || versa(io);
+const vede = (io) => !PROVA || io.prove || approva(io) || versa(io);
 const propria = (io, x) => !PROVA && x.persona === io.id;   // nessuno approva o versa a sé stesso
 const altri = (x) => `È la tua richiesta: la deve gestire un’altra persona con il ruolo «${x.stato === "approvata" ? "Cassiere" : "Rimborsi e spese"}».`;
 

@@ -428,11 +428,11 @@ export const PERSONALI = [
   ["/idee", "Idee", "Manda alla sezione un’idea o un suggerimento, con il tuo nome o in forma anonima.", "Idee e suggerimenti"],
   ["/impostazioni", "Impostazioni", "Profilo sul sito, notifiche, conto per i rimborsi e calendario.", "Le mie impostazioni"],
 ];
-// le voci che la persona vede: «Tassa d’iscrizione», «Spese» e «Corsi» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js, spese.js e formazione.js)
+// le voci che la persona vede: «Tassa d’iscrizione», «Spese» e «Corsi» sono in prova, solo per chi ha il ruolo (PROVA in tasse.js, spese.js e formazione.js) e, nell'area di prova, per tutti (`prove`)
 // «Proposte programma» solo con la spunta accesa in Gestione › Programma gite, o per chi ha il ruolo «programma» (proposte.js)
 // l'accesso di una capanna ha solo le sue voci (capanna.js)
 export const personali = (io, imp = {}) => io.capanna ? vociCapanna(io.capanna) : PERSONALI.filter(([via]) =>
-  via === "/tassa" ? haRuolo(io, "cassiere") : via === "/formazione" ? haRuolo(io, "formazione") : via === "/spese" ? ["rimborsi", "cassiere"].some((r) => haRuolo(io, r))
+  io.prove && ["/tassa", "/formazione", "/spese"].includes(via) ? true : via === "/tassa" ? haRuolo(io, "cassiere") : via === "/formazione" ? haRuolo(io, "formazione") : via === "/spese" ? ["rimborsi", "cassiere"].some((r) => haRuolo(io, r))
     : via === "/proposte" ? haRuolo(io, "programma") || !!imp.proposte_gite && imp.proposte_gite.valore === "1" : true);
 const vociCapanna = (k) => [
   [`/redazione/avvisi/${k}`, "Avviso", "L’avviso sulla pagina della capanna."],

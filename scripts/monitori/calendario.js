@@ -55,6 +55,7 @@ export async function sezioneCalendario(c) {
 export async function calendarioIcs({ env }, gettone) {
   const p = await env.DB.prepare("SELECT m.id, m.nome, m.ruoli FROM calendari k JOIN monitori m ON m.id = k.persona WHERE k.gettone = ? AND m.attivo = 1").bind(gettone).first();
   if (!p) return new Response("Calendario non trovato.", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+  p.prove = env.DEMO === "1";   // come chiSono() in worker.js
   const adesso = oggi(), eventi = [];
 
   for (const g of await gitePersona(env, p, piuGiorni(adesso, -PASSATO))) {

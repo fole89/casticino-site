@@ -24,7 +24,7 @@ export const CONSERVA_TASSE = 24;    // mesi
 export const CONTO = { iban: "CH09 0076 4128 9526 1200 6", nome: "Club Alpino Svizzero Sezione Ticino", via: "Casella postale", numero: "112", cap: "6998", luogo: "Monteggio 2" };
 export const STATI = { aperto: "Da versare", versato: "Ricevuto", annullato: "Annullato" };
 
-export const vede = (io) => !PROVA || haRuolo(io, "cassiere");
+export const vede = (io) => !PROVA || io.prove || haRuolo(io, "cassiere");
 
 const giorni = (x) => Math.round((Date.parse(x.al || x.dal) - Date.parse(x.dal)) / 864e5) + 1;
 export const fatta = (x) => PROVA || (x.al || x.dal) <= oggi();

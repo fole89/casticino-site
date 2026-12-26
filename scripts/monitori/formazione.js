@@ -15,7 +15,7 @@ import { DISCIPLINE, NOMI_DISCIPLINE, CORSI_GS, CONTINUA } from "./corsi-gs.js";
 // In prova finché il comitato non approva le regole: «La mia formazione» la vede solo chi ha il ruolo «formazione», niente promemoria,
 // niente scadenze in «Da fare» e nel calendario. Per toglierla dalla prova: PROVA = false
 const PROVA = true;
-export const vedeFormazione = (io) => !PROVA || haRuolo(io, "formazione");
+export const vedeFormazione = (io) => !PROVA || io.prove || haRuolo(io, "formazione");
 const avvisoProva = () => PROVA ? html`<p class="errore">In prova: da validare con il comitato. Le richieste fatte qui non valgono ancora come iscrizioni.</p>` : "";
 
 // le scadenze si calcolano quando servono, quindi cambiando qui cambiano anche per i corsi già inseriti. Vedi scadenze()
