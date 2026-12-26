@@ -875,6 +875,7 @@ form:has([name=gita_id]):not(:has([name=gita_id] option[value=""]:checked)) .alt
 /* «Mi offro» e «Non posso» affiancati (sostituti.js); il modulo aperto prende tutta la riga */
 .risposte{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;margin-bottom:16px}
 .cerca-co{margin-block:20px 24px}.cerca-co .risposte{margin-bottom:0}.cerca-co>.muted{margin:12px 0 0}
+#calendario .risposte{margin-top:20px}@media (max-width:480px){#calendario .bottone{padding-inline:12px}}
 .risposte>*{margin:0}.risposte>[open],.risposte>p{flex:1 0 100%}
 .comanda--dentro{margin:0;padding:4px 0 8px;border:0}
 .comanda ul{margin:0 0 16px;padding-left:20px}

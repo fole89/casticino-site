@@ -33,12 +33,12 @@ export async function sezioneCalendario(c) {
     <section id="calendario"><h2>Calendario</h2>
       ${spiega}
       <label>Indirizzo del calendario <input readonly value="${link}"></label>
-      <p class="risposte"><a class="bottone" href="${webcal}">Calendario</a> <a class="bottone" href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}">Google Calendar</a></p>
-      <p class="muted">«Calendario» apre il calendario di iPhone, Mac o Outlook. Con Google Calendar si aggiunge dal computer e poi compare anche sul telefono.
+      <p class="risposte"><a class="bottone" href="${webcal}">Calendario iPhone</a> <a class="bottone" href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}">Google Calendar</a></p>
+      <p class="muted">«Calendario iPhone» va bene anche per Mac e Outlook. Con Google Calendar si aggiunge dal computer e poi compare anche sul telefono.
         Altrimenti copia l’indirizzo e aggiungilo come «calendario da internet» o «abbonamento». I calendari lo rileggono da soli, di solito qualche volta al giorno.</p>
       <p class="muted">Creato il ${dataCh(r.creato.slice(0, 10))}. L’indirizzo è segreto: chi lo conosce vede il calendario senza entrare nell’area.</p>
     </section>
-    <section><h2>Cambiarlo o spegnerlo</h2>
+    <section><h2>Cambia o spegni il calendario</h2>
       <form method="post" action="/impostazioni"><button name="azione" value="crea">Crea un indirizzo nuovo</button></form>
       <p class="muted">Quello di adesso smette di funzionare: dovrai aggiungere di nuovo il calendario.</p>
       <details class="elimina"><summary>Spegni il calendario…</summary>
